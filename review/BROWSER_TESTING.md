@@ -37,7 +37,7 @@ KEYV_BROWSER_EXECUTABLE là đường dẫn tuỳ chọn cho binary Chromium đ�
 
 Mỗi ca dùng browser context mới, IndexedDB riêng trong hồ sơ thử tạm và dữ liệu 70 đoạn tự tạo. Không nối vào hồ sơ Windows hay dữ liệu người đọc. Không sửa dữ liệu sản phẩm để làm test qua.
 
-Sáu ca gồm gập/xoay/mở lại tại p34; giảm chuyển động rồi gập/xoay/thoát/tải lại; lưu khi thoát nhanh trước debounce; vào chương và quay lại đúng hồ sơ/tiêu điểm; lần đầu dừng ở bìa; bản đọc thử giữ nguyên tiến độ thật. Hai ca xoay kiểm tra đọc tiếp p32 tại 0% trước khi di chuyển đến p34. pageerror làm ca thất bại.
+Sáu ca gồm gập/xoay/mở lại tại p34; giảm chuyển động rồi gập/xoay/thoát/tải lại; lưu khi thoát nhanh trước debounce; vào chương và quay lại đúng hồ sơ/tiêu điểm; lần đầu dừng ở bìa; bản đọc thử giữ nguyên tiến độ thật. Hai ca xoay kiểm tra đọc tiếp p32 tại 0% trước khi di chuyển đến p34. pageerror làm ca thất bại. Ca quick-exit đính kèm exit-timing. Từ phím ArrowRight, lần phát keyv:flush-reader đầu phải xảy ra trước 220 ms và data-phase tại sự kiện Escape phải là closing. Đọc thêm escapeMs để phân biệt thời điểm thoát với lúc yêu cầu lưu. Sau khi tải lại phải thấy p34.
 
 Ảnh PNG được lưu cả khi thành công tại các bước chính và khi thất bại. Chỉ giữ trace nếu thất bại, không quay video. Báo cáo HTML ở playwright-report/file hoặc http; JSON và ảnh ở test-results/file hoặc http. Đọc kết quả và trace để phân biệt lỗi sản phẩm, giả định test và thiếu browser. Các thư mục sinh ra được gitignore.
 

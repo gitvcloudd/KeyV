@@ -47,10 +47,32 @@ for (const reduced of [false, true]) {
 test('quick-exit: flush movement before debounce and exit during cover motion', async ({ page }, testInfo) => {
   await seed(page);
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   await resume(page);
+  const fold = page.getByRole('button', { name: 'Gập về bìa', exact: true });
+  await fold.click({ trial: true });
+  await page.evaluate(() => {
+    const timing = window.exitTiming = {};
+    window.addEventListener('keydown', event => {
+      if (event.key === 'ArrowRight') timing.start = performance.now();
+      if (event.key === 'Escape') {
+        timing.phase = document.querySelector('[data-keyv-reader]')?.dataset.phase;
+        timing.escapeMs = performance.now() - timing.start;
+      }
+    }, true);
+    window.addEventListener('keyv:flush-reader', () => {
+      timing.flushMs = performance.now() - timing.start;
+    }, { once: true });
+  });
   await page.locator('.reader-body-scroll').press('ArrowRight');
-  await page.getByRole('button', { name: 'Gập về bìa', exact: true }).click();
+  // Avoid spending the debounce window on a second actionability check.
+  await fold.evaluate(button => button.click());
   await page.keyboard.press('Escape');
+  const timing = await page.evaluate(() => window.exitTiming);
+  await testInfo.attach('exit-timing', { body: JSON.stringify(timing), contentType: 'application/json' });
+  expect(timing.phase).toBe('closing');
+  expect(timing.flushMs).toBeGreaterThanOrEqual(0);
+  expect(timing.flushMs).toBeLessThan(220);
   await expect(page.locator('[data-keyv-reader]')).toHaveCount(0);
   await expect.poll(async () => (await progress(page)).location.blockId).toBe('p34');
   await page.reload();
