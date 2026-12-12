@@ -1,0 +1,244 @@
+/* ==========================================================================
+   TIER 0: 21:9 ULTRAWIDE & COMPACT DESKTOP WRAP SAFETY
+   ========================================================================== */
+@media (min-width: 1680px) and (min-aspect-ratio: 205/100) {
+  .top-nav-shell, .gallery-container { max-width: min(1740px, 90vw); }
+  .open-sanctuary-triad { max-width: 1520px; margin: 0 auto; gap: clamp(56px, 5vw, 108px); }
+}
+
+@media (min-width: 1081px) and (max-width: 1340px) {
+  .light-studio-pill { padding: 0 7px; font-size: 11px; }
+  .wayfinding-scroll-capsule { padding: 0 12px; font-size: 11.5px; }
+  .hero-colophon-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 12px; }
+}
+
+/* ==========================================================================
+   TIER 1: TALL / PORTRAIT DESKTOP MONITORS (3:4, 9:16) & CHROME DESKTOP MODE (980x2050)
+   ========================================================================== */
+@media (min-width: 641px) and (max-aspect-ratio: 114/100),
+       (min-width: 641px) and (max-width: 1080px) {
+  .top-nav-shell { max-width: 96vw; padding: 0 16px; gap: 10px; }
+  .brand-mark-btn { height: 42px; padding: 0 14px 0 9px; }
+  .brand-serif-name { font-size: 16.5px; }
+  .center-nav-capsule { height: 44px; padding: 4px; }
+  .nav-pill-tab { height: 36px; padding: 0 14px; font-size: 12.5px; gap: 5px; }
+  .util-capsule { height: 42px; padding: 4px 5px; }
+  .util-circle-btn, .theme-nav-chip-btn { width: 33px; height: 33px; }
+  .profile-chip-btn { height: 33px; padding: 0 9px 0 4px; font-size: 12px; }
+
+  .gallery-container { max-width: min(1020px, 94vw); padding: 0 24px 96px; }
+  .open-sanctuary-hero { min-height: 0; padding: clamp(92px, 10.2vw, 118px) 0 clamp(26px, 3.6vw, 40px); gap: clamp(24px, 3.2vw, 36px); }
+  .open-sanctuary-triad {
+    flex: 0 0 auto; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: clamp(30px, 4vw, 44px);
+  }
+  .sanctuary-showcase-field {
+    order: 1; width: 100%; max-width: 720px; margin: 0 auto;
+    grid-template-columns: 220px minmax(0, 1fr); gap: 30px;
+  }
+  .lectern-pedestal-stage { min-height: 282px; }
+  .tilted-acrylic-easel { width: 204px; height: 272px; }
+  .lectern-book-anchor { width: 174px; height: 244px; margin-left: -87px; margin-top: -126px; }
+
+  .sanctuary-rail-field { order: 2; width: 100%; }
+  .crystal-shelf-unit { max-width: 472px; }
+  .rail-spines-stage { min-height: 232px; gap: 6px; }
+  .tray-spine-btn { width: 38px; flex: 0 1 38px; height: var(--thp, 224px); }
+
+  .hero-colophon-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 12px; padding-top: 6px; }
+  .colophon-left, .colophon-right { justify-self: center; }
+
+  .edition-grid { grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 32px 20px; }
+  .sources-two-col { grid-template-columns: 1fr; }
+}
+
+/* Foldables & Compact Portrait Tablets (641px–760px) */
+@media (min-width: 641px) and (max-width: 760px) {
+  .top-nav-shell { display: flex; justify-content: space-between; gap: 6px; }
+  .profile-chip-btn .prof-txt { display: none; }
+  .profile-chip-btn { padding: 0 4px; }
+  .nav-pill-tab { padding: 0 10px; font-size: 12px; }
+  .theme-nav-chip-btn { width: 33px; padding: 0; }
+  .mobile-theme-chip-lbl { display: none; }
+  .colophon-left, .desktop-weather-land-bar { display: none; }
+  .sanctuary-showcase-field { grid-template-columns: 192px minmax(0, 1fr); gap: 22px; }
+  .gallery-filter-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+  .centered-filter-capsule { order: 3; flex: 1 1 100%; justify-content: center; }
+  .dossier-core-grid { grid-template-columns: 204px minmax(0, 1fr); }
+  .pedestal-book-slot { width: 126px; }
+}
+
+/* ==========================================================================
+   TIER 2: COMPREHENSIVE MOBILE PHONE UX ARCHITECTURE (<= 640px)
+   - Fixes: 100% viewport-centered popovers & floating rounded modals (zero edge/corner clipping),
+     6 wide 41px × 140px readable book spines, top theme pill, 2-row shelf filter header.
+   ========================================================================== */
+@media (max-width: 640px) {
+  .top-nav-shell {
+    position: fixed; top: max(10px, env(safe-area-inset-top, 0px)); z-index: 92;
+    max-width: 100%; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .center-nav-capsule { display: none; }
+  .brand-cluster { justify-self: start; }
+  .brand-mark-btn { height: 39px; padding: 0 13px 0 8px; gap: 7px; }
+  .brand-dot-emblem { width: 23px; height: 23px; }
+  .brand-serif-name { font-size: 16px; }
+
+  .right-util-cluster { position: static; justify-self: end; min-width: 0; }
+  .util-capsule { height: 39px; padding: 3px 4px; gap: 2px; }
+  .util-circle-btn { width: 32px; height: 32px; }
+  .theme-nav-chip-btn { width: auto; height: 32px; padding: 0 9px 0 7px; border-radius: 999px; }
+  .mobile-theme-chip-lbl { display: block; max-width: 106px; }
+  .profile-chip-btn { height: 32px; padding: 0 3px; margin-left: 0; }
+  .profile-chip-btn .prof-txt { display: none; }
+  .avatar-circle { width: 25px; height: 25px; }
+
+  /* Full-width symmetrical popovers (12px left, 12px right — never off-center or clipped!) */
+  .top-nav-shell .top-theme-popover {
+    position: fixed; top: calc(56px + env(safe-area-inset-top, 0px)); left: 12px; right: 12px;
+    width: auto !important; max-width: none !important;
+    max-height: calc(100dvh - 128px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    z-index: 125;
+  }
+  .archive-options-wrap .options-bezel-popover {
+    position: fixed; top: auto; bottom: calc(68px + env(safe-area-inset-bottom, 0px)); left: 12px; right: 12px;
+    width: auto !important; max-width: none !important;
+    max-height: calc(100dvh - 140px - env(safe-area-inset-bottom, 0px));
+    z-index: 125;
+  }
+
+  .gallery-container { max-width: 100%; padding: 0 16px 108px; }
+  .open-sanctuary-hero { padding: 60px 0 16px; min-height: 0; gap: 12px; }
+  .open-sanctuary-triad { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 15px; }
+
+  .sanctuary-showcase-field {
+    order: 1; width: 100%; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 11px;
+  }
+  .lectern-pedestal-stage { min-height: 170px; }
+  .lectern-floor-shadow { width: 150px; height: 24px; bottom: 0; }
+  .tilted-acrylic-easel { width: 130px; height: 170px; }
+  .lectern-book-anchor { width: 110px; height: 154px; margin-left: -55px; margin-top: -80px; }
+
+  .showcase-editorial-copy { align-items: center; max-width: 344px; padding: 2px 4px; }
+  .editorial-soft-kicker { font-size: 10px; margin-bottom: 4px; }
+  .editorial-serif-heading { font-size: 20.5px; margin-bottom: 6px; }
+  .credits-split-row { justify-content: center; gap: 6px 8px; margin-bottom: 9px; }
+  .credit-author-primary { font-size: 13px; }
+  .credit-secondary-badge { font-size: 11px; height: 23px; padding: 0 9px; }
+  .editorial-progress-block { max-width: 214px; align-items: center; margin: 0 auto 11px; gap: 5px; }
+  .editorial-progress-caption { font-size: 11.5px; }
+  .editorial-actions-row { justify-content: center; gap: 8px; }
+  .editorial-actions-row .btn-solid-pill { height: 37px; padding: 0 18px; font-size: 13px; }
+  .editorial-actions-row .btn-quiet-pill { height: 37px; padding: 0 14px; font-size: 12.5px; }
+  .desktop-putback-btn { padding: 0 10px !important; }
+  .desktop-putback-btn span { display: none; }
+
+  /* 6 Wide Readable Book Spines (41px × 140px) — 100% leading Vietnamese glyphs preserved! */
+  .sanctuary-rail-field { order: 2; width: 100%; display: flex; padding-top: 2px; }
+  .shelf-soft-caption { display: none; }
+  .crystal-shelf-unit { max-width: 344px; }
+  .crystal-bookend { width: 8px; flex: 0 0 8px; height: 82px; }
+  .rail-spines-stage { min-height: 148px; padding: 0 6px; gap: 5px; }
+  .tray-spine-btn { width: 41px; flex: 0 1 41px; height: var(--thm, 140px); }
+  .tray-spine-btn.is-vacant::before { inset: 14px 1px 0 1px; }
+  .tray-spine-body { padding: 9px 3px 8px; }
+  .ts-title { font-size: 11px; line-height: 1.38; padding-inline: 1.5px; }
+  .ts-ornament-dot { display: none; }
+  .crystal-glass-ledge { height: 11px; }
+  .hero-colophon-bar { display: none; }
+
+  /* 2-Row Archive Filter Header: Row 1 shows `Tủ sách (30)` + `Hiển thị`, Row 2 shows filter tabs */
+  .archive-gallery-section { padding-top: 22px; gap: 18px; }
+  .gallery-filter-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 8px; }
+  .archive-soft-summary { display: block; font-size: 17px; }
+  .archive-options-wrap { position: static; }
+  .centered-filter-capsule { order: 3; flex: 1 1 100%; min-width: 0; justify-content: flex-start; overflow-x: auto; }
+  .gallery-filter-btn { height: 31px; padding: 0 12px; font-size: 12px; flex-shrink: 0; }
+  .options-trigger-btn { height: 33px; padding: 0 11px; font-size: 12px; flex-shrink: 0; }
+
+  .edition-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 12px; }
+  .edition-card { gap: 6px; }
+  .edition-title { font-size: 12px; line-height: 1.3; }
+  .edition-sub { font-size: 10.5px; }
+  .series-glass-badge { font-size: 9px; padding: 2px 6px; right: 7px; bottom: 8px; }
+
+  .archival-row { grid-template-columns: 30px minmax(0, 1fr) 58px 46px; gap: 8px; height: 50px; }
+  .archival-row > *:nth-child(3), .archival-row > *:nth-child(5) { display: none; }
+  .page-editorial-intro { padding: 74px 0 22px; margin-bottom: 22px; }
+  .catalog-grid, .sources-two-col { grid-template-columns: 1fr; }
+  .catalog-grid { gap: 14px; }
+
+  /* Floating 12px-Inset Mobile Modals: clears rounded hardware screen corners & fits 100vw - 24px */
+  .overlay-backdrop {
+    justify-content: flex-end; align-items: center;
+    padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+  .overlay-backdrop.top-aligned {
+    justify-content: flex-start;
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 12px 12px;
+  }
+  .water-bezel-shell, .dossier-bezel-shell {
+    width: calc(100vw - 24px) !important;
+    max-width: calc(100vw - 24px) !important;
+    min-width: 0 !important;
+    padding: 5px;
+    border-radius: 26px;
+    max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  }
+  .water-bezel-core { border-radius: 21px; padding: 18px 16px 20px; width: 100%; min-width: 0; overflow-x: hidden; }
+  .water-bezel-core.no-pad { padding: 0; }
+  .water-bezel-core.dossier-core-grid { padding: 0; display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden; }
+  .dossier-pedestal {
+    border-right: 0; border-bottom: 1px solid var(--hairline); border-radius: 21px 21px 0 0;
+    padding: 15px 48px 15px 15px; flex-direction: row; align-items: center; justify-content: flex-start; gap: 13px;
+  }
+  .pedestal-book-slot { width: 72px; flex-shrink: 0; }
+  .binding-caption { text-align: left; }
+  .dossier-content { overflow-y: visible; max-height: none; padding: 16px 16px 22px; }
+  .dossier-content .modal-serif-title { padding-right: 0; }
+  .db-stores-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .toc-mini-grid { grid-template-columns: 1fr; }
+  .series-volumes-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 10px; }
+  .close-circle-btn { top: 12px; right: 12px; }
+  .kv-toast { bottom: calc(70px + env(safe-area-inset-bottom, 0px)); }
+
+  .mobile-bottom-dock {
+    position: fixed; left: 14px; right: 14px; bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    z-index: 90; display: flex; justify-content: center; pointer-events: none;
+  }
+  .dock-glass-capsule {
+    pointer-events: auto; width: 100%; max-width: 356px; height: 48px; padding: 4px;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; gap: 3px;
+  }
+  .dock-item-btn {
+    width: 100%; height: 40px; padding: 0 8px; border-radius: 999px; font-size: 12px; font-weight: 500;
+    color: var(--ink-2); display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    white-space: nowrap; overflow: hidden;
+  }
+  .dock-item-btn.active { background: var(--glass-droplet-active); color: var(--ink); font-weight: 600; box-shadow: var(--glass-droplet-shadow); }
+}
+
+/* Narrow Phones (320px–379px) */
+@media (max-width: 379px) {
+  .mobile-theme-chip-lbl { max-width: 64px; }
+  .smart-shelves-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 359px) {
+  .tray-spine-btn { width: 40px; flex: 0 1 40px; }
+  .rail-spines-stage { gap: 4.5px; }
+}
+@media (max-width: 335px) {
+  .mobile-theme-chip-lbl { display: none; }
+  .theme-nav-chip-btn { width: 32px; padding: 0; }
+  .edition-grid, .series-volumes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dock-item-btn { font-size: 11px; gap: 4px; padding: 0 5px; }
+}
+
+/* Mobile Landscape Orientation (e.g. 844x390) */
+@media (max-height: 520px) and (orientation: landscape) {
+  .open-sanctuary-hero { padding: 66px 0 18px; min-height: 0; gap: 14px; }
+  .water-bezel-shell, .dossier-bezel-shell { max-height: calc(100dvh - 18px); }
+  .dossier-core-grid { grid-template-columns: 184px minmax(0, 1fr); }
+  .dossier-pedestal { padding: 14px; gap: 10px; }
+  .pedestal-book-slot { width: 102px; }
+}

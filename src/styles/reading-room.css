@@ -1,0 +1,94 @@
+.reader-portal[data-paper="0"] {
+  --reader-paper:#faf4e5; --reader-ink:#30281e; --reader-accent:#914823;
+  --reader-muted:#665644; --reader-case:#493d32;
+}
+.reader-portal[data-paper="2"] {
+  --reader-paper:#202930; --reader-ink:#eee5d4; --reader-accent:#f2c88b;
+  --reader-muted:#c7c2b8; --reader-case:#10151c; --reader-desk:#10161c;
+  background:linear-gradient(#27333d,#121b22);
+}
+.reader-portal[data-paper="2"] :is(.reader-toolbar,.reader-footer,.reader-status) {color:#e6e9ef}
+.reader-portal[data-paper="2"] .reader-right-page {box-shadow:3px 0 #555a60,6px 0 #303942}
+.reader-portal[data-paper="2"] .reader-spine-fold {background:linear-gradient(90deg,transparent,#0008 49%,#fff1 52%,transparent)}
+.reader-endpaper[hidden]{display:none}
+.reader-endpaper {
+  place-items:center; padding:0; overflow:hidden;
+  background:linear-gradient(90deg,#0001,transparent 8%,transparent 85%,#26150319),var(--reader-paper)
+}
+.reader-colophon {width:76%;text-align:center;font:400 16px/1.75 var(--serif);overflow-wrap:anywhere}
+.reader-colophon h2 {font:600 clamp(20px,1.8vw,32px)/1.35 var(--serif);text-wrap:balance;margin:0}
+.reader-colophon b {display:block;margin:22px 0;font-size:10px;color:var(--reader-accent)}
+.reader-colophon p:last-child {margin:0;color:var(--reader-muted);font-style:italic}
+.reader-colophon h2,.reader-colophon p {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.reader-colophon p:last-child {-webkit-line-clamp:6}
+.reader-body-scroll .reader-prose {font-size:var(--text-size);line-height:1.75}
+.reader-body-scroll .reader-prose h2 {font-size:1.18em}
+.reader-body-scroll .reader-prose h1 {font-size:1.45em}
+.reader-cover-layer .reader-strip-back,.reader-cover-layer .reader-leaf-back {background:var(--reader-paper)}
+.cover-hit {position:absolute;inset:0 0 0 50%;cursor:pointer;z-index:6;background:transparent;border:none}
+.reader-portal .reader-binding-control button {min-width:44px}
+.reader-portal .reader-binding-control button:disabled {cursor:default}
+@media(max-width:760px),(max-height:520px){
+  .cover-hit {left:0}
+  .reader-portal .reader-book-shell {transform-origin:center; width:min(100%,680px);height:100%;max-height:none}
+  .reader-portal .reader-book-shell[data-page-view="title"] {
+    width:min(100%,max(230px,calc((100dvh - 200px)*.714286)));
+    max-height:calc((100vw - 40px)*1.4)
+  }
+  .reader-footer>span {display:none}
+  .reader-footer {justify-content:center}
+  .reader-footer button {padding-inline:10px;font-size:12px}
+  .reader-portal .reader-binding-control button {padding-inline:8px}
+}
+@media(max-height:620px) and (min-width:761px){
+  .reader-colophon p:last-child {-webkit-line-clamp:3}
+}
+
+.reader-footer .reader-open-cover {position:static;background:#25364a;color:white;box-shadow:none}
+.reader-portal[data-phase=cover] .reader-footer {justify-content:center}
+.reader-portal[data-phase=cover] .reader-footer>span {display:none}
+/* Render the opaque inside cover OR the stationary sheet, never a blend. */
+.reader-portal:is([data-phase=opening],[data-phase=closing]) :is(.reader-endpaper,.reader-spine-fold) { visibility:hidden }
+.reader-portal:is([data-phase=cover],[data-phase=arriving]) .reader-right-page {visibility:hidden}
+@media(min-width:761px) and (min-height:521px){
+  .reader-book-shell {translate:var(--shift,-25%) 0}
+  .reader-portal:is([data-phase=opening],[data-phase=closing]) .reader-case {clip-path:inset(0 0 0 50%)}
+}
+.reader-book-shell .reader-cover-layer.is-soft {filter:none}
+.reader-portal .reader-binding-control {height:50px}
+.reader-portal .reader-cover-layer {backface-visibility:visible}
+
+/* The fold occupies the inner margin only, including when the paper colour changes. */
+.reader-book-shell {--fold:clamp(9px,1.15vw,18px);--inner:calc(var(--fold) + clamp(22px,2vw,36px))}
+.reader-book-shell .reader-spine-fold {width:calc(2 * var(--fold));left:calc(50% - var(--fold));opacity:.72}
+.reader-book-shell .reader-endpaper {background:linear-gradient(90deg,#0001,transparent 8%),var(--reader-paper)}
+.reader-colophon {width:100%;padding-inline:clamp(20px,3vw,54px) var(--inner)}
+.reader-body-scroll {overflow-anchor:none;scrollbar-gutter:stable}
+.reader-body-scroll .reader-prose {width:100%;max-width:calc(64ch + 2 * var(--inner));margin-inline:auto}
+.reader-body-scroll :is(.reader-empty,.reader-prose),.reader-title-page {
+  padding-inline:var(--inner) clamp(20px,2.65vw,48px);overflow-wrap:anywhere
+}
+.reader-prose :is(figure,blockquote) {margin-inline:0}
+.reader-prose :is(img,svg) {max-width:100%}
+.mobile-intro {display:none}
+@media(max-width:760px),(max-height:520px){
+  .reader-book-shell {--inner:clamp(18px,5vw,30px)}
+  .mobile-intro {display:block;font-size:15px;line-height:1.65;text-align:left}
+}
+@media(min-width:761px) and (min-height:521px){
+  .reader-book-shell[data-page-view=content] {
+    width:min(100%,max(680px,calc((100dvh - 210px)*1.428571)));
+    max-height:none
+  }
+}
+
+.reader-content-page {padding-block:clamp(12px,2.2dvh,32px);box-sizing:border-box}
+.reader-body-scroll:focus-visible {outline-offset:-3px}
+
+.reader-portal .reader-cover-layer {transform-origin:0 50%}
+.reader-portal:is([data-phase=opening],[data-phase=closing]) .reader-cover-layer::before {
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,#241c134d,transparent 66%);
+  opacity:var(--cast,0);pointer-events:none;
+}
+.reader-portal button:focus:not(:focus-visible),.reader-title-page:focus:not(:focus-visible){outline:none}

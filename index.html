@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="day" data-lighting="morning">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+    <title>KeyV v2 · Phiên 3 — Thư viện và phòng đọc cá nhân</title>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true">
+      <defs>
+        <filter id="liquid-lens-filter" x="-10%" y="-10%" width="120%" height="120%">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="0.45" result="soft" />
+          <feColorMatrix in="soft" type="saturate" values="1.15" />
+        </filter>
+      </defs>
+    </svg>
+    <div id="root"></div>
+    <div id="overlay-root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

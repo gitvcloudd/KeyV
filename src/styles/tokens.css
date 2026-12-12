@@ -1,0 +1,235 @@
+:root,
+html[data-lighting="morning"] {
+  --sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --serif: "Literata", Georgia, Cambria, serif;
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Museum Neutral White (HSB S <= 1.6%) — preserves true book-cover color separation! */
+  --canvas: #F5F7FA;
+  --surface: #FFFFFF;
+  --surface-subtle: rgba(15, 23, 42, 0.045);
+  --ink: #111724;
+  --ink-2: #2E3B4E;
+  --muted: #59677B;
+  --hairline: rgba(15, 23, 42, 0.085);
+  --hairline-strong: rgba(15, 23, 42, 0.16);
+
+  --action-bg: #141E30;
+  --action-fg: #FFFFFF;
+  --signal: #1D4D80;
+  --signal-soft: rgba(29, 77, 128, 0.10);
+  --ok: #15803D;
+  --warn: #B45309;
+  --warn-soft: rgba(180, 83, 9, 0.10);
+
+  --crystal-bar-bg:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.80) 0%, rgba(247, 250, 255, 0.68) 100%);
+  --crystal-bar-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.55),
+    0 0 0 1px rgba(15, 23, 42, 0.08),
+    0 2px 6px rgba(15, 23, 42, 0.04),
+    0 14px 32px -10px rgba(15, 23, 42, 0.12);
+
+  --glass-droplet-active:
+    linear-gradient(180deg, #FFFFFF 0%, rgba(255, 255, 255, 0.92) 100%);
+  --glass-droplet-shadow:
+    inset 0 1px 0 #FFFFFF,
+    0 2px 8px -1px rgba(15, 23, 42, 0.10),
+    0 0 0 1px rgba(15, 23, 42, 0.06);
+
+  --water-rim-bg:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.82) 0%, rgba(196, 226, 255, 0.36) 50%, rgba(255, 255, 255, 0.72) 100%);
+  --water-rim-shadow:
+    inset 0 1.5px 0.8px rgba(255, 255, 255, 1),
+    inset 0 -1.5px 2px rgba(164, 208, 255, 0.52),
+    0 0 0 1px rgba(255, 255, 255, 0.92),
+    0 24px 60px -12px rgba(15, 23, 42, 0.26),
+    0 4px 14px rgba(15, 23, 42, 0.08);
+  --porcelain-core-bg: rgba(253, 254, 255, 0.985);
+  --porcelain-core-border: rgba(15, 23, 42, 0.08);
+
+  --crystal-ledge-bg:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(228, 238, 249, 0.74) 54%, rgba(202, 218, 236, 0.86) 100%);
+  --crystal-ledge-shadow:
+    inset 0 1.6px 0.4px #FFFFFF,
+    inset 0 -1px 1px rgba(148, 176, 206, 0.52),
+    0 0 0 1px rgba(15, 23, 42, 0.08),
+    0 18px 32px -10px rgba(15, 23, 42, 0.18),
+    0 3px 8px rgba(15, 23, 42, 0.06);
+
+  --acrylic-plate:
+    linear-gradient(142deg, rgba(255, 255, 255, 0.86) 0%, rgba(234, 242, 252, 0.44) 52%, rgba(255, 255, 255, 0.74) 100%);
+  --acrylic-rim: rgba(255, 255, 255, 0.98);
+  --acrylic-border: rgba(148, 172, 202, 0.38);
+  --acrylic-lip:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(212, 225, 240, 0.88) 100%);
+  --floor-shadow:
+    radial-gradient(ellipse at center, rgba(15, 23, 42, 0.18) 0%, rgba(15, 23, 42, 0.05) 50%, transparent 75%);
+
+  --book-shadow:
+    -2px 8px 18px -5px rgba(15, 23, 42, 0.18),
+    0 16px 28px -12px rgba(15, 23, 42, 0.22);
+  --page-block:
+    linear-gradient(90deg, #E9E5D9 0%, #FAF8F2 22%, #E3DEC2 50%, #FDFBF7 78%, #DDD7C8 100%);
+  --page-block-horiz:
+    linear-gradient(0deg, #E9E5D9 0%, #FAF8F2 22%, #E3DEC2 50%, #FDFBF7 78%, #DDD7C8 100%);
+  --scrim: rgba(12, 18, 30, 0.38);
+}
+
+/* 2. NANG TRUA — Museum Paper 5500K (#F9F8F4), Crisp Charcoal Action Pill */
+html[data-lighting="noon"] {
+  --canvas: #F9F8F4;
+  --surface: #FFFFFF;
+  --ink: #14161B;
+  --ink-2: #343840;
+  --muted: #61656E;
+  --action-bg: #161B24;
+  --signal: #A3620A;
+  --signal-soft: rgba(163, 98, 10, 0.11);
+  --crystal-bar-bg:
+    linear-gradient(180deg, rgba(255, 255, 252, 0.82) 0%, rgba(251, 249, 243, 0.70) 100%);
+}
+
+/* 3. NANG CHIEU — Warm Plaster Neutral 4800K (#F8F6F1), Crisp Charcoal Action Pill */
+html[data-lighting="golden"] {
+  --canvas: #F8F6F1;
+  --surface: #FFFEFC;
+  --ink: #16171D;
+  --ink-2: #373942;
+  --muted: #63646E;
+  --action-bg: #171C26;
+  --signal: #B45314;
+  --signal-soft: rgba(180, 83, 20, 0.11);
+  --crystal-bar-bg:
+    linear-gradient(180deg, rgba(255, 253, 249, 0.82) 0%, rgba(250, 246, 239, 0.70) 100%);
+}
+
+/* 4. HOANG HON — Warm Gallery Marble 4500K (#F7F5F3), Crisp Deep Ink Action Pill (Zero Muddy Brown!) */
+html[data-lighting="sunset"] {
+  --canvas: #F7F5F3;
+  --surface: #FFFEFD;
+  --ink: #16161F;
+  --ink-2: #363544;
+  --muted: #625F70;
+  --action-bg: #171B28;
+  --signal: #C2411D;
+  --signal-soft: rgba(194, 65, 29, 0.12);
+  --crystal-bar-bg:
+    linear-gradient(180deg, rgba(255, 252, 250, 0.82) 0%, rgba(249, 245, 242, 0.70) 100%);
+  --water-rim-bg:
+    linear-gradient(135deg, rgba(255, 251, 249, 0.84) 0%, rgba(255, 198, 172, 0.32) 50%, rgba(255, 249, 246, 0.74) 100%);
+  --porcelain-core-bg: rgba(255, 254, 253, 0.985);
+}
+
+/* 5. DEM TRANG DONG — Deep Achromatic Obsidian (#0A0E17) */
+html[data-theme="night"],
+html[data-lighting="night"] {
+  --canvas: #0A0E17;
+  --surface: #141B29;
+  --surface-subtle: rgba(255, 255, 255, 0.065);
+  --ink: #F2F5FA;
+  --ink-2: #C8D2E2;
+  --muted: #8898B0;
+  --hairline: rgba(255, 255, 255, 0.10);
+  --hairline-strong: rgba(255, 255, 255, 0.18);
+
+  --action-bg: #F2F5FA;
+  --action-fg: #0A0E17;
+  --signal: #93C5FD;
+  --signal-soft: rgba(147, 197, 253, 0.15);
+  --ok: #34D399;
+  --warn: #FBBF24;
+  --warn-soft: rgba(251, 191, 36, 0.15);
+
+  --crystal-bar-bg: linear-gradient(180deg, rgba(22, 31, 48, 0.78) 0%, rgba(13, 19, 32, 0.70) 100%);
+  --crystal-bar-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(255, 255, 255, 0.06), 0 0 0 1px rgba(255, 255, 255, 0.13), 0 18px 38px -10px rgba(0, 0, 0, 0.74);
+  --glass-droplet-active: linear-gradient(180deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.11) 100%);
+  --glass-droplet-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), 0 3px 10px rgba(0, 0, 0, 0.38), 0 0 0 1px rgba(255, 255, 255, 0.13);
+
+  --water-rim-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(112, 174, 255, 0.15) 50%, rgba(255, 255, 255, 0.16) 100%);
+  --water-rim-shadow: inset 0 1.5px 0.8px rgba(255, 255, 255, 0.48), 0 0 0 1px rgba(255, 255, 255, 0.18), 0 26px 64px -10px rgba(0, 0, 0, 0.82);
+  --porcelain-core-bg: rgba(16, 22, 34, 0.985);
+  --porcelain-core-border: rgba(255, 255, 255, 0.12);
+
+  --crystal-ledge-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(148, 172, 204, 0.13) 55%, rgba(82, 102, 132, 0.28) 100%);
+  --crystal-ledge-shadow: inset 0 1.4px 0.4px rgba(255, 255, 255, 0.48), inset 0 -1px 1px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.14), 0 18px 32px -8px rgba(0, 0, 0, 0.72);
+  --acrylic-plate: linear-gradient(145deg, rgba(255, 255, 255, 0.17) 0%, rgba(148, 176, 214, 0.06) 54%, rgba(255, 255, 255, 0.12) 100%);
+  --acrylic-rim: rgba(255, 255, 255, 0.44);
+  --acrylic-border: rgba(255, 255, 255, 0.17);
+  --acrylic-lip: linear-gradient(180deg, rgba(255, 255, 255, 0.48) 0%, rgba(138, 158, 186, 0.30) 100%);
+  --floor-shadow: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.32) 52%, transparent 76%);
+  --book-shadow: -3px 12px 26px rgba(0, 0, 0, 0.68), 0 20px 36px -12px rgba(0, 0, 0, 0.80);
+  --page-block: linear-gradient(90deg, #C4C1B8 0%, #E8E6E0 24%, #B3B0A6 52%, #F1F0EB 80%, #9E9B92 100%);
+  --page-block-horiz: linear-gradient(0deg, #C4C1B8 0%, #E8E6E0 24%, #B3B0A6 52%, #F1F0EB 80%, #9E9B92 100%);
+  --scrim: rgba(4, 7, 13, 0.66);
+}
+
+* { box-sizing: border-box; }
+html { margin: 0; padding: 0; min-height: 100%; }
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  max-width: 100%;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 13.5px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+  transition: background-color 0.28s ease, color 0.22s ease;
+}
+
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; padding: 0; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button:focus-visible, input:focus-visible, select:focus-visible, [role="button"]:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+
+.tnum { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+.icon { flex: 0 0 auto; display: block; }
+
+.gallery-container {
+  max-width: min(1480px, 92vw);
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 clamp(18px, 2.2vw, 32px) 104px;
+}
+
+.btn-solid-pill {
+  height: 45px;
+  padding: 0 25px;
+  border-radius: 999px;
+  background: var(--action-bg);
+  color: var(--action-fg);
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+  transition: transform 0.18s var(--ease-spring), opacity 0.18s ease;
+}
+.btn-solid-pill:hover { transform: translateY(-1px); opacity: 0.92; }
+
+.btn-quiet-pill {
+  height: 45px;
+  padding: 0 19px;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--hairline-strong);
+  color: var(--ink-2);
+  font-size: 13.5px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+}
+.btn-quiet-pill:hover { color: var(--ink); border-color: var(--ink-2); background: var(--surface); }
+.compact-pill-btn { height: 36px; padding: 0 15px; font-size: 12px; }
+.mini-pill-btn { height: 32px; padding: 0 13px; font-size: 12px; }
+.xs-pill-btn { height: 28px; padding: 0 10px; font-size: 11px; }

@@ -1,0 +1,327 @@
+.lectern-resting-cuboid {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform-origin: 50% 50%;
+  transform: perspective(1400px) translateZ(16px) rotateX(12deg) rotateY(-18deg) rotateZ(2.5deg);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: transform 0.24s var(--ease-spring);
+}
+@media (hover: hover) {
+  .lectern-resting-cuboid:hover {
+    transform: perspective(1400px) translateZ(24px) rotateX(11deg) rotateY(-15.5deg) rotateZ(2.2deg);
+  }
+  .lectern-resting-cuboid:hover .cub-hover-sheen { opacity: 1; }
+}
+.lectern-resting-cuboid.is-hidden-for-flight { visibility: hidden; pointer-events: none; }
+
+.cuboid-solid-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; }
+
+/* Hardware Edge-AA: 3D carrier plane holds 1px transparent outline; inner 2D child performs border-radius clip! */
+.cub-front {
+  position: absolute;
+  inset: 0;
+  transform: translateZ(calc(var(--sp-w, 44px) * 0.5));
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  outline: 1px solid transparent;
+}
+.cub-front-clip {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 2.5px 7.5px 7.5px 2.5px;
+  overflow: hidden;
+  background: #182638;
+  outline: 1px solid transparent;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+  transform: translateZ(0);
+}
+.cub-front-clip svg,
+.cub-front-clip img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+.cub-hover-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(125deg, rgba(255, 255, 255, 0.18) 0%, transparent 54%);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+
+.cub-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 7.5px 2.5px 2.5px 7.5px;
+  background: var(--back-bg, #152232);
+  transform: translateZ(calc(var(--sp-w, 44px) * -0.5)) rotateY(180deg);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  outline: 1px solid transparent;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.22);
+}
+
+.cub-spine {
+  position: absolute;
+  top: 0;
+  left: calc(var(--sp-w, 44px) * -0.5);
+  width: var(--sp-w, 44px);
+  height: 100%;
+  transform-origin: 50% 50%;
+  transform: rotateY(-90deg);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  outline: 1px solid transparent;
+  display: flex;
+}
+
+.cub-pages-right {
+  position: absolute;
+  top: 2.5px;
+  left: calc(100% - 2.5px - (var(--sp-w, 44px) - 2px) * 0.5);
+  width: calc(var(--sp-w, 44px) - 2px);
+  height: calc(100% - 5px);
+  transform-origin: 50% 50%;
+  transform: rotateY(90deg);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  outline: 1px solid transparent;
+  background: var(--page-block);
+  box-shadow: inset 0 0 0 1px rgba(17, 19, 24, 0.12);
+}
+
+.cub-pages-top {
+  position: absolute;
+  left: 1.5px;
+  right: 2.5px;
+  top: calc(2.5px - (var(--sp-w, 44px) - 2px) * 0.5);
+  height: calc(var(--sp-w, 44px) - 2px);
+  transform-origin: 50% 50%;
+  transform: rotateX(90deg);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  outline: 1px solid transparent;
+  background: var(--page-block-horiz);
+  box-shadow: inset 0 0 0 1px rgba(17, 19, 24, 0.11);
+}
+
+.cub-pages-bottom {
+  position: absolute;
+  left: 1.5px;
+  right: 2.5px;
+  top: calc(100% - 2.5px - (var(--sp-w, 44px) - 2px) * 0.5);
+  height: calc(var(--sp-w, 44px) - 2px);
+  transform-origin: 50% 50%;
+  transform: rotateX(-90deg);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  outline: 1px solid transparent;
+  background: var(--page-block-horiz);
+  box-shadow: inset 0 0 0 1px rgba(17, 19, 24, 0.13);
+}
+
+/* World-space flight layer (z-index: 60) sits STRICTLY BELOW fixed frosted-crystal HUD menus (z-index: 90)! */
+.flight-overlay-viewport {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  overflow: hidden;
+}
+.flying-cuboid-node {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-style: preserve-3d;
+  transform-origin: 50% 50%;
+  will-change: transform, height;
+}
+
+/* ==========================================================================
+   3-AXIS ATMOSPHERIC STUDIO COLOPHON BAR (`v6.0` — Desktop & Tablet)
+   ========================================================================== */
+.hero-colophon-bar {
+  position: relative;
+  z-index: 8;
+  width: 100%;
+  padding-top: 10px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.hero-colophon-bar.has-open-menu {
+  z-index: 98;
+}
+.colophon-side {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+  min-width: 0;
+}
+.colophon-left { justify-self: start; }
+.colophon-right { justify-self: end; }
+
+.light-studio-capsule {
+  height: 36px;
+  padding: 3px 5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+}
+.light-studio-pill {
+  height: 29px;
+  padding: 0 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+.light-studio-pill:hover { color: var(--ink); }
+.light-studio-pill.active {
+  background: var(--glass-droplet-active);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: var(--glass-droplet-shadow);
+}
+
+.lighting-orb-swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.18);
+}
+.theme-orb-nav-indicator {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.7), 0 0 0 1px rgba(15, 23, 42, 0.25);
+}
+
+.pill-caret {
+  font-size: 9.5px;
+  opacity: 0.65;
+}
+
+.wayfinding-scroll-capsule {
+  height: 36px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2);
+  white-space: nowrap;
+  transition: transform 0.2s var(--ease-spring), color 0.18s ease;
+}
+.wayfinding-scroll-capsule:hover {
+  transform: translateY(-1.5px);
+  color: var(--ink);
+}
+.wayfinding-capsule-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--signal);
+  opacity: 0.82;
+  flex-shrink: 0;
+}
+.wayfinding-chevron {
+  font-size: 12.5px;
+  color: var(--signal);
+  transition: transform 0.2s var(--ease-spring);
+}
+.wayfinding-scroll-capsule:hover .wayfinding-chevron {
+  transform: translateY(2px);
+}
+
+.studio-capsule-sep {
+  width: 1px;
+  height: 15px;
+  background: var(--hairline-strong);
+  margin: 0 3px;
+  flex-shrink: 0;
+}
+
+/* Upward Floating WaterBezel Landscape Picker Menu */
+.landscape-upward-popover {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  right: 0;
+  width: 292px;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 120px);
+  padding: 5px;
+  box-sizing: border-box;
+  border-radius: 22px;
+  background: var(--water-rim-bg);
+  -webkit-backdrop-filter: blur(24px) saturate(200%);
+  backdrop-filter: blur(24px) saturate(200%);
+  box-shadow: var(--water-rim-shadow);
+  z-index: 99;
+  display: flex;
+  flex-direction: column;
+  animation: upwardMenuPop 0.18s var(--ease-spring) both;
+}
+@keyframes upwardMenuPop {
+  from { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.97); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+.landscape-upward-core {
+  background: var(--porcelain-core-bg);
+  border: 1px solid var(--porcelain-core-border);
+  border-radius: 17px;
+  padding: 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.landscape-options-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-height: 256px;
+  overflow-y: auto;
+}
+.landscape-option-row {
+  padding: 7px 9px;
+  border-radius: 11px;
+  border: 1px solid transparent;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+  min-width: 0;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+.landscape-option-row:hover { background: var(--surface-subtle); }
+.landscape-option-row.active {
+  background: var(--surface-subtle);
+  border-color: var(--hairline-strong);
+}
+.land-opt-texts { min-width: 0; }
+.land-opt-title { font-size: 12px; font-weight: 600; color: var(--ink); }
+.land-opt-sub { font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

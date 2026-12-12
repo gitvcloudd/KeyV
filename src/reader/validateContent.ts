@@ -1,0 +1,25 @@
+import { KvbChapterRecord } from '../types/keyv';
+
+const types = new Set(['p', 'subhead', 'hr', 'quote', 'verse', 'callout', 'author_note', 'table', 'code', 'figure']);
+const record = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value);
+const optionalString = (value: unknown) => value === undefined || typeof value === 'string';
+const stringList = (value: unknown): boolean => Array.isArray(value) && value.every(item => typeof item === 'string');
+
+export function isReaderChapter(value: unknown): value is KvbChapterRecord {
+  if (!record(value) || typeof value.key !== 'string' || typeof value.bookId !== 'string' ||
+    typeof value.title !== 'string' || typeof value.chapterIndex !== 'number' || !Number.isInteger(value.chapterIndex) ||
+    value.chapterIndex < 1 || !optionalString(value.revision) || !Array.isArray(value.blocks)) return false;
+  const ids = new Set<string>();
+  return value.blocks.every((block, i) => {
+    if (!record(block) || typeof block.type !== 'string' || !types.has(block.type) ||
+      !optionalString(block.id) || !optionalString(block.text) || !optionalString(block.caption)) return false;
+    const id = block.id || `${value.key}:block-${i}`;
+    if (ids.has(id as string)) return false;
+    ids.add(id as string);
+    if (block.lines !== undefined && !stringList(block.lines)) return false;
+    if (block.rows !== undefined && (!Array.isArray(block.rows) || !block.rows.every(stringList))) return false;
+    if (block.runs !== undefined && (!Array.isArray(block.runs) || !block.runs.every(run =>
+      record(run) && typeof run.text === 'string'))) return false;
+    return true;
+  });
+}

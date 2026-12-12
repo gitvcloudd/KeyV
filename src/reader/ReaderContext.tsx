@@ -1,0 +1,145 @@
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { useLibrary } from '../store/LibraryContext';
+import { BindingMode } from '../types/keyv';
+import { loadReaderContent } from './contentBridge';
+import { prepareReaderAssets } from './prepareAssets';
+import { ReaderIntent, ReaderSession } from './types';
+import { ReaderSurface } from './ReaderSurface';
+
+interface ReaderValue {
+  active: boolean;
+  returnChapter?:string;
+  openReader: (bookId: string, intent?: ReaderIntent) => void;
+}
+const ReaderContext = createContext<ReaderValue | null>(null);
+
+export const ReaderProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { books, findBookById, closeAllModals, openDossier, dossierBookId, setBookBinding, showToast } = useLibrary();
+  const [returnChapter,setReturnChapter]=useState<string>();
+  const [session, setSession] = useState<ReaderSession | null>(null);
+  const current = useRef(session);
+  current.current = session;
+  const request = useRef(0);
+  const occupied = useRef(false);
+  const returning = useRef<{ focus: HTMLElement | null; scroll: number; dossier: string | null; chapter?:string; innerScroll:number }>();
+  const pendingRestore = useRef<number[]>([]);
+
+  useEffect(() => () => {
+    request.current++;
+    pendingRestore.current.forEach(window.clearTimeout);
+  }, []);
+
+  useEffect(()=>{if(!dossierBookId && !session)setReturnChapter(undefined);},[dossierBookId,session]);
+
+  const close = useCallback(() => {
+    if (!occupied.current) return;
+    window.dispatchEvent(new Event('keyv:flush-reader'));
+    request.current++;
+    occupied.current = false;
+    const origin = returning.current;
+    returning.current = undefined;
+    setSession(null);
+    setReturnChapter(origin?.chapter);
+    if (origin?.dossier) openDossier(origin.dossier);
+    const timer = window.setTimeout(() => {
+      window.scrollTo({ top: origin?.scroll || 0, behavior: 'instant' });
+      const entry=origin?.chapter && [...document.querySelectorAll<HTMLElement>('[data-chapter-key]')].find(el=>el.dataset.chapterKey===origin.chapter);
+      const panel=document.querySelector('.dossier-content');
+      if(panel && origin) panel.scrollTop=origin.innerScroll;
+      const target = origin?.focus?.isConnected ? origin.focus : entry ? entry
+        : document.querySelector<HTMLElement>(origin?.dossier ? '[role="dialog"] [data-reader-entry]' : '#library-shell button');
+      target?.focus({ preventScroll: true });
+    }, 0);
+    pendingRestore.current.push(timer);
+  }, [openDossier]);
+
+  const openReader = useCallback(async (bookId: string, requested: ReaderIntent = { mode: 'auto' }) => {
+    if (occupied.current) return;
+    const book = findBookById(bookId);
+    if (!book) return;
+    pendingRestore.current.forEach(window.clearTimeout);
+    pendingRestore.current = [];
+    occupied.current = true;
+    setReturnChapter(undefined);
+    const ticket = ++request.current;
+    const focus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    returning.current = { focus, scroll: window.scrollY, dossier: dossierBookId, chapter:focus?.dataset.chapterKey, innerScroll:document.querySelector('.dossier-content')?.scrollTop || 0 };
+    const subject = dossierBookId
+      ? document.querySelector('.dossier-pedestal .book-3d-object')
+      : document.querySelector('.lectern-resting-cuboid:not(.is-hidden-for-flight)');
+    const matches = dossierBookId ? dossierBookId === bookId : subject?.getAttribute('data-book-id') === bookId;
+    const rect = matches ? subject?.getBoundingClientRect() : undefined;
+    const intent = requested;
+    closeAllModals();
+    setSession({ book, intent, bindingEditable: books.some(b => b.id === book.id), phase: 'preparing', pageView: intent.mode === 'start' ? 'title' : 'content', preview: true,
+      origin: rect && { left: rect.left, top: rect.top, width: rect.width, height: rect.height } });
+    try {
+      const [content, assets] = await Promise.all([loadReaderContent(book, intent), prepareReaderAssets(book)]);
+      if (request.current !== ticket) return;
+      const direct = (content.intent.mode === 'chapter' && !!content.chapter) ||
+        (content.intent.mode === 'resume' && !!content.restore && !content.preview);
+      setSession(previous => previous && ({ ...previous, ...content,
+        book: assets.coverFailed ? { ...book, customCoverUrl: undefined } : book,
+        notice: [content.notice, assets.notice].filter(Boolean).join(' '),
+        pageView: direct ? 'content' : 'title',
+        phase: direct ? 'content' : 'arriving' }));
+    } catch {
+      if (request.current !== ticket) return;
+      setSession(previous => previous && ({ ...previous, phase: 'cover', pageView: 'title',
+        notice: 'Không đọc được nội dung trên thiết bị. Dữ liệu cũ được giữ nguyên; hãy thoát rồi thử lại.' }));
+    }
+  }, [books, findBookById, dossierBookId, closeAllModals]);
+
+  const finishMotion = useCallback(() => {
+    setSession(s => {
+      if (!s) return s;
+      if (s.phase === 'arriving') return { ...s, phase: 'cover' };
+      if (s.phase === 'opening') return { ...s, phase: s.pageView };
+      if (s.phase === 'closing') return { ...s, phase: 'cover' };
+      return s;
+    });
+  }, []);
+
+  useEffect(() => {
+    const resize = () => setSession(s => !s ? s : s.phase === 'opening'
+      ? { ...s, phase: s.pageView } : ['closing','arriving'].includes(s.phase) ? { ...s, phase: 'cover' } : s);
+    window.addEventListener('resize', resize);
+    return () => window.removeEventListener('resize', resize);
+  }, []);
+
+  const changeBinding = async (bindingMode: BindingMode) => {
+    const s = current.current;
+    if (!s || !s.bindingEditable || ['opening', 'closing', 'arriving', 'preparing'].includes(s.phase)) return;
+    const ticket = request.current;
+    try {
+      await setBookBinding(s.book.id, bindingMode);
+      if (request.current !== ticket) return;
+      setSession(previous => previous?.book.id === s.book.id ? ({ ...previous, book: { ...previous.book, bindingMode } }) : previous);
+    } catch {
+      if (request.current === ticket) setSession(previous => previous && ({ ...previous,
+        notice: 'Không lưu được kiểu bìa. Lựa chọn trước đó được giữ nguyên.' }));
+    }
+  };
+
+  const renderTicket = request.current;
+  return <ReaderContext.Provider value={{ active: !!session, openReader, returnChapter }}>
+    {children}
+    {session && createPortal(<ReaderSurface session={session} onExit={close} onMotionEnd={finishMotion}
+      onBinding={changeBinding} onPhase={phase => {
+        window.dispatchEvent(new Event('keyv:flush-reader'));
+        setSession(s => s && ({ ...s, phase, pageView: phase === 'content' || phase === 'title' ? phase : s.pageView }));
+      }}
+      onSaveError={() => {
+        const notice = 'Chưa lưu được vị trí đọc. Hãy thử lại trước khi đóng ứng dụng.';
+        if (request.current === renderTicket) setSession(s => s && ({ ...s, notice }));
+        else if (!occupied.current) showToast(`${session.book.title}: ${notice}`);
+      }} />, document.body)}
+  </ReaderContext.Provider>;
+};
+
+export function useReader() {
+  const reader = useContext(ReaderContext);
+  if (!reader) throw new Error('ReaderProvider missing');
+  return reader;
+}

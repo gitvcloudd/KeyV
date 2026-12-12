@@ -1,0 +1,145 @@
+# KeyV — Ghi nhớ dự án
+
+Cập nhật 13/12/2026 · Nguồn chuẩn 2.3.9. Đã điều chỉnh [kế hoạch Phiên 4 bản 1.1](review/PHIEN_4_REVIEW.md), chưa triển khai mã Phiên 4. Xem mốc mới nhất cuối tệp.
+
+## Nguồn chuẩn
+- Nguồn làm việc duy nhất: `handover_full/src_react_vite/` (React 18 + TypeScript + Vite, Phiên 2 v6.0, đã sửa build).
+- ZIP gốc không thay đổi; `handover_full_2/` chứa tài liệu bổ sung, EPUB Tam Thể và các bản mốc.
+- Trình đọc tham chiếu: `handover_full_2/04_LEGACY_BASELINES_AND_PIVOT_DOCS/KeyV_v1_Full_Reader_Variant_3.html` (trùng bản người dùng gửi tên có `(3)`).
+- Video chuyển động: `C:/Users/admin/Videos/2026-12-08 18-53-49.mkv`.
+- Ảnh LaziBook desktop: `review/lazibook-desktop/`; kết quả nghiên cứu/kiểm thử cũ: `review/legacy-review-evidence.json`, `verification-results.json`.
+- Không có repo Git hay bản deploy Vercel riêng ngoài các nguồn đã bàn giao.
+
+## Quyết định sản phẩm đã chốt
+- SPEDIT hiện là nguyên mẫu chuyên biên tập truyện Trung Quốc từ văn phong convert sang văn phong truyện dịch tiếng Việt. SPEDIT không đảm nhiệm biên tập ấn bản cho KeyV. Phiên 4 không phụ thuộc vào SPEDIT.
+- Local-first, Windows/Android/Web/PWA; mục tiêu không có chi phí định kỳ, đủ dùng trong hạn mức miễn phí.
+- Vercel phục vụ ứng dụng; tiến độ/bookmark/tùy chọn và ghi chú tương lai lưu trong cloud của người dùng (ưu tiên Google Drive), không xây backend tài khoản trung tâm lúc này.
+- Kho mặc định: sách được chủ kho biên tập, chuẩn hóa KVB, bìa/metadata hoàn thiện trước khi xuất bản; tải từng cuốn theo nhu cầu. Chưa chọn dịch vụ lưu kho chung.
+- Notebook làm sau khi các chức năng chính hoàn tất, không còn bị loại trừ. Hiện chỉ chuẩn bị khả năng mở rộng neo nội dung.
+- TTS/audiobook/M4B, Writer Studio và âm thanh nền ngoài phạm vi hiện tại.
+- Giữ Quiet Gallery, kính điều hướng, phong cảnh WebGL hai lượt, sách CSS 3D; không thiết kế lại thư viện.
+- Trình đọc cũ là tài sản để chuyển kiến trúc, không bắt đầu lại chức năng từ đầu.
+
+## Phạm vi Phiên 3 đã được cho phép triển khai
+- Ngoại hình bìa cứng/mềm trên kệ, giá, hồ sơ; mở/đóng bìa 530ms; tờ gác và trang tên.
+- Bìa cứng xoay phẳng; bìa mềm cong hình trụ bằng 32 dải CSS 3D, không chỉ skew/đổi tốc độ. Không thêm Three.js/CDN.
+- Đọc tiếp vào thẳng vị trí cũ, KHÔNG mở bìa. Lần đầu có mở bìa/trang tên; có thao tác xem/gập về bìa.
+- Phần nối nội dung tối thiểu với chương thật; không port đầy đủ trình đọc (Phiên 4), không làm pipeline nhập đa định dạng (Phiên 5).
+- Không tạo chương giả, không ghi tiến độ thử nghiệm đè dữ liệu người dùng. Mốc cũ thiếu neo phải được thông báo.
+- Giữ rút/cất sách hiện tại; phục hồi đúng trang, cuộn, hồ sơ và tiêu điểm khi thoát.
+- React sở hữu cấu trúc; RAF/ref chỉ điều khiển lớp hoạt ảnh. Dừng phong cảnh khi đọc, hỗ trợ reduced motion, hủy an toàn khi resize/thoát.
+- Mỗi tệp TS/TSX/CSS <=350 dòng.
+
+## Đã làm trước Phiên 3
+- Sửa 3 lỗi TypeScript: upload icon, GalleryPaletteId, readonly RGB target; sửa khôi phục WebGL bị nền fallback che.
+- Thêm package-lock và .gitignore; npm ci + production build đã qua; smoke Chromium 6 kích thước, IndexedDB, reload, backup và WebGL restore đã qua.
+- Bản cũ nhập/mở EPUB Tam Thể thật được; trạm tiền kỳ báo 37 mục và 55 chú thích (chưa kiểm toán đầy đủ độ chính xác parser).
+- Chưa deploy Vercel, chưa kiểm tra thiết bị vật lý. Dùng dữ liệu KVB để kiểm thử trình đọc, không yêu cầu tệp do SPEDIT xuất.
+
+## Kết quả Phiên 3
+- Đã tạo ReaderProvider, truy vấn từng chương, neo đọc tùy chọn tương thích dữ liệu cũ, lưu vào IndexedDB và cập nhật tiến độ về thư viện.
+- Hero/hồ sơ/mục lục/catalog mở phòng đọc; lần đầu qua bìa/trang tên, đọc tiếp đi thẳng tới nội dung. Khôi phục hồ sơ, cuộn và tiêu điểm khi thoát.
+- Bìa cứng xoay phẳng; bìa mềm 32 dải SVG dùng chung, ghép theo dây cung để tránh khe sáng do tiếp tuyến không khớp. Có tờ gác/trang tên; tắt vẽ phong cảnh, khóa nền và giữ focus khi đọc.
+- Đã trích đủ 140 đoạn “Biên giới Khoa học” từ EPUB Tam Thể làm fixture riêng. Fixture không ghi tiến độ và nhường ưu tiên cho chương đầy đủ đã xác nhận. Không xuất bản lên kho chung.
+- Đã sửa lỗi tính vị trí neo và bảo đảm thoát nhanh trước debounce vẫn lưu. Thiếu neo cũ/khác revision có thông báo, không giả vờ phục hồi chính xác.
+- `npm ci` đã qua ở mốc triển khai; build và tests tiếp tục qua sau review, phiên bản hiện tại 2.3.1. Không thêm dependency.
+- Chromium: 8 kích thước 320×568 tới 2560×1600 không tràn ngang; lưu/đọc lại neo p24 sau reload với sai số dưới 1px; bản thử giữ nguyên tiến độ; thiếu nội dung/neo cũ thông báo đúng; focus hồ sơ phục hồi; reduced motion/resize/thoát giữa chuyển động hoạt động.
+- Đã đo WebGL ngừng draw trong phòng đọc, tiếp tục sau thoát và sau mất/khôi phục context. Đã xem ảnh desktop/mobile và giữa chuyển động cả hai kiểu bìa.
+- Bằng chứng: `review/session3-verification.json`, `review/session3-*.js`, ảnh `review/session3-*.png`; hướng dẫn chạy: `handover_full/src_react_vite/README.md`.
+
+## Review độc lập và sửa lỗi 2.3.1
+- Người dùng yêu cầu đúng 2 sub-agent. Đã chạy reviewer dữ liệu/vòng đời và reviewer hình ảnh/tương tác; cả hai chỉ đọc, agent chính sửa. Đã có vòng kiểm tra lại, hai reviewer xác nhận findings được xử lý.
+- Sửa neo pct=0 nhận nhầm lần đầu; flush trước chuyển trang tên; merge backup theo progress mới nhất; atomic transaction books+progress và patch metadata (bìa, ghim, làm sạch, ảnh bìa), event chỉ merge trường tiến độ.
+- Chặn callback phiên cũ cập nhật phiên mới; tách timeout phông/ảnh; KVB sai cấu trúc chỉ hiện lỗi cục bộ.
+- Sửa resize bìa mềm đang đóng; khóa nội dung sau bìa khỏi focus/trợ năng; phục hồi focus khi đổi pha; tên dài cuộn được; khóa chọn bìa catalog chưa lưu; chặn drop nhập nền khi đọc.
+- `npm test`: 8/8 qua. Chromium xác nhận flush p40 trước ẩn, resume pct=0, malformed KVB không crash, drop bị chặn. IndexedDB thật qua 12 lần ghi xen kẽ metadata/progress theo cả hai thứ tự.
+- Báo cáo chuẩn mới: `review/SESSION3_REVIEW_FIXES.md`, kết quả `review/session3-post-review-verification.json`; archive mới `review/KeyV_Phien3_2.3.1_reviewed.zip`. Báo cáo/ZIP 2.3.0 là mốc trước review.
+
+## Giới hạn và bước tiếp theo
+- Người dùng gửi `C:/Users/admin/Downloads/KeyV_Phuong_An_Trang_Chu_Cho_Codex.md` để đọc và cho ý kiến, chưa yêu cầu triển khai nội dung tài liệu. Phương án: cụm bìa+thông tin ở trên, khay chọn phía dưới; gáy nhô/hé bìa tại chỗ thay bay; tách sách đang xem khỏi cuốn có mốc đọc gần nhất; bỏ safeVeil trắng/blur, giữ mask giảm thời tiết; thử hai cảnh ngày/đêm dịu Tam Thể/Kiếm Lai; giữ preset/dữ liệu; đối chiếu bố cục cũ/mới cùng điều kiện; bản thử độc lập, không sửa phòng đọc hoặc làm Phiên 4. Chưa sửa mã theo phương án này.
+- Đã kiểm tra `Downloads/KeyV_2.3.1_Codex_Ban_Giao.html` trùng SHA-256 với `handover_full/src_react_vite/dist/KeyV-preview.html` (7673bbaa5b044ab721cdecd7ae66cc3c4dce0861a39bcb8e8d137d31ba093973). Có thể dùng làm mốc hình ảnh 2.3.1 gốc. Việc bỏ bay trên trang chủ là đề xuất đổi yêu cầu cũ giữ rút/cất, cần ghi rõ khi chốt triển khai; mở/gập bìa trong phòng đọc vẫn thuộc phần đã làm.
+- Đã chuẩn bị handoff local→cloud theo yêu cầu tắt PC: `KeyV_Cloud_Handoff_2026-12-12_v1.zip`, nguồn staging tại `handoff_cloud/KeyV_Cloud_Handoff_2026-12-12_v1/`. Đọc `00_START_HERE.md` trước; có transcript trao đổi hiển thị, plan đã duyệt, nguồn 2.3.1, tài liệu/ZIP gốc, ảnh/video đầy đủ, manifest SHA-256 và prompt tiếp tục. Đây là gói bàn giao, chưa tạo/chuyển chat hoặc khởi chạy tác vụ cloud. Trước đóng gói đã chạy lại test 8/8 và build qua; quầng trắng vẫn chưa sửa và Phiên 3 vẫn chưa được duyệt.
+- Người dùng bác bỏ quầng sáng trắng mờ sau chữ/kệ trên desktop (ảnh `C:/Users/admin/Pictures/Screenshots/Ảnh chụp màn hình 2026-12-12 044330.png`). Đã truy ra shader `weatherAndComposeShader.ts`: safeVeil theo vùng chữ/kệ + optical blur + hòa uCanvasColor ở mức cao. Hiện mới đề xuất hướng xử lý tương phản giữ phong cảnh, chưa sửa giao diện hoặc chốt phương án. Kết quả kiểm thử kỹ thuật không đồng nghĩa đã nghiệm thu hình ảnh.
+- Người dùng gặp màn hình trắng khi nhấp đúp index.html. Nguyên nhân: index của Vite cần HTTP và đường dẫn /assets; đã bổ sung `scripts/build-preview.mjs`, tự tạo `dist/KeyV-preview.html` nhúng JS/CSS sau mỗi build, cập nhật README và ZIP 2.3.1. Dùng tệp preview này để mở trực tiếp, hoặc localhost:4173 cho bản web.
+- Kiểm tra preview: mở ứng dụng và chương Tam Thể thành công qua HTTP khi chặn toàn bộ /assets, không có pageerror. Browser tự động chặn file:// nên chưa xác minh thao tác nhấp đúp trực tiếp bằng browser đó; không coi bản này hoàn toàn offline vì còn phông CDN.
+- Nội dung hiện cuộn trên trang phải ở desktop, chưa có phân trang/lật trang đầy đủ. Không diễn giải phần nối tối thiểu này là hoàn tất trình đọc.
+- Chưa deploy Vercel, chưa thử Android thật; phông chữ còn dùng CDN như nguồn Phiên 2. Fixture EPUB dành cho review cá nhân, chưa là sách phát hành.
+- Người dùng xem chuyển động thực tế của Phiên 3; sau đó review chi tiết Phiên 4 (phân trang, neo đọc, typography, chú thích và lật trang) dựa trên nguồn hiện có và trình đọc cũ.
+- Giữ các quyết định local-first/kho mặc định/cloud riêng/Notebook; chưa triển khai sớm các phần đó trong Phiên 3.
+
+## Quy tắc cập nhật ghi nhớ
+- Chỉ cập nhật theo mốc quyết định, hoàn thành hạng mục, kết quả kiểm thử quan trọng và kết thúc lượt làm việc.
+- KHÔNG automation theo giờ (người dùng đã chọn).
+- Giữ một tệp chuẩn này; liên kết tài nguyên thay vì chép hội thoại/ảnh/video vào tệp. Không lưu token hoặc thông tin đăng nhập.
+- Khi cập nhật, phân biệt kết quả đã xác minh, việc đang làm, đề xuất chưa chốt và giới hạn còn lại.
+
+## 2026-12-12 · Trang chủ thử nghiệm 01 chờ duyệt
+- Giữ nguyên nguồn chuẩn handover_full/src_react_vite và SHA256 bản HTML 2.3.1. Bản làm việc riêng homepage_trial_v1, xem REVIEW.md, dist/KeyV_2.3.1_Homepage_Trial_v1.html, compare-1440.png và compare-390.png. Gói KeyV_Homepage_Trial_v1.zip độc lập với handoff cloud cũ.
+- Đã bỏ quầng WebGL, giảm thời tiết trên chữ, chỉnh cảnh Tam Thể và Kiếm Lai, xếp khay bên dưới, bỏ bay sách ở trang chủ. Chọn lại để bỏ chọn, phông nhúng đúng phiên bản. Lối tắt đọc tiếp theo mốc hợp lệ kể cả 0%. Không đổi schema.
+- Build và 8 test đạt. Edge/Chrome file ngoại tuyến đạt, kiểm tra viewport mô phỏng, chưa Android thật. 844×390 cần cuộn. Chờ duyệt thị giác Phiên 2, Phiên 3 chưa nghiệm thu, chưa triển khai Phiên 4 hay deploy. Tiếp tục từ bản thử nếu chỉnh trang chủ.
+
+## 2026-12-12 · Trang chủ 02 chờ duyệt
+- Tiếp tục chỉnh ở homepage_trial_v2. Xem REVIEW.md, dist/KeyV_2.3.1_Homepage_Trial_v2.html và KeyV_Homepage_Trial_v2.zip. Giữ nguyên các bản trước.
+- Khay tính số chỗ theo diện tích, 19 gáy ở 2560×1600, 29 ở 3840×2160. Chữ đổi theo 5 ánh sáng, bóng sát nét, tăng cỡ mô tả trên màn lớn. Build và 8 test đạt, kiểm tra 16 chiều rộng và tương phản 20 ảnh. Chưa duyệt thị giác Phiên 2.
+
+## 13/12/2026 · Hiên sách · Trial 03 chờ duyệt
+- Bản thử mới homepage_trial_v3, REVIEW.md, dist/KeyV_2.3.1_Homepage_Trial_v3.html, KeyV_Homepage_Trial_v3.zip. Bảo toàn v2. Theo yêu cầu sáng tạo lấy cảm hứng khoaverse.fun, khôi phục bay và trả sách, thêm trích dẫn desktop và nền tĩnh mặc định, nút chuyển động nền. Kiểm thử Edge và Chrome mô phỏng, build và 8 test đạt. Chưa Android thật hoặc deploy. Chờ đánh giá thị giác và chuyển động.
+
+## 13/12/2026 · Nguồn chính 2.3.2
+- Người dùng duyệt thay trang chủ Phiên 2 nếu hậu cảnh không có lỗi lớn. Đã kiểm tra 15 tổ hợp, khôi phục WebGL và fallback, tích hợp Trial v3 dùng summary vào handover_full/src_react_vite. Tiếp tục trên nguồn này. Sao lưu KeyV_pre_integration_231.zip.
+- Phiên 3 đã tiếp tục theo HTML Telegram Desktop bản 3. Xem INTEGRATION.md trong nguồn và review/integration. Bìa, trang giới thiệu, giấy, cỡ chữ, giữ neo. Build và 8 test qua. Chờ người dùng duyệt phòng đọc. Phân trang và lật tờ nội dung còn ở Phiên 4, Notebook sau cùng. Chưa deploy.
+
+## 13/12/2026 · KeyV 2.3.3 · Quy tắc vào phòng đọc
+- Lần đầu dừng ở bìa đóng, tự chạm bìa hoặc nút mở. Đọc tiếp có mốc hợp lệ vào thẳng nội dung, kể cả 0%. Chỉ có phần trăm hoặc mốc sai thì về bìa. Chọn chương cụ thể từ mục lục vào thẳng chương.
+- Căn giữa bìa, đồng bộ bản lề với tờ gác, ổn định khung khi gập trên điện thoại. Kiểm tra bìa cứng và mềm, giữ vị trí sau gập, Chrome khôi phục p32 không qua bìa. Build và 8 test đạt. Chờ duyệt chuyển động trên thiết bị thật.
+
+## 13/12/2026 · KeyV 2.3.4
+Tái hiện lỗi tàn dư trên cả file và HTTP cục bộ, 20 khung hình trước sửa trùng nhau. Bỏ hòa mờ giữa bìa và trang trái. Chỉ hiện trang trái khi mở xong, ghép dải bìa mềm có phần chồng mép và dùng một mặt SVG khi đóng. Cắt mặt sau tại gáy khi hiển thị một trang. Kiểm tra Edge desktop và Chrome mobile mô phỏng bằng review/integration/frames.cjs. Chưa thử thiết bị Android thật. Quy tắc đọc tiếp của 2.3.3 giữ nguyên.
+
+## 13/12/2026 · 2.3.5 · Phòng đọc
+- Khôi phục cạnh bìa trên dưới, giới hạn phối cảnh, tách hai mặt theo góc nhìn. Chrome và Edge đã kiểm tra từng khung hình, chưa xác minh khung xem trước ChatGPT Desktop. Lỗi riêng của khung nhúng còn mở.
+- Mở sách cho ấn bản chưa có nội dung, chỉ hiện giới thiệu và tên sách, bỏ nút dẫn tới trang lỗi. Không suy ra Đọc tiếp từ phần trăm trong hồ sơ.
+- Thu bóng gáy và chừa khoảng riêng cho chữ. useReadingLayout tính số dòng theo vùng đọc và giữ mốc chữ khi đổi cỡ, co giãn cửa sổ. Chế độ hiện tại là cuộn, chưa hoàn tất phân trang hai mặt. Kiểm tra 27 tổ hợp cỡ chữ và viewport, lề tránh bóng ít nhất 22px ở khung hai mặt, sai số đầu đoạn thử tối đa 2px. Build và 8 test qua. Đọc tiếp đúng p32 tại 0%. Xem review/integration/layout.cjs, layout.log, final235.log, frames.cjs và ảnh check235, mobile235.
+- Tiêu chí các vòng tiếp theo gồm kiểm tra khung hình trung gian, cạnh bìa, khoảng an toàn gáy, nội dung thiếu, chữ dài, co giãn giữa chương, đọc tiếp và thiết bị thật. Chưa duyệt Phiên 3.
+
+## 13/12/2026 · 2.3.6 · Bàn giao kỹ thuật Phiên 3
+- Lần đầu dừng ở bìa. Chạm bìa hoặc chọn Mở bìa sách để xem trang tên. Desktop giữ phần giới thiệu bên trái theo bản tích hợp. Gập và mở trong 650 ms. Bìa cứng xoay nguyên tấm, bìa mềm uốn theo 32 dải. Mở tức thì lưu tại trình duyệt, vẫn cần người đọc chủ động mở lần đầu.
+- Đọc tiếp vào đúng khối của chương nếu mốc còn hợp lệ, kể cả khi hiển thị 0%. Hồ sơ chỉ liệt kê chương khả dụng, chọn chương đi thẳng tới nội dung. Khi quay lại, khôi phục sách đang chọn hoặc chương trong hồ sơ. Sách thiếu nội dung vẫn xem được giới thiệu và trang tên. Tam Thể có chương thử Biên giới Khoa học, không ghi tiến độ thử.
+- Kiểm tra bằng npm ci, npm test và npm run build. Bản xem trực tiếp dist/KeyV-preview.html có phông nhúng. Dùng dist/index.html qua máy chủ web. Hai cách chạy có vùng dữ liệu trình duyệt riêng.
+- Phạm vi kiểm chứng gồm Edge và Chrome trên Windows, chế độ màn hình nhỏ mô phỏng. Chưa xác nhận trên Android thật hoặc khung nhúng ChatGPT Desktop. Nếu khung nhúng còn tàn ảnh, có thể chọn Mở tức thì. Chưa triển khai Vercel.
+- Chờ người dùng duyệt thị giác. Phiên 4 sẽ phân trang toàn văn, lật giấy, bổ sung công cụ đọc và giữ mốc theo nội dung khi dàn lại. Phiên 5 xử lý nhập sách. Notebook làm sau các chức năng chính.
+
+Nguồn handover_full/src_react_vite. Gói KeyV_2.3.6.zip. Bằng chứng tại review/integration, gồm release.cjs và các tệp có số 236.
+
+Kết quả 2.3.6 · 11/11 kiểm thử đạt. Bản cài sạch và bản chính tạo cùng SHA-256 của KeyV-preview.html (6595711F1B41A82A3F1EFA5FFAC3BB42F467C9AED061DE4A220387681646DB79). Kiểm tra 27 tổ hợp khung nhìn và cỡ chữ, 20 khung hình mỗi chế độ file/web trên Edge desktop và Chrome mô phỏng điện thoại. Tab, đổi bìa, tải lại, ảnh lỗi, thoát giữa chuyển động, mở chương từ hồ sơ, trở về kệ và đọc tiếp tại 0% đều đạt.
+
+## 13/12/2026 · 2.3.7 · Kiểm tra lại hai kiểu bìa
+- Gỡ tùy chọn Mở tức thì và đường đọc/ghi cài đặt đó. Hệ thống vẫn tôn trọng giảm chuyển động của thiết bị. Luồng đọc tiếp giữ nguyên.
+- Bìa cứng có rãnh bản lề, cạnh ván, lớp giấy tách khỏi nội dung và viền theo màu ấn bản. Bìa mềm có nếp gấp mảnh, mép sáng, bóng sát và 32 dải uốn trên cung tròn có chiều dài cố định. Đối chiếu trên Xứ Tuyết ở 2560 × 1480, bìa cứng bên trái của compare237.png.
+- Build và 12 kiểm thử đạt. Các kết quả luồng đọc, dàn trang và hồi phục tiến độ thuộc vòng kiểm tra trước khi tinh chỉnh độ cong. Đã kiểm tra lại khung hình sau thay đổi. Không xác nhận hết tàn ảnh trong ChatGPT Desktop hoặc trên Android thật. Cần nghiệm thu thị giác trước khi đóng Phiên 3.
+
+Bàn giao KeyV_2.3.7.zip. Ảnh và nhật ký ở review/integration/*237*.
+
+## 13/12/2026 · 2.3.8 · Giảm hiệu ứng bìa trong Phòng đọc
+- Theo hai ảnh Kiếm Lai trên Lazibook, tập trung khác biệt ở mép trái. Gáy cứng rộng 2%, rãnh ở khoảng 4%. Bìa mềm chỉ còn nếp gấp gần mép. Bỏ ánh sáng phủ rộng, dùng chung bóng nhẹ. Khi đóng, ẩn cạnh ruột giấy. Khi mở, cạnh hiện dần theo góc bìa.
+- Giữ cơ chế chuyển động 650 ms, quy tắc vào phòng đọc và dữ liệu người dùng. Build và 12/12 kiểm thử đạt. Ảnh Xứ Tuyết trong compare238.png, bìa cứng trái, bìa mềm phải. Chưa nghiệm thu trên Android thật hoặc khung nhúng ChatGPT Desktop.
+
+## 13/12/2026 · 2.3.9 · Kiểm tra cuối Phiên 3
+- Tái hiện trên 2.3.8 với chương kiểm thử gồm 70 đoạn dài. Đã lưu p34, gập bìa, đổi từ 390 × 844 sang 844 × 390 rồi thoát. Trang ẩn dàn lại và ghi đè thành p64.
+- ReaderBody chỉ ghi khi nội dung đang mở. Khi gập, ngừng hẹn giờ ghi và đặt lại trạng thái tương tác. useReadingLayout ghi nhớ vị trí trước khi ẩn kể cả khi sự kiện cuộn chưa đến.
+- Dùng bản 2.3.9 để tiếp tục. Cài sạch, build, 12 kiểm thử và 27 tổ hợp bố cục đạt. Edge mở lại, Chrome thoát khi đang gập, cả hai tải lại đúng p34. Đã kiểm tra trên trình duyệt máy tính với khung nhìn mô phỏng, chưa kiểm tra Android vật lý hoặc khung ChatGPT Desktop.
+- Kiểm tra lại sau khi build với playwright-core có sẵn hoặc đặt KEYV_PLAYWRIGHT tới thư mục mô-đun. Chạy node tests/readerRotation.browser.cjs msedge --reopen và node tests/readerRotation.browser.cjs chrome --reduce. Mỗi lần chạy dùng hồ sơ tạm.
+- Chưa có phân trang toàn văn. Mốc bền vững là chương và khối nội dung. Phiên 4 cần quyết định cách lưu vị trí bên trong đoạn dài và thử dàn trang trước khi thêm lật trang.
+
+## 13/12/2026 · Review Phiên 4, chưa triển khai
+Đã lưu review/PHIEN_4_REVIEW.md. Giữ nguồn 2.3.9. Đề xuất tách mốc chữ khỏi DOM, mục lục nhẹ, sửa tiến độ giả 5% khi thêm sách, thử PWA sớm. Xem xét đổi giới hạn 350 dòng thành cảnh báo, chưa thay quy ước. Ưu tiên Vercel tĩnh, kho công khai nhỏ tách riêng, dữ liệu riêng người đọc trên Drive tuỳ chọn. Chưa chốt dịch vụ, chưa deploy.
+
+13/12/2026 · Khảo sát trực tiếp LaziBook Web lưu tại review/LAZIBOOK_WEB_2026-12-13.md. Đề xuất thêm kéo khổ độc lập cỡ chữ vào 4B. Chưa chốt, chưa sửa nguồn.
+
+13/12/2026 · Đính chính phạm vi SPEDIT. Nếu cần công cụ biên tập chung để chuẩn hóa các loại sách theo KVB, hướng đề xuất là phát triển KeyV Editor và tích hợp SPEDIT như một mô-đun chuyên chỉnh văn phong. Đây là định hướng tương lai, chưa chốt triển khai hay xếp lịch.
+
+## 13/12/2026 · Điều chỉnh kế hoạch Phiên 4 bản 1.1
+
+- Tài liệu làm việc là [review/PHIEN_4_REVIEW.md](review/PHIEN_4_REVIEW.md). Bổ sung kết quả khảo sát LaziBook vào 4B, tách khổ sách khỏi cỡ chữ và lề. Phân biệt neo chữ, số trang trong chương và tiến độ toàn sách.
+- Khi bắt đầu 4A, chạy hồi quy 2.3.9 trên dữ liệu thử, sửa tiến độ mẫu 5%, tách mục lục nhẹ có thứ tự và hỗ trợ neo trong đoạn tương thích bản cũ. Bản thử cuối 4B phải dàn đúng chữ trước khi thêm lật giấy ở 4E.
+- 4F thử PWA cục bộ với sách đã có. Chưa triển khai cloud, không đổi quy ước 350 dòng. KeyV Editor sẽ thảo luận trong cuộc trò chuyện riêng, gói SPEDIT V2.2 không thuộc phạm vi phiên này. Chưa thay đổi nguồn hay ZIP 2.3.9.

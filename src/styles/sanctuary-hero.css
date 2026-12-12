@@ -1,0 +1,300 @@
+/* ==========================================================================
+   FRAMELESS ATMOSPHERIC GLASS SANCTUARY (`v6.0` — 2-Pass FBO + Museum Seam)
+   ========================================================================== */
+.open-sanctuary-hero {
+  position: relative;
+  min-height: clamp(600px, 100vh, 980px);
+  min-height: clamp(600px, 100dvh, 980px);
+  padding: clamp(90px, 10.5dvh, 122px) 0 clamp(20px, 2.8dvh, 32px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.three-plaster-stage {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.32s ease;
+}
+.three-plaster-stage.is-ready { opacity: 1; }
+
+.frameless-atmosphere-fallback {
+  position: absolute;
+  inset: 0;
+  opacity: 0.72;
+}
+
+/* Guarantees 100.0% seamless transition between WebGL canvas bottom and Section 2 body background */
+.hero-bottom-canvas-seam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 54px;
+  background: linear-gradient(180deg, transparent 0%, var(--canvas) 94%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.hero-atmosphere-canvas {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.open-sanctuary-triad {
+  position: relative;
+  z-index: 2;
+  flex: 1 1 auto;
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(348px, 0.86fr) minmax(0, 1.30fr);
+  grid-template-areas: "rail showcase";
+  align-items: center;
+  gap: clamp(32px, 4vw, 84px);
+}
+
+.sanctuary-rail-field {
+  grid-area: rail;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.shelf-soft-caption {
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--ink-2);
+  margin-bottom: 22px;
+}
+
+.crystal-shelf-unit { width: 100%; max-width: 498px; display: flex; flex-direction: column; }
+.rail-spines-stage {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 10px;
+  min-height: 286px;
+  gap: clamp(5px, 0.45vw, 6.5px);
+}
+
+.crystal-bookend {
+  width: 13px;
+  height: 132px;
+  flex: 0 0 13px;
+  background: var(--acrylic-plate);
+  border: 1px solid var(--acrylic-border);
+  box-shadow: inset 0 1px 0 var(--acrylic-rim);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.crystal-bookend.left { border-radius: 8px 2px 1px 2px; margin-right: 1px; }
+.crystal-bookend.right { border-radius: 2px 8px 2px 1px; margin-left: 1px; }
+
+.tray-spine-btn {
+  position: relative;
+  flex: 0 1 44px;
+  width: clamp(36px, 2.85vw, 44px);
+  min-width: 0;
+  height: var(--th, 270px);
+  padding: 0;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  z-index: 2;
+  transition: transform 0.26s var(--ease-spring);
+}
+@media (hover: hover) {
+  .tray-spine-btn:hover:not(.is-vacant) { transform: translate3d(0, -11px, 0); }
+}
+
+.tray-spine-btn.is-vacant .tray-spine-body { opacity: 0; pointer-events: none; }
+.tray-spine-btn.is-vacant::before {
+  content: "↩";
+  position: absolute;
+  inset: 20px 1px 0 1px;
+  border-radius: 5px 5px 1px 1px;
+  border: 1px dashed var(--hairline-strong);
+  background: rgba(255, 255, 255, 0.44);
+  color: var(--muted);
+  font-size: 13px;
+  display: grid;
+  place-items: center;
+}
+html[data-theme="night"] .tray-spine-btn.is-vacant::before { background: rgba(255, 255, 255, 0.06); }
+
+/* Spine cylindrical highlight dynamically flips via --spine-grad-dir (90deg left sun / -90deg right sun)! */
+.tray-spine-body {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 4.5px 4.5px 1.5px 1.5px;
+  overflow: hidden;
+  outline: 1px solid transparent;
+  color: var(--sp-fg, #FAF9F6);
+  background:
+    linear-gradient(var(--spine-grad-dir, 90deg), rgba(255,255,255,0.26) 0%, rgba(255,255,255,0.06) 18%, rgba(0,0,0,0.04) 55%, rgba(0,0,0,0.26) 92%, rgba(0,0,0,0.38) 100%),
+    var(--sp-bg, #1C2B3E);
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.16), inset 0 1px 0 rgba(255,255,255,0.30), -2px 8px 16px -6px rgba(15,23,42,0.34);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 2px 11px;
+}
+.tray-spine-body::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 12%;
+  right: 12%;
+  height: 2.5px;
+  background: rgba(255, 255, 255, 0.46);
+  border-radius: 0 0 2px 2px;
+}
+.tray-spine-body.style-porcelain {
+  background:
+    linear-gradient(var(--spine-grad-dir, 90deg), rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.25) 20%, rgba(17,19,24,0.04) 82%, rgba(17,19,24,0.16) 100%),
+    #ECEAE3;
+  color: #15171C;
+}
+
+/* Block-level top-aligned vertical typography: preserves 100% of first characters & enables true `…` ellipsis! */
+.ts-title {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 100%;
+  display: block;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  font-family: var(--serif);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.36;
+  text-align: left;
+  padding: 2px 1.5px 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ts-ornament-dot { width: 4.5px; height: 4.5px; border-radius: 50%; background: currentColor; opacity: 0.5; flex-shrink: 0; margin-top: 7px; }
+
+.crystal-glass-ledge {
+  height: 18px;
+  border-radius: 4px 4px 11px 11px;
+  background: var(--crystal-ledge-bg);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  backdrop-filter: blur(14px) saturate(180%);
+  box-shadow: var(--crystal-ledge-shadow);
+}
+
+.sanctuary-showcase-field {
+  grid-area: showcase;
+  display: grid;
+  grid-template-columns: clamp(220px, 19vw, 276px) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 3vw, 56px);
+}
+
+.lectern-pedestal-stage { position: relative; display: flex; align-items: center; justify-content: center; min-height: 350px; }
+.lectern-floor-shadow {
+  position: absolute;
+  bottom: -4px;
+  width: 270px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--floor-shadow);
+  transform: translateX(calc(var(--shadow-dx, -22px) * 0.42));
+  transition: transform 0.38s ease;
+  pointer-events: none;
+}
+
+.tilted-acrylic-easel {
+  position: relative;
+  width: 244px;
+  height: 326px;
+  transform-style: preserve-3d;
+  transform: perspective(1400px) rotateX(12deg) rotateY(-18deg) rotateZ(2.5deg);
+  border-radius: 17px;
+  outline: 1px solid transparent;
+  background: var(--acrylic-plate);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow:
+    inset 0 1.5px 0.5px var(--acrylic-rim),
+    inset -1.5px 0 0.5px var(--acrylic-rim),
+    0 0 0 1px var(--acrylic-border),
+    var(--shadow-dx, -22px) 34px 50px -16px rgba(15, 23, 42, 0.25);
+  transition: box-shadow 0.38s ease;
+}
+.tilted-acrylic-easel::after {
+  content: "";
+  position: absolute;
+  right: -14px;
+  bottom: 16px;
+  width: 16px;
+  height: 68%;
+  border-radius: 0 10px 12px 0;
+  outline: 1px solid transparent;
+  background: var(--acrylic-plate);
+  border: 1px solid var(--acrylic-border);
+  border-left: 0;
+  transform: translateZ(-10px);
+}
+.easel-contact-shadow {
+  position: absolute;
+  inset: 22px 19px 22px 23px;
+  border-radius: 10px;
+  background: rgba(12, 18, 30, 0.26);
+  filter: blur(13px);
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+.easel-contact-shadow.is-hidden { opacity: 0; }
+
+.easel-front-lip {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 11px;
+  height: 11px;
+  border-radius: 5.5px;
+  outline: 1px solid transparent;
+  background: var(--acrylic-lip);
+  border: 1px solid var(--acrylic-border);
+  transform: translateZ(24px);
+  box-shadow: 0 6px 12px rgba(15, 23, 42, 0.16);
+  pointer-events: none;
+}
+
+.lectern-empty-cue { position: absolute; inset: 0; display: grid; place-items: center; font-size: 12.5px; font-weight: 500; color: var(--muted); opacity: 0.65; pointer-events: none; }
+.lectern-empty-cue.is-hidden { opacity: 0; }
+
+.lectern-book-anchor {
+  position: absolute;
+  width: 210px;
+  height: 294px;
+  left: 50%;
+  top: 50%;
+  margin-left: -105px;
+  margin-top: -151px;
+  pointer-events: none;
+}
+
+@media (min-width: 1081px) and (max-width: 1320px) {
+  .lectern-pedestal-stage { min-height: 316px; }
+  .tilted-acrylic-easel { width: 220px; height: 294px; }
+  .lectern-book-anchor { width: 186px; height: 262px; margin-left: -93px; margin-top: -135px; }
+}

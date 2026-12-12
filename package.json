@@ -1,0 +1,26 @@
+{
+  "name": "keyv-library-v2",
+  "private": true,
+  "version": "2.3.9",
+  "description": "KeyV v2 — Local-first personal e-book library & multi-format reader (Quiet Gallery x Pure Liquid Glass)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build && node scripts/build-preview.mjs",
+    "preview": "vite preview",
+    "test": "node --test tests/*.test.cjs"
+  },
+  "dependencies": {
+    "@fontsource/literata": "5.1.0",
+    "@fontsource/plus-jakarta-sans": "5.1.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.2.66",
+    "@types/react-dom": "^18.2.22",
+    "@vitejs/plugin-react": "^4.3.1",
+    "typescript": "^5.5.3",
+    "vite": "^5.4.2"
+  }
+}
