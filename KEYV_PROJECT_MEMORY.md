@@ -143,3 +143,10 @@ Bàn giao KeyV_2.3.7.zip. Ảnh và nhật ký ở review/integration/*237*.
 - Tài liệu làm việc là [review/PHIEN_4_REVIEW.md](review/PHIEN_4_REVIEW.md). Bổ sung kết quả khảo sát LaziBook vào 4B, tách khổ sách khỏi cỡ chữ và lề. Phân biệt neo chữ, số trang trong chương và tiến độ toàn sách.
 - Khi bắt đầu 4A, chạy hồi quy 2.3.9 trên dữ liệu thử, sửa tiến độ mẫu 5%, tách mục lục nhẹ có thứ tự và hỗ trợ neo trong đoạn tương thích bản cũ. Bản thử cuối 4B phải dàn đúng chữ trước khi thêm lật giấy ở 4E.
 - 4F thử PWA cục bộ với sách đã có. Chưa triển khai cloud, không đổi quy ước 350 dòng. KeyV Editor sẽ thảo luận trong cuộc trò chuyện riêng, gói SPEDIT V2.2 không thuộc phạm vi phiên này. Chưa thay đổi nguồn hay ZIP 2.3.9.
+
+## 13/12/2026 · Tiếp nhận trên Codex cloud, kiểm chứng 2.3.9
+
+- Nguồn GitHub riêng gitvcloudd/KeyV, commit `6fec9d8350e5fbe937d3c8b940081be4ef9aae9a`. Đã đọc START_HERE, kế hoạch Phiên 4 bản 1.1, ghi nhớ và khảo sát LaziBook. Lấy 81 tệp qua GitHub, kiểm tra blob SHA khớp nguồn.
+- Node 24.24.0, npm 11.21.3: npm ci đạt, npm test 12/12 đạt, npm run build đạt. 62 tệp TS/TSX/CSS trong src đều không vượt 350 dòng. Không sửa mã ứng dụng, dependency hoặc schema.
+- Browser regression chưa chạy được: Chromium launcher thiếu binary, tải Playwright Chromium bị mạng từ chối; trình duyệt đám mây không truy cập được localhost. Không coi hồi quy xoay màn hình, IndexedDB thật, Android hoặc hình ảnh là đã qua tại phiên này.
+- Xem [biên bản tiếp nhận](review/KEYV_239_INTAKE_2026-12-13.md) để có bằng chứng, lệnh chạy lại và giới hạn. Chưa triển khai 4A; điểm tiếp theo là khôi phục khả năng kiểm thử browser và lấy baseline trước khi sửa tiến độ giả, thứ tự/danh mục chương và neo chữ trong đoạn.
