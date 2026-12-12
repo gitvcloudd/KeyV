@@ -82,4 +82,6 @@ Chỉ dùng runner Linux tiêu chuẩn và quyền contents:read, không deploy,
 - https://learn.chatgpt.com/docs/environments/cloud-environment
 - https://docs.github.com/en/actions/concepts/billing-and-usage
 
-Kết quả thực chạy: [BROWSER_239_VERIFICATION.md](BROWSER_239_VERIFICATION.md). Workflow 49024149977 đạt 12 unit tests và 6 ca browser cho mỗi transport, không retry; artifact ảnh/báo cáo đã được xác nhận. KEYV_PROJECT_MEMORY.md ghi mốc tương ứng. Chưa bắt đầu Phiên 4A.
+Mốc hiện hành trên `main` sau PR #1 và #2 là [CI Ubuntu 90336e7](https://github.com/gitvcloudd/KeyV/actions/runs/49025628604), đạt 24/24 lượt với kiểm tra thời gian thoát nhanh ở cả hai chế độ. Xem [biên bản](BROWSER_239_VERIFICATION.md).
+
+Mốc trước khi hợp nhất thuộc PR #1. Workflow 49024149977 đạt 12 unit tests và 6 ca browser cho mỗi transport, không retry; artifact ảnh/báo cáo đã được xác nhận. KEYV_PROJECT_MEMORY.md ghi mốc tương ứng. Chưa bắt đầu Phiên 4A.

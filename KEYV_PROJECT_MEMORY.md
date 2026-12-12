@@ -2,9 +2,9 @@
 
 ## Trạng thái hiện hành · 13/12/2026
 
-- Nguồn chuẩn tại gốc kho GitHub, KeyV 2.3.9. Xem [AGENTS.md](AGENTS.md) và [kế hoạch 1.2](review/PHIEN_4_REVIEW.md). Chưa triển khai 4A. Chỉ bắt đầu khi chủ dự án yêu cầu.
-- Bìa 650 ms theo 2.3.9. Quy ước 350 dòng chuyển thành cảnh báo trên nhánh này. Hai quyết định này thay các mốc 530 ms và giới hạn cứng trước đây.
-- [CI Ubuntu 437d3bd](https://github.com/gitvcloudd/KeyV/actions/runs/49024149977) đạt 6/6 ngoại tuyến và 6/6 HTTP. Xem kết quả CI của chính commit cần đánh giá khi kiểm tra ca thoát nhanh mới.
+- Nguồn chuẩn là `main` sau PR #1 và #2, KeyV 2.3.9. Xem [AGENTS.md](AGENTS.md) và [kế hoạch 1.2](review/PHIEN_4_REVIEW.md). Chưa triển khai 4A. Chỉ bắt đầu khi chủ dự án yêu cầu.
+- Bìa 650 ms theo 2.3.9. 350 dòng là ngưỡng cảnh báo cho TS, TSX và CSS. Hai quyết định này thay các mốc 530 ms và giới hạn cứng trước đây.
+- [CI Ubuntu 90336e7](https://github.com/gitvcloudd/KeyV/actions/runs/49025628604) đạt cài sạch, build, 12/12 unit test, 6/6 HTML ngoại tuyến và 6/6 HTTP. Xem [biên bản](review/BROWSER_239_VERIFICATION.md).
 - Các mốc theo ngày và đường dẫn bàn giao cũ là lịch sử. Trạng thái chờ duyệt cũ không tự tạo yêu cầu xác nhận mới. Giữ các yêu cầu nghiệm thu hiện hành.
 
 ## Nguồn bàn giao Windows trước khi có GitHub
@@ -172,3 +172,9 @@ Kết quả thực chạy: [workflow 49024149977](https://github.com/gitvcloudd/
 - Đối chứng cục bộ trên hai bản sao cùng nguồn với cùng tác vụ gom ba phép cập nhật metadata trong LibraryContext (ghim, bìa, đánh dấu sạch). A tách hàm, tệp chính 348 dòng và thêm một mô-đun. B giữ hàm cục bộ, 355 dòng, chỉ sửa một tệp. Cả hai đạt kiểm tra cập nhật đúng sách, giữ tiến độ, bỏ qua ID thiếu, 12/12 unit tests, TypeScript, Vite và tạo HTML. Đây là hai biến thể mã do cùng một phiên thực hiện, chưa phải hai phiên model độc lập hoặc đối chứng trình duyệt. Không đưa mã thử vào sản phẩm.
 - Windows chặn tải npm và esbuild đọc thư mục cha. Dùng phụ thuộc sẵn có và nạp trực tiếp vite.config.ts qua Node cho hai bản thử. Kiểm tra cài sạch và lệnh build chuẩn bằng CI.
 - Chỉ sửa tài liệu, hướng dẫn và kiểm thử. Không đổi dữ liệu, src hoặc quyền. Để quay lui, hoàn tác các commit của nhánh kiểm chứng sau 437d3bd, giữ bản sửa khởi tạo.
+
+## 13/12/2026 · Hợp nhất và hồi quy trên main
+
+- PR #1 giữ 897db3b tại f03a151. PR #2 giữ 5607b68, nhận main ở 0ec12f7 và hợp nhất tại 90336e7bfbafa2042f6d16f2ff3bb95292526165. Giữ cả hai mục nhật ký, hướng dẫn Cloud, AGENTS.md, kế hoạch 1.2 và ca thoát nhanh. [Kết quả trước hợp nhất của 5607b68](https://github.com/gitvcloudd/KeyV/actions/runs/49024660110).
+- [CI Ubuntu 90336e7](https://github.com/gitvcloudd/KeyV/actions/runs/49025628604) đạt 24/24 lượt, gồm kiểm tra flush trước 220 ms, Escape khi đang gập và khôi phục p34. [Ảnh và báo cáo](https://github.com/gitvcloudd/KeyV/actions/runs/49025628604/artifacts/16638796559) riêng tư, giữ 3 ngày. Chưa kiểm tra Android thật hoặc khung ChatGPT Desktop.
+- 63 tệp src và HTML dựng lại trùng bản 2.3.9. Không đổi dữ liệu v2, ZIP gốc, quyền, thanh toán hoặc triển khai. Để đối chiếu trước PR #2, dùng f03a151 trên nhánh riêng. Nếu cần quay lui PR #2, hoàn tác merge 90336e7 theo cha thứ nhất và cập nhật lại tài liệu. Không cần chuyển đổi dữ liệu.
