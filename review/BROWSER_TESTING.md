@@ -1,0 +1,85 @@
+# Kiểm thử trình duyệt KeyV 2.3.9
+
+Cơ chế dùng chung cho Cloud Linux, GitHub Actions Ubuntu và Windows. Chỉ thay hạ tầng kiểm thử; chưa triển khai 4A. Nguồn sản phẩm đối chiếu: commit 6fec9d8350e5fbe937d3c8b940081be4ef9aae9a.
+
+## Cài và chạy
+
+Node 24 LTS, npm, Ubuntu 24.04 hoặc Windows có Chrome/Edge. Phiên bản @playwright/test được chốt chính xác trong package.json và lockfile. Không dùng Playwright toàn cục hay KEYV_PLAYWRIGHT từ phiên trước.
+
+```sh
+npm ci
+npm run test:browser:install
+npm run test:browser:check
+npm test
+npm run build
+npm run test:browser
+npm run test:browser:http
+```
+
+Lệnh install tải Chromium đi kèm đúng phiên bản Playwright và cài thư viện hệ thống Linux. Cần quyền cài gói hệ điều hành ở giai đoạn thiết lập. Không cần Chrome/Edge hoặc máy Windows cho luồng mặc định. check phải mở được một trang thử, không chỉ kiểm tra sự tồn tại của launcher.
+
+Mặc định test:browser chỉ chọn project chromium, mở dist/KeyV-preview.html. Sau nạp fixture, ngắt mạng trình duyệt; các lần tải lại tiếp theo phải hoạt động ngoại tuyến. test:browser:http dùng dist/index.html qua Vite preview trên 127.0.0.1:4173; runner tự khởi động và dừng server, không dùng server cũ. Chạy build trước cả hai lệnh. Đây chưa phải kiểm thử PWA.
+
+Chọn trình duyệt đã cài trên Windows:
+
+```sh
+npx playwright test --project=chrome
+npx playwright test --project=msedge
+node tests/readerRotation.browser.cjs msedge --reopen
+node tests/readerRotation.browser.cjs chrome --reduce
+```
+
+Hai lệnh cuối tương thích tài liệu 2.3.9, nay gọi Playwright Test cục bộ. Có thể thêm --headed hoặc --list. Để dùng HTTP với Chrome/Edge, đặt KEYV_TEST_TRANSPORT=http trong môi trường rồi chạy npx playwright test --project=chrome hoặc msedge. PowerShell dùng $env:KEYV_TEST_TRANSPORT='http', Bash dùng export KEYV_TEST_TRANSPORT=http. Xoá biến khi trở về file.
+
+KEYV_BROWSER_EXECUTABLE là đường dẫn tuỳ chọn cho binary Chromium đã cài, chỉ áp dụng project chromium. Phải chạy test:browser:check sau khi đặt; không trỏ tới launcher thiếu binary. Ưu tiên browser do bản Playwright đã chốt tải về.
+
+## Phạm vi và bằng chứng
+
+Mỗi ca dùng browser context mới, IndexedDB riêng trong hồ sơ thử tạm và dữ liệu 70 đoạn tự tạo. Không nối vào hồ sơ Windows hay dữ liệu người đọc. Không sửa dữ liệu sản phẩm để làm test qua.
+
+Sáu ca gồm gập/xoay/mở lại tại p34; giảm chuyển động rồi gập/xoay/thoát/tải lại; lưu khi thoát nhanh trước debounce; vào chương và quay lại đúng hồ sơ/tiêu điểm; lần đầu dừng ở bìa; bản đọc thử giữ nguyên tiến độ thật. Hai ca xoay kiểm tra đọc tiếp p32 tại 0% trước khi di chuyển đến p34. pageerror làm ca thất bại.
+
+Ảnh PNG được lưu cả khi thành công tại các bước chính và khi thất bại. Chỉ giữ trace nếu thất bại, không quay video. Báo cáo HTML ở playwright-report/file hoặc http; JSON và ảnh ở test-results/file hoặc http. Đọc kết quả và trace để phân biệt lỗi sản phẩm, giả định test và thiếu browser. Các thư mục sinh ra được gitignore.
+
+```sh
+npx playwright show-report playwright-report/file
+npx playwright show-trace path/to/trace.zip
+```
+
+Ảnh ở đây là bằng chứng thao tác, chưa là bộ so ảnh pixel hoặc nghiệm thu thị giác. Chrome/Edge Windows được hỗ trợ nhưng chỉ tính đạt khi đã thực chạy. Chromium với viewport điện thoại chưa thay Android thật.
+
+## Codex Cloud Environment có thể tái sử dụng
+
+Theo hướng dẫn OpenAI, môi trường Cloud có thể cài Playwright, browser binaries và thư viện hệ điều hành ở bước thiết lập, rồi publish để phiên sau dùng lại filesystem đã chuẩn bị. Đây là cấu hình đề xuất đã đưa vào kho, không phải thông báo rằng môi trường đang dùng đã được publish.
+
+Trong Settings > Codex Cloud > Environments, tạo hoặc sửa môi trường cho gitvcloudd/KeyV, dùng Ubuntu 24.04 và Node 24. Install script chạy từ thư mục dự án:
+
+```sh
+bash scripts/setup-codex-cloud.sh
+```
+
+Script fail ngay nếu thiếu quyền, mạng hoặc browser không khởi động. Ở cơ chế Cloud cũ, dùng script này làm setup/maintenance script khi cần cập nhật lockfile/browser. Không tắt lỗi để coi cache thiếu Chromium là sẵn sàng. Sau thay đổi phiên bản Playwright, cài lại browser phù hợp rồi kiểm tra launch, save và republish môi trường. Không cần secrets hoặc máy Windows.
+
+Quyền mạng và cài gói do môi trường/workspace quản lý. Cần registry.npmjs.org, CDN Playwright và các đích chuyển hướng thực tế được phép, cùng kho gói Ubuntu cho --with-deps. Các đích cần xem xét gồm cdn.playwright.dev, playwright.download.prss.microsoft.com và storage.googleapis.com; xác minh từ log tải của phiên bản đã chốt. Chỉ thêm phạm vi cần thiết theo quản trị môi trường, không vượt chính sách hiện có.
+
+Phiên Cloud hiện tại cài npm được nhưng không có Chromium. --with-deps dừng ở bước chuyển root; tải browser riêng bị CDN trả 403. Không có công cụ thay đổi/publish cấu hình môi trường trong phiên này. Do vậy CI Ubuntu là tuyến kiểm chứng độc lập; Cloud tiếp theo có thể đọc hướng dẫn này để thiết lập môi trường được cấp quyền đúng.
+
+## GitHub Actions
+
+.github/workflows/playwright.yml dùng một job ubuntu-24.04 và Node 24. Chạy npm ci, cài Chromium kèm dependencies, check launch, 12 unit tests, build, rồi cả hai transport. Một worker, không retry tự động, mỗi bộ có global timeout 3 phút; cả job tối đa 12 phút. HTTP vẫn chạy nếu bộ file thất bại, nhưng không chạy nếu build/install chưa tới bước file.
+
+Workflow chạy khi PR vào main hoặc push main có thay đổi liên quan mã/test/config. PR chỉ chứa tài liệu không chạy; với PR hỗn hợp, GitHub xét toàn bộ diff của PR nên push chỉ sửa tài liệu vẫn có thể chạy lại. Commit chốt biên bản sau lượt CI đạt dùng [skip ci] để tránh chạy lặp chỉ vì ghi kết quả; không dùng cho thay đổi mã/test/config. Cách này có thể để check của head ở Pending nếu kho bật required checks; khi đó bỏ skip và chạy lại theo quy tắc kho. Có workflow_dispatch để chạy tay sau khi workflow hiện diện trên nhánh mặc định. Khi kiểm tra PR, mở tab Actions/checks của PR. Concurrency huỷ lần cũ cùng nhánh/PR; không chạy lịch định kỳ hoặc matrix Windows.
+
+Artifact keyv-browser-RUN_ID-ATTEMPT gồm ảnh, JSON, HTML và trace thất bại, giữ 3 ngày, nén mức 9; tải trong trang workflow run sau khi đăng nhập kho riêng. Không upload dist, node_modules hoặc EPUB. Nội dung trace có thể bao gồm dữ liệu ứng dụng, nên giữ artifact trong kho riêng, không phát hành report công khai.
+
+Chỉ dùng runner Linux tiêu chuẩn và quyền contents:read, không deploy, không bật dịch vụ trả phí. Kho riêng sử dụng hạn mức compute/storage đi kèm tài khoản; không thể bảo đảm chi phí 0 khi chưa biết hạn mức còn lại và ngân sách tài khoản. Để cứng giới hạn 0 đồng, chủ tài khoản đặt ngân sách Actions với Stop usage when budget limit is reached; phiên này không đổi billing hoặc tăng ngân sách. Không công khai kho để lấy miễn phí.
+
+## Tài liệu chính thức đã đối chiếu
+
+- https://playwright.dev/docs/ci
+- https://playwright.dev/docs/browsers
+- https://learn.chatgpt.com/docs/environments/cloud-environments
+- https://learn.chatgpt.com/docs/environments/cloud-environment
+- https://docs.github.com/en/actions/concepts/billing-and-usage
+
+Kết quả thực chạy: [BROWSER_239_VERIFICATION.md](BROWSER_239_VERIFICATION.md). Workflow 49024149977 đạt 12 unit tests và 6 ca browser cho mỗi transport, không retry; artifact ảnh/báo cáo đã được xác nhận. KEYV_PROJECT_MEMORY.md ghi mốc tương ứng. Chưa bắt đầu Phiên 4A.

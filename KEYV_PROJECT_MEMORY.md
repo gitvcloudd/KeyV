@@ -143,3 +143,21 @@ Bàn giao KeyV_2.3.7.zip. Ảnh và nhật ký ở review/integration/*237*.
 - Tài liệu làm việc là [review/PHIEN_4_REVIEW.md](review/PHIEN_4_REVIEW.md). Bổ sung kết quả khảo sát LaziBook vào 4B, tách khổ sách khỏi cỡ chữ và lề. Phân biệt neo chữ, số trang trong chương và tiến độ toàn sách.
 - Khi bắt đầu 4A, chạy hồi quy 2.3.9 trên dữ liệu thử, sửa tiến độ mẫu 5%, tách mục lục nhẹ có thứ tự và hỗ trợ neo trong đoạn tương thích bản cũ. Bản thử cuối 4B phải dàn đúng chữ trước khi thêm lật giấy ở 4E.
 - 4F thử PWA cục bộ với sách đã có. Chưa triển khai cloud, không đổi quy ước 350 dòng. KeyV Editor sẽ thảo luận trong cuộc trò chuyện riêng, gói SPEDIT V2.2 không thuộc phạm vi phiên này. Chưa thay đổi nguồn hay ZIP 2.3.9.
+
+## 13/12/2026 · Tiếp nhận trên Codex cloud, kiểm chứng 2.3.9
+
+- Nguồn GitHub riêng gitvcloudd/KeyV, commit `6fec9d8350e5fbe937d3c8b940081be4ef9aae9a`. Đã đọc START_HERE, kế hoạch Phiên 4 bản 1.1, ghi nhớ và khảo sát LaziBook. Lấy 81 tệp qua GitHub, kiểm tra blob SHA khớp nguồn.
+- Node 24.24.0, npm 11.21.3: npm ci đạt, npm test 12/12 đạt, npm run build đạt. 62 tệp TS/TSX/CSS trong src đều không vượt 350 dòng. Không sửa mã ứng dụng, dependency hoặc schema.
+- Browser regression chưa chạy được: Chromium launcher thiếu binary, tải Playwright Chromium bị mạng từ chối; trình duyệt đám mây không truy cập được localhost. Không coi hồi quy xoay màn hình, IndexedDB thật, Android hoặc hình ảnh là đã qua tại phiên này.
+- Xem [biên bản tiếp nhận](review/KEYV_239_INTAKE_2026-12-13.md) để có bằng chứng, lệnh chạy lại và giới hạn. Chưa triển khai 4A; điểm tiếp theo là khôi phục khả năng kiểm thử browser và lấy baseline trước khi sửa tiến độ giả, thứ tự/danh mục chương và neo chữ trong đoạn.
+
+## 13/12/2026 · Hạ tầng kiểm thử độc lập Windows trước 4A
+
+- Chốt @playwright/test 1.66.0 trong devDependencies và lockfile. Có project Chromium, Chrome và Edge; runner 2.3.9 cũ chuyển sang gọi Playwright Test cục bộ. Không đổi mã ứng dụng hoặc schema.
+- Sáu ca hồi quy có ảnh thành công, ảnh/trace thất bại và báo cáo HTML/JSON. Kiểm tra riêng file HTML ngoại tuyến và bản build HTTP. Hồ sơ thử và chương 70 đoạn tự tạo tách khỏi dữ liệu người đọc.
+- Cài sạch, 12 unit tests, build và liệt kê cả sáu browser tests đạt trên Cloud. Browser Cloud vẫn bị chặn: thiếu binary, cài thư viện hệ thống không chuyển root được, tải Chromium trả 403. Chưa tính browser regression là đạt ở đây.
+- Đã thêm workflow Ubuntu 24.04, Node 24, một worker, không retry, không lịch; chỉ chạy khi thay đổi liên quan. Artifact riêng tư giữ 3 ngày. Không thay billing/hạn mức tài khoản hoặc công khai kho.
+- Hướng dẫn chuẩn: [review/BROWSER_TESTING.md](review/BROWSER_TESTING.md), START_HERE.md và script scripts/setup-codex-cloud.sh. Cấu hình Cloud có thể chuẩn bị browser/dependencies trước và publish, nhưng phiên hiện tại không có công cụ thay đổi/publish môi trường. Chưa triển khai 4A.
+
+Kết quả thực chạy: [workflow 49024149977](https://github.com/gitvcloudd/KeyV/actions/runs/49024149977) đạt cài browser thật Chromium 160.0.8195.19, npm ci, 12/12 unit tests, build, 6/6 HTML ngoại tuyến và 6/6 HTTP, không retry. Commit kiểm chứng 437d3bdd7d40737748435d427a862c4834da97d1. [Artifact ảnh/báo cáo](https://github.com/gitvcloudd/KeyV/actions/runs/49024149977/artifacts/16637448718) 20.145.175 byte, giữ 3 ngày. Lượt đầu phát hiện race khi fixture ghi trước lúc seed mặc định xong; đã sửa riêng runner để chờ user_prefs, không đổi kỳ vọng p34 hoặc mã sản phẩm. Đối chiếu 63 tệp src không đổi và SHA-256 HTML cục bộ vẫn trùng 2.3.9. Xem [biên bản](review/BROWSER_239_VERIFICATION.md). Nhánh codex/keyv-browser-testing / PR #1; chưa merge, chưa deploy, chưa 4A. Commit chốt biên bản chỉ sửa tài liệu và dùng [skip ci], không tuyên bố có lượt test mới trên head tài liệu.
+

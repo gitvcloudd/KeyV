@@ -3,3 +3,5 @@ dist/
 .npm-cache/
 *.tsbuildinfo
 .vercel/
+test-results/
+playwright-report/
