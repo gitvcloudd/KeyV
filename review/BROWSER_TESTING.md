@@ -68,7 +68,7 @@ Phiên Cloud hiện tại cài npm được nhưng không có Chromium. --with-d
 
 .github/workflows/playwright.yml dùng một job ubuntu-24.04 và Node 24. Chạy npm ci, cài Chromium kèm dependencies, check launch, 12 unit tests, build, rồi cả hai transport. Một worker, không retry tự động, mỗi bộ có global timeout 3 phút; cả job tối đa 12 phút. HTTP vẫn chạy nếu bộ file thất bại, nhưng không chạy nếu build/install chưa tới bước file.
 
-Workflow chạy khi PR vào main hoặc push main có thay đổi liên quan mã/test/config. Chỉ sửa tài liệu không chạy lại. Có workflow_dispatch để chạy tay sau khi workflow hiện diện trên nhánh mặc định. Khi kiểm tra PR, mở tab Actions/checks của PR. Concurrency huỷ lần cũ cùng nhánh/PR; không chạy lịch định kỳ hoặc matrix Windows.
+Workflow chạy khi PR vào main hoặc push main có thay đổi liên quan mã/test/config. PR chỉ chứa tài liệu không chạy; với PR hỗn hợp, GitHub xét toàn bộ diff của PR nên push chỉ sửa tài liệu vẫn có thể chạy lại. Commit chốt biên bản sau lượt CI đạt dùng [skip ci] để tránh chạy lặp chỉ vì ghi kết quả; không dùng cho thay đổi mã/test/config. Cách này có thể để check của head ở Pending nếu kho bật required checks; khi đó bỏ skip và chạy lại theo quy tắc kho. Có workflow_dispatch để chạy tay sau khi workflow hiện diện trên nhánh mặc định. Khi kiểm tra PR, mở tab Actions/checks của PR. Concurrency huỷ lần cũ cùng nhánh/PR; không chạy lịch định kỳ hoặc matrix Windows.
 
 Artifact keyv-browser-RUN_ID-ATTEMPT gồm ảnh, JSON, HTML và trace thất bại, giữ 3 ngày, nén mức 9; tải trong trang workflow run sau khi đăng nhập kho riêng. Không upload dist, node_modules hoặc EPUB. Nội dung trace có thể bao gồm dữ liệu ứng dụng, nên giữ artifact trong kho riêng, không phát hành report công khai.
 
@@ -82,4 +82,4 @@ Chỉ dùng runner Linux tiêu chuẩn và quyền contents:read, không deploy,
 - https://learn.chatgpt.com/docs/environments/cloud-environment
 - https://docs.github.com/en/actions/concepts/billing-and-usage
 
-Kết quả thực chạy và liên kết workflow được ghi trong KEYV_PROJECT_MEMORY.md sau khi CI hoàn tất. Chưa bắt đầu Phiên 4A cho tới khi báo cáo hồi quy được ghi nhận.
+Kết quả thực chạy: [BROWSER_239_VERIFICATION.md](BROWSER_239_VERIFICATION.md). Workflow 49024149977 đạt 12 unit tests và 6 ca browser cho mỗi transport, không retry; artifact ảnh/báo cáo đã được xác nhận. KEYV_PROJECT_MEMORY.md ghi mốc tương ứng. Chưa bắt đầu Phiên 4A.
