@@ -18,7 +18,9 @@ export function HeroEditorialCopy({book,entry,onRead,onInfo,onReturn,empty}: Pro
     <div className="home-author">{book.author}{book.translator && <span> · Dịch giả {book.translator}</span>}</div>
     {book.summary?.trim() && <p className="home-summary">{book.summary}</p>}
     <div className="home-note">{entry?.note || 'Đang kiểm tra nội dung…'}
-      {p && <> · Chương {p.curCh} · {p.pct}%<progress max="100" value={p.pct}/></>}
+      {p && <> · Chương {p.curCh}
+        {p.pctKnown !== false && <> · {p.pct}%<progress max="100" value={p.pct}/></>}
+      </>}
     </div>
     <div className="home-actions">
       <button disabled={!entry} onClick={onRead}>{entry?.action || 'Mở sách'} →</button>

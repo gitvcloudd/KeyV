@@ -199,6 +199,7 @@ export const LibraryShowcase: React.FC = () => {
             const titleLabel = isSeries
               ? `${it.seriesName} (${it.volumes.length} tập)`
               : b.title;
+            const unknown = isSeries ? it.volumes.some(v => v.pctKnown === false) : b.pctKnown === false;
             const pct = isSeries ? it.avgPct : b.pct || 0;
 
             return (
@@ -231,6 +232,8 @@ export const LibraryShowcase: React.FC = () => {
                 <span className={`col-pct ${pct > 0 ? 'has-pct' : ''}`}>
                   {prefs.persona === 'first_time'
                     ? 'Mẫu'
+                    : unknown ? (isSeries ? 'Đang đọc' : 'Ch. ' + b.curCh)
+                    : !isSeries && b.status === 'reading' && pct === 0 ? '0%'
                     : pct >= 100
                     ? 'Xong'
                     : pct > 0
@@ -268,7 +271,7 @@ export const LibraryShowcase: React.FC = () => {
                     <span className="series-glass-badge tnum">Bộ {count} tập</span>
                   </div>
                   {prefs.persona !== 'first_time' &&
-                    it.avgPct > 0 &&
+                    it.volumes.every(v => v.pctKnown !== false) && it.avgPct > 0 &&
                     it.avgPct < 100 && (
                       <div className="edition-hairline-meter">
                         <i style={{ width: `${it.avgPct}%` }} />
@@ -283,7 +286,7 @@ export const LibraryShowcase: React.FC = () => {
             }
 
             const b = it.book;
-            const pct = prefs.persona === 'first_time' ? 0 : b.pct || 0;
+            const pct = prefs.persona === 'first_time' || b.pctKnown === false ? 0 : b.pct || 0;
             return (
               <article
                 key={b.id}

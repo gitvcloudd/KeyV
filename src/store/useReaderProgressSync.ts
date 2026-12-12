@@ -7,7 +7,7 @@ export function useReaderProgressSync(setBooks: Dispatch<SetStateAction<BookReco
     const update = (event: Event) => {
       const book = (event as CustomEvent<BookRecord>).detail;
       setBooks(previous => previous.map(b => b.id === book.id
-        ? { ...b, curCh: book.curCh, pct: book.pct, status: book.status } : b));
+        ? { ...b, curCh: book.curCh, pct: book.pct, pctKnown: book.pctKnown, status: book.status } : b));
     };
     window.addEventListener(READER_PROGRESS_EVENT, update);
     return () => window.removeEventListener(READER_PROGRESS_EVENT, update);

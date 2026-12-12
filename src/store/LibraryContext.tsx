@@ -1,12 +1,13 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { CLOUD_CATALOG, INITIAL_BOOKS } from '../data/catalog';
+import { catalogProfile } from '../db/bookMutations';
 import { DEFAULT_PREFERENCES, storageAdapter } from '../db/storageAdapter';
 import {
   getAutoLightingByClock, LANDSCAPE_ORDER, LANDSCAPE_PRESETS,
   LIGHTING_ORDER, LIGHTING_PRESETS, WEATHER_ORDER, WEATHER_PRESETS
 } from '../shaders/atmosphereConfigs';
 import {
-  AppPage, BindingMode, BookRecord, CloudCatalogItem, ConnectorType, KvbChapterRecord,
+  AppPage, BindingMode, BookRecord, CloudCatalogItem, ConnectorType, KvbChapterMeta,
   LandscapeMode, LightingPresetId, PersonaMode, ShelfFilter, SortMode, StorageDiagnostics,
   UserPreferencesRecord, ViewMode, WeatherPresetId
 } from '../types/keyv';
@@ -48,7 +49,7 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [landMenuOpen, setLandMenuOpen] = useState(false);
   const [dossierBookId, setDossierBookId] = useState<string | null>(null);
   const [dossierOriginRect, setDossierOriginRect] = useState<DossierOriginRect | null>(null);
-  const [dossierChapters, setDossierChapters] = useState<KvbChapterRecord[]>([]);
+  const [dossierChapters, setDossierChapters] = useState<KvbChapterMeta[] | null>(null);
   const [seriesModalName, setSeriesModalName] = useState<string | null>(null);
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [importModalOpen, setImportModalOpen] = useState(false);
@@ -83,9 +84,13 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
       setDiagnostics(diag);
       syncHtmlAtmosphereDom(effLight);
       setReady(true);
+      if (diag.engine.startsWith('Bộ nhớ')) showToast('Kho tạm: thay đổi sẽ mất khi đóng hoặc tải lại thẻ.');
+    }).catch(error => {
+      if (mounted) setToastMessage(error.name === 'BlockedError' ? error.message :
+        'Không mở được kho sách. Dữ liệu cũ được giữ nguyên. Hãy kiểm tra quyền lưu rồi tải lại.');
     });
     return () => { mounted = false; };
-  }, []);
+  }, [showToast]);
 
   useEffect(() => {
     const eff = prefs.lightingAuto ? getAutoLightingByClock() : (prefs.lighting || 'sunset');
@@ -111,15 +116,9 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const findBookById = useCallback((id: string | null): BookRecord | undefined => {
     if (!id) return undefined;
-    const local = books.find((b) => b.id === id);
-    if (local) return local;
-    const cloud = CLOUD_CATALOG.find((c) => c.id === id);
-    if (!cloud) return undefined;
-    return {
-      ...cloud, curCh: 0, pct: 0, status: 'unread',
-      hours: `${Math.max(1, Math.round(cloud.chapters * 0.08))} giờ`,
-      quote: cloud.summary, updatedAt: Date.now()
-    };
+    const local = books.find(b => b.id === id);
+    const cloud = !local && CLOUD_CATALOG.find(c => c.id === id);
+    return cloud ? catalogProfile(cloud) : local;
   }, [books]);
 
   const closePopovers = useCallback(() => { setPaletteMenuOpen(false); setOptionsMenuOpen(false); setLandMenuOpen(false); }, []);
@@ -195,12 +194,15 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
     setSeriesModalName(null);
     setSpotlightOpen(false);
     setDossierOriginRect(originRect || null);
-    setDossierChapters([]);
+    setDossierChapters(null);
     setDossierBookId(bookId);
     const reqId = ++dossierReqRef.current;
-    const chs = await storageAdapter.getChaptersForBook(bookId).catch(()=>[]);
+    const chs = await storageAdapter.getChapterCatalog(bookId).catch(() => {
+      if (dossierReqRef.current === reqId) showToast('Không đọc được mục lục. Hãy tải lại KeyV.');
+      return [];
+    });
     if (dossierReqRef.current === reqId) setDossierChapters(chs);
-  }, [closePopovers]);
+  }, [closePopovers, showToast]);
 
   const closeDossier = useCallback(() => { setDossierBookId(null); setDossierOriginRect(null); }, []);
 
@@ -262,17 +264,16 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
   }, [books, showToast]);
 
   const saveCatalogBook = useCallback(async (item: CloudCatalogItem) => {
-    if (books.some((b) => b.id === item.id)) return showToast('Ấn bản này đã có sẵn trong tủ sách');
-    const added: BookRecord = {
-      ...item, curCh: 1, pct: 5, status: 'reading', pinned: true,
-      hours: 'còn ~6 giờ', quote: item.summary, updatedAt: Date.now()
-    };
-    await storageAdapter.putBook(added);
-    await storageAdapter.putProgress({ bookId: added.id, curCh: 1, pct: 5, status: 'reading', updatedAt: added.updatedAt });
-    setBooks((prev) => [added, ...prev]);
+    try {
+      const added = await storageAdapter.addCatalogBook(item);
+      if (!added) return showToast('Ấn bản này đã có sẵn trong tủ sách');
+      setBooks(prev => [added, ...prev.filter(b => b.id !== added.id)]);
+      showToast('Đã thêm hồ sơ sách vào tủ. Chưa tải nội dung.');
+    } catch {
+      return showToast('Không thể thêm hồ sơ. Hãy kiểm tra quyền lưu trữ.');
+    }
     await refreshDiagnostics();
-    showToast(`Đã lưu "${item.title}" vào kho IndexedDB v2`);
-  }, [books, refreshDiagnostics, showToast]);
+  }, [refreshDiagnostics, showToast]);
 
   const applyRealCoverImage = useCallback(async (file: File, targetBookId?: string) => {
     const id = targetBookId || prefs.deskBookId || books[0]?.id;
@@ -320,6 +321,7 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
   }, [refreshDiagnostics, showToast]);
 
+  if (!ready) return toastMessage ? <p role="alert">{toastMessage}</p> : null;
   return (
     <LibraryContext.Provider value={{
       ready, books, prefs, diagnostics, page, shelfFilter, discoverCat, shuffleSeed,

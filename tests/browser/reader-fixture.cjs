@@ -94,4 +94,4 @@ async function evidence(page, testInfo, name) {
   await testInfo.attach(name, { path: file, contentType: 'image/png' });
 }
 
-module.exports = { BOOK, transport, ready, seed, progress, visibleBlock, resume, evidence };
+module.exports = { BOOK, transport, ready, seed, progress, stored, visibleBlock, resume, evidence };

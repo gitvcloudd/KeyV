@@ -1,11 +1,13 @@
 import { parseTextIntoKvbBlocks } from './parseTextBlocks';
 import {
-  BookmarkRecord, BookRecord, KvbChapterRecord, KvbSemanticBlock,
+  BookmarkRecord, BookRecord, CloudCatalogItem, KvbChapterRecord, KvbSemanticBlock,
   LibraryBackupPayload, ReadingProgressRecord, StorageDiagnostics, UserPreferencesRecord
 } from '../types/keyv';
 import { INITIAL_BOOKS, SEED_CHAPTERS } from '../data/catalog';
 import { readReaderChapter } from './chapterAccess';
-import { patchStoredBook, saveStoredProgress } from './bookMutations';
+import { backfillCatalog, chapterCatalog, putIndexedChapter } from './chapterIndex';
+import { seedEmptyLibrary } from './seedLibrary';
+import { addCatalogBook, bookWithProgress, patchStoredBook, saveStoredProgress } from './bookMutations';
 
 const DB_NAME = 'keyv_library_v2';
 const DB_VERSION = 2;
@@ -44,15 +46,20 @@ class KeyVStorageAdapter {
   }> {
     try {
       this.db = await this.openIndexedDB();
-    } catch {
+    } catch (error) {
+      if (error instanceof Error && (error.name === 'VersionError' || error.name === 'BlockedError')) throw error;
       this.useMemoryFallback = true;
       this.db = null;
     }
 
+    if (this.db) {
+      await seedEmptyLibrary(this.db, INITIAL_BOOKS, SEED_CHAPTERS);
+      await backfillCatalog(this.db);
+    }
     let books = await this.getAllBooks();
     let prefs = await this.getPreferences();
 
-    if (books.length === 0) {
+    if (!this.db && books.length === 0) {
       books = INITIAL_BOOKS.map((b) => ({ ...b }));
       await this.putBooksBatch(books);
       for (const ch of SEED_CHAPTERS) await this.putChapter(ch);
@@ -84,6 +91,7 @@ class KeyVStorageAdapter {
       }
       const req = indexedDB.open(DB_NAME, DB_VERSION);
       req.onupgradeneeded = () => {
+        if (blocked) { req.transaction?.abort(); return; }
         const db = req.result;
         if (!db.objectStoreNames.contains('books')) {
           const s = db.createObjectStore('books', { keyPath: 'id' });
@@ -106,7 +114,17 @@ class KeyVStorageAdapter {
           db.createObjectStore('assets_settings', { keyPath: 'key' });
         }
       };
-      req.onsuccess = () => resolve(req.result);
+      let blocked = false;
+      req.onblocked = () => {
+        blocked = true;
+        reject(new DOMException('Đang mở phiên KeyV cũ. Hãy đóng các thẻ cũ rồi tải lại.', 'BlockedError'));
+      };
+      req.onsuccess = () => {
+        const db = req.result;
+        if (blocked) { db.close(); return; }
+        db.onversionchange = () => db.close();
+        resolve(db);
+      };
       req.onerror = () => reject(req.error || new Error('IDB open error'));
     });
   }
@@ -116,23 +134,6 @@ class KeyVStorageAdapter {
     return new Promise((resolve, reject) => {
       const tx = this.db!.transaction(storeName, 'readonly');
       const req = tx.objectStore(storeName).getAll();
-      req.onsuccess = () => resolve((req.result as T[]) || []);
-      req.onerror = () => reject(req.error);
-    });
-  }
-
-  private txGetByIndex<T>(storeName: string, indexName: string, keyValue: IDBValidKey): Promise<T[]> {
-    if (!this.db || this.useMemoryFallback || typeof IDBKeyRange === 'undefined') {
-      return Promise.resolve([]);
-    }
-    return new Promise((resolve, reject) => {
-      const tx = this.db!.transaction(storeName, 'readonly');
-      const store = tx.objectStore(storeName);
-      if (!store.indexNames.contains(indexName)) {
-        resolve([]);
-        return;
-      }
-      const req = store.index(indexName).getAll(IDBKeyRange.only(keyValue));
       req.onsuccess = () => resolve((req.result as T[]) || []);
       req.onerror = () => reject(req.error);
     });
@@ -164,7 +165,7 @@ class KeyVStorageAdapter {
       const tx = this.db!.transaction(storeName, 'readwrite');
       tx.objectStore(storeName).put(value);
       tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error || new Error('Write aborted'));
     });
   }
 
@@ -180,8 +181,8 @@ class KeyVStorageAdapter {
   patchBook(id: string, patch: Partial<BookRecord>) {
     return patchStoredBook(this.db, this.memBooks, id, patch);
   }
-  saveReaderProgress(progress: ReadingProgressRecord) {
-    return saveStoredProgress(this.db, this.memBooks, this.memProgress, progress);
+  saveReaderProgress(progress: ReadingProgressRecord, withinChapterOffset: number) {
+    return saveStoredProgress(this.db, this.memBooks, this.memProgress, progress, withinChapterOffset, this.memChapters);
   }
 
   async putBooksBatch(books: BookRecord[]): Promise<void> {
@@ -194,18 +195,16 @@ class KeyVStorageAdapter {
       const store = tx.objectStore('books');
       books.forEach((b) => store.put(b));
       tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error || new Error('Write aborted'));
     });
   }
 
-  async getChaptersForBook(bookId: string): Promise<KvbChapterRecord[]> {
-    if (this.useMemoryFallback || !this.db) {
-      return Array.from(this.memChapters.values())
-        .filter((c) => c.bookId === bookId)
-        .sort((a, b) => a.chapterIndex - b.chapterIndex);
-    }
-    const matched = await this.txGetByIndex<KvbChapterRecord>('chapters', 'by_bookId', bookId);
-    return matched.sort((a, b) => a.chapterIndex - b.chapterIndex);
+  getChapterCatalog(bookId: string) {
+    return chapterCatalog(this.db, this.memChapters, bookId);
+  }
+
+  addCatalogBook(item: CloudCatalogItem) {
+    return addCatalogBook(this.db, this.memBooks, item);
   }
 
   getReaderChapter(bookId: string, key?: string) {
@@ -221,7 +220,7 @@ class KeyVStorageAdapter {
 
   async putChapter(ch: KvbChapterRecord): Promise<void> {
     if (this.useMemoryFallback || !this.db) { this.memChapters.set(ch.key, ch); return; }
-    await this.txPut('chapters', ch);
+    await putIndexedChapter(this.db, ch);
   }
 
   async putProgress(prog: ReadingProgressRecord): Promise<void> {
@@ -310,7 +309,7 @@ class KeyVStorageAdapter {
     }
     for (const [id, prog] of progMap) {
       const bk = map.get(id);
-      if (bk) map.set(id, { ...bk, curCh: prog.curCh, pct: prog.pct, status: prog.status });
+      if (bk) map.set(id, bookWithProgress(bk, prog));
     }
     for (const bm of payload.bookmarks || []) {
       if (bm && bm.id) {

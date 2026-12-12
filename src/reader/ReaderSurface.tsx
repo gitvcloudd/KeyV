@@ -26,7 +26,10 @@ export const ReaderSurface: React.FC<{
   useReaderLifecycle(root, onExit, s.phase);
   const [paper,setPaper]=useState(()=>setting('paper',0,2));
   const [size,setSize]=useState(()=>setting('size',2,6));
-  const resizeText=(step:number)=>setSize(n=>Math.min(6,Math.max(0,n+step)));
+  const resizeText = (step: number) => {
+    window.dispatchEvent(new Event('keyv:flush-reader'));
+    setSize(n => Math.min(6, Math.max(0, n + step)));
+  };
   useLayoutEffect(()=>{
     try {
       localStorage.setItem('keyv.reader.paper',String(paper));

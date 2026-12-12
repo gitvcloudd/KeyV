@@ -1,106 +1,138 @@
-import {RefObject,useLayoutEffect,useRef} from 'react';
+import { RefObject, useLayoutEffect, useRef } from 'react';
+import { ReadingLocation } from '../types/keyv';
+import { TextBlock, TextPoint } from './textAddress';
+import { textViewport, VisiblePoint } from './textViewport';
 
-type Anchor = {block:HTMLElement; offset:number; glyph?:Range; line?:number};
+type Save = (point: TextPoint, withinChapterOffset: number) => void;
 
-// Keep a local text position for reflow. Durable progress continues to use KVB identifiers.
-export function useReadingLayout(ref:RefObject<HTMLDivElement>,active:boolean) {
-  const saved=useRef<Anchor>();
-  const step=useRef(0);
-  useLayoutEffect(()=>{
-    const root=ref.current;
-    const article=root?.querySelector('article');
-    if(!active || !root || !article)return;
-    const blocks=[...article.querySelectorAll<HTMLElement>('[data-reader-block]')];
-    if(!blocks.length)return;
-    let lastWidth=0,lastHeight=0,lastSize='',lastScroll=-1;
-    // Measure only text near the two edges, after scrolling settles.
-    let settle=0;
-    const fitEdges=()=>{
-      const box=root.getBoundingClientRect();
-      if(!box.height)return;
-      let top=0,bottom=0;
-      for(const edge of [box.top,box.bottom]){
-        let lo=0,hi=blocks.length-1;
-        while(lo<hi){
-          const mid=(lo+hi)>>1;
-          if(blocks[mid].getBoundingClientRect().bottom<edge)lo=mid+1;else hi=mid;
-        }
-        const block=blocks[lo];
-        const bounds=block.getBoundingClientRect();
-        if(bounds.top>=edge || bounds.bottom<=edge || block.querySelector('table,figure'))continue;
-        const nodes=document.createTreeWalker(block,NodeFilter.SHOW_TEXT);
-        const range=document.createRange();
-        for(let node=nodes.nextNode();node;node=nodes.nextNode()){
-          range.selectNodeContents(node);
-          for(const line of range.getClientRects()){
-            if(line.top>=edge || line.bottom<=edge || line.height>box.height/3)continue;
-            if(edge===box.top)top=Math.max(top,Math.ceil(line.bottom-edge));
-            else bottom=Math.max(bottom,Math.ceil(edge-line.top));
-          }
-        }
-      }
-      root.style.clipPath=top||bottom ? 'inset('+top+'px 0 '+bottom+'px)' : '';
+/** A single visible source point drives reflow AND persistence. Geometry
+ * remains transient. Only user-initiated, measured movement can stage a write. */
+export function useReadingLayout(ref: RefObject<HTMLDivElement>, active: boolean,
+  source: TextBlock[], restore: ReadingLocation | undefined, save: Save) {
+  const anchor = useRef<VisiblePoint | undefined>(restore &&
+    { blockId: restore.blockId, offset: restore.offset ?? 0, top: 18 });
+  const latest = useRef(save);
+  latest.current = save;
+
+  useLayoutEffect(() => {
+    const root = ref.current;
+    const article = root?.querySelector('article');
+    if (!active || !root || !article || !source.length) return;
+    const viewport = textViewport(root, source);
+    let pending: ReturnType<typeof viewport.capture>;
+    let step = 0, lineHeight = 0, lastScroll = 0, gestureUntil = 0;
+    let settle = 0, debounce = 0;
+    let measured = '';
+    const signature = () => {
+      const css = getComputedStyle(article);
+      return [root.clientWidth, root.clientHeight, article.offsetHeight,
+        css.fontSize, css.lineHeight, css.fontFamily, css.fontWeight].join('/');
     };
-    const remember=()=>{
-      const y=root.scrollTop;
-      lastScroll=y;
-      if(y<1){saved.current=undefined;return;}
-      let lo=0,hi=blocks.length-1;
-      while(lo<hi){
-        const mid=(lo+hi)>>1,b=blocks[mid];
-        if(b.offsetTop+b.offsetHeight>y+24)hi=mid;else lo=mid+1;
-      }
-      const block=blocks[lo];
-      const anchor:Anchor={block,offset:block.offsetTop-y};
-      const rect=root.getBoundingClientRect();
-      const r=block.getBoundingClientRect();
-      // A point within the first line stays meaningful even inside a very long paragraph.
-      const doc=document as Document & {caretRangeFromPoint?:(x:number,y:number)=>Range|null};
-      const glyph=doc.caretRangeFromPoint?.(r.left+10,rect.top+24);
-      if(glyph && block.contains(glyph.startContainer) && glyph.startContainer.nodeType===Node.TEXT_NODE){
-        const line=glyph.getBoundingClientRect();
-        if(line.height>0){anchor.glyph=glyph;anchor.line=line.top-rect.top;}
-      }
-      saved.current=anchor;
+
+    const commit = () => {
+      clearTimeout(debounce);
+      if (!pending) return;
+      const { point, absolute } = pending;
+      pending = undefined;
+      latest.current(point, absolute);
     };
-    const layout=()=>{
-      if(!root.clientHeight)return;
-      const style=getComputedStyle(article);
-      const height=parseFloat(style.lineHeight);
-      const rows=Math.max(1,Math.floor(root.clientHeight/height));
-      step.current=Math.max(1,rows-1)*height;
-      lastWidth=root.clientWidth;lastHeight=root.clientHeight;lastSize=style.fontSize;
-      const a=saved.current;
-      if(a && article.contains(a.block)){
-        const line=a.glyph?.getBoundingClientRect();
-        root.scrollTop=line && line.height && a.line!==undefined
-          ? root.scrollTop+line.top-root.getBoundingClientRect().top-a.line
-          : a.block.offsetTop-a.offset;
-      }
-      lastScroll=root.scrollTop;
-      fitEdges();
+
+    const layout = () => {
+      if (!root.clientHeight || document.hidden) return;
+      gestureUntil = 0;
+      lineHeight = parseFloat(getComputedStyle(article).lineHeight);
+      const rows = Math.floor(root.clientHeight / lineHeight);
+      step = Math.max(1, rows - 1) * lineHeight;
+      measured = signature();
+      if (anchor.current) viewport.restore(anchor.current);
+      else root.scrollTop = 0;
+      lastScroll = root.scrollTop;
+      viewport.fitEdges();
     };
+
+    const scroll = () => {
+      if (document.hidden || !root.clientHeight || Math.abs(lastScroll - root.scrollTop) < 0.5) return;
+      if (measured !== signature()) {
+        layout();
+        return;
+      }
+      lastScroll = root.scrollTop;
+      root.style.clipPath = '';
+      clearTimeout(settle);
+      settle = window.setTimeout(viewport.fitEdges, 110);
+      if (performance.now() > gestureUntil) return;
+      // Continue to follow touch momentum without treating unrelated future
+      // scroll events (e.g. a delayed font swap) as new reading activity.
+      gestureUntil = performance.now() + 280;
+      const moved = viewport.capture(lineHeight);
+      if (!moved) return;
+      anchor.current = moved.point;
+      pending = moved;
+      clearTimeout(debounce);
+      debounce = window.setTimeout(commit, 220);
+    };
+
+    const gesture = () => {
+      if (document.hidden) return;
+      if (signature() !== measured) layout();
+      gestureUntil = performance.now() + 280;
+    };
+    const wheel = (event: WheelEvent) => {
+      if (!event.ctrlKey && event.deltaY) gesture();
+    };
+    const drag = (event: PointerEvent) => {
+      if (event.buttons && (event.type === 'pointermove' || event.offsetX >= root.clientWidth)) gesture();
+    };
+    const key = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      if (['ArrowDown', 'ArrowUp', 'Home', 'End', 'PageDown', 'PageUp', ' '].includes(event.key)) {
+        gesture();
+        return;
+      }
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      if ((event.target as Element).closest('.reader-table-scroll,pre')) return;
+      event.preventDefault();
+      gesture();
+      root.scrollTop += (event.key === 'ArrowLeft' ? -1 : 1) * step;
+      scroll(); // Synchronous for same-frame resize, fold or Escape.
+      gestureUntil = 0;
+    };
+
+    const flush = () => {
+      if (!document.hidden) scroll();
+      gestureUntil = 0;
+      commit(); // Never sample a hidden page; only flush its last visible snapshot.
+    };
+    const visibility = () => document.hidden ? flush() : layout();
     layout();
-    if(!saved.current)remember();
-    const onScroll=()=>{
-      root.style.clipPath='';
-      clearTimeout(settle);settle=window.setTimeout(fitEdges,110);
-      if(Math.abs(lastScroll-root.scrollTop)<1 || lastWidth!==root.clientWidth ||
-         lastHeight!==root.clientHeight || lastSize!==getComputedStyle(article).fontSize)return;
-      remember();
+    const observer = new ResizeObserver(() => { if (signature() !== measured) layout(); });
+    observer.observe(root);
+    observer.observe(article);
+    window.addEventListener('keyv:flush-reader', flush);
+    window.addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', visibility);
+    document.fonts.addEventListener('loadingdone', layout);
+    root.addEventListener('scroll', scroll, { passive: true });
+    root.addEventListener('keydown', key);
+    root.addEventListener('wheel', wheel, { passive: true });
+    root.addEventListener('touchmove', gesture, { passive: true });
+    root.addEventListener('pointerdown', drag);
+    root.addEventListener('pointermove', drag);
+    return () => {
+      observer.disconnect();
+      clearTimeout(settle);
+      clearTimeout(debounce);
+      root.style.clipPath = '';
+      window.removeEventListener('keyv:flush-reader', flush);
+      window.removeEventListener('pagehide', flush);
+      document.removeEventListener('visibilitychange', visibility);
+      document.fonts.removeEventListener('loadingdone', layout);
+      root.removeEventListener('scroll', scroll);
+      root.removeEventListener('keydown', key);
+      root.removeEventListener('wheel', wheel);
+      root.removeEventListener('touchmove', gesture);
+      root.removeEventListener('pointerdown', drag);
+      root.removeEventListener('pointermove', drag);
     };
-    const observer=new ResizeObserver(layout);
-    observer.observe(root);observer.observe(article);
-    // A fold can be requested before the browser dispatches its scroll event.
-    window.addEventListener('keyv:flush-reader',onScroll);
-    root.addEventListener('scroll',onScroll,{passive:true});
-    document.fonts.addEventListener('loadingdone',layout);
-    return ()=>{
-      clearTimeout(settle);root.style.clipPath='';
-      window.removeEventListener('keyv:flush-reader',onScroll);
-      observer.disconnect();root.removeEventListener('scroll',onScroll);
-      document.fonts.removeEventListener('loadingdone',layout);
-    };
-  },[active,ref]);
-  return step;
+  }, [active, ref, source]);
 }

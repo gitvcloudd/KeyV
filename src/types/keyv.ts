@@ -76,7 +76,11 @@ export interface KvbSemanticBlock {
   rows?: string[][];
 }
 
+export type ChapterRole = 'volume' | 'part' | 'chapter';
+
 export interface KvbChapterRecord {
+  role?: ChapterRole;
+  parentKey?: string;
   preview?: boolean;
   revision?: string;
   key: string;
@@ -85,6 +89,20 @@ export interface KvbChapterRecord {
   title: string;
   blocks: KvbSemanticBlock[];
   updatedAt: number;
+}
+
+// A projection, never the KVB source: old flat records default to 'chapter'.
+export interface KvbChapterMeta {
+  key: string;
+  bookId: string;
+  title: string;
+  chapterIndex: number;
+  role: ChapterRole;
+  parentKey?: string;
+  revision: string;
+  preview: boolean;
+  downloaded: boolean;
+  textLength: number;
 }
 
 export interface AutoSpineTheme {
@@ -108,6 +126,8 @@ export interface BookRecord {
   chapters: number;
   curCh: number;
   pct: number;
+  /** v2 compatibility: pct is not a whole-book estimate when this is false. */
+  pctKnown?: boolean;
   status: BookStatus;
   pinned?: boolean;
   showcase?: boolean;
@@ -142,16 +162,37 @@ export interface CloudCatalogItem {
   summary: string;
 }
 
+/** Together with the enclosing bookId, a stable address into one edition.
+ * Omitted offset denotes the start of a block in 2.3.9 backups. */
+export interface ReadingLocation {
+  chapterKey: string;
+  blockId: string;
+  contentRevision: string;
+  offset?: number;
+}
+
+export interface CompletedReading {
+  curCh: number;
+  pct: number;
+  pctKnown?: boolean;
+  recordedAt?: number;
+  location?: ReadingProgressRecord['location'];
+}
+
 export interface ReadingProgressRecord {
-  location?: { chapterKey: string; blockId: string; contentRevision: string };
+  location?: ReadingLocation;
   bookId: string;
   curCh: number;
   pct: number;
+  /** v2 compatibility: pct is not a whole-book estimate when this is false. */
+  pctKnown?: boolean;
   status: BookStatus;
+  completionHistory?: CompletedReading[];
   updatedAt: number;
 }
 
 export interface BookmarkRecord {
+  location?: ReadingLocation;
   id: string;
   bookId: string;
   chapterIndex: number;
