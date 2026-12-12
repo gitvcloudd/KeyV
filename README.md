@@ -1,4 +1,6 @@
-# KeyV v2 — Phiên 3
+# KeyV v2 · Phiên 3
+
+Kiểm thử trình duyệt dùng Playwright đã chốt trong devDependencies. Bắt đầu từ [hướng dẫn Cloud/Linux/Windows và GitHub Actions](review/BROWSER_TESTING.md); không cần máy Windows hoặc KEYV_PLAYWRIGHT. Chạy npm run test:browser:install, npm run test:browser:check, npm test, npm run build, npm run test:browser và npm run test:browser:http sau npm ci. Cơ chế cũ mô tả trong lịch sử phía dưới được thay bằng hướng dẫn này.
 
 Bản 2.3.9 · 13/12/2026. Đã tích hợp Hiên sách v3, dùng giới thiệu tác phẩm, thêm màu giấy và cỡ chữ. Xem INTEGRATION.md.
 

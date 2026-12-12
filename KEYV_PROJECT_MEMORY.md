@@ -150,3 +150,12 @@ Bàn giao KeyV_2.3.7.zip. Ảnh và nhật ký ở review/integration/*237*.
 - Node 24.24.0, npm 11.21.3: npm ci đạt, npm test 12/12 đạt, npm run build đạt. 62 tệp TS/TSX/CSS trong src đều không vượt 350 dòng. Không sửa mã ứng dụng, dependency hoặc schema.
 - Browser regression chưa chạy được: Chromium launcher thiếu binary, tải Playwright Chromium bị mạng từ chối; trình duyệt đám mây không truy cập được localhost. Không coi hồi quy xoay màn hình, IndexedDB thật, Android hoặc hình ảnh là đã qua tại phiên này.
 - Xem [biên bản tiếp nhận](review/KEYV_239_INTAKE_2026-12-13.md) để có bằng chứng, lệnh chạy lại và giới hạn. Chưa triển khai 4A; điểm tiếp theo là khôi phục khả năng kiểm thử browser và lấy baseline trước khi sửa tiến độ giả, thứ tự/danh mục chương và neo chữ trong đoạn.
+
+## 13/12/2026 · Hạ tầng kiểm thử độc lập Windows trước 4A
+
+- Chốt @playwright/test 1.66.0 trong devDependencies và lockfile. Có project Chromium, Chrome và Edge; runner 2.3.9 cũ chuyển sang gọi Playwright Test cục bộ. Không đổi mã ứng dụng hoặc schema.
+- Sáu ca hồi quy có ảnh thành công, ảnh/trace thất bại và báo cáo HTML/JSON. Kiểm tra riêng file HTML ngoại tuyến và bản build HTTP. Hồ sơ thử và chương 70 đoạn tự tạo tách khỏi dữ liệu người đọc.
+- Cài sạch, 12 unit tests, build và liệt kê cả sáu browser tests đạt trên Cloud. Browser Cloud vẫn bị chặn: thiếu binary, cài thư viện hệ thống không chuyển root được, tải Chromium trả 403. Chưa tính browser regression là đạt ở đây.
+- Đã thêm workflow Ubuntu 24.04, Node 24, một worker, không retry, không lịch; chỉ chạy khi thay đổi liên quan. Artifact riêng tư giữ 3 ngày. Không thay billing/hạn mức tài khoản hoặc công khai kho. Kết quả CI sẽ bổ sung sau khi thực chạy.
+- Hướng dẫn chuẩn: [review/BROWSER_TESTING.md](review/BROWSER_TESTING.md), START_HERE.md và script scripts/setup-codex-cloud.sh. Cấu hình Cloud có thể chuẩn bị browser/dependencies trước và publish, nhưng phiên hiện tại không có công cụ thay đổi/publish môi trường. Chưa triển khai 4A.
+

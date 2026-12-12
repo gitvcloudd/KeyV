@@ -1,0 +1,72 @@
+name: KeyV browser regression
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'scripts/**'
+      - 'package*.json'
+      - '*config*'
+      - 'index.html'
+      - '.github/workflows/playwright.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'scripts/**'
+      - 'package*.json'
+      - '*config*'
+      - 'index.html'
+      - '.github/workflows/playwright.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: keyv-browser-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  chromium:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Clean install
+        run: npm ci
+      - name: Install Chromium and system libraries
+        run: npm run test:browser:install
+      - name: Check browser launch
+        run: npm run test:browser:check
+      - name: Unit regression
+        run: npm test
+      - name: Build unchanged product
+        run: npm run build
+      - name: Offline HTML regression
+        id: offline
+        run: npm run test:browser
+      - name: HTTP regression
+        if: ${{ !cancelled() && steps.offline.outcome != 'skipped' }}
+        run: npm run test:browser:http
+      - name: Save screenshots, traces and reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v5
+        with:
+          name: keyv-browser-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: warn
+          retention-days: 3
+          compression-level: 9
