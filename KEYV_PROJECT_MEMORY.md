@@ -1,9 +1,14 @@
 # KeyV — Ghi nhớ dự án
 
-Cập nhật 13/12/2026 · Nguồn chuẩn 2.3.9. Đã điều chỉnh [kế hoạch Phiên 4 bản 1.1](review/PHIEN_4_REVIEW.md), chưa triển khai mã Phiên 4. Xem mốc mới nhất cuối tệp.
+## Trạng thái hiện hành · 13/12/2026
 
-## Nguồn chuẩn
-- Nguồn làm việc duy nhất: `handover_full/src_react_vite/` (React 18 + TypeScript + Vite, Phiên 2 v6.0, đã sửa build).
+- Nguồn chuẩn tại gốc kho GitHub, KeyV 2.3.9. Xem [AGENTS.md](AGENTS.md) và [kế hoạch 1.2](review/PHIEN_4_REVIEW.md). Chưa triển khai 4A. Chỉ bắt đầu khi chủ dự án yêu cầu.
+- Bìa 650 ms theo 2.3.9. Quy ước 350 dòng chuyển thành cảnh báo trên nhánh này. Hai quyết định này thay các mốc 530 ms và giới hạn cứng trước đây.
+- [CI Ubuntu 437d3bd](https://github.com/gitvcloudd/KeyV/actions/runs/49024149977) đạt 6/6 ngoại tuyến và 6/6 HTTP. Xem kết quả CI của chính commit cần đánh giá khi kiểm tra ca thoát nhanh mới.
+- Các mốc theo ngày và đường dẫn bàn giao cũ là lịch sử. Trạng thái chờ duyệt cũ không tự tạo yêu cầu xác nhận mới. Giữ các yêu cầu nghiệm thu hiện hành.
+
+## Nguồn bàn giao Windows trước khi có GitHub
+- Nguồn cũ: `handover_full/src_react_vite/` (React 18 + TypeScript + Vite, Phiên 2 v6.0, đã sửa build).
 - ZIP gốc không thay đổi; `handover_full_2/` chứa tài liệu bổ sung, EPUB Tam Thể và các bản mốc.
 - Trình đọc tham chiếu: `handover_full_2/04_LEGACY_BASELINES_AND_PIVOT_DOCS/KeyV_v1_Full_Reader_Variant_3.html` (trùng bản người dùng gửi tên có `(3)`).
 - Video chuyển động: `C:/Users/admin/Videos/2026-12-08 18-53-49.mkv`.
@@ -28,7 +33,7 @@ Cập nhật 13/12/2026 · Nguồn chuẩn 2.3.9. Đã điều chỉnh [kế ho�
 - Không tạo chương giả, không ghi tiến độ thử nghiệm đè dữ liệu người dùng. Mốc cũ thiếu neo phải được thông báo.
 - Giữ rút/cất sách hiện tại; phục hồi đúng trang, cuộn, hồ sơ và tiêu điểm khi thoát.
 - React sở hữu cấu trúc; RAF/ref chỉ điều khiển lớp hoạt ảnh. Dừng phong cảnh khi đọc, hỗ trợ reduced motion, hủy an toàn khi resize/thoát.
-- Mỗi tệp TS/TSX/CSS <=350 dòng.
+- Giới hạn cũ 350 dòng đã được thay bằng ngưỡng cảnh báo trong AGENTS.md.
 
 ## Đã làm trước Phiên 3
 - Sửa 3 lỗi TypeScript: upload icon, GalleryPaletteId, readonly RGB target; sửa khôi phục WebGL bị nền fallback che.
@@ -159,3 +164,9 @@ Bàn giao KeyV_2.3.7.zip. Ảnh và nhật ký ở review/integration/*237*.
 - Đã thêm workflow Ubuntu 24.04, Node 24, một worker, không retry, không lịch; chỉ chạy khi thay đổi liên quan. Artifact riêng tư giữ 3 ngày. Không thay billing/hạn mức tài khoản hoặc công khai kho. Kết quả CI sẽ bổ sung sau khi thực chạy.
 - Hướng dẫn chuẩn: [review/BROWSER_TESTING.md](review/BROWSER_TESTING.md), START_HERE.md và script scripts/setup-codex-cloud.sh. Cấu hình Cloud có thể chuẩn bị browser/dependencies trước và publish, nhưng phiên hiện tại không có công cụ thay đổi/publish môi trường. Chưa triển khai 4A.
 
+## 13/12/2026 · Hướng dẫn và kiểm chứng trước 4A
+
+- Sau khi chờ khởi tạo IndexedDB, CI 437d3bd đạt cả hai luồng. Bổ sung ghi thời gian yêu cầu lưu và kiểm tra trạng thái khi nhận Escape. Chưa xác minh trên Android thật hoặc khung nhúng ChatGPT Desktop.
+- Đối chứng cục bộ trên hai bản sao cùng nguồn với cùng tác vụ gom ba phép cập nhật metadata trong LibraryContext (ghim, bìa, đánh dấu sạch). A tách hàm, tệp chính 348 dòng và thêm một mô-đun. B giữ hàm cục bộ, 355 dòng, chỉ sửa một tệp. Cả hai đạt kiểm tra cập nhật đúng sách, giữ tiến độ, bỏ qua ID thiếu, 12/12 unit tests, TypeScript, Vite và tạo HTML. Đây là hai biến thể mã do cùng một phiên thực hiện, chưa phải hai phiên model độc lập hoặc đối chứng trình duyệt. Không đưa mã thử vào sản phẩm.
+- Windows chặn tải npm và esbuild đọc thư mục cha. Dùng phụ thuộc sẵn có và nạp trực tiếp vite.config.ts qua Node cho hai bản thử. Kiểm tra cài sạch và lệnh build chuẩn bằng CI.
+- Chỉ sửa tài liệu, hướng dẫn và kiểm thử. Không đổi dữ liệu, src hoặc quyền. Để quay lui, hoàn tác các commit của nhánh kiểm chứng sau 437d3bd, giữ bản sửa khởi tạo.

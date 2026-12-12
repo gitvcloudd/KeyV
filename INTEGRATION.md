@@ -39,7 +39,7 @@ Kết quả 2.3.6 · 11/11 kiểm thử đạt. Bản cài sạch và bản chí
 ## 13/12/2026 · 2.3.7 · Kiểm tra lại hai kiểu bìa
 - Gỡ tùy chọn Mở tức thì và đường đọc/ghi cài đặt đó. Hệ thống vẫn tôn trọng giảm chuyển động của thiết bị. Luồng đọc tiếp giữ nguyên.
 - Bìa cứng có rãnh bản lề, cạnh ván, lớp giấy tách khỏi nội dung và viền theo màu ấn bản. Bìa mềm có nếp gấp mảnh, mép sáng, bóng sát và 32 dải uốn trên cung tròn có chiều dài cố định. Đối chiếu trên Xứ Tuyết ở 2560 × 1480, bìa cứng bên trái của compare237.png.
-- Build và 12 kiểm thử đạt. Các kết quả luồng đọc, dàn trang và hồi phục tiến độ thuộc vòng kiểm tra trước khi tinh chỉnh độ cong. Đã kiểm tra lại khung hình sau thay đổi. Không xác nhận hết tàn ảnh trong ChatGPT Desktop hoặc trên Android thật. Cần nghiệm thu thị giác trước khi đóng Phiên 3.
+- Build và 12 kiểm thử đạt. Các kết quả luồng đọc, dàn trang và hồi phục tiến độ thuộc vòng kiểm tra trước khi tinh chỉnh độ cong. Đã kiểm tra lại khung hình sau thay đổi. Không xác nhận hết tàn ảnh trong ChatGPT Desktop hoặc trên Android thật. Cần nghiệm thu thị giác trước khi đóng Phiên 3. Trong lúc chờ, tiếp tục các việc độc lập đã được giao và không làm thay đổi thiết kế.
 
 ## 13/12/2026 · 2.3.8 · Giảm hiệu ứng bìa trong Phòng đọc
 - Theo hai ảnh Kiếm Lai trên Lazibook, tập trung khác biệt ở mép trái. Gáy cứng rộng 2%, rãnh ở khoảng 4%. Bìa mềm chỉ còn nếp gấp gần mép. Bỏ ánh sáng phủ rộng, dùng chung bóng nhẹ. Khi đóng, ẩn cạnh ruột giấy. Khi mở, cạnh hiện dần theo góc bìa.

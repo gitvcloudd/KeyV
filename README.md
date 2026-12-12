@@ -47,7 +47,7 @@ Bản HTML dùng được ngoại tuyến. Chưa có PWA. Kiểm thử Chromium 
 - `tests/coverGeometry.test.cjs`: độ cong, tính liên tục và hai đầu chuyển động.
 - `tests/readerData.test.cjs`: neo 0%, merge backup, cập nhật dữ liệu, KVB sai cấu trúc và timeout phông.
 
-Mỗi tệp TS/TSX/CSS tối đa 350 dòng. Ghi nhớ toàn dự án ở `../../KEYV_PROJECT_MEMORY.md`, cập nhật theo mốc, không có lịch tự động. Kịch bản trình duyệt ở `../../review/session3-*.js` dùng trình duyệt kiểm thử riêng; không chạy chúng trong hồ sơ người dùng thật.
+Xem ngưỡng cảnh báo 350 dòng cho TS/TSX/CSS tại [AGENTS.md](AGENTS.md). Ghi nhớ toàn dự án ở [KEYV_PROJECT_MEMORY.md](KEYV_PROJECT_MEMORY.md), cập nhật theo mốc, không có lịch tự động. Các kịch bản hiện hành ở `tests/browser/` dùng trình duyệt kiểm thử riêng; không chạy chúng trong hồ sơ người dùng thật.
 
 ## 13/12/2026 · KeyV 2.3.3 · Quy tắc vào phòng đọc
 - Lần đầu dừng ở bìa đóng, tự chạm bìa hoặc nút mở. Đọc tiếp có mốc hợp lệ vào thẳng nội dung, kể cả 0%. Chỉ có phần trăm hoặc mốc sai thì về bìa. Chọn chương cụ thể từ mục lục vào thẳng chương.

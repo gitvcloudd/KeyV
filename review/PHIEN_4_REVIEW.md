@@ -1,12 +1,12 @@
 # KeyV | Kế hoạch Phiên 4 · Phòng đọc văn xuôi
 
-13/12/2026 · Bản kế hoạch 1.1 · Nguồn 2.3.9 · Chưa triển khai mã.
+13/12/2026 · Bản kế hoạch 1.2 · Nguồn 2.3.9 · Chưa triển khai mã.
 
 **Mục tiêu nghiệm thu.** Người đọc mở một cuốn nhiều chương, chuyển giữa cuộn và lật, thu hẹp khổ sách, đổi phông, đóng rồi mở lại và vẫn tìm thấy đúng câu. Thử cả khi mất mạng với sách đã có trên máy. Giữ React 18, TypeScript, Vite, IndexedDB và chữ HTML.
 
 **Thứ tự thực hiện.** 4A chuẩn hóa mốc đọc → 4B dàn trang và chỉnh khổ → 4C trình bày nội dung → 4D điều hướng → 4E chuyển động giấy → 4F kiểm thử tổng thể và PWA. Dùng thao tác chuyển trang trực tiếp trong bản thử 4B để kiểm tra nội dung trước khi thêm chuyển động. Sau 4B cần có bản chạy đối chiếu được trên máy tính và điện thoại.
 
-**Giới hạn.** Dùng sách KVB có sẵn hoặc dữ liệu thử nội bộ. Không yêu cầu SPEDIT, KeyV Editor, tài khoản, kho trực tuyến hay triển khai Vercel để bắt đầu. Mục 5 là định hướng cho các phiên sau. Chưa chọn nhà cung cấp, đăng ký dịch vụ hoặc thay quy ước 350 dòng.
+**Giới hạn.** Dùng sách KVB có sẵn hoặc dữ liệu thử nội bộ. Không yêu cầu SPEDIT, KeyV Editor, tài khoản, kho trực tuyến hay triển khai Vercel để bắt đầu. Mục 5 là định hướng cho các phiên sau. Chưa chọn nhà cung cấp hoặc đăng ký dịch vụ.
 
 ## 1. Căn cứ và điều chỉnh phạm vi
 
@@ -37,7 +37,7 @@
 | db/storageAdapter.ts xuất bản sao metadata, preferences, progress và bookmarks, không chứa thân chương. ReaderSurface.tsx lưu giấy/cỡ chữ riêng trong localStorage | Khôi phục máy mới thiếu sách và một phần tuỳ chọn | Ghi rõ phạm vi bản sao. Gom tuỳ chọn cần mang theo, tách tệp cục bộ và thông tin thiết bị. Không đưa ảnh lớn, token hay trạng thái đã đăng nhập vào đồng bộ. |
 | vercel.json có rewrite về index.html. index.html chưa khai báo manifest, chưa thấy đăng ký service worker | HTML xem thử hoạt động offline chưa chứng minh PWA cài được | Kiểm tra MIME và 404 thật cho manifest, worker, font, dữ liệu và bản cũ sau deploy. |
 
-**350 dòng.** Đây là quy ước của gói bàn giao, trước kia do build_session2.py kiểm tra. Build npm hiện chạy tsc, Vite và tạo preview. Giới hạn dòng không quyết định tốc độ. Đề nghị đổi sang cảnh báo sau khi định dạng, xem xét trách nhiệm, độ phụ thuộc, khả năng kiểm thử. Không nén code để đạt số dòng. Trong khi chưa chốt thay đổi vẫn tôn trọng quy ước cũ. Tách dần theo nhiệm vụ khi sửa mã. Không tái cấu trúc toàn dự án trước Phiên 4.
+**350 dòng.** Áp dụng ngưỡng cảnh báo theo [AGENTS.md](../AGENTS.md). Chỉ tách khi có lợi cho việc đọc, kiểm thử hoặc phân chia trách nhiệm. Không tái cấu trúc toàn dự án trước Phiên 4.
 
 ## 3. Kiến trúc Phòng đọc
 
@@ -54,7 +54,7 @@
 ### 3.1. Quy tắc đọc và lưu mốc từ 4A
 
 - Giữ luồng Phiên 3. Lần đầu dừng ở bìa và chờ người đọc mở. Đọc tiếp vào thẳng nội dung nếu mốc hợp lệ, kể cả khi làm tròn thành 0%. Chọn mục lục mở đúng đích. Sách thiếu nội dung hoặc bản thử không sinh tiến độ thật.
-- Dùng chung một địa chỉ nội dung cho cuộn, lật, dấu trang và kết quả tìm kiếm. Khi đổi khổ hoặc đổi chế độ, trang mới phải chứa vị trí cũ. Khi cuộn, đưa câu đó về gần vị trí nhìn trước khi đổi. Dàn lại không tự tăng tiến độ.
+- Dùng chung một địa chỉ nội dung cho cuộn, lật, dấu trang và kết quả tìm kiếm. Khi đổi khổ hoặc đổi chế độ, trang mới phải chứa vị trí cũ. Khi cuộn, đối chiếu cùng ký tự theo chương, khối và vị trí trong khối trước và sau khi phông, kích thước đã ổn định. Đo khoảng cách từ ký tự đến mép trên vùng đọc bằng Range. Mục tiêu thử từ 4A là độ lệch tối đa một dòng theo chiều cao dòng mới. Khi chạm giới hạn cuộn đầu hoặc cuối chương, ghi khoảng cuộn cho phép và xác minh ký tự vẫn thấy được. Dàn lại không tự tăng tiến độ.
 - Tách ba đại lượng. Mốc chữ dùng để khôi phục. Số trang trong chương được tính lại theo bố cục. Phần trăm toàn sách dựa trên vị trí trong thứ tự nội dung, ưu tiên độ dài văn bản chuẩn đã lập chỉ mục. Khi thiếu dữ liệu tổng, chỉ hiện thông tin chắc chắn về chương và trang. Không cần dàn trước toàn sách để tính tiến độ.
 - Mục lục hỗ trợ tập, phần và chương. Nút nhóm chỉ mở rộng nếu không có nội dung. Tách thứ tự đọc tuyến tính khỏi cây hiển thị. Sách cũ có mục lục phẳng vẫn đọc được.
 - Chụp mốc trước khi gập, chuyển chương, đổi khổ hoặc rời phòng đọc. Chỉ cập nhật mốc sau khi người đọc thực sự di chuyển và đích hiển thị thành công. Khi đọc lại sách đã xong, bảo toàn lịch sử hoàn thành, chỉ tạo lượt đọc mới khi bắt đầu đọc nội dung. Không tự đánh dấu hoàn thành vì đã hết phần tải về.
@@ -67,7 +67,7 @@ Tham khảo [khảo sát LaziBook Web](LAZIBOOK_WEB_2026-12-13.md). Số đo c�
 2. Tách khổ giấy, lề trong trang và cỡ chữ. Không phóng toàn quyển bằng CSS scale. Kéo khổ không thay đổi cỡ chữ hay giá trị lề người đọc đã lưu. Giới hạn lề thực tế theo bề rộng còn lại và vùng an toàn của gáy.
 3. Khi bắt đầu kéo, giữ mốc chữ, tạm dừng nhận lệnh lật. Trong lúc kéo, cập nhật khung nhẹ theo nhịp vẽ. Khi thả, đo lại bố cục cuối cùng và khôi phục mốc. Escape hoặc mất thao tác kéo thì huỷ thay đổi và trả về bố cục trước đó. Khi xoay màn hình phải huỷ phép đo cũ.
 4. Nếu hai trang quá hẹp, chuyển sang một trang. Dùng hai ngưỡng chuyển khác nhau để tránh nhấp nháy khi kéo gần ranh giới. Lưu tỷ lệ khổ theo thiết bị, riêng cho chế độ lật. Giữ lựa chọn cũ khi tạm thu hẹp cửa sổ. Không đồng bộ kích thước desktop sang điện thoại.
-5. Kiểm tra ở 1440 × 900 và 2560 × 1480, kéo từng bên, đổi số cột, đổi phông, nhấp đúp, tải lại và thu về 390 × 844. So vị trí chữ trước và sau, kiểm tra lề gáy, độ sắc nét và tính đối xứng. Không yêu cầu số trang hiển thị giữ nguyên.
+5. Kiểm tra ở 1440 × 900 và 2560 × 1480, kéo từng bên, đổi số cột, đổi phông, nhấp đúp, tải lại và thu về 390 × 844. So vị trí chữ trước và sau, kiểm tra lề gáy, độ sắc nét và tính đối xứng. Ghi tọa độ tâm sách, gáy, hai mép mỗi trang và vùng chữ. So độ rộng hai trang và độ dịch tâm khi kéo hai bên cùng khoảng. Lưu ảnh đối chiếu cùng viewport, DPR, trình duyệt và phông đã tải. Ghi riêng kết quả hình học và đánh giá thị giác về độ sắc nét. Không yêu cầu số trang hiển thị giữ nguyên.
 
 ## 4. Các mốc thực hiện và điều kiện qua
 
@@ -80,14 +80,14 @@ Tham khảo [khảo sát LaziBook Web](LAZIBOOK_WEB_2026-12-13.md). Số đo c�
 | 4E · Lật giấy | Dùng hai mặt giấy có nội dung đúng. Từ cặp 2–3 sang 4–5, mặt trước lá lật là 3, mặt sau là 4, nền đích là 5. Đảo ngược khi lật lùi. Tách lớp chuyển động khỏi chữ thật. | Chỉ chốt mốc sau khi lật thành công. Vuốt dở, đổi kích thước, thoát hoặc huỷ không để lại lớp cũ. Kiểm tra 0/25/50/75/100% hai chiều, một/hai trang, cặp lẻ và chuyển chương. Lớp tạm ẩn với trình đọc màn hình, không nhân đôi ID, huỷ khi xong. Tôn trọng giảm chuyển động. |
 | 4F · Hiệu năng và PWA tối thiểu | Giới hạn chương đang dựng, nạp trước phần liền kề khi cần, không nhân bản toàn chương mỗi lần lật. Manifest, icon, HTTPS, worker, font cục bộ, thông báo có bản mới sau khi lưu. | Đóng hẳn ứng dụng rồi bật chế độ máy bay và mở lại sách đã tải. Kiểm tra lần cài đầu, bản cập nhật bị gián đoạn, thiếu dung lượng, dữ liệu cũ, tab khác và phục hồi khi có mạng. |
 
-**Mẫu nghiệm thu.** Tam Thể hiện có một EPUB thật. Bộ cũ từng báo 37 phần được chọn và 55 chú thích, chưa kiểm đếm độc lập. Cần thêm hai tác phẩm thực khác trước khi khẳng định tương thích rộng, ưu tiên truyện tiếng Việt dài kỳ và sách nhiều thơ, bảng, chú thích. Có thể chuẩn bị KVB phục vụ thử nghiệm nội bộ trước Phiên 5. Dữ liệu giả 2.400 chương chỉ dùng đo tải. Không đưa EPUB thử vào kho công khai.
+**Mẫu nghiệm thu.** Tam Thể hiện có một EPUB thật. Bộ cũ từng báo 37 phần được chọn và 55 chú thích, chưa kiểm đếm độc lập. Cần thêm hai tác phẩm thực khác trước khi khẳng định tương thích rộng, ưu tiên truyện tiếng Việt dài kỳ và sách nhiều thơ, bảng, chú thích. Có thể chuẩn bị KVB phục vụ thử nghiệm nội bộ trước Phiên 5. Lập bảng kỳ vọng cho từng ấn bản trước khi chạy, gồm số và thứ tự chương, chú thích, thơ, bảng và các mốc đọc mẫu. Ghi rõ cấu trúc không có trong mẫu hoặc chưa kiểm chứng. Dữ liệu giả 2.400 chương chỉ dùng đo tải. Không đưa EPUB thử vào kho công khai.
 
 **Ma trận tối thiểu.** 320 × 568, 390 × 844, 844 × 390, ngưỡng 760/761, tablet dọc và ngang, 1440 × 900, 2560 × 1600, zoom 125/150/200%, chữ nhỏ và lớn. Chrome, Edge, Firefox và Android thật khi có. Hồi quy đoạn 34 của 2.3.9, thêm một đoạn dài nhiều màn hình, lần này so cả offset. Đo thời gian mở, dàn lại, khung hình chậm và bộ nhớ sau 100 lần lật. So với mốc đầu trên cùng máy. Không mặc nhiên nhận 60 fps từ tài liệu cũ.
 
 ### 4.1. Kiểm thử xuyên suốt và bàn giao
 
 - **Trước 4A.** Chạy lại bản chuẩn 2.3.9 trong hồ sơ thử riêng. Lưu mốc đối chiếu cho đọc tiếp 0%, gập tại đoạn 34 rồi xoay màn hình, thoát giữa chuyển động và quay về đúng hồ sơ. Dùng tests/readerRotation.browser.cjs làm cơ sở kiểm tra thêm offset.
-- **Từ 4B.** Dùng nguyên tắc tải theo chương. Đo số chương đang dựng, thời gian dàn lại và bộ nhớ ngay từ bản thử. Với 2.400 chương, kiểm tra mở hồ sơ và nhảy tới cuối mà không đọc toàn bộ thân chương. Tìm kiếm toàn văn được phép quét theo lô có thể huỷ. Không giữ toàn bộ kết quả đo trong RAM.
+- **Từ 4B.** Dùng nguyên tắc tải theo chương. Đo số chương đang dựng, thời gian dàn lại và bộ nhớ ngay từ bản thử. Với 2.400 chương, kiểm tra mở hồ sơ và nhảy tới cuối mà không đọc toàn bộ thân chương. Tìm kiếm toàn văn được phép quét theo lô có thể huỷ. Ghi số thân chương đã đọc, số chương đang dựng, thời gian dàn lại (ms) và bộ nhớ (MiB, nếu đo được) riêng cho mở hồ sơ và nhảy cuối. So trung vị 5 lần sau một lượt làm nóng với mốc đầu 4B, cùng thiết bị, trình duyệt, dữ liệu, viewport và phông. Ghi commit, số liệu gốc và chênh lệch. Đọc toàn bộ thân chương khi mở hồ sơ hoặc nhảy cuối là lỗi. Chưa đặt ngưỡng thời gian hoặc RAM trước khi có số đo. Không giữ toàn bộ kết quả đo trong RAM.
 - **4C–4D.** Kiểm tra lại bố cục 4B sau mỗi thay đổi font, thơ, bảng hoặc chú thích. Gom thiết lập theo Giao diện và Trang. Điều khiển khổ nằm trên sách. Tách thông tin chương, trang và tiến độ toàn sách. Trên màn hình nhỏ, thanh công cụ không che câu đang đọc khi xuất hiện.
 - **4E.** Chỉ thêm chuyển động sau khi kiểm chứng thứ tự chữ. So mốc khi lật và khi chuyển trực tiếp. Kiểm tra một lần vuốt chỉ chuyển một lần, bản sao tạm biến mất sau khi lật hoặc huỷ, trang ẩn không ghi tiến độ. Đo cả thiết bị giảm chuyển động.
 - **4F.** Thử qua localhost hoặc HTTPS với service worker. Tải lại đường dẫn thẳng vào chương khi mạng chậm, ngoại tuyến, sách chưa tải hoặc chương đã bị xoá. Có đường quay về thư viện nếu không thể mở. Tách bộ nhớ đệm giao diện khỏi sách và mốc cá nhân. Bản HTML mở trực tiếp chỉ để xem thử. Chưa cần phát hành công khai.
