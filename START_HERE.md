@@ -1,6 +1,6 @@
-# KeyV · Phiên 4A · 13/12/2026
+# KeyV · Phiên 4A + chỉnh trang chủ mobile · 13/12/2026
 
-Nhánh này là bản Phiên 4A tách từ mốc `main` `00a84e2`. `main` vẫn là KeyV 2.3.9 sau PR #1 và #2; chưa hợp nhất bản 4A. Làm việc ở gốc kho GitHub chứa `package.json`. Xem [AGENTS.md](AGENTS.md) và trạng thái hiện hành ở đầu [KEYV_PROJECT_MEMORY.md](KEYV_PROJECT_MEMORY.md). Các đường dẫn Windows cũ chỉ để đối chiếu.
+Nhánh này thêm chỉnh trang chủ dọc và công tắc Chuyển động nền trên bản 4A `b3b4379`. Nhánh 4A nguyên bản không thay đổi và tách từ mốc `main` `00a84e2`. `main` vẫn là KeyV 2.3.9 sau PR #1 và #2; chưa hợp nhất bản 4A. Làm việc ở gốc kho GitHub chứa `package.json`. Xem [AGENTS.md](AGENTS.md) và trạng thái hiện hành ở đầu [KEYV_PROJECT_MEMORY.md](KEYV_PROJECT_MEMORY.md). Các đường dẫn Windows cũ chỉ để đối chiếu.
 
 Kiểm thử Cloud/Linux đã chuẩn hóa tại review/BROWSER_TESTING.md. Dùng npm ci, npm run test:browser:install, npm run test:browser:check, npm test, npm run build, npm run test:browser và npm run test:browser:http. Playwright là devDependency đã chốt phiên bản; không cần mô-đun toàn cục. Nếu Cloud bị chặn cài browser, dùng workflow KeyV browser regression trên GitHub Actions Ubuntu và đọc artifact ảnh/báo cáo của chính commit đang kiểm tra. Script thiết lập môi trường: bash scripts/setup-codex-cloud.sh. Xem [biên bản hồi quy sau hợp nhất](review/BROWSER_239_VERIFICATION.md) và [CI Ubuntu 90336e7](https://github.com/gitvcloudd/KeyV/actions/runs/49025628604). Dùng nhánh 4A để đối chiếu các thay đổi ở mốc này; nếu làm việc từ `main`, kiểm tra trạng thái hợp nhất trước khi tiếp nối.
 

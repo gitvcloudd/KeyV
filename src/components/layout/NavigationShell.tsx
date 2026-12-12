@@ -12,7 +12,12 @@ import {
 import { useLibrary } from '../../store/LibraryContext';
 import { Icon } from '../common/Icons';
 
-export const TopLiquidNav: React.FC = () => {
+interface TopLiquidNavProps {
+  backgroundMotion: boolean;
+  onMotionChange: (enabled: boolean) => void;
+}
+
+export const TopLiquidNav: React.FC<TopLiquidNavProps> = ({ backgroundMotion, onMotionChange }) => {
   const {
     books,
     prefs,
@@ -136,7 +141,9 @@ export const TopLiquidNav: React.FC = () => {
               closePopovers();
               setPaletteMenuOpen(next);
             }}
-            title="Tùy chỉnh Không gian: Kiểu ánh sáng, Thời tiết & Phong cảnh"
+            title="Tùy chỉnh chuyển động nền, ánh sáng, thời tiết và phong cảnh"
+            aria-expanded={paletteMenuOpen}
+            aria-haspopup="dialog"
             aria-label="Không gian"
           >
             <span
@@ -174,6 +181,24 @@ export const TopLiquidNav: React.FC = () => {
                 <strong>Không Gian Kính Toàn Cảnh</strong>
                 <span>WebGL 2-Pass</span>
               </div>
+
+              <button
+                type="button"
+                className="background-motion-switch"
+                role="switch"
+                aria-label="Chuyển động nền"
+                aria-checked={backgroundMotion}
+                onClick={() => onMotionChange(!backgroundMotion)}
+              >
+                <span>Chuyển động nền</span>
+                <span className="motion-status" aria-hidden="true">{backgroundMotion ? 'Bật' : 'Tắt'}</span>
+                <span className="motion-track" aria-hidden="true" />
+              </button>
+              {backgroundMotion && (
+                <span className="motion-system-note" role="status">
+                  Nền đang đứng yên theo cài đặt giảm chuyển động của thiết bị.
+                </span>
+              )}
 
               <div className="popover-sub-label">1. Kiểu ánh sáng &amp; nền bảo tàng</div>
               <div className="palette-list-stack">
