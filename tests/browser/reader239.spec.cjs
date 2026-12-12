@@ -84,6 +84,7 @@ for (const preview of [false, true]) {
     const button = page.locator('.tray-spine-btn[aria-label="Kiếm Lai"]');
     await expect(button).toBeVisible();
     if (await button.getAttribute('aria-pressed') !== 'true') await button.click();
+    await expect(page.locator('.home-trial h1')).toHaveText('Kiếm Lai');
     const actions = page.locator('.home-actions');
     await expect(actions.locator('button').first()).toBeEnabled();
     await actions.locator('button').first().click();

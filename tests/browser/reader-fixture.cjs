@@ -14,6 +14,12 @@ async function ready(page) {
 
 async function seed(page, { progress = true, preview = false } = {}) {
   await ready(page);
+  // The shelf renders from INITIAL_BOOKS before storageAdapter.init finishes.
+  // user_prefs is committed only after the initial chapter/progress seed loop.
+  // Wait for that durable boundary before writing a synthetic fixture.
+  await expect.poll(() => stored(page, 'assets_settings', 'user_prefs'), {
+    message: 'Initial IndexedDB seed must finish before installing the test fixture',
+  }).not.toBeNull();
   await page.evaluate(async ({ bookId, progress, preview }) => {
     const db = await new Promise((resolve, reject) => {
       const request = indexedDB.open('keyv_library_v2');
@@ -49,8 +55,8 @@ async function seed(page, { progress = true, preview = false } = {}) {
   if (transport === 'file') await page.context().setOffline(true);
 }
 
-async function progress(page) {
-  return page.evaluate(async bookId => {
+async function stored(page, storeName, key) {
+  return page.evaluate(async ({ storeName, key }) => {
     const db = await new Promise((resolve, reject) => {
       const request = indexedDB.open('keyv_library_v2');
       request.onsuccess = () => resolve(request.result);
@@ -58,13 +64,15 @@ async function progress(page) {
     });
     try {
       return await new Promise((resolve, reject) => {
-        const request = db.transaction('progress').objectStore('progress').get(bookId);
+        const request = db.transaction(storeName).objectStore(storeName).get(key);
         request.onsuccess = () => resolve(request.result || null);
         request.onerror = () => reject(request.error);
       });
     } finally { db.close(); }
-  }, BOOK);
+  }, { storeName, key });
 }
+
+async function progress(page) { return stored(page, 'progress', BOOK); }
 
 async function visibleBlock(page) {
   return page.locator('.reader-body-scroll').evaluate(el => {
