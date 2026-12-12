@@ -99,7 +99,9 @@ export const SanctuaryHero: React.FC<{ backgroundMotion: boolean }> = ({ backgro
 
       <div className="open-sanctuary-triad">
 
-        <div className="home-resume">{latest && <button onClick={()=>openReader(latest.id,{mode:'resume'})}>Đọc tiếp · {latest.title}</button>}</div>
+        <div className="home-resume" data-current={Boolean(latest && latest.id === resolvedPlacedBook?.id)}>
+          {latest && <button onClick={()=>openReader(latest.id,{mode:'resume'})}>Đọc tiếp · {latest.title}</button>}
+        </div>
         <div className="sanctuary-showcase-field">
           <div className="lectern-pedestal-stage">
             <div className="lectern-floor-shadow" />
@@ -136,7 +138,7 @@ export const SanctuaryHero: React.FC<{ backgroundMotion: boolean }> = ({ backgro
         <div className="sanctuary-rail-field">
           <div className="rail-caption">Khay đọc nhanh · {trayBooks.length}</div>
           <div className="crystal-shelf-unit">
-            <div className="rail-spines-stage" ref={railRef}>
+            <div className="rail-spines-stage" ref={railRef} role="group" aria-label="Khay đọc nhanh">
               <span className="crystal-bookend left" aria-hidden="true" />
               {trayBooks.map((b) => {
                 const p = BOOK_PALETTES[b.pal] || BOOK_PALETTES.fjord;

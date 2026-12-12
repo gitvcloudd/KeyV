@@ -72,39 +72,87 @@
   .home-trial .home-actions { margin-top: 6px; }
   .rail-caption { display: none; }
 }
+.home-trial .home-phone { display: none; }
 @media (max-width: 640px) and (orientation: portrait) {
-  /* Stable units keep the book in place when the browser bars move.
-     The section can still grow naturally for long titles or small phones. */
+  /* The shelf belongs to the page, not the viewport or the floating dock.
+     A changing bottom inset affects scrolling clearance, never layout. */
   .home-trial {
-    --cover: clamp(106px, max(26vw + 13px, 15svh), 145px);
-    --rail: clamp(125px, max(32vw, 17svh), 165px);
-    --space: clamp(0px, (100svh - 620px) * .065, 16px);
-    min-height: 100svh;
-    padding-top: calc(57px + env(safe-area-inset-top, 0px));
-    padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+    --cover: clamp(110px, 30vw, 140px);
+    --rail: clamp(144px, 100px + 12.5vw, 160px);
+    min-height: 0;
+    justify-content: flex-start;
+    padding-top: calc(clamp(65px, 18vw, 84px) + env(safe-area-max-inset-top, env(safe-area-inset-top, 0px)));
+    padding-bottom: 48px;
   }
-  .home-trial .open-sanctuary-triad { gap: calc(5px + var(--space)); }
+  .home-trial .open-sanctuary-triad {
+    flex: 0 0 auto;
+    justify-content: flex-start;
+    margin: 0 auto;
+    gap: clamp(16px, 5vw, 24px);
+  }
   .home-trial .sanctuary-showcase-field {
     min-height: 0;
-    gap: calc(4px + var(--space));
+    gap: 12px;
     width: 100%;
   }
   .home-trial .lectern-pedestal-stage { min-height: calc(var(--cover) * 1.53); }
   /* Override the inline desktop depth, not the tray's 44px touch targets. */
   .home-trial .lectern-resting-cuboid .cuboid-solid-inner,
   .flight-copy .cuboid-solid-inner { --sp-w: clamp(22px, 7vw, 34px) !important; }
-  .home-trial .home-genre { font-size: 11.5px; }
+  .home-trial .home-genre,
+  .home-trial .home-author span,
+  .home-trial .rail-caption,
+  .home-trial .home-full,
+  .home-trial .home-note[data-compact="false"],
+  .home-trial .home-resume[data-current="true"] { display: none; }
+  .home-trial .home-phone { display: inline; }
+  .home-trial .showcase-editorial-copy {
+    min-height: clamp(146px, 40vw, 166px);
+    justify-content: center;
+  }
   .home-trial h1 {
     font-size: clamp(21px, 5.9vw, 26px);
-    margin: calc(3px + var(--space) * .2) 0;
+    margin: 5px 0;
   }
+  .home-trial .home-note { font-size: 12px; font-weight: 500; }
+  .home-trial .home-note:has(progress) { width: min(100%, 210px); }
   .home-trial .home-actions {
-    margin-top: calc(6px + var(--space) * .5);
+    margin-top: 9px;
     flex-wrap: wrap;
     justify-content: center;
   }
+  .home-trial .home-actions button {
+    min-width: 44px;
+    border: 0;
+    color: var(--detail);
+    background: transparent;
+  }
+  .home-trial .home-actions button:first-child { padding: 0; }
+  .home-trial .home-read-face {
+    display: grid;
+    align-items: center;
+    min-height: 37px;
+    padding: 0 17px;
+    border-radius: 99px;
+    color: var(--action-fg);
+    background: var(--action-bg);
+  }
+  .home-trial .home-read-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .home-trial .home-actions button:last-child { display: grid; place-items: center; padding: 0; }
+  .home-trial .home-actions button:last-child .home-phone {
+    display: grid;
+    place-items: center;
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 20%);
+    border: 1px solid rgb(255 255 255 / 44%);
+  }
   .home-trial .sanctuary-rail-field { padding-top: 0; }
-  .home-trial .home-resume { margin-bottom: 0; }
+  .home-trial .tray-spine-btn, .home-trial .sanctuary-rail-field {
+    scroll-margin-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+  }
+  .home-trial .home-resume { order: 3; margin-bottom: 0; }
 }
 .home-trial .easel-front-lip {left:-3px;right:-3px;bottom:4px;height:8px}
 .home-trial .lectern-empty-cue{color:var(--detail);opacity:1}

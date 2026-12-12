@@ -109,6 +109,9 @@ export const EditorialDraftingMotif: React.FC<{
       const dpr = Math.min(Math.sqrt(3000000/(rawW*rawH)), window.devicePixelRatio || 1, rawW <= 640 ? 1.25 : 1.5);
       const pw = Math.max(2, Math.round(rawW * dpr));
       const ph = Math.max(2, Math.round(rawH * dpr));
+      // Browser chrome can emit resize with no change in the backing store.
+      // Never clear the scene in that case; a restored context still needs a new FBO.
+      if (fbo && canvas.width === pw && canvas.height === ph) return;
       canvas.width = pw;
       canvas.height = ph;
       allocFbo(pw, ph);
