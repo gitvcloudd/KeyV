@@ -160,6 +160,25 @@ test('4D: desktop rails, two-page spread, fullscreen request, Escape and refusal
   await page.setViewportSize({ width: 1440, height: 900 });
   await mode(page).selectOption('double');
   await expect(area(page)).toHaveAttribute('data-columns', '2');
+  const snapshots = {};
+  const capture = async name => {
+    const snapshot = await stable(page);
+    const extra = await area(page).evaluate(el => {
+      const box = el.closest('.reader-right-page').getBoundingClientRect();
+      const glyph = document.createRange();
+      const mark = el.querySelector('[data-reader-block=p32] p').firstChild;
+      glyph.setStart(mark, 0);
+      glyph.setEnd(mark, 1);
+      const r = glyph.getBoundingClientRect(), viewport = el.getBoundingClientRect();
+      return { viewport: [innerWidth, innerHeight], fullscreen: !!document.fullscreenElement,
+        paper: [box.x, box.y, box.width, box.height], ranges: JSON.parse(el.dataset.pageRanges),
+        glyph: [r.left, r.top, r.right, r.bottom], inView: r.left >= viewport.left && r.right <= viewport.right &&
+          r.top >= viewport.top && r.bottom <= viewport.bottom };
+    });
+    snapshots[name] = { ...snapshot, ...extra };
+    expect(extra.inView).toBe(true);
+  };
+  await capture('entry');
   const paper = await page.locator('.reader-right-page').boundingBox();
   const nav = await button(page, 'Mục lục').boundingBox();
   const style = await button(page, 'Tùy chỉnh đọc').boundingBox();
@@ -179,23 +198,37 @@ test('4D: desktop rails, two-page spread, fullscreen request, Escape and refusal
   if (await page.evaluate(() => document.fullscreenEnabled)) {
     await button(page, 'Toàn màn hình').click();
     await expect(button(page, 'Thoát toàn màn hình')).toBeVisible();
+    await capture('entered');
     await button(page, 'Tùy chỉnh đọc').click();
     await page.keyboard.press('Escape');
     await expect(button(page, 'Tùy chỉnh đọc')).toBeFocused();
     await expect(button(page, 'Thoát toàn màn hình')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(button(page, 'Toàn màn hình')).toBeVisible();
+    await capture('exited');
     await room(page).evaluate(el => {
       el.requestFullscreen = async () => { throw new Error('Blocked by host'); };
     });
     await button(page, 'Toàn màn hình').click();
     await expect(room(page).getByRole('status')).toContainText('chưa cho phép toàn màn hình');
+    await capture('refused');
   } else {
     await expect(button(page, 'Trình duyệt không hỗ trợ toàn màn hình')).toBeDisabled();
   }
   expect(await writes(page)).toBe(0);
-  const prior = await first(page);
   await page.locator('.reader-resize-grip[data-side="1"]').focus();
-  await page.mouse.click(paper.x + paper.width - 20, paper.y + paper.height / 2);
+  // The host refusal notice occupies a row. The auto-sized spread may
+  // now end before the old pointer coordinate. Target the live paper.
+  await stable(page);
+  const prior = await first(page);
+  const target = await page.locator('.reader-right-page').evaluate(el => {
+    const box = el.getBoundingClientRect();
+    const x = box.right - 20, y = box.top + box.height / 2;
+    return { x, y, width: box.width, inside: el.contains(document.elementFromPoint(x, y)) };
+  });
+  expect(target.inside).toBe(true);
+  await page.mouse.click(target.x, target.y);
   await expect.poll(() => first(page)).toBe(prior + 2);
+  await info.attach('live-paper', { body: JSON.stringify({ snapshots, paper, target, prior, after: await first(page) }),
+    contentType: 'application/json' });
 });

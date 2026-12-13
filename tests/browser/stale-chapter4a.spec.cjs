@@ -6,7 +6,11 @@ test.use({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
 const key = n => BOOK + ':' + n;
 const indexKey = n => ['keyv:toc:1', BOOK, key(n)];
 const meta = (page, n) => stored(page, 'assets_settings', indexKey(n)).then(x => x?.value);
-const title = page => page.locator('.reader-body-scroll h1');
+async function expectOpening(page, n, revision = 'r') {
+  const opening = page.locator('.reader-body-scroll .reader-opening');
+  await expect(opening.locator('.reader-page-kicker')).toHaveText('Chương ' + n);
+  await expect(opening.locator('h1')).toHaveText(revision);
+}
 const next = page => page.getByRole('button', { name: 'Trang sau' }).click();
 const status = page => page.locator('.reader-status');
 
@@ -58,7 +62,7 @@ async function openFirst(page, revision) {
   await expect(page.locator('.home-trial h1')).toHaveText('Kiếm Lai');
   await page.locator('.home-actions').getByRole('button', { name: 'Hồ sơ' }).click();
   await page.locator('[data-chapter-key="' + key(1) + '"]').click();
-  await expect(title(page)).toHaveText(chapter(1, revision).title);
+  await expectOpening(page, 1, revision);
   await page.getByRole('combobox', { name: 'Chế độ đọc' }).selectOption('single');
   await expect(page.locator('.reader-pages')).toHaveAttribute('data-page-total', '1');
 }
@@ -110,7 +114,7 @@ test('4A: stale same-key source reopens from dossier, repairs only its row and c
     // Reset the counters without installing a second set of wrappers.
     await page.evaluate(() => { window.boundary = { body: [], sidecars: [], progress: 0 }; });
     await next(page);
-    await expect(title(page)).toHaveText(chapter(2).title);
+    await expectOpening(page, 2);
     await expect.poll(async () => (await progress(page)).curCh).toBe(2);
     const counts = await page.evaluate(() => window.boundary);
     expect(counts.sidecars).toEqual([]);
@@ -120,7 +124,7 @@ test('4A: stale same-key source reopens from dossier, repairs only its row and c
     expect(counts.body).toEqual([key(1), key(2), key(2)]);
     expect(await meta(page, 1)).toMatchObject({ revision: 'r2', title: chapter(1, 'r2').title });
     await page.getByRole('button', { name: 'Trang trước' }).click();
-    await expect(title(page)).toHaveText(chapter(1, 'r2').title);
+    await expectOpening(page, 1, 'r2');
     await expect.poll(async () => (await progress(page)).location.contentRevision).toBe('r2');
   });
 
@@ -133,14 +137,14 @@ test('4A: live body replacement with an unchanged sidecar preserves the old mark
     await observeBoundary(page);
     await next(page);
     await expect(status(page)).toContainText('mở lại');
-    await expect(title(page)).toHaveText(chapter(1).title);
+    await expectOpening(page, 1);
     expect(await progress(page)).toEqual(before);
     expect(await page.evaluate(() => window.boundary.progress)).toBe(0);
     await page.keyboard.press('Escape');
     await page.reload();
     await openFirst(page, 'r2');
     await next(page);
-    await expect(title(page)).toHaveText(chapter(2).title);
+    await expectOpening(page, 2);
   });
 
 test('4A: aborted neighbor repair rolls back, manual retry succeeds, removal never skips a gap',
@@ -154,9 +158,9 @@ test('4A: aborted neighbor repair rolls back, manual retry succeeds, removal nev
     await expect(status(page)).toContainText('thử lại');
     expect((await meta(page, 2)).revision).toBe('r');
     expect(await progress(page)).toEqual(before);
-    await expect(title(page)).toHaveText(chapter(1).title);
+    await expectOpening(page, 1);
     await next(page);
-    await expect(title(page)).toHaveText(chapter(2, 'r2').title);
+    await expectOpening(page, 2, 'r2');
     await expect.poll(async () => (await progress(page)).location.contentRevision).toBe('r2');
     expect((await meta(page, 2)).revision).toBe('r2');
     await page.getByRole('button', { name: 'Trang trước' }).click();

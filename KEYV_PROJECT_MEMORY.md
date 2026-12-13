@@ -2,6 +2,11 @@
 
 ## Trạng thái hiện hành · 13/12/2026
 
+- [Phiên 4G.0–4G.8 theo bộ bàn giao sau audit Windows](review/PHIEN_4G_VERIFICATION.md) là mốc hiện hành trên `dot/keyv-phien-4b-20261213`, đối chiếu từ 4F `a32a0f6`. Giữ cuộn dọc mặc định, dữ liệu v2 và kiến trúc 4F. Không mở Phiên 5 khi chưa được giao.
+- Mốc 4G tập trung vào Aa hai tab, chất giấy và tông đêm, trang mở, vùng chữ, đường bìa/trang tên/nội dung và kiểm chứng lại dữ liệu. Máy thật (Edge Windows và Galaxy A57) và quyết định hợp nhất còn chờ chủ dự án. Không dùng file xem trực tiếp thay cho kiểm cài PWA.
+
+### Mốc trước Phiên 4G
+
 - [Kế hoạch 1.3](review/PHIEN_4_REVIEW.md) và [bàn giao Dot](review/PHIEN_4_DOT.md) thay hướng dẫn cũ về điểm bắt đầu. Mã main vẫn là 2.3.9. Tiếp tục trên HEAD của `dot/keyv-phien-4b-20261213` sau `ceca0488`. Dot sửa tồn đọng rồi làm hết 4C–4F khi được giao. Codex review sau 4F, chưa merge, chưa deploy.
 - Loại hoàn toàn sách nói, TTS, tạo và xuất âm thanh khỏi định hướng dài hạn. Giữ trợ năng.
 - [Ổn định 4A theo 1.3](review/PHIEN_4A_1_3_VERIFICATION.md) trên nhánh tiếp nối: sửa đúng hàng mục lục lệch trong giao dịch, giữ mốc khi tab khác đổi nội dung dù revision không đổi. Đã đo ghi thật 100 lượt trên 2.400 chương; vẫn còn chi phí đọc mục lục theo số chương. Khổ giấy, kéo và viền bìa thuộc bước ổn định 4B.
@@ -271,3 +276,10 @@ Kết quả thực chạy: [workflow 49024149977](https://github.com/gitvcloudd/
 - PWA tối thiểu: manifest và icon, `/sw.js` và ID vỏ khác nhau qua mỗi build, tài sản cục bộ, thông báo cập nhật không ép tải lại. Cache không chứa dữ liệu đọc cá nhân; không đổi schema IndexedDB v2. Ca cập nhật lỗi và quota giữ bản trước. Cùng profile giữ nguyên dữ liệu khi nâng từ 4E và khi cập nhật vỏ 4F.
 - 44 unit, 66 HTML, 66 HTTP và 1 kịch bản PWA tích hợp đạt trong vòng chính của Dot; hai nghiệm thu GPT-6.3 Astra Ultra độc lập không thấy blocker. Mã thử, SHA, phép đo, giới hạn thiết bị và cách quay lui tại [biên bản 4F](review/PHIEN_4F_1_3_VERIFICATION.md). Viền bìa Edge Windows, Galaxy A57 và cửa sổ PWA cài thật chưa được thử. Bản HTML xem thử không cài PWA.
 - Để Codex review tổng thể trên nhánh tích hợp trước khi quyết định merge. Không tự triển khai, không sửa lộ trình Phiên 5 trở đi, không chạm kho gốc hoặc ZIP 2.3.9.
+
+
+## 13/12/2026 · Phiên 4G
+
+- Mốc nguồn 4F: `a32a0f6`. Mã 4G dùng đối chiếu: `a22f851`, cây `09ab35bdac5b5b78d9a0abb31b9b78a521cff501`. Sau đó chỉ cập nhật ca kiểm thử và tài liệu; không đổi gói ứng dụng. [Biên bản, kết quả và cách quay lui](review/PHIEN_4G_VERIFICATION.md).
+- Dot đã kiểm 49 unit, 84 ca HTML ngoại tuyến, 84 ca HTTP và 2 ca PWA. Hai lượt nghiệm thu độc lập đã xác nhận lại lỗi chạm lùi một lần gập cả bìa trên Chromium; bản mới dừng tại trang tên. Giữ chỉ mục, neo đọc, dấu trang, IndexedDB v2 và cấu hình từ 4F.
+- HTML xem trực tiếp dùng riêng sách tự tạo và vùng lưu thử. Còn xác minh thực tế Chrome/Edge Windows và Galaxy A57, cài PWA thật và ngoại lệ cảnh báo khi từ chối toàn màn hình. Chưa merge hoặc deploy; chưa mở Phiên 5.

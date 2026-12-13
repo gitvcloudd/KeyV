@@ -27,6 +27,7 @@ export type ReaderPagination = {
     prepare: (direction: TurnDirection, signal: AbortSignal) => Promise<NeighborView>;
   };
   onPageState: (state: PageState) => void;
+  onMovement?: () => void;
   onBoundary: (direction: TurnDirection, preferred?: TextPoint, expected?: BoundaryGuard) => void | Promise<void>;
   apiRef: MutableRefObject<ReaderPaginationApi | null>;
   /** Only for deliberate navigation across a chapter boundary. */

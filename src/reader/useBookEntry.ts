@@ -9,18 +9,21 @@ type Touch = { id: number; x: number; y: number; peak: number; width: number };
 export function useBookEntry(phase: ReaderPhase, readable: boolean, change: (phase: ReaderPhase) => void,
   viewCover?: () => void) {
   const touch = useRef<Touch>();
-  const skipClick = useRef(false);
+  // A touch can turn the content on pointerup, then Chromium retargets
+  // its compatibility click to the newly exposed title. Only accept a
+  // physical click after THIS face received the complete stationary tap.
+  const armedClick = useRef(false);
   const open = () => change('opening');
   const turn = (forward: boolean) => {
     if (phase === 'cover' && forward) open();
     if (phase === 'title' && (!forward || readable)) change(forward ? 'content' : 'closing');
   };
   const cancel = () => {
-    if (touch.current) skipClick.current = true;
+    if (touch.current) armedClick.current = false;
     touch.current = undefined;
   };
   useLayoutEffect(() => {
-    skipClick.current = false;
+    armedClick.current = false;
     const events = new AbortController();
     for (const name of ['blur', 'resize', 'orientationchange', 'pagehide']) {
       window.addEventListener(name, cancel, { signal: events.signal });
@@ -40,7 +43,7 @@ export function useBookEntry(phase: ReaderPhase, readable: boolean, change: (pha
   const gestures = {
     onPointerDown(e: PointerEvent<HTMLElement>) {
       if (!e.isPrimary || e.button || touch.current) return cancel();
-      skipClick.current = false;
+      armedClick.current = false;
       touch.current = { id: e.pointerId, x: e.clientX, y: e.clientY, peak: 0,
         width: e.currentTarget.getBoundingClientRect().width };
       e.currentTarget.setPointerCapture(e.pointerId);
@@ -53,13 +56,18 @@ export function useBookEntry(phase: ReaderPhase, readable: boolean, change: (pha
       const g = touch.current;
       if (!g || g.id !== e.pointerId) return;
       touch.current = undefined;
-      if (Math.abs(g.peak) <= 9) return;
-      skipClick.current = true;
+      if (Math.abs(g.peak) <= 9) {
+        armedClick.current = true;
+        return;
+      }
       const dx = e.clientX - g.x;
       if (Math.abs(dx) >= Math.max(32, Math.min(56, g.width * .095))) turn(dx < 0);
     },
     onClick(e: MouseEvent<HTMLElement>) {
-      if (e.detail && (skipClick.current || hasSelection())) return;
+      // Keyboard and assistive technology activate via detail=0.
+      const armed = armedClick.current;
+      armedClick.current = false;
+      if (e.detail && (!armed || hasSelection())) return;
       const box = e.currentTarget.getBoundingClientRect();
       turn(phase === 'cover' || !e.detail || e.clientX >= box.left + .22 * box.width);
     },

@@ -55,6 +55,7 @@ export function usePageLayout(ref: RefObject<HTMLDivElement>, active: boolean, s
         anchor.current = { ...point, top: 'top' in point ? Number(point.top) : 18 };
         latest.current.save(point, absolute);
       }
+      if (deliberate) latest.current.pagination?.onMovement?.();
       latest.current.pagination?.onPageState(state);
     };
     const layout = () => {

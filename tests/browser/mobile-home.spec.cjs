@@ -85,8 +85,14 @@ test('mobile home: dynamic bottom safe area moves only the dock, not the book, s
   await page.setViewportSize({ width: 384, height: 662 });
   await expect(page.locator('.home-read-face')).toContainText('Đọc thử');
   await expect(page.locator('.three-plaster-stage.is-ready')).toBeVisible();
-  await page.evaluate(async () => {
-    await document.fonts.ready;
+  await page.evaluate(() => document.fonts.ready);
+  // is-ready can describe the 360px first frame. Wait for the 384px
+  // setup resize to reach the backing store before observing inset changes.
+  await page.waitForFunction(() => {
+    const canvas = document.querySelector('.three-plaster-stage.is-ready');
+    return canvas?.clientWidth === 384 && canvas.width === 384 && canvas.height === canvas.clientHeight;
+  });
+  await page.evaluate(() => {
     window.canvasWrites = 0;
     new MutationObserver(records => { window.canvasWrites += records.length; })
       .observe(document.querySelector('.three-plaster-stage'), { attributeFilter: ['width', 'height'] });

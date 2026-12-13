@@ -89,6 +89,7 @@ export function useReadingLayout(ref: RefObject<HTMLDivElement>, active: boolean
       if (!moved) return;
       visual.current = undefined;
       anchor.current = moved.point;
+      latest.current.pagination?.onMovement?.();
       pending = moved;
       clearTimeout(debounce);
       debounce = window.setTimeout(commit, 220);

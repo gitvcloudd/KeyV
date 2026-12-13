@@ -75,3 +75,47 @@ test('4G: touch, reverse, cancel and keyboard traverse both book leaves without 
   expect(await page.evaluate(() => window.progressPuts)).toBe(0);
   expect(await progress(page)).toEqual(before);
 });
+
+test('4G: one touchscreen tap turns only one leaf across the first-page boundary', async ({ page }) => {
+  await seed(page, { progress: false });
+  await page.evaluate(() => {
+    localStorage.setItem('keyv.reader.mode', 'auto');
+    localStorage.setItem('keyv.reader.style.v1.motion', 'none');
+    localStorage.setItem('keyv.reader.style.v1.frame', 'flat');
+  });
+  const spine = page.locator('.tray-spine-btn[aria-label="Kiếm Lai"]');
+  if (await spine.getAttribute('aria-pressed') !== 'true') await spine.tap();
+  await expect(page.locator('.home-trial h1')).toHaveText('Kiếm Lai');
+  await page.locator('.home-actions button').first().tap();
+  const room = page.locator('[data-keyv-reader]');
+  const phase = v => expect(room).toHaveAttribute('data-phase', v);
+  const body = room.locator('.reader-content-page > .reader-body-scroll:not(.reader-turn-measure)');
+  const title = room.locator('.reader-title-page');
+  const tap = async (target, fraction) => {
+    await expect(target).toBeVisible();
+    const q = await target.boundingBox();
+    await page.touchscreen.tap(q.x + q.width * fraction, q.y + q.height * .48);
+  };
+  await phase('cover');
+  await tap(room.locator('.cover-hit'), .8);
+  await phase('title');
+  await tap(title, .8);
+  await phase('content');
+  await expect(body).toHaveAttribute('data-page-first', '1');
+  await tap(body, .13);
+  await phase('title');
+  await tap(title, .8);
+  await phase('content');
+  await tap(body, .87);
+  await expect(body).toHaveAttribute('data-page-first', '2');
+  await tap(body, .13);
+  await expect(body).toHaveAttribute('data-page-first', '1');
+  await tap(body, .13);
+  await phase('title');
+  await tap(title, .13);
+  await phase('cover');
+  await page.keyboard.press('Enter');
+  await phase('title');
+  await page.keyboard.press('ArrowRight');
+  await phase('content');
+});

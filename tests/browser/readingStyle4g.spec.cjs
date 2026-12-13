@@ -35,6 +35,22 @@ test('4G.1: Aa shows full named samples, preserves both tones and stays operable
   await expect(root).toHaveAttribute('data-paper', 'night-oled');
   await button(panel, 'Sáng').click();
   await expect(root).toHaveAttribute('data-paper', 'vintage');
+  await button(panel, 'Trang').click();
+  const widthControl = panel.getByRole('slider', { name: 'Khổ sách' });
+  const grip = page.locator('.reader-resize-grip[data-side="1"]');
+  const initial = Number(await widthControl.inputValue());
+  await widthControl.press('ArrowLeft');
+  await expect(grip).toHaveAttribute('aria-valuenow', String(initial - 1));
+  for (const name of ['Số cột', 'Số trang trên giấy', 'Hiệu ứng chuyển trang']) {
+    await expect(panel.getByRole('group', { name })).toHaveCount(0);
+  }
+  await button(panel, 'Phân trang').click();
+  await expect(panel.getByRole('group', { name: 'Số cột' })).toBeVisible();
+  await button(panel, 'Cuộn dọc').click();
+  await expect(widthControl).toHaveValue(String(initial - 1));
+  await button(panel, 'Khổ tự động').click();
+  await expect(grip).toHaveAttribute('aria-valuenow', String(initial));
+  await button(panel, 'Giao diện').click();
   for (const [width, height] of [[390,844], [320,568], [568,320]]) {
     await page.setViewportSize({ width, height });
     await list.evaluate(e => { e.scrollTop = 0; });
@@ -51,6 +67,7 @@ test('4G.1: Aa shows full named samples, preserves both tones and stays operable
     await expect(title).toBeInViewport({ ratio: 1 });
   }
   await button(panel, 'Trang').click();
+  await expect(widthControl).toHaveCount(0);
   await list.evaluate(e => { e.scrollTop = e.scrollHeight; });
   await expect(panel.locator('.reading-page-preview')).toBeInViewport({ ratio: 1 });
   await page.keyboard.press('Escape');

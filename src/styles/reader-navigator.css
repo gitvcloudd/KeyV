@@ -277,3 +277,6 @@ html[data-theme=night] :is(.reader-nav-inner,.reader-return) {
     overflow: hidden;
   }
 }
+
+/* Preserve readable field hints against both the paper and night desk. */
+.reader-navigator .nav-form input::placeholder { color: var(--nav-sub); opacity: 1; }

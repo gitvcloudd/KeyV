@@ -17,8 +17,11 @@ const single = async page => {
 
 test.beforeEach(async ({ page }) => {
   page.on('pageerror', error => { throw error; });
-  await page.addInitScript(() => localStorage.setItem('keyv.animate', 'no'));
+  // Only the fixture boot needs this. A real reload must run without
+  // a pre-document storage writer, especially on an isolated file: origin.
+  const setup = await page.addInitScript(() => localStorage.setItem('keyv.animate', 'no'));
   await seed(page);
+  await setup.dispose();
   await resume(page);
   await page.evaluate(() => {
     window.progressPuts = 0;
@@ -54,10 +57,13 @@ test('4E: page effects belong to pagination only; preserve choices, frame and sc
   await expect(button(group, 'Trượt')).toHaveAttribute('aria-pressed', 'true');
   await evidence(page, info, 'page-options');
   await page.keyboard.press('Escape');
+  await expect(mode(page)).toHaveValue('auto');
   expect(await prefs()).toBe('slide');
   expect(await writes(page)).toBe(0);
   await page.reload();
   await button(page, 'Đọc tiếp · Kiếm Lai').click();
+  await expect(mode(page)).toHaveValue('auto');
+  expect(await prefs()).toBe('slide');
   await expect(body(page)).toHaveAttribute('data-page-first', /\d+/);
   expect(await progress(page)).toEqual(saved);
   const start = await first(page);

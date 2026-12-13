@@ -49,7 +49,9 @@ export const ReaderSurface: React.FC<{
   const api = useRef<ReaderPaginationApi | null>(null);
   const [page, setPage] = useState<PageState>();
   const [boundaryMessage, setBoundaryMessage] = useState<string>();
-  useLayoutEffect(() => setBoundaryMessage(undefined), [s.chapter, s.phase, searching, page?.first]);
+  // A boundary warning can change the page count itself. Keep it visible
+  // through that reflow, clearing it only after a real navigation.
+  useLayoutEffect(() => setBoundaryMessage(undefined), [s.chapter, s.phase, searching]);
   const [loading, setLoading] = useState(false);
   const inFlight = useRef(false);
   const locked = loading || paperSize.locked;
@@ -76,7 +78,6 @@ export const ReaderSurface: React.FC<{
   }, [onBoundary, onPhase, s.preview, s.chapter, searching]);
   const step = (direction: -1 | 1) => {
     if (locked || inFlight.current) return;
-    setBoundaryMessage(undefined);
     api.current?.step(direction);
   };
   const updatePage = useCallback((next: PageState) => {
@@ -194,7 +195,7 @@ export const ReaderSurface: React.FC<{
             <ReaderFurniture {...furniture('head')} />
             <ReaderBody key={s.book.id + (s.chapter?.key || '')} book={s.book} chapter={s.chapter}
               pagination={{ columns: paperSize.columns, motion: style.motion, locked, apiRef: api, onPageState: updatePage,
-                onBoundary: boundary, enter: s.enter }}
+                onBoundary: boundary, onMovement: boundaryMessage ? () => setBoundaryMessage(undefined) : undefined, enter: s.enter }}
               preview={s.preview} active={textVisible && s.phase === 'content'} restore={s.restore} error={s.contentError} onSaveError={onSaveError} />
             <ReaderFurniture {...furniture('foot')} />
           </div>

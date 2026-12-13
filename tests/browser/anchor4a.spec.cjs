@@ -144,7 +144,14 @@ test('4A: changed revision cannot resume or replace old position without visible
   await page.getByRole('button', { name: 'Chạm bìa để mở' }).click();
   await page.getByRole('button', { name: 'Trang sau' }).click();
   await expect(reader(page)).toHaveAttribute('data-phase', 'content');
-  await body(page).press('ArrowLeft'); // Cannot move beyond the chapter start.
+  // At chapter start this is now a real turn back to the title sheet.
+  // Neither visiting it nor returning to the first text moves the marker.
+  await body(page).press('ArrowLeft');
+  await expect(reader(page)).toHaveAttribute('data-phase', 'title');
+  expect(await progress(page)).toEqual(old);
+  await page.keyboard.press('ArrowRight');
+  await expect(reader(page)).toHaveAttribute('data-phase', 'content');
+  expect(await progress(page)).toEqual(old);
   await page.setViewportSize(landscape);
   await page.getByRole('button', { name: 'Tùy chỉnh đọc' }).click();
   await page.getByRole('button', { name: 'Tăng cỡ chữ' }).click();

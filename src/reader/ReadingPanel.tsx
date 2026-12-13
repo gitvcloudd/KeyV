@@ -136,7 +136,7 @@ function PageSettings({ options: { style, choose }, layout }: { options: Options
         <button aria-pressed={!paged} onClick={() => select('scroll')}>Cuộn dọc</button>
         <button aria-pressed={paged} onClick={() => select(layout.resumeMode)}>Phân trang</button>
       </Group>
-      {paged && layout.canDrag && maxWidth > minWidth && <section className="reading-adjust">
+      {layout.canDrag && maxWidth > minWidth && <section className="reading-adjust">
         <Scale label="Khổ sách" min={minWidth} max={maxWidth} step={1} value={width}
           format={width + ' px'} set={setWidth} />
         <div className="reading-reset"><button onClick={() => setWidth(0)}>Khổ tự động</button></div>

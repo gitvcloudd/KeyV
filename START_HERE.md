@@ -1,4 +1,10 @@
-# KeyV · Phiên 4 · 13/12/2026
+# KeyV · Bàn giao phòng đọc
+
+## Đọc trước: Phiên 4G
+
+Phòng đọc đã chuyển sang các mốc 4G.0–4G.8 theo kế hoạch chủ dự án giao sau audit của Codex Windows. Dùng nhánh riêng `dot/keyv-phien-4b-20261213` và [biên bản 4G](review/PHIEN_4G_VERIFICATION.md). Các chỉ dẫn dừng ở 4F bên dưới là lịch sử. Bản HTML đối chiếu chỉ dùng sách thử, không phải bản cài PWA. Chưa hợp nhất hoặc triển khai; chờ vòng nghiệm thu độc lập trên Windows và Galaxy A57.
+
+## Mốc 4A–4F trước Phiên 4G
 
 - [Kế hoạch 1.3](review/PHIEN_4_REVIEW.md) và [bàn giao Dot](review/PHIEN_4_DOT.md) thay hướng dẫn cũ về điểm bắt đầu. Mã main vẫn là 2.3.9. Tiếp tục trên HEAD của `dot/keyv-phien-4b-20261213` sau `ceca0488`. Dot sửa tồn đọng rồi làm hết 4C–4F khi được giao. Codex review sau 4F, chưa merge, chưa deploy.
 - Loại hoàn toàn sách nói, TTS, tạo và xuất âm thanh khỏi định hướng dài hạn. Giữ trợ năng.
