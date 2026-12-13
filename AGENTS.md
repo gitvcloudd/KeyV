@@ -4,8 +4,8 @@ Làm việc tại gốc kho chứa `package.json`. Đọc [START_HERE.md](START_
 
 ## Phạm vi
 
-- Trong nhiệm vụ đã giao, tự chọn cách làm, kiểm tra kết quả và sửa lỗi. Khi một bước bị chặn, tiếp tục phần độc lập và nêu rõ phần còn thiếu. Hỏi trước khi thay đổi kết quả cần giao hoặc mở rộng phạm vi. Chỉ bắt đầu 4A khi chủ dự án yêu cầu.
-- Giữ local-first, mục tiêu miễn phí, dữ liệu v2 và các quyết định giao diện đã chốt. Giữ bìa 2.3.9, đọc lần đầu từ bìa, đọc tiếp tại mốc hợp lệ kể cả 0%. Bản thử không ghi tiến độ thật. Giữ hỗ trợ giảm chuyển động và hủy an toàn.
+- Trong nhiệm vụ đã giao, tự chọn cách làm, kiểm tra kết quả và sửa lỗi. Khi một bước bị chặn, tiếp tục phần độc lập và nêu rõ phần còn thiếu. Hỏi trước khi thay đổi kết quả cần giao hoặc mở rộng phạm vi. Khi được giao Phiên 4, theo [bàn giao Dot](review/PHIEN_4_DOT.md), tiếp tục từ nhánh 4B đến hết 4F. Codex review sau 4F.
+- Giữ local-first, mục tiêu miễn phí, dữ liệu v2 và các quyết định giao diện đã chốt. Giữ luồng bìa 2.3.9 và tinh chỉnh mobile của 4B, đọc lần đầu từ bìa, đọc tiếp tại mốc hợp lệ kể cả 0%. Bản thử không ghi tiến độ thật. Giữ hỗ trợ giảm chuyển động và hủy an toàn.
 - Với TS, TSX và CSS, 350 dòng là ngưỡng xem xét. Khi vượt ngưỡng, giải thích ngắn vì sao giữ chung hoặc tách theo trách nhiệm. Không nén mã cho vừa số dòng.
 
 ## Kiểm chứng và bàn giao

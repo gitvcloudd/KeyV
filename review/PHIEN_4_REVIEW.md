@@ -1,6 +1,10 @@
 # KeyV | Kế hoạch Phiên 4 · Phòng đọc văn xuôi
 
-13/12/2026 · Bản kế hoạch 1.2 · Nguồn 2.3.9 · Chưa triển khai mã.
+13/12/2026 · Bản 1.3 · Mã chính 2.3.9. Nhánh Dot đã có bản thử 4A–4B tại `ceca0488`.
+
+**Đọc kèm [bàn giao thực hiện và nghiệm thu 4A–4F](PHIEN_4_DOT.md).** Tiếp tục trên `dot/keyv-phien-4b-20261213`. Dot ổn định 4A–4B rồi làm 4C, 4D, 4E, 4F. Codex review tổng thể sau 4F. Không tự hợp nhất hoặc triển khai.
+
+**Quyết định sản phẩm.** Loại hoàn toàn sách nói, TTS, tạo và xuất âm thanh khỏi mọi phiên. Giữ hỗ trợ công nghệ trợ năng. Không đưa Notebook hoặc công cụ biên tập vào Phiên 4.
 
 **Mục tiêu nghiệm thu.** Người đọc mở một cuốn nhiều chương, chuyển giữa cuộn và lật, thu hẹp khổ sách, đổi phông, đóng rồi mở lại và vẫn tìm thấy đúng câu. Thử cả khi mất mạng với sách đã có trên máy. Giữ React 18, TypeScript, Vite, IndexedDB và chữ HTML.
 
@@ -23,7 +27,9 @@
 | PWA để tới Phiên 10 | Đưa kiểm tra cài đặt, tải lại ngoại tuyến và cập nhật an toàn vào cuối Phiên 4. Giữ kiểm thử triển khai diện rộng ở Phiên 10. |
 | Nhập sách, truyện tranh, PDF, kho sách, Drive | Giữ lần lượt ở Phiên 5–9. Chuẩn bị hợp đồng dữ liệu trước. Notebook sau các chức năng chính, không thêm TTS hoặc Writer. |
 
-## 2. Rà soát mã nguồn
+## 2. Rà soát mã nguồn gốc 2.3.9 trước 4A
+
+Bảng dưới ghi nhận vấn đề tại mốc gốc. Đối chiếu thay đổi thực tế trên nhánh Dot trước khi sửa.
 
 | Bằng chứng trong src | Hệ quả | Việc nên làm |
 |---|---|---|
@@ -66,7 +72,7 @@ Tham khảo [khảo sát LaziBook Web](LAZIBOOK_WEB_2026-12-13.md). Số đo c�
 1. Ở chế độ lật trên màn hình rộng, cho kéo từ hai góc trên. Giữ tâm sách, thay đổi chiều rộng đối xứng, giữ chiều cao khi đủ chỗ. Nhấp đúp trả về tự động. Hỗ trợ phím mũi tên khi tay kéo có tiêu điểm. Màn hình hẹp tự vừa khung, tránh đặt tay kéo lên vùng vuốt trang.
 2. Tách khổ giấy, lề trong trang và cỡ chữ. Không phóng toàn quyển bằng CSS scale. Kéo khổ không thay đổi cỡ chữ hay giá trị lề người đọc đã lưu. Giới hạn lề thực tế theo bề rộng còn lại và vùng an toàn của gáy.
 3. Khi bắt đầu kéo, giữ mốc chữ, tạm dừng nhận lệnh lật. Trong lúc kéo, cập nhật khung nhẹ theo nhịp vẽ. Khi thả, đo lại bố cục cuối cùng và khôi phục mốc. Escape hoặc mất thao tác kéo thì huỷ thay đổi và trả về bố cục trước đó. Khi xoay màn hình phải huỷ phép đo cũ.
-4. Nếu hai trang quá hẹp, chuyển sang một trang. Dùng hai ngưỡng chuyển khác nhau để tránh nhấp nháy khi kéo gần ranh giới. Lưu tỷ lệ khổ theo thiết bị, riêng cho chế độ lật. Giữ lựa chọn cũ khi tạm thu hẹp cửa sổ. Không đồng bộ kích thước desktop sang điện thoại.
+4. Nếu hai trang quá hẹp, chuyển sang một trang. Dùng hai ngưỡng chuyển khác nhau để tránh nhấp nháy khi kéo gần ranh giới. Lưu tỷ lệ khổ theo thiết bị, riêng cho chế độ lật. Giữ lựa chọn cũ khi tạm thu hẹp cửa sổ. Không đồng bộ kích thước desktop sang điện thoại. Lưu khổ trang đơn và trang đôi riêng, kiểm tra hai ngưỡng ngay khi chưa thả tay kéo.
 5. Kiểm tra ở 1440 × 900 và 2560 × 1480, kéo từng bên, đổi số cột, đổi phông, nhấp đúp, tải lại và thu về 390 × 844. So vị trí chữ trước và sau, kiểm tra lề gáy, độ sắc nét và tính đối xứng. Ghi tọa độ tâm sách, gáy, hai mép mỗi trang và vùng chữ. So độ rộng hai trang và độ dịch tâm khi kéo hai bên cùng khoảng. Lưu ảnh đối chiếu cùng viewport, DPR, trình duyệt và phông đã tải. Ghi riêng kết quả hình học và đánh giá thị giác về độ sắc nét. Không yêu cầu số trang hiển thị giữ nguyên.
 
 ## 4. Các mốc thực hiện và điều kiện qua
@@ -75,14 +81,14 @@ Tham khảo [khảo sát LaziBook Web](LAZIBOOK_WEB_2026-12-13.md). Số đo c�
 |---|---|---|
 | 4A · Dữ liệu và mốc | Sửa tiến độ giả, thứ tự chương, tách danh mục, bổ sung offset, đọc tương thích dữ liệu v2. Chỉ nâng phiên bản IndexedDB nếu cần kho hoặc chỉ mục mới. | Nâng cấp không xoá kho. Thử mở DB ở hai tab, chương thiếu, sửa nội dung, mất quyền ghi, đọc lại và thoát nhanh. |
 | 4B · Dàn trang và khổ sách | Thử một chương, sau đó nhiều chương. Một trang, hai trang, cuộn dọc, kéo khổ theo mục 3.2, chuyển chế độ và điều hướng đầu/cuối chương. Ngắt ở ranh giới chương, không chèn trang trắng bắt buộc. | Đọc tiến rồi lùi về cùng mốc. So chuỗi vị trí nguồn qua toàn chương để phát hiện chữ thiếu hoặc trùng. Giữ đúng câu sau kéo khổ, xoay và tải lại. |
-| 4C · Kiểu chữ và nội dung | Mặc định Trắng dịu #FAFBFD cho người mới, giữ tuỳ chọn cũ. 15 nền giấy độc lập cảnh nền. Cỡ, đậm, font, giãn dòng, lề, căn trái/đều. Lưới 3 × 5 là bố cục chọn font, cho phép nhiều nhóm. Font máy chỉ nạp khi chọn. | Thử font thiếu dấu, tải chậm, font riêng vắng ở máy khác, nền tối và zoom. Hiển thị thơ phương án 1 theo mẫu cũ, giữ khổ và dòng, điều chỉnh dòng dài. Chú thích tại chỗ trả focus về chữ gọi. Không cắt bảng, code hoặc hình quá khổ. |
-| 4D · Điều khiển | Mục lục ảo hoá, nhảy chương, tìm kiếm trong sách, dấu trang theo mốc, quay lại kết quả, phím, chạm, vuốt, toàn màn hình nếu hỗ trợ. Chỉ hiện tuỳ chọn hợp chế độ. | Không lật khi bôi đen, chọn chú thích, kéo bảng, dùng thanh trượt hoặc cuộn dọc. Escape đóng lớp trên cùng. Giữ ngữ cảnh thư viện và hồ sơ. Tìm kiếm chỉ rõ phạm vi chương đã tải. |
-| 4E · Lật giấy | Dùng hai mặt giấy có nội dung đúng. Từ cặp 2–3 sang 4–5, mặt trước lá lật là 3, mặt sau là 4, nền đích là 5. Đảo ngược khi lật lùi. Tách lớp chuyển động khỏi chữ thật. | Chỉ chốt mốc sau khi lật thành công. Vuốt dở, đổi kích thước, thoát hoặc huỷ không để lại lớp cũ. Kiểm tra 0/25/50/75/100% hai chiều, một/hai trang, cặp lẻ và chuyển chương. Lớp tạm ẩn với trình đọc màn hình, không nhân đôi ID, huỷ khi xong. Tôn trọng giảm chuyển động. |
-| 4F · Hiệu năng và PWA tối thiểu | Giới hạn chương đang dựng, nạp trước phần liền kề khi cần, không nhân bản toàn chương mỗi lần lật. Manifest, icon, HTTPS, worker, font cục bộ, thông báo có bản mới sau khi lưu. | Đóng hẳn ứng dụng rồi bật chế độ máy bay và mở lại sách đã tải. Kiểm tra lần cài đầu, bản cập nhật bị gián đoạn, thiếu dung lượng, dữ liệu cũ, tab khác và phục hồi khi có mạng. |
+| 4C · Kiểu chữ và nội dung | Mặc định Trắng dịu #FAFBFD cho người mới, giữ tuỳ chọn cũ. Tách khung sách, đầu/chân trang và hiệu ứng lật. 15 nền giấy độc lập cảnh nền. Cỡ, đậm, font, giãn dòng, lề, căn trái/đều. Lưới 3 × 5 là bố cục chọn font, cho phép nhiều nhóm. Font máy chỉ nạp khi chọn. | Thử font thiếu dấu, tải chậm, font riêng vắng ở máy khác, nền tối và zoom. Hiển thị thơ phương án 1 theo mẫu cũ, giữ khổ và dòng, điều chỉnh dòng dài. Chú thích tại chỗ trả focus về chữ gọi. Không cắt bảng, code hoặc hình quá khổ. |
+| 4D · Điều khiển | Thu công cụ khi đọc, giữ mốc khi gọi lại. Mục lục ảo hoá, nhảy chương, tìm kiếm trong sách, dấu trang theo mốc, quay lại kết quả, phím, chạm, vuốt, toàn màn hình nếu hỗ trợ. Chỉ hiện tuỳ chọn hợp chế độ. | Không lật khi bôi đen, chọn chú thích, kéo bảng, dùng thanh trượt hoặc cuộn dọc. Escape đóng lớp trên cùng. Giữ ngữ cảnh thư viện và hồ sơ. Tìm kiếm chỉ rõ phạm vi chương đã tải. |
+| 4E · Lật giấy | Lật giấy, trượt hoặc không chuyển động. Dùng hai mặt giấy có nội dung đúng. Từ cặp 2–3 sang 4–5, mặt trước lá lật là 3, mặt sau là 4, nền đích là 5. Đảo ngược khi lật lùi. Tách lớp chuyển động khỏi chữ thật. | Chỉ chốt mốc sau khi lật thành công. Vuốt dở, đổi kích thước, thoát hoặc huỷ không để lại lớp cũ. Kiểm tra 0/25/50/75/100% hai chiều, một/hai trang, cặp lẻ và chuyển chương. Lớp tạm ẩn với trình đọc màn hình, không nhân đôi ID, huỷ khi xong. Tôn trọng giảm chuyển động. |
+| 4F · Hiệu năng và PWA tối thiểu | Giới hạn chương đang dựng, nạp trước phần liền kề khi cần, không nhân bản toàn chương mỗi lần lật. So tab thường và standalone. Manifest, icon, HTTPS, worker, font cục bộ, thông báo có bản mới sau khi lưu. | Đóng hẳn ứng dụng rồi bật chế độ máy bay và mở lại sách đã tải. Kiểm tra lần cài đầu, bản cập nhật bị gián đoạn, thiếu dung lượng, dữ liệu cũ, tab khác và phục hồi khi có mạng. |
 
 **Mẫu nghiệm thu.** Tam Thể hiện có một EPUB thật. Bộ cũ từng báo 37 phần được chọn và 55 chú thích, chưa kiểm đếm độc lập. Cần thêm hai tác phẩm thực khác trước khi khẳng định tương thích rộng, ưu tiên truyện tiếng Việt dài kỳ và sách nhiều thơ, bảng, chú thích. Có thể chuẩn bị KVB phục vụ thử nghiệm nội bộ trước Phiên 5. Lập bảng kỳ vọng cho từng ấn bản trước khi chạy, gồm số và thứ tự chương, chú thích, thơ, bảng và các mốc đọc mẫu. Ghi rõ cấu trúc không có trong mẫu hoặc chưa kiểm chứng. Dữ liệu giả 2.400 chương chỉ dùng đo tải. Không đưa EPUB thử vào kho công khai.
 
-**Ma trận tối thiểu.** 320 × 568, 390 × 844, 844 × 390, ngưỡng 760/761, tablet dọc và ngang, 1440 × 900, 2560 × 1600, zoom 125/150/200%, chữ nhỏ và lớn. Chrome, Edge, Firefox và Android thật khi có. Hồi quy đoạn 34 của 2.3.9, thêm một đoạn dài nhiều màn hình, lần này so cả offset. Đo thời gian mở, dàn lại, khung hình chậm và bộ nhớ sau 100 lần lật. So với mốc đầu trên cùng máy. Không mặc nhiên nhận 60 fps từ tài liệu cũ.
+**Ma trận tối thiểu.** 320 × 568, 390 × 704, 390 × 844, 844 × 390, ngưỡng 760/761, tablet dọc và ngang, 1440 × 900, 2560 × 1600, zoom 125/150/200%, chữ nhỏ và lớn. Chrome, Edge, Firefox và Android thật khi có. Hồi quy đoạn 34 của 2.3.9, thêm một đoạn dài nhiều màn hình, lần này so cả offset. Đo thời gian mở, dàn lại, khung hình chậm và bộ nhớ sau 100 lần lật. So với mốc đầu trên cùng máy. Không mặc nhiên nhận 60 fps từ tài liệu cũ.
 
 ### 4.1. Kiểm thử xuyên suốt và bàn giao
 

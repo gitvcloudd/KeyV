@@ -2,6 +2,11 @@
 
 ## Trạng thái hiện hành · 13/12/2026
 
+- [Kế hoạch 1.3](review/PHIEN_4_REVIEW.md) và [bàn giao Dot](review/PHIEN_4_DOT.md) thay hướng dẫn cũ về điểm bắt đầu. Mã main vẫn là 2.3.9. Tiếp tục trên HEAD của `dot/keyv-phien-4b-20261213` sau `ceca0488`. Dot sửa tồn đọng rồi làm hết 4C–4F khi được giao. Codex review sau 4F, chưa merge, chưa deploy.
+- Loại hoàn toàn sách nói, TTS, tạo và xuất âm thanh khỏi định hướng dài hạn. Giữ trợ năng.
+
+### Mốc đối chiếu trước kế hoạch 1.3
+
 - `main` vẫn là mốc KeyV 2.3.9 sau PR #1 và #2 (`00a84e2`). Bản Phiên 4A đã nghiệm thu trên Cloud của Dot và nằm ở nhánh riêng `dot/keyv-phien-4a-20261213`, chưa hợp nhất. Xem nhật ký 4A bên dưới, [AGENTS.md](AGENTS.md) và [kế hoạch 1.2](review/PHIEN_4_REVIEW.md). Mốc này đứng riêng trước 4B.
 - Bản tinh gọn trang chủ ở nhánh riêng `dot/keyv-mobile-v2-20261213`, kế thừa `609791e` và 4A, chưa hợp nhất. Giao diện dọc gọn hơn, kệ cuộn theo trang; dùng chung một công tắc Chuyển động nền trong Cài đặt giao diện trên điện thoại và desktop. Đọc nhật ký cuối tệp để kiểm tra kết quả và bước quay lui.
 - Bản thử phòng đọc ở nhánh `dot/keyv-reader-mobile-20261213`, kế thừa `6d9649c`. Sửa viền bìa sau cứng lộ sai lúc, nhấn độ cong bìa mềm, và nới phần đọc chương trên điện thoại dọc; không đổi bìa đóng, trang tên hoặc bố cục desktop. Xem [biên bản đối chiếu](review/READER_COVER_MOBILE_2026-12-13.md). Nhánh này dừng trước 4B và chưa hợp nhất.
@@ -24,7 +29,7 @@
 - Vercel phục vụ ứng dụng; tiến độ/bookmark/tùy chọn và ghi chú tương lai lưu trong cloud của người dùng (ưu tiên Google Drive), không xây backend tài khoản trung tâm lúc này.
 - Kho mặc định: sách được chủ kho biên tập, chuẩn hóa KVB, bìa/metadata hoàn thiện trước khi xuất bản; tải từng cuốn theo nhu cầu. Chưa chọn dịch vụ lưu kho chung.
 - Notebook làm sau khi các chức năng chính hoàn tất, không còn bị loại trừ. Hiện chỉ chuẩn bị khả năng mở rộng neo nội dung.
-- TTS/audiobook/M4B, Writer Studio và âm thanh nền ngoài phạm vi hiện tại.
+- Writer Studio và âm thanh nền ngoài phạm vi hiện tại.
 - Giữ Quiet Gallery, kính điều hướng, phong cảnh WebGL hai lượt, sách CSS 3D; không thiết kế lại thư viện.
 - Trình đọc cũ là tài sản để chuyển kiến trúc, không bắt đầu lại chức năng từ đầu.
 
