@@ -3,7 +3,9 @@ import { BookRecord } from '../types/keyv';
 import { inferDefaultBinding } from '../utils/bookFormatting';
 import { ReaderSession } from './types';
 import { useCoverArtwork } from './CoverArtwork';
-import { COVER_DURATION_MS, COVER_STRIPS, coverStripPose } from './coverGeometry';
+import { COVER_DURATION_MS, COVER_STRIPS, coverProjection, coverStripPose } from './coverGeometry';
+
+const paperLight = (value: number) => value > 0 ? `rgb(255 249 225 / ${value})` : `rgb(6 15 31 / ${-value})`;
 
 export const CoverMotion: React.FC<{
   book: BookRecord; phase: ReaderSession['phase']; origin?: ReaderSession['origin'];
@@ -21,6 +23,12 @@ export const CoverMotion: React.FC<{
     const stage = shell.current;
     const backBoard = stage?.querySelector<HTMLElement>('.reader-case');
     const compact = matchMedia('(max-width:760px),(max-height:520px)');
+    const measureGap = () => {
+      if (!compact.matches || stage?.dataset.pageView !== 'content' || !stage.parentElement) return;
+      const css = getComputedStyle(stage.parentElement);
+      return Math.min(parseFloat(css.paddingTop), parseFloat(css.paddingBottom));
+    };
+    const chapterGap = measureGap();
     let width = host.clientWidth, height=host.clientHeight;
     let lastProgress = phase === 'title' || phase === 'content' || phase === 'closing' ? 1 : 0;
     // Choose a single painted face even in embedded renderers with unreliable backface culling.
@@ -43,19 +51,32 @@ export const CoverMotion: React.FC<{
         const x=Math.min(1,1/ratio),y=Math.min(1,ratio);
         host.style.scale=[x/(1-fit*(1-x)),y/(1-fit*(1-y))].join(' ');
       } else host.style.scale='';
-      if (backBoard) backBoard.style.opacity = String(Math.min(1, progress * 6));
+      if (backBoard) {
+        // Occlude the stationary case behind the page block until the hard
+        // front has lifted. Fading the whole case creates a second grey rim.
+        const hide = hard && compact.matches;
+        const x = Math.min(1, Math.max(0, (progress - .20) / .32));
+        const inset = 1 - x*x*(3 - 2*x);
+        backBoard.style.opacity = hide ? '1' : String(Math.min(1, progress * 6));
+        backBoard.style.clipPath = hide && inset ? `inset(${inset*6}px ${inset*7}px ${inset*6}px ${inset*6}px round 4px)` : '';
+      }
       host.style.setProperty('--cast',String(Math.sin(progress*Math.PI)));
       stage?.style.setProperty('--shift', (25*(progress-1))+'%');
-      const distance=Math.max(2400,width*12,height*10);
+      const { distance, scaleY } = coverProjection(width, height, progress, hard, chapterGap);
       host.style.perspective=distance+'px';
       if (hardLeaf) face(hardLeaf,progress>.5);
       if (hardLeaf) hardLeaf.style.transform = `rotateY(${-180 * progress}deg)`;
       strips.forEach((strip, index) => {
-        const p = coverStripPose(index, width, progress);
+        const p = coverStripPose(index, width, progress, compact.matches);
         const theta=p.degrees*Math.PI/180;
         face(strip,(distance-p.z)*Math.cos(theta)-p.x*Math.sin(theta)<0);
-        strip.style.transform = `translate3d(${p.x}px,0,${p.z}px) rotateY(${p.degrees}deg) scaleX(${p.scaleX})`;
+        const contour = compact.matches ? ` skewY(${p.shear}rad)` : '';
+        strip.style.transform = `translate3d(${p.x}px,${p.y*scaleY}px,${p.z}px) rotateY(${p.degrees}deg) scale(${p.scaleX},${scaleY})${contour}`;
         strip.style.setProperty('--strip-shade', String(p.shade));
+        if (compact.matches) {
+          strip.style.setProperty('--light-start', paperLight(p.lightStart));
+          strip.style.setProperty('--light-end', paperLight(p.lightEnd));
+        }
       });
     };
     const resize = new ResizeObserver(([entry]) => {width=entry.contentRect.width;height=entry.contentRect.height;pose(lastProgress);});

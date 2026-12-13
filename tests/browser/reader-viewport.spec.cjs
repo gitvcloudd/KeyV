@@ -1,0 +1,69 @@
+const { test, expect } = require('@playwright/test');
+const { ready, transport } = require('./reader-fixture.cjs');
+
+test.use({ isMobile: true, hasTouch: true, viewport: { width: 384, height: 662 } });
+
+test('portrait: give the chapter room without hiding the notice or shrinking touch targets', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await ready(page);
+  if (transport === 'file') await page.context().setOffline(true);
+  await page.locator('.home-actions button').first().tap();
+  const reader = page.locator('[data-keyv-reader]');
+  await expect(reader).toHaveAttribute('data-phase', 'cover');
+  await reader.locator('.reader-open-cover').tap();
+  await expect(reader).toHaveAttribute('data-phase', 'title');
+  const title = await reader.locator('.reader-title-page').boundingBox();
+  await reader.locator('.reader-primary').tap();
+  await expect(reader).toHaveAttribute('data-phase', 'content');
+  const notice = reader.getByRole('status');
+  await expect(notice).toContainText('Không lưu tiến độ');
+  const body = reader.locator('.reader-body-scroll');
+  await expect(body.locator('[data-reader-block]').first()).toBeVisible();
+
+  for (const [width, height] of [[320, 568], [430, 691], [384, 662]]) {
+    await page.setViewportSize({ width, height });
+    await expect(notice).toBeInViewport({ ratio: 1 });
+    const metrics = await reader.evaluate(async root => {
+      await document.fonts.ready;
+      const area = root.querySelector('.reader-body-scroll');
+      const prose = area.querySelector('.reader-prose');
+      const style = getComputedStyle(prose);
+      const paper = root.querySelector('.reader-right-page').getBoundingClientRect();
+      const controls = root.querySelectorAll('.reader-toolbar button, .reader-footer button');
+      return {
+        textWidth: prose.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
+        font: style.fontSize, height: area.clientHeight, overflow: area.scrollWidth - area.clientWidth,
+        paperWidth: paper.width,
+        separated: root.querySelector('.reader-status').getBoundingClientRect().bottom <= paper.top
+          && paper.bottom <= root.querySelector('.reader-footer').getBoundingClientRect().top,
+        touch: [...controls].every(button => {
+          const { x, y, width, height } = button.getBoundingClientRect();
+          return width >= 44 && height >= 44 && x >= 0 && x + width <= innerWidth
+            && y >= 0 && y + height <= innerHeight
+            && button.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+        }),
+      };
+    });
+    expect(metrics.font).toBe('19px');
+    expect(metrics.paperWidth).toBeGreaterThanOrEqual(width - 20);
+    expect(metrics.textWidth).toBeGreaterThanOrEqual(width - 60);
+    expect(metrics.height).toBeGreaterThanOrEqual(height - 170);
+    expect(metrics.overflow).toBeLessThanOrEqual(1);
+    expect(metrics.separated && metrics.touch).toBe(true);
+  }
+
+  // A chapter fold retains the same page view. A deliberate return to the
+  // title page restores its original aspect and margins instead.
+  const rect = await body.boundingBox();
+  await reader.getByRole('button', { name: 'Gập về bìa' }).tap();
+  await expect(reader).toHaveAttribute('data-phase', 'cover');
+  const cover = await reader.locator('.reader-cover-layer').boundingBox();
+  expect(cover.height / cover.width).toBeCloseTo(1.4, 2);
+  await reader.locator('.reader-open-cover').tap();
+  await expect(reader).toHaveAttribute('data-phase', 'content');
+  expect(await body.boundingBox()).toEqual(rect);
+  await reader.getByRole('button', { name: 'Trang tên sách' }).tap();
+  await expect(reader).toHaveAttribute('data-phase', 'title');
+  expect(await reader.locator('.reader-title-page').boundingBox()).toEqual(title);
+});
+

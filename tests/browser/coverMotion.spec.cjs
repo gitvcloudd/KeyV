@@ -1,0 +1,149 @@
+const { test, expect } = require('@playwright/test');
+const { ready, transport } = require('./reader-fixture.cjs');
+
+test.use({ isMobile: true, hasTouch: true, viewport: { width: 384, height: 662 }, deviceScaleFactor: 2 });
+test.beforeEach(async ({ page }) => {
+  page.on('pageerror', error => { throw error; });
+  await page.clock.install();
+  await ready(page);
+  if (transport === 'file') await page.context().setOffline(true);
+  await page.locator('.home-actions').getByRole('button', { name: /Đọc thử/ }).click();
+  await expect(page.locator('[data-keyv-reader]')).toHaveAttribute('data-phase', 'cover');
+  await expect(page.locator('[data-keyv-reader]')).toHaveAccessibleName(/Tam Thể 1/);
+});
+
+const phase = (page, value) => expect(page.locator('[data-keyv-reader]')).toHaveAttribute('data-phase', value);
+const press = (page, name) => page.locator('[data-keyv-reader]').getByRole('button', { name, exact: true })
+  .evaluate(button => button.click());
+
+async function prepare(page, binding) {
+  await press(page, binding);
+  await expect(page.getByRole('button', { name: binding, exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await page.clock.pauseAt(await page.evaluate(() => new Date(Date.now() + 1000).toISOString()));
+}
+
+async function sample(page, ms, expectedPhase) {
+  await page.clock.runFor(ms);
+  await phase(page, expectedPhase);
+  return page.evaluate(() => {
+    const rect = selector => document.querySelector(selector).getBoundingClientRect();
+    const host = rect('.reader-cover-layer');
+    const parts = [...document.querySelectorAll('.reader-soft-strip, .reader-hard-leaf')]
+      .map(el => el.getBoundingClientRect()).filter(r => r.right > host.left + 1);
+    return {
+      fraction: Math.max(0, ...parts.map(r => (r.right - host.left) / host.width)),
+      gap: Math.min(...parts.map(r => Math.min(r.top - rect('.reader-status').bottom, rect('.reader-footer').top - r.bottom))),
+      overflow: document.documentElement.scrollWidth - innerWidth,
+    };
+  });
+}
+
+// Compare the actual top pixels against the same frozen frame without the
+// stationary board. The open book must still have a visible rim.
+async function rearIsVisible(page, info, name) {
+  const shell = await page.locator('.reader-book-shell').boundingBox();
+  const clip = { x: Math.floor(shell.x - 8), y: Math.floor(shell.y - 9), width: Math.ceil(shell.width + 16), height: 14 };
+  const board = page.locator('.reader-case');
+  const before = await page.screenshot({ clip });
+  await board.evaluate(el => { el.style.visibility = 'hidden'; });
+  const after = await page.screenshot({ clip });
+  await board.evaluate(el => el.style.removeProperty('visibility'));
+  await info.attach(name, { body: before, contentType: 'image/png' });
+  return !before.equals(after);
+}
+
+test('hardcover: no doubled top rim while lifting or settling, final case intact', async ({ page }, info) => {
+  await prepare(page, 'Bìa cứng');
+  await press(page, 'Mở bìa sách →');
+  await sample(page, 150, 'opening');
+  expect(await rearIsVisible(page, info, 'lift')).toBe(false);
+  await sample(page, 540, 'title');
+  expect(await rearIsVisible(page, info, 'open')).toBe(true);
+  await press(page, 'Gập về bìa');
+  await sample(page, 500, 'closing');
+  expect(await rearIsVisible(page, info, 'settle')).toBe(false);
+  await sample(page, 190, 'cover');
+  await expect(page.locator('.reader-leaf-front')).toBeVisible();
+});
+
+// Tam Thể has navy artwork on ivory paper. Measure its rendered outline,
+// not just strip bounds (the single-page hinge clips some of those bounds).
+async function paperbackOutline(page, info, name) {
+  const box = await page.locator('.reader-cover-layer').boundingBox();
+  const clip = { x: Math.floor(box.x), y: Math.floor(box.y - 30), width: Math.floor(box.width), height: Math.floor(box.height + 60) };
+  const image = await page.screenshot({ clip, scale: 'css' });
+  await info.attach(name, { body: image, contentType: 'image/png' });
+  const contour = await page.evaluate(async encoded => {
+    const bitmap = new Image();
+    bitmap.src = 'data:image/png;base64,' + encoded;
+    await bitmap.decode();
+    const { width, height } = bitmap;
+    const canvas = document.createElement('canvas');
+    canvas.width = width; canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(bitmap, 0, 0);
+    const pixels = ctx.getImageData(0, 0, width, height).data;
+    const navy = (x, y) => {
+      const i = (y * width + x) * 4;
+      return pixels[i] < 112 && pixels[i + 2] > pixels[i] + 14 && pixels[i + 2] > pixels[i + 1];
+    };
+    const right = y => {
+      let x = width - 1;
+      while (x && !navy(x, y)) x--;
+      return x;
+    };
+    const edge = right(Math.floor(height / 2));
+    const top = t => {
+      let y = 0;
+      while (y < 60 && !navy(Math.round(t * edge), y)) y++;
+      return y;
+    };
+    return { bow: (top(.06) + top(.94)) / 2 - top(.5), curl: edge - right(46) };
+  }, image.toString('base64'));
+  expect(contour.bow).toBeGreaterThan(3);
+  expect(contour.curl).toBeGreaterThanOrEqual(2);
+}
+
+test('paperback: visible arc, rolled fore-edge and printed face on both passes', async ({ page }, info) => {
+  await prepare(page, 'Bìa mềm');
+  await expect(page.locator('.flat-soft-cover')).toBeVisible();
+  await press(page, 'Mở bìa sách →');
+  await sample(page, 261, 'opening');
+  await paperbackOutline(page, info, 'paper-opening');
+  const opening = await sample(page, 75, 'opening');
+  await sample(page, 354, 'title');
+  await press(page, 'Gập về bìa');
+  const closing = await sample(page, 336, 'closing');
+  await sample(page, 65, 'closing');
+  await paperbackOutline(page, info, 'paper-closing');
+  for (const pose of [opening, closing]) {
+    expect(pose.fraction).toBeGreaterThan(.09);
+    expect(pose.fraction).toBeLessThan(.32);
+    expect(pose.overflow).toBe(0);
+  }
+  await sample(page, 289, 'cover');
+  await expect(page.locator('.flat-soft-cover')).toBeVisible();
+});
+
+test('compact chapter: folding and reopening stay clear of the reading controls', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom: 24 } });
+  await prepare(page, 'Bìa mềm');
+  await press(page, 'Mở bìa sách →');
+  await sample(page, 690, 'title');
+  await press(page, 'Đọc thử →');
+  await phase(page, 'content');
+  const marker = () => page.locator('.reader-body-scroll').evaluate(el => el.scrollTop);
+  const before = await marker();
+  for (const [action, phase, end] of [['Gập về bìa', 'closing', 'cover'], ['Mở bìa sách →', 'opening', 'content']]) {
+    await press(page, action);
+    const middle = await sample(page, 336, phase);
+    expect(middle.fraction).toBeGreaterThan(.09);
+    expect(Number.isFinite(middle.gap)).toBe(true);
+    expect(middle.gap).toBeGreaterThanOrEqual(0);
+    expect(middle.overflow).toBe(0);
+    await sample(page, 354, end);
+  }
+  expect(await marker()).toBe(before);
+});

@@ -97,3 +97,13 @@
 
 .reader-book-shell.is-closed .reader-leaf-front {transform:none}
 .reader-strip-back::after {content:"";position:absolute;inset:0;background:#241e18;opacity:calc(.65 * var(--strip-shade))}
+@media (max-width:760px),(max-height:520px) {
+  .reader-soft-strip .reader-strip-shade {
+    opacity: 1;
+    background: linear-gradient(90deg, var(--light-start), var(--light-end) calc(100% - 2.5px));
+  }
+  .reader-soft-strip:last-child .reader-strip-front {
+    border-top-right-radius: calc(95% * var(--cast)) 44%;
+    border-bottom-right-radius: calc(65% * var(--cast)) 37%;
+  }
+}
