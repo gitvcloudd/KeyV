@@ -1,0 +1,81 @@
+/* A rail always owns its own pixels, even with the controls hidden.
+   Progress is a polite announcement, not a permanent third rail. */
+.reader-portal .reader-status[data-saved=true] {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  padding: 0;
+}
+.reader-book-shell[data-page-view=content] :is(.reader-endpaper, .reader-spine-fold) { display: none; }
+.reader-book-shell[data-page-view=content][data-columns="2"] .reader-spine-fold { display: block; }
+.reader-book-shell[data-page-view=content] .reader-right-page { width: 100%; }
+.reader-book-shell[data-page-view=content] .reader-body-scroll:not(.reader-pages) > .reader-prose {
+  width: 100%;
+  max-width: none;
+  padding-block: clamp(8px, 2dvh, 28px);
+}
+.reader-portal:not([data-inset]) .reader-body-scroll:not(.reader-pages) > article.reader-prose {
+  padding-inline: clamp(22px, 4vw, 60px);
+}
+@media (min-width: 761px) and (min-height: 521px) {
+  .reader-portal:has(.reader-book-shell[data-page-view=content]) .reader-toolbar {
+    min-height: 56px;
+    padding-block: max(6px, env(safe-area-inset-top)) 6px;
+  }
+  .reader-portal:has(.reader-book-shell[data-page-view=content]) .reader-footer {
+    min-height: 56px;
+    padding-block: 6px max(6px, env(safe-area-inset-bottom));
+  }
+  .reader-portal:has(.reader-book-shell[data-page-view=content]) .reader-stage { padding-block: 8px 12px; }
+}
+@media (max-width: 760px), (max-height: 520px) {
+  .reader-portal:has(.reader-book-shell[data-page-view=content]) .reader-toolbar {
+    min-height: calc(44px + max(1px, env(safe-area-inset-top)));
+    padding-block: max(1px, env(safe-area-inset-top)) 0;
+  }
+  .reader-portal:has(.reader-book-shell[data-page-view=content]) .reader-footer {
+    min-height: calc(44px + max(1px, env(safe-area-inset-bottom)));
+    padding-block: 0 max(1px, env(safe-area-inset-bottom));
+  }
+  .reader-portal:has(.reader-book-shell[data-page-view=content]) .reader-status {
+    min-height: 0;
+  }
+  .reader-portal[data-phase=content] .reader-nav-open { margin: 0; }
+  .reader-portal[data-phase=content] .reader-binding-control {
+    padding: 0;
+    height: 44px;
+  }
+  .reader-portal:has(.reader-book-shell[data-page-view=content]) .reader-stage {
+    --gutter: clamp(14px, 4.4vw, 20px);
+    padding: 6px max(var(--gutter), env(safe-area-inset-right)) 6px max(var(--gutter), env(safe-area-inset-left));
+  }
+  .reader-portal[data-frame=flat]:has(.reader-book-shell[data-page-view=content]) .reader-stage {
+    --gutter: 0px;
+    padding-block: 0;
+  }
+  .reader-portal[data-frame=physical] .reader-content-page { padding-block: 8px; }
+  .reader-portal[data-frame=flat] .reader-content-page { padding-block: 0; }
+  .reader-portal .reader-content-page {
+    --text-gutter: clamp(12px, 3.25vw, 21px);
+  }
+  .reader-portal[data-frame=flat] .reader-content-page {
+    --text-gutter: clamp(18px, 6.15vw, 36px);
+  }
+  .reader-portal:not([data-inset]) .reader-pages > article.reader-prose { --page-margin: var(--text-gutter); }
+  .reader-portal:not([data-inset]) .reader-body-scroll:not(.reader-pages) > article.reader-prose {
+    padding-inline: var(--text-gutter);
+  }
+  .reader-portal .reader-book-shell[data-page-view=content] { width: min(100%, 760px); }
+  .reader-portal.binding-hardcover .reader-book-shell[data-page-view=content] .reader-case {
+    inset: -2px;
+    border-width: 2px;
+    box-shadow: none;
+  }
+  .reader-portal[data-frame=physical] .reader-book-shell[data-page-view=content] {
+    filter: drop-shadow(0 5px 9px #151b2626);
+  }
+}

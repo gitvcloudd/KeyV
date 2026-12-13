@@ -26,6 +26,7 @@ import '../styles/reader-controls.css';
 import '../styles/reading-style.css';
 import '../styles/reading-panel.css';
 import '../styles/reader-focus.css';
+import '../styles/reader-area.css';
 
 export const ReaderSurface: React.FC<{
   session: ReaderSession & { enter?: ChapterEntry };
@@ -154,7 +155,7 @@ export const ReaderSurface: React.FC<{
     </header>
 
     <div className="reader-status" role="status"
-      data-quiet={tools.focused && status === saved}>{status}</div>
+      data-saved={s.pageView === "content" && status === saved} data-quiet={tools.focused && status === saved}>{status}</div>
 
     <main className="reader-stage" aria-label="Sách đang mở">
       <div className={`reader-book-shell ${closed ? 'is-closed' : 'is-open'} ${s.phase === 'preparing' ? 'is-preparing' : ''}`}

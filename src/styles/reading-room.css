@@ -81,32 +81,6 @@
 }
 .reader-portal button:focus:not(:focus-visible),.reader-title-page:focus:not(:focus-visible){outline:none}
 
-/* Keep one canvas from reading through folding and reopening. A phase-only
-   selector would resize the paper on the very first frame of the turn. */
-@media (max-width: 600px) and (orientation: portrait) {
-  .reader-portal:has(.reader-book-shell[data-page-view="content"]) .reader-toolbar {
-    min-height: 0;
-    padding-block: max(4px, env(safe-area-inset-top)) 1px;
-  }
-  .reader-portal:has(.reader-book-shell[data-page-view="content"]) .reader-status {
-    min-height: 0;
-    padding-bottom: 4px;
-  }
-  .reader-portal:has(.reader-book-shell[data-page-view="content"]) .reader-stage {
-    padding: 6px max(8px, env(safe-area-inset-right)) 7px max(8px, env(safe-area-inset-left));
-  }
-  .reader-portal:has(.reader-book-shell[data-page-view="content"]) .reader-footer {
-    min-height: 0;
-    padding-block: 6px max(6px, env(safe-area-inset-bottom));
-  }
-  .reader-content-page {
-    padding-block: 8px;
-  }
-  .reader-body-scroll :is(.reader-prose, .reader-empty) {
-    padding-inline: clamp(16px, 4.6vw, 24px);
-  }
-}
-
 /* The side of a cutout can change on rotation. Do not mirror the left
    inset onto the right toolbar, or overwrite the bottom home indicator. */
 @media (max-width: 760px), (max-height: 520px) {

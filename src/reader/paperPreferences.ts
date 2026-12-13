@@ -1,13 +1,13 @@
 export type PaperMode = 'auto' | 'single' | 'double';
 export type ReadingMode = 'scroll' | PaperMode;
 export type PaperChoice = { ratio: number; paired: boolean };
-type Measures = Partial<Record<PaperMode, PaperChoice>>;
+type Measures = Partial<Record<ReadingMode, PaperChoice>>;
 type Preferences = { measures: Measures; legacy?: number };
 
 const slots: PaperMode[] = ['auto', 'single', 'double'];
 const ratioKey = 'keyv.reader.paperRatio';
 const modeKey = 'keyv.reader.mode';
-const slotKey = (mode: PaperMode) => ratioKey + '.v2.' + mode;
+const slotKey = (mode: ReadingMode) => ratioKey + '.v2.' + mode;
 
 function local(key: string) {
   try { return localStorage.getItem(key); } catch { return null; }
@@ -38,10 +38,11 @@ function validRatio(value: unknown): value is number {
 export function loadMeasures(mode: ReadingMode): Preferences {
   const measures: Measures = {};
   let upgraded = false;
-  for (const key of slots) {
+  for (const key of [...slots, 'scroll'] as const) {
     const raw = local(slotKey(key));
     if (raw === null) continue;
-    upgraded = true;
+    // A 4G scroll choice cannot adopt or invalidate the legacy paged width.
+    if (key !== 'scroll') upgraded = true;
     try {
       const slot = JSON.parse(raw);
       if (validRatio(slot?.ratio)) measures[key] = { ratio: slot.ratio, paired: slot.paired === true };
@@ -73,10 +74,10 @@ export function changeMode(current: Preferences, next: ReadingMode, legacyFits: 
 }
 
 export function saveMeasure(current: Preferences, mode: ReadingMode, choice?: PaperChoice) {
-  if (mode === 'scroll') return current;
+  if (mode === 'scroll' && !choice && !current.measures.scroll) return current;
   const next = { ...current.measures };
   if (choice) next[mode] = choice;
   else delete next[mode];
   remember(slotKey(mode), JSON.stringify(choice ?? null));
-  return { measures: next };
+  return mode === 'scroll' ? { ...current, measures: next } : { measures: next };
 }

@@ -11,21 +11,21 @@
   --fold: clamp(8px, .85vw, 12px);
 }
 @media (min-width: 761px) and (min-height: 521px) {
-  .reader-portal[data-paging=true] .reader-book-shell[data-page-view=content] {
+  .reader-portal .reader-book-shell[data-page-view=content] {
     width: min(100%, var(--paper-width, 100%));
     max-height: none;
     translate: calc(var(--shift, -25%) * var(--paper-shift, 1)) 0;
   }
-  .reader-portal[data-paging=true] .reader-book-shell[data-columns="1"] {
+  .reader-portal .reader-book-shell[data-page-view=content]:not([data-columns="2"]) {
     translate: none;
   }
-  .reader-portal[data-paging=true] :is(.reader-cover-layer, .flat-soft-cover, .cover-hit) {
+  .reader-book-shell[data-page-view=content] :is(.reader-cover-layer, .flat-soft-cover, .cover-hit) {
     width: var(--paper-leaf);
     height: var(--paper-height);
     inset: 50% auto auto 50%;
     translate: 0 -50%;
   }
-  .reader-book-shell[data-columns="1"] :is(.reader-cover-layer, .flat-soft-cover, .cover-hit) {
+  .reader-book-shell[data-page-view=content]:not([data-columns="2"]) :is(.reader-cover-layer, .flat-soft-cover, .cover-hit) {
     translate: -50% -50%;
     clip-path: inset(-100% -100% -100% 0);
   }
@@ -115,24 +115,4 @@ html[data-theme="night"] .reader-resize-grip { color: #dde6ef; }
   .reader-portal[data-phase=content] .reader-toolbar .reader-tool { width: 44px; padding-inline: 0; font-size: 19px; }
   .reader-portal[data-phase=content] .reader-toolbar .reader-tool span { display: none; }
   .reader-mode { width: clamp(94px, 31vw, 110px); }
-}
-
-/* The older mobile reader kept the paper edge quiet. In page mode leave a
-   little desk around that edge without shrinking the letters. Keep the
-   same footprint through cover fold/reopen; portrait scroll is unchanged. */
-@media (max-width: 600px) and (orientation: portrait) {
-  .reader-portal[data-paging=true]:has(.reader-book-shell[data-page-view="content"]) .reader-stage {
-    --page-desk-inset: clamp(14px, 4.4vw, 20px);
-    padding-inline: max(var(--page-desk-inset), env(safe-area-inset-left))
-      max(var(--page-desk-inset), env(safe-area-inset-right));
-  }
-  .reader-portal[data-paging=true].binding-hardcover .reader-case {
-    --depth: 2px;
-    inset: -2px;
-    border-width: 2px;
-    box-shadow: none;
-  }
-  .reader-portal[data-paging=true] .reader-book-shell {
-    filter: drop-shadow(0 5px 9px #151b2626);
-  }
 }

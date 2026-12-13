@@ -101,3 +101,20 @@ test('4B: edits in two open tabs do not overwrite a different mode or revive a r
   saveMeasure(first, 'single');
   assert.deepEqual(loadMeasures('single').measures, { double });
 });
+
+test('4G: scroll owns its width without consuming an unclaimed legacy page width', t => {
+  const values = storage(t);
+  values.set(modeKey, 'scroll');
+  values.set(ratioKey, '0.67');
+  const single = { ratio: .67, paired: false };
+  const scroll = { ratio: .51, paired: false };
+  saveMeasure(loadMeasures('scroll'), 'scroll', scroll);
+  const reopened = loadMeasures('scroll');
+  assert.equal(reopened.legacy, .67);
+  assert.deepEqual(reopened.measures, { scroll });
+  changeMode(reopened, 'single', true);
+  assert.deepEqual(loadMeasures('single').measures, { scroll, single });
+  saveMeasure(loadMeasures('single'), 'scroll');
+  assert.deepEqual(loadMeasures('single').measures, { single });
+  assert.equal(values.get(ratioKey), '0.67');
+});

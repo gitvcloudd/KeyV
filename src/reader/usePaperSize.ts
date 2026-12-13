@@ -36,18 +36,21 @@ export function usePaperSize(shell: RefObject<HTMLDivElement>, font: number, isC
   const [bounds, setBounds] = useState(frame);
   const [mode, setMode] = useState(initialMode);
   const [preferences, setPreferences] = useState(() => loadMeasures(mode));
-  const saved = mode === 'scroll' ? undefined : preferences.measures[mode];
+  const saved = preferences.measures[mode];
   const [draft, setDraft] = useState<Draft>();
   const drag = useRef<Drag>();
   const paged = isContent && mode !== 'scroll';
   const { width: available, height, compact, handles } = bounds;
   const minimum = Math.min(available, 380);
   const limit = (value: number) => Math.max(minimum, Math.min(available, value));
-  const auto = mode === 'single' ? Math.max(530, Math.min(900, height * .78))
-    : Math.max(940, Math.min(1800, height * 1.58));
+  // Keep prose to a comfortable measure on high-resolution desktops.
+  // The user can always drag past this default, independently in each mode.
+  const auto = mode === 'scroll' ? Math.max(580, Math.min(810, height * .9))
+    : mode === 'single' ? Math.max(530, Math.min(800, height * .81))
+    : Math.max(940, Math.min(1540, height * 1.64));
   const width = handles ? limit(draft?.width ?? (saved ? available * saved.ratio : auto)) : available;
   const pairAt = (value: number, paired: boolean) =>
-    mode !== 'single' && !compact && fitPair(value, font, paired, inset);
+    mode !== 'single' && mode !== 'scroll' && !compact && fitPair(value, font, paired, inset);
   // A desktop window resize has its own transient branch. Do not let
   // mobile fallback, a different mode, or a cancelled drag overwrite it.
   const viewport = useRef<ViewportHistory>();
@@ -58,7 +61,7 @@ export function usePaperSize(shell: RefObject<HTMLDivElement>, font: number, isC
   const paired = draft?.paired ?? pairAt(width, prior);
   const columns = !paged ? 0 : paired ? 2 : 1;
   const canPair = !compact && fitPair(available, font, false, inset);
-  const canDrag = handles && paged;
+  const canDrag = handles && isContent;
   const locked = draft !== undefined;
 
   useLayoutEffect(() => {
@@ -196,7 +199,7 @@ export function usePaperSize(shell: RefObject<HTMLDivElement>, font: number, isC
   const leaf = Math.min(width / faces, height / 1.4);
   return { mode, columns, canPair, canDrag, handle, select, locked, paged,
     width: Math.round(width), minWidth: minimum, maxWidth: Math.round(available), setWidth,
-    style: paged && !compact ? {
+    style: isContent && !compact ? {
       '--paper-width': width + 'px', '--paper-leaf': leaf + 'px', '--paper-height': leaf * 1.4 + 'px',
       '--paper-shift': leaf * 2 / width,
     } : {},

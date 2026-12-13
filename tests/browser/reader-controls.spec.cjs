@@ -48,7 +48,14 @@ async function drag(page, side, delta) {
 test('4B controls: symmetric paper, hysteresis, reset, keyboard and cancellation', async ({ page }, info) => {
   await openPreview(page);
   await expect(select(page)).toHaveValue('scroll');
-  await expect(page.locator('.reader-resize-grip')).toHaveCount(0);
+  await expect(page.locator('.reader-resize-grip')).toHaveCount(2);
+  const initialScroll = await shell(page).boundingBox();
+  await drag(page, -1, 46);
+  await page.mouse.up();
+  const scroll = await shell(page).boundingBox();
+  expect(scroll.width).toBeCloseTo(initialScroll.width - 92, 0);
+  expect(scroll.x * 2 + scroll.width).toBeCloseTo(1440, 1);
+  await expect(page.locator('.reader-endpaper')).toBeHidden();
   await select(page).selectOption('auto');
   const proofs = [];
   for (const width of [1440, 2560]) {
@@ -117,6 +124,10 @@ test('4B controls: symmetric paper, hysteresis, reset, keyboard and cancellation
   await page.setViewportSize({ width: 1440, height: 900 });
   await openPreview(page);
   await expect(select(page)).toHaveValue('auto');
+  expect((await geometry(page)).width).toBeCloseTo(manual.width, 1);
+  await select(page).selectOption('scroll');
+  expect((await shell(page).boundingBox()).width).toBeCloseTo(scroll.width, 1);
+  await select(page).selectOption('auto');
   expect((await geometry(page)).width).toBeCloseTo(manual.width, 1);
 });
 
