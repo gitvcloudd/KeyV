@@ -107,6 +107,7 @@ export const ReaderSurface: React.FC<{
   const advisory = s.notice || (s.preview ? 'Bản thử · Không thay đổi tiến độ đọc' : saved);
   const fullLabel = !tools.canFull ? 'Trình duyệt không hỗ trợ toàn màn hình'
     : tools.full ? 'Thoát toàn màn hình' : 'Toàn màn hình';
+  const sample = { title: s.chapter?.title.trim() || s.book.title.trim(), pageNumber: page?.first };
   const displayOptions = content && (!searching || shortcuts);
   const show = (panel: 'navigator' | 'settings') => (e: React.MouseEvent<HTMLButtonElement>) => {
     e.currentTarget.focus({ preventScroll: true });
@@ -218,7 +219,7 @@ export const ReaderSurface: React.FC<{
     </footer>
     {panel === 'navigator' && content && <NavigatorSheet dismiss={() => setPanel(undefined)} />}
     {panel === 'settings' && content && <ReadingPanel options={options} dismiss={() => setPanel(undefined)}
-      layout={{ ...paperSize, select: selectMode, binding, onBinding, bindingEditable: s.bindingEditable,
+      layout={{ ...paperSize, ...sample, select: selectMode, binding, onBinding, bindingEditable: s.bindingEditable,
         resumeMode: priorMode, hasTitle: !!(s.chapter?.title.trim() || s.book.title.trim()) }}/>}
   </div>;
 };

@@ -1,0 +1,59 @@
+const { test, expect } = require('@playwright/test');
+const { seed, resume, progress } = require('./reader-fixture.cjs');
+const button = (loc, name) => loc.getByRole('button', { name, exact: true });
+
+test.use({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce', colorScheme: 'dark' });
+test('4G.1: Aa shows full named samples, preserves both tones and stays operable on short screens', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('keyv.animate', 'no'));
+  await seed(page);
+  await page.evaluate(() => localStorage.setItem('keyv.reader.style.v1.paper', 'vintage'));
+  await resume(page);
+  const saved = await progress(page);
+  const root = page.locator('[data-keyv-reader]');
+  const panel = page.locator('dialog.reading-panel');
+  const title = panel.getByRole('heading', { name: 'Chủ đề & Trình bày' });
+  const list = panel.locator('.reading-options');
+  const selected = panel.locator('[data-paper-id][aria-pressed=true]');
+  await button(page, 'Tùy chỉnh đọc').click();
+  await expect(title).toBeVisible();
+  await expect(button(panel, 'Sáng')).toHaveAttribute('aria-pressed', 'true');
+  await expect(selected).toContainText('AaGiấy cũ');
+  await expect(panel.locator('[data-font-id]')).toHaveCount(15);
+  expect((await panel.boundingBox()).width).toBeGreaterThanOrEqual(880);
+  const sample = await selected.boundingBox();
+  expect(sample.width).toBeGreaterThanOrEqual(115);
+  expect(sample.height).toBeGreaterThanOrEqual(72);
+  expect((await button(panel, 'Literata').boundingBox()).x).toBeGreaterThan(sample.x + sample.width);
+  expect(await list.evaluate(e => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(1);
+  await button(panel, 'Tối').click();
+  await button(panel, 'Đêm OLED').click();
+  await button(panel, 'Tự động').click();
+  await expect(root).toHaveAttribute('data-paper', 'night-oled');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect(root).toHaveAttribute('data-paper', 'vintage');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(root).toHaveAttribute('data-paper', 'night-oled');
+  await button(panel, 'Sáng').click();
+  await expect(root).toHaveAttribute('data-paper', 'vintage');
+  for (const [width, height] of [[390,844], [320,568], [568,320]]) {
+    await page.setViewportSize({ width, height });
+    await list.evaluate(e => { e.scrollTop = 0; });
+    await expect(title).toBeInViewport({ ratio: 1 });
+    expect(await list.evaluate(e => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(1);
+    const rect = await selected.boundingBox();
+    if (width === 390) {
+      expect(rect.width).toBeGreaterThanOrEqual(100);
+      expect(rect.height).toBeGreaterThanOrEqual(64);
+      await expect(button(panel, 'Literata')).toBeInViewport({ ratio: 1 });
+    }
+    await list.evaluate(e => { e.scrollTop = e.scrollHeight; });
+    await expect(button(panel, 'Căn đều')).toBeInViewport({ ratio: 1 });
+    await expect(title).toBeInViewport({ ratio: 1 });
+  }
+  await button(panel, 'Trang').click();
+  await list.evaluate(e => { e.scrollTop = e.scrollHeight; });
+  await expect(panel.locator('.reading-page-preview')).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press('Escape');
+  await expect(button(page, 'Tùy chỉnh đọc')).toBeFocused();
+  expect(await progress(page)).toEqual(saved);
+});

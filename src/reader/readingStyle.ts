@@ -74,7 +74,7 @@ export type Placement = 'off' | 'head' | 'foot';
 export type ReadingStyle = {
   paper: string; font: string; size: number; weight: number; leading: number; inset: number;
   align: 'left' | 'justify'; frame: 'physical' | 'flat'; running: Placement; folio: Placement;
-  motion: PageMotion;
+  motion: PageMotion; dropCap: boolean; indent: boolean; paragraphGap: number;
 };
 
 const prefix = 'keyv.reader.style.v1.';
@@ -97,6 +97,7 @@ export function loadReadingStyle(): ReadingStyle {
   const oldSize = 15 + 2 * whole(read('keyv.reader.size'), 0, 6, 2);
   const paper = value('paper'), font = value('font'), weight = Number(value('weight'));
   const leading = Number(value('leading')), motion = value('motion');
+  const gap = value('paragraphGap');
   return {
     paper: papers.find(p => p.id === paper)?.id ?? priorPaper()?.id ?? 'crisp',
     font: typefaces.find(f => f.id === font)?.id ?? 'literata',
@@ -107,6 +108,8 @@ export function loadReadingStyle(): ReadingStyle {
     align: value('align') === 'justify' ? 'justify' : 'left',
     frame: value('frame') === 'flat' ? 'flat' : 'physical',
     running: placement(value('running')), folio: placement(value('folio')),
+    dropCap: value('dropCap') !== 'false', indent: value('indent') !== 'false',
+    paragraphGap: gap && /^(?:0(?:\.\d{1,2})?|1(?:\.00?)?)$/.test(gap) ? Number(gap) : .38,
     motion: motion === 'slide' || motion === 'none' ? motion : 'flip',
   };
 }
@@ -116,6 +119,44 @@ export function loadReadingStyle(): ReadingStyle {
 export function saveStyleChoice<K extends keyof ReadingStyle>(key: K, choice: ReadingStyle[K]) {
   try { localStorage.setItem(prefix + key, String(choice)); }
   catch { /* Session-only when local storage is unavailable. */ }
+}
+
+export type PaperMode = 'auto' | 'light' | 'dark';
+export const toneOf = (paper: Paper) => paper.dark ? 'dark' : 'light';
+
+// A pre-4G explicit choice is manual, even on an OS using the opposite tone.
+// Auto switches between the remembered papers without rewriting either.
+export function loadPaperChoices() {
+  const previous = priorPaper();
+  const available = previous ? [...papers, previous] : papers;
+  const selected = available.find(p => p.id === value('paper')) ?? previous;
+  function forTone(tone: 'light' | 'dark') {
+    if (selected && toneOf(selected) === tone) return selected;
+    const id = read(prefix + tone + 'Paper');
+    return available.find(p => p.id === id && toneOf(p) === tone) ?? papers.find(p => toneOf(p) === tone)!;
+  }
+  const mode: PaperMode = read(prefix + 'paperMode') === 'auto' || !selected ? 'auto' : toneOf(selected);
+  return { previous, mode, light: forTone('light'), dark: forTone('dark') };
+}
+
+export function savePaperChoice(mode: PaperMode, paper: Paper, opposite: Paper) {
+  try {
+    // Remember a pre-4G choice before switching groups for the first time.
+    const key = prefix + toneOf(opposite) + 'Paper';
+    if (mode !== 'auto') {
+      if (!read(key)) localStorage.setItem(key, opposite.id);
+      localStorage.setItem(prefix + mode + 'Paper', paper.id);
+      saveStyleChoice('paper', paper.id);
+    }
+    localStorage.setItem(prefix + 'paperMode', mode);
+  } catch { /* Session-only. */ }
+}
+
+// Classic system families have no 600 face. Keep the user's saved weight
+// for the next family rather than synthesising an intermediate cut.
+const basicWeights = new Set(['georgia','cambria','times','palatino','arial','dejavu','courier','menlo','consolas']);
+export function weightsOf(face: Face) {
+  return basicWeights.has(face.id) ? [400, 700] : [400, 600, 700];
 }
 
 // Switching to scroll should not discard a deliberate column choice.

@@ -125,6 +125,12 @@ export function usePaperSize(shell: RefObject<HTMLDivElement>, font: number, isC
     setPreferences(saveMeasure(preferences, mode, choice));
   }
 
+  function setWidth(value: number) {
+    if (locked || !canDrag || !Number.isFinite(value)) return;
+    window.dispatchEvent(new Event('keyv:flush-reader'));
+    commit(value > 0 ? value : undefined);
+  }
+
   function select(next: ReadingMode) {
     if (locked || !isReadingMode(next)) return;
     window.dispatchEvent(new Event('keyv:flush-reader'));
@@ -189,6 +195,7 @@ export function usePaperSize(shell: RefObject<HTMLDivElement>, font: number, isC
   const faces = columns === 2 ? 2 : 1;
   const leaf = Math.min(width / faces, height / 1.4);
   return { mode, columns, canPair, canDrag, handle, select, locked, paged,
+    width: Math.round(width), minWidth: minimum, maxWidth: Math.round(available), setWidth,
     style: paged && !compact ? {
       '--paper-width': width + 'px', '--paper-leaf': leaf + 'px', '--paper-height': leaf * 1.4 + 'px',
       '--paper-shift': leaf * 2 / width,

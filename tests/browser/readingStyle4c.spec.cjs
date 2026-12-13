@@ -28,9 +28,11 @@ test('4C: switch colour, spacing, weight, running text and folio without changin
   await expect(page.locator('.reader-right-page')).toHaveCSS('background-color', 'rgb(250, 251, 253)');
   await expect(page.locator('.reader-mode')).toHaveValue('scroll');
   await open(page);
-  await expect(panel(page).locator('[data-paper-id]')).toHaveCount(15);
+  await expect(panel(page).locator('[data-paper-id]')).toHaveCount(9);
   const desk = () => root(page).evaluate(el => getComputedStyle(el).backgroundImage);
   const before = await desk();
+  await button(panel(page), 'Tối').click();
+  await expect(panel(page).locator('[data-paper-id]')).toHaveCount(6);
   await button(panel(page), 'Đêm than').click();
   await expect(page.locator('.reader-right-page')).toHaveCSS('background-color', 'rgb(19, 23, 32)');
   expect(await desk()).toEqual(before);
@@ -87,7 +89,7 @@ test('4C: user-selected fonts only, missing font fallback, delayed selection can
   await seed(page);
   await resume(page);
   await open(page);
-  await button(panel(page), 'Chọn phông chữ').click();
+  await expect(panel(page).locator('[data-font-id]')).toHaveCount(15);
   for (const tab of ['Phông khác', 'Thường dùng']) {
     await button(panel(page), tab).click();
     await expect(panel(page).locator('[data-font-id]')).toHaveCount(15);

@@ -22,7 +22,7 @@ test('4C: 15 distinct papers, two full 3 × 5 groups; explicit default for a new
   assert.equal(papers.find(p => p.id === 'crisp').bg, '#FAFBFD');
   assert.deepEqual(faceGroups.map(g => g.length), [15, 15]);
   assert.deepEqual(loadReadingStyle(), { paper: 'crisp', font: 'literata', size: 19, weight: 400,
-    leading: 1.75, inset: 0, align: 'left', frame: 'physical', motion: 'flip', running: 'off', folio: 'off' });
+    dropCap: true, indent: true, paragraphGap: .38, leading: 1.75, inset: 0, align: 'left', frame: 'physical', motion: 'flip', running: 'off', folio: 'off' });
   assert.equal(values.size, 0);
 });
 
@@ -83,4 +83,35 @@ test('4E: page motion persists separately from layout, frame, binding and browse
     assert.equal(values.get('keyv.reader.mode'), 'scroll');
     assert.equal(values.size, 3);
   }
+});
+
+test('4G.1: switching tones remembers a previous manual paper, including legacy and auto', t => {
+  const { loadPaperChoices, savePaperChoice, weightsOf } = load('src/reader/readingStyle.ts');
+  const values = storage(t, {});
+  const key = 'keyv.reader.style.v1.';
+  assert.equal(loadPaperChoices().mode, 'auto');
+  assert.equal(values.size, 0);
+  values.set('keyv.reader.paper', '2');
+  const old = loadPaperChoices();
+  assert.equal(old.mode, 'dark');
+  assert.equal(old.dark.id, 'dark');
+  savePaperChoice('light', papers.find(p => p.id === 'raw'), old.dark);
+  assert.equal(loadPaperChoices().dark.id, 'dark');
+  savePaperChoice('dark', papers.find(p => p.id === 'night-oled'), loadPaperChoices().light);
+  const manual = loadPaperChoices();
+  assert.equal(manual.light.id, 'raw');
+  assert.equal(manual.dark.id, 'night-oled');
+  savePaperChoice('auto', manual.light, manual.dark);
+  assert.equal(values.get(key + 'paper'), 'night-oled');
+  assert.deepEqual(loadPaperChoices(), { ...manual, mode: 'auto' });
+  values.set(key + 'paragraphGap', '1.1');
+  assert.equal(loadReadingStyle().paragraphGap, .38);
+  saveStyleChoice('paragraphGap', 0);
+  saveStyleChoice('dropCap', false);
+  saveStyleChoice('indent', false);
+  assert.equal(loadReadingStyle().paragraphGap, 0);
+  assert.equal(loadReadingStyle().dropCap, false);
+  assert.equal(loadReadingStyle().indent, false);
+  assert.deepEqual(weightsOf(faceGroups[0][0]), [400, 600, 700]);
+  assert.deepEqual(weightsOf(faceGroups[0].find(f => f.id === 'georgia')), [400, 700]);
 });
