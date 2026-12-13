@@ -1,15 +1,21 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { KvbChapterMeta } from '../types/keyv';
+import { chapterExtent } from '../db/chapterCatalog';
 import { useReaderNavigation } from './ReaderNavigation';
 import { chapterLabel, foldQuery } from './navigationModel';
 import { searchBook } from './searchBook';
 import type { Hit, SearchCursor } from './searchModel';
 
-export function NavigatorSearch({ items, select }: {
-  items: KvbChapterMeta[]; select: (hit: Hit) => void;
+export function NavigatorSearch({ items, select, refresh }: {
+  items: KvbChapterMeta[]; refresh: () => void; select: (hit: Hit) => void;
 }) {
   const { session, memory } = useReaderNavigation();
-  const scope = useMemo(() => items.filter(m => m.downloaded && !m.preview && m.revision), [items]);
+  // A legacy writer may have filled a previously empty chapter. Inspect its
+  // key only during a requested search; never scan text to open the panel.
+  const scope = useMemo(() => items.filter(m => !m.preview && (m.role === 'chapter' || m.downloaded)), [items]);
+  const loaded = scope.filter(m => m.downloaded && m.revision).length;
+  const full = useMemo(() => !!chapterExtent(session.book, items, session.chapter?.key ?? ''),
+    [session.book, session.chapter, items]);
   const [query, setQuery] = useState(memory.query);
   const [result, setResult] = useState(memory.result);
   const [count, setCount] = useState<number>();
@@ -17,6 +23,21 @@ export function NavigatorSearch({ items, select }: {
   const controller = useRef<AbortController>();
   const list = useRef<HTMLDivElement>(null);
   const running = count !== undefined;
+
+  function summary() {
+    if (session.preview) return 'Bản đọc thử không tìm trong nội dung thật.';
+    if (!scope.length) return 'Chưa tải nội dung để tìm.';
+    if (running) return 'Đã kiểm tra ' + count + ' mục…';
+    if (status) return status;
+    const coverage = loaded + ' chương đã tải';
+    if (!result) return coverage + (full ? '' : ' · Chỉ tìm trong phần đã tải');
+    const matches = result.hits.length + ' kết quả' + (result.next ? ' · Còn kết quả' : '');
+    if (result.skipped) return (result.hits.length ? matches : 'Chưa thể đối chiếu hết nội dung') +
+      ' · ' + result.skipped + ' mục đã thay đổi hoặc không còn trên máy';
+    if (!loaded && result.unavailable) return 'Chưa có nội dung đã tải để tìm.';
+    if (!result.hits.length) return full ? 'Không tìm thấy trong sách.' : 'Không tìm thấy trong ' + coverage + '.';
+    return matches + ' · ' + coverage + (full ? '' : ' · Chỉ tìm phần đã tải');
+  }
 
   useLayoutEffect(() => {
     const el = list.current!;
@@ -35,9 +56,10 @@ export function NavigatorSearch({ items, select }: {
     setCount(0);
     setStatus('');
     try {
-      const page = await searchBook(scope, query, signal, setCount, cursor);
+      const page = await searchBook(scope, query, signal, setCount, session.chapter, cursor);
       if (!signal.aborted) {
         setResult(memory.result = page);
+        refresh();
         memory.scroll.find = list.current!.scrollTop = 0;
       }
     } catch {
@@ -48,7 +70,7 @@ export function NavigatorSearch({ items, select }: {
   return <>
     <form className="nav-form" onSubmit={event => { event.preventDefault(); if (!running) search(); }}>
       <input type="search" maxLength={160} enterKeyHint="search" aria-label="Tìm trong sách"
-        value={query} placeholder="Nhập từ hoặc câu" disabled={!scope.length || session.preview}
+        value={query} placeholder="Tìm từ hoặc câu trong sách" disabled={!scope.length || session.preview}
         onChange={event => {
           controller.current?.abort();
           setCount(undefined);
@@ -64,14 +86,7 @@ export function NavigatorSearch({ items, select }: {
       }}>Hủy tìm</button> : <button type="submit" key="find" disabled={!foldQuery(query.trim()) ||
         !scope.length || session.preview}>Tìm</button>}
     </form>
-    <p className="nav-hint" role="status">
-      {session.preview ? 'Bản đọc thử không tìm trong nội dung thật.' :
-        <>Chỉ tìm trong {scope.length} chương đã tải
-          {running ? ' · Đã kiểm tra ' + count : status ? ' · ' + status :
-            result && <> · {result.hits.length} kết quả{result.next ? ' đầu' : ''}
-              {result.skipped > 0 && ' · Bỏ qua ' + result.skipped + ' mục đã thay đổi'}</>}
-        </>}
-    </p>
+    <p className="nav-hint" role="status">{summary()}</p>
     <div className="nav-list" ref={list} onScroll={event => { memory.scroll.find = event.currentTarget.scrollTop; }}>
       {result?.hits.map((hit, i) => <button type="button" className="nav-result" data-hit={i} key={i}
         disabled={running} onClick={() => {

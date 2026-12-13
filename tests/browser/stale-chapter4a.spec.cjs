@@ -107,7 +107,8 @@ test('4A: stale same-key source reopens from dossier, repairs only its row and c
     expect(await page.evaluate(() => window.boundary.sidecars)).toEqual([key(1)]);
     expect(await meta(page, 1)).toMatchObject({ revision: 'r2', title: chapter(1, 'r2').title });
     expect(await progress(page)).toEqual(before);
-    await observeBoundary(page);
+    // Reset the counters without installing a second set of wrappers.
+    await page.evaluate(() => { window.boundary = { body: [], sidecars: [], progress: 0 }; });
     await next(page);
     await expect(title(page)).toHaveText(chapter(2).title);
     await expect.poll(async () => (await progress(page)).curCh).toBe(2);

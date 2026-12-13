@@ -1,6 +1,6 @@
 import type { KvbChapterRecord } from '../types/keyv';
 import { chapterCatalog, indexChapter, indexKey } from './chapterIndex';
-import { chapterMeta, firstChapter, sameMeta } from './chapterCatalog';
+import { chapterMeta, chapterOrder, firstChapter, sameMeta } from './chapterCatalog';
 
 // Reconcile only the keys being opened/searched, never a full body scan.
 // The body, old projection and readback are under one writer lock. A stale
@@ -53,9 +53,19 @@ export async function readReaderChapter(
   let target = key;
   if (target === undefined) {
     const items = await chapterCatalog(db, memory, bookId);
-    // A 4F edition made only of illustrations had no downloaded rows at all.
-    // Inspect at most its first unverified key; never walk empty bodies.
-    target = (firstChapter(items) ?? items.find(m => m.role === 'chapter' && !m.preview && m.revision))?.key;
+    // A 4F illustration may precede the first loaded text. Verify at most
+    // one such key before the normal fallback; do not walk empty bodies.
+    const known = firstChapter(items);
+    const first = items.find(m => m.role === 'chapter' && !m.preview && m.revision);
+    if (first && !first.downloaded && (!known || known.preview || chapterOrder(first, known) < 0)) {
+      const [candidate] = await readChapterSlice(db, memory, bookId, [first.key], mode);
+      if (candidate?.preview === false) {
+        const live = chapterMeta(candidate);
+        if (live.downloaded && live.revision && live.role === 'chapter' &&
+            (!known || known.preview || chapterOrder(live, known) < 0)) return { chapter: candidate, exact: true };
+      }
+    }
+    target = known?.key;
   }
   if (!target) return { exact: false };
   const [chapter] = await readChapterSlice(db, memory, bookId, [target], mode);

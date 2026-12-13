@@ -13,6 +13,15 @@ export function readerBookmarks(db: IDBDatabase | null, memory: Map<string, Book
     });
   };
 
+  const count = (bookId: string): Promise<number> => {
+    if (!db) return list(bookId).then(items => items.length);
+    return new Promise((resolve, reject) => {
+      const request = db.transaction('bookmarks').objectStore('bookmarks').index('by_bookId').count(bookId);
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => resolve(request.result);
+    });
+  };
+
   // Compare and write in a single transaction. A failed write or a stale
   // cross-tab action must not destroy an existing (including legacy) bookmark.
   const change = async (mark: BookmarkRecord, mounted?: KvbChapterRecord) => {
@@ -40,5 +49,5 @@ export function readerBookmarks(db: IDBDatabase | null, memory: Map<string, Book
       tx.onabort = () => reject(tx.error || new Error('Bookmark change aborted'));
     });
   };
-  return { list, change, volatile: !db };
+  return { list, count, change, volatile: !db };
 }

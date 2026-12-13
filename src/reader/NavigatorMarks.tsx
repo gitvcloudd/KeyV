@@ -5,25 +5,43 @@ import type { BookmarkRecord } from '../types/keyv';
 import { useReaderNavigation } from './ReaderNavigation';
 import { createBookmark } from './navigationModel';
 
-export function NavigatorMarks({ select }: { select: (mark: BookmarkRecord) => void }) {
+export function NavigatorMarks({ select, onCount }: {
+  select: (mark: BookmarkRecord) => void; onCount: (n: number | undefined) => void;
+}) {
   const { session, read, memory } = useReaderNavigation();
   const [marks, setMarks] = useState<BookmarkRecord[]>([]);
   const [status, setStatus] = useState('');
   const [busy, setBusy] = useState(true);
   const [confirm, setConfirm] = useState<string>();
   const list = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>();
+  const keep = useRef<HTMLButtonElement>(null);
+  const add = useRef<HTMLButtonElement>(null);
   const restored = useRef(false);
   const { book, chapter, preview } = session;
   useLayoutEffect(() => {
     if (preview) { setBusy(false); return; }
     let active = true;
     storageAdapter.bookmarks.list(book.id).then(items => {
-      if (active) setMarks(items.sort((a, b) => b.createdAt - a.createdAt));
+      if (!active) return;
+      setMarks(items.sort((a, b) => b.createdAt - a.createdAt));
+      onCount(items.length);
     }).catch(() => {
-      if (active) setStatus('Không thể đọc dấu trang trên thiết bị.');
+      if (active) {
+        onCount(undefined);
+        setStatus('Không thể đọc dấu trang trên thiết bị.');
+      }
     }).finally(() => { if (active) setBusy(false); });
     return () => { active = false; };
-  }, [book.id, preview]);
+  }, [book.id, preview, onCount]);
+
+  useLayoutEffect(() => {
+    if (confirm !== undefined) keep.current?.focus();
+    else if (!busy && trigger.current) {
+      (trigger.current.isConnected ? trigger.current : add.current)?.focus();
+      trigger.current = undefined;
+    }
+  }, [confirm, busy]);
 
   useLayoutEffect(() => {
     if (restored.current || busy) return;
@@ -51,7 +69,9 @@ export function NavigatorMarks({ select }: { select: (mark: BookmarkRecord) => v
       }
       const ok = await storageAdapter.bookmarks.change(bookmark, remove ? undefined : chapter);
       if (!ok) { release(false); setStatus('Nội dung hoặc dấu trang đã thay đổi. Hãy mở lại sách.'); return; }
-      setMarks(old => remove ? old.filter(m => m.id !== remove.id) : [bookmark, ...old]);
+      const next = remove ? marks.filter(m => m.id !== remove.id) : [bookmark, ...marks];
+      setMarks(next);
+      onCount(next.length);
       if (!remove && list.current) list.current.scrollTop = 0;
       setStatus(remove ? 'Đã xóa dấu trang.' : 'Đã thêm dấu trang.');
     } catch { release(false); setStatus('Không lưu được thay đổi. Hãy thử lại.'); }
@@ -59,7 +79,7 @@ export function NavigatorMarks({ select }: { select: (mark: BookmarkRecord) => v
   };
 
   return <>
-    <div className="nav-form"><button type="button" className="nav-action" disabled={busy || preview}
+    <div className="nav-form"><button type="button" ref={add} className="nav-action" disabled={busy || preview}
       onClick={() => change()}>Thêm dấu trang</button></div>
     <p className="nav-hint" role="status">{preview ? 'Không lưu dấu trang cho bản đọc thử.' :
       <>{status || (busy ? 'Đang đọc…' : marks.length ? marks.length + ' dấu trang' : 'Chưa có dấu trang.')}
@@ -76,9 +96,22 @@ export function NavigatorMarks({ select }: { select: (mark: BookmarkRecord) => v
             {!mark.location && ' · Dấu cũ, chưa có mốc chữ'}</small>
           <span>{typeof mark.excerpt === 'string' ? mark.excerpt : ''}</span>
         </button>
-        <button type="button" className="nav-remove" aria-label={confirm === mark.id ? 'Xác nhận xóa' : 'Xóa dấu trang'}
-          disabled={busy} onClick={() => confirm === mark.id ? change(mark) : setConfirm(mark.id)}
-          onBlur={() => setConfirm(undefined)}>{confirm === mark.id ? 'Xóa?' : '×'}</button>
+        <button type="button" className="nav-remove" aria-label="Xóa dấu trang"
+          title="Xóa dấu trang" aria-expanded={confirm === mark.id} disabled={busy}
+          onClick={event => {
+            trigger.current = event.currentTarget;
+            setConfirm(confirm === mark.id ? undefined : mark.id);
+          }}>
+          <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7" />
+          </svg>
+        </button>
+        {confirm === mark.id && <div className="nav-confirm" role="group" aria-label="Xóa dấu trang này?">
+          <span>Xóa dấu này?</span>
+          <button type="button" ref={keep} data-keep-bookmark onClick={() => setConfirm(undefined)}>Giữ lại</button>
+          <button type="button" aria-label="Xác nhận xóa" onClick={() => change(mark)}>Xóa</button>
+        </div>}
       </div>)}
     </div>
   </>;

@@ -55,7 +55,9 @@ export function useReaderTools(root: RefObject<HTMLElement>, options: {
   const cancelGesture = useReaderGestures(root, active && !locked, chapter, columns, toggle, step, options.api);
   const closeLayer = () => {
     const dialog = root.current?.querySelector('dialog[open]');
-    if (dialog) dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
+    const keep = dialog?.querySelector<HTMLButtonElement>('[data-keep-bookmark]');
+    if (keep) keep.click();
+    else if (dialog) dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
     else if (cancelGesture()) return true;
     else if (options.api.current?.busy()) options.api.current.cancel();
     else if (document.fullscreenElement === root.current) void fullscreen();

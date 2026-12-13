@@ -189,3 +189,42 @@ test('4G.0: a stale hit cannot overwrite a later edition and marker from a secon
   await button(page, 'Thoát phòng đọc').click();
   expect(await progress(writer)).toEqual(marker);
 });
+
+test('4G.0: opening from the shelf does not skip the 4F uncaptioned first plate for the next text', async ({ page }) => {
+  await install(page);
+  const picture = await stored(page, 'chapters', key(2));
+  const text = await stored(page, 'chapters', key(1));
+  await page.evaluate(async ({ bookId, picture, text }) => {
+    const db = await new Promise(resolve => {
+      const q = indexedDB.open('keyv_library_v2');
+      q.onsuccess = () => resolve(q.result);
+    });
+    const tx = db.transaction(['chapters', 'assets_settings', 'progress', 'books'], 'readwrite');
+    const req = tx.objectStore('books').get(bookId);
+    req.onsuccess = () => tx.objectStore('books').put({ ...req.result, curCh: 0, status: 'unread', pct: 0 });
+    tx.objectStore('progress').delete(bookId);
+    const { blocks, ...meta } = { ...picture, chapterIndex: 1, key: bookId + ':1' };
+    tx.objectStore('chapters').put({ ...meta, blocks });
+    tx.objectStore('assets_settings').put({ key: ['keyv:toc:1', bookId, meta.key],
+      value: { ...meta, role: 'chapter', downloaded: false, textLength: 0 } });
+    tx.objectStore('chapters').put({ ...text, chapterIndex: 2, key: bookId + ':2' });
+    tx.objectStore('assets_settings').delete(['keyv:toc:1', bookId, bookId + ':2']);
+    await new Promise((resolve, reject) => { tx.oncomplete = resolve; tx.onabort = () => reject(tx.error); });
+    db.close();
+  }, { bookId: BOOK, picture, text });
+  await page.reload();
+  await expect.poll(() => stored(page, 'assets_settings', indexKey(2))).toBeTruthy();
+  const spine = page.locator('.tray-spine-btn[aria-label="Kiếm Lai"]');
+  if (await spine.getAttribute('aria-pressed') !== 'true') await spine.click();
+  await button(page.locator('.home-actions'), 'Đọc ngay').click();
+  const room = page.locator('[data-keyv-reader]');
+  await expect(room).toHaveAttribute('data-phase', 'cover');
+  await button(room, 'Chạm bìa để mở').click();
+  await expect(room).toHaveAttribute('data-phase', 'title');
+  await room.getByRole('button', { name: /^(Trang sau|Bắt đầu đọc →)$/ }).click();
+  await expect(room).toHaveAttribute('data-phase', 'content');
+  await expect(chapter(page)).toHaveText('Một bức tranh');
+  await expect(page.locator('.reader-pages img[alt="Viền trắng"]')).toBeVisible();
+  expect((await stored(page, 'assets_settings', indexKey(1))).value).toMatchObject({ downloaded: true, textLength: 0 });
+  expect(await progress(page)).toBeNull();
+});

@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { storageAdapter } from '../db/storageAdapter';
 import { chapterMeta } from '../db/chapterCatalog';
 import type { KvbChapterMeta } from '../types/keyv';
-import { useReaderNavigation, type Tool } from './ReaderNavigation';
+import { UnavailableContent, useReaderNavigation, type Tool } from './ReaderNavigation';
 import { NavigatorTree } from './NavigatorTree';
 import { NavigatorSearch } from './NavigatorSearch';
 import { NavigatorMarks } from './NavigatorMarks';
@@ -14,17 +14,29 @@ export function ReaderNavigator({ onClose }: { onClose: () => void }) {
   const [active, setActive] = useState<Tool>(memory.active);
   const [catalog, setCatalog] = useState<KvbChapterMeta[]>();
   const [error, setError] = useState('');
+  const [generation, setGeneration] = useState(0);
+  const [markCount, setMarkCount] = useState<number>();
   const request = useRef<AbortController>();
   const { book, preview, chapter } = session;
+  useLayoutEffect(() => {
+    if (preview || active === 'marks') return;
+    let mounted = true;
+    storageAdapter.bookmarks.count(book.id)
+      .then(n => { if (mounted) setMarkCount(n); })
+      .catch(() => { if (mounted) setMarkCount(undefined); });
+    return () => { mounted = false; };
+  }, [book.id, preview, active]);
+
   useLayoutEffect(() => {
     let mounted = true;
     if (preview) setCatalog(chapter ? [chapterMeta(chapter)] : []);
     else storageAdapter.getChapterCatalog(book.id)
       .then(items => { if (mounted) setCatalog(items); })
       .catch(() => { if (mounted) setError('Không thể đọc mục lục trên thiết bị.'); });
-    return () => { mounted = false; request.current?.abort(); };
-  // A completed (or cancelled) search may have repaired a stale row.
-  }, [book.id, preview, chapter, active]);
+    return () => { mounted = false; };
+  }, [book.id, preview, chapter, active, generation]);
+
+  useLayoutEffect(() => () => request.current?.abort(), [book.id, chapter]);
 
   async function visit(target: Parameters<typeof go>[0]) {
     request.current?.abort();
@@ -33,8 +45,9 @@ export function ReaderNavigator({ onClose }: { onClose: () => void }) {
     try {
       await go(target, signal);
       if (!signal.aborted) onClose();
-    } catch {
-      if (!signal.aborted) setError('Nội dung đã thay đổi hoặc không còn trên thiết bị. Mốc cũ được giữ nguyên. Hãy mở lại sách.');
+    } catch (error) {
+      if (!signal.aborted) setError(error instanceof UnavailableContent ? error.message :
+        'Nội dung đã thay đổi hoặc không còn trên thiết bị. Mốc cũ được giữ nguyên. Hãy mở lại sách.');
     }
   }
 
@@ -50,24 +63,36 @@ export function ReaderNavigator({ onClose }: { onClose: () => void }) {
   return <div className="reader-nav-inner" onInputCapture={cancelVisit}
     onSubmitCapture={cancelVisit} onClickCapture={cancelVisit}>
     <header>
-      <button type="button" className="nav-close" aria-label="Đóng mục lục" onClick={onClose}>×</button>
-      <div className="nav-tools" role="group" aria-label="Công cụ đọc">
+      <h2 title={book.title}>{book.title}</h2>
+      <button type="button" className="nav-close" aria-label="Đóng mục lục" onClick={onClose}>
+        <svg width="17" height="17" aria-hidden="true" viewBox="0 0 20 20" fill="none">
+          <path d="M4 4l12 12M16 4 4 16" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+        </svg>
+      </button>
+    </header>
+    <div className="nav-tools" role="group" aria-label="Công cụ đọc">
         {choices.map(([tool, title]) => <button type="button" key={tool} aria-pressed={active === tool}
+          aria-label={title}
+          aria-describedby={tool === 'toc' && catalog ? 'toc-size' :
+            tool === 'marks' && markCount !== undefined ? 'marks-size' : undefined}
           onClick={() => {
             if (tool === active) return;
             request.current?.abort();
             setError('');
             memory.focus = undefined;
             setActive(memory.active = tool);
-          }}>{title}</button>)}
-      </div>
-    </header>
+          }}>{title}
+            {tool === 'toc' && catalog && <span className="nav-count" id="toc-size">{catalog.length}</span>}
+            {tool === 'marks' && markCount !== undefined &&
+              <span className="nav-count" id="marks-size">{markCount}</span>}
+          </button>)}
+    </div>
     {error && <p className="nav-hint" role="alert">{error}</p>}
     {!catalog && !error && <p className="nav-hint" role="status">Đang đọc mục lục…</p>}
     {catalog && active === 'toc' && <NavigatorTree items={catalog} select={meta => visit({ meta })} />}
-    {catalog && active === 'find' && <NavigatorSearch items={catalog}
+    {catalog && active === 'find' && <NavigatorSearch items={catalog} refresh={() => setGeneration(g => g + 1)}
       select={hit => visit({ meta: hit.meta, location: hit.location, hash: hit.hash, hit })} />}
-    {catalog && active === 'marks' && <NavigatorMarks select={mark => {
+    {catalog && active === 'marks' && <NavigatorMarks onCount={setMarkCount} select={mark => {
       const meta = catalog.find(item => item.key === mark.location?.chapterKey);
       if (meta && mark.location) visit({ meta, location: mark.location, hash: mark.sourceHash });
       else setError('Chương có dấu trang không còn trên thiết bị.');

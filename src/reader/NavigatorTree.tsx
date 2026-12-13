@@ -74,8 +74,9 @@ export function NavigatorTree({ items, select }: {
     const { item, depth, group } = rows[index];
     const label = chapterLabel(item);
     const expanded = !filter.trim() && !folded.has(item.key);
+    const verify = !group && !session.preview && !item.preview && !!item.revision && !item.downloaded;
     const secondary = group ? (expanded ? 'Thu gọn' : 'Mở rộng') :
-      item.key === current ? 'Đang đọc' : !item.downloaded ? 'Chưa tải' :
+      item.key === current ? 'Đang đọc' : verify ? 'Kiểm tra' : !item.downloaded ? 'Chưa tải' :
         item.preview ? 'Đọc thử' : !item.revision ? 'Chưa xác nhận' :
         item.role === 'volume' ? 'Tập' : item.role === 'part' ? 'Phần' : String(item.chapterIndex);
     // Keep the plain tap inside this reader. Native open-in-new-tab and
@@ -92,7 +93,9 @@ export function NavigatorTree({ items, select }: {
     };
     const props = {
       'data-toc-key': item.key,
-      title: label,
+      title: verify ? label + ' · Kiểm tra trên thiết bị' : label,
+      'data-toc-role': item.role,
+      'data-verify': verify || undefined,
       className: 'nav-chapter',
       'aria-current': current === item.key ? 'location' as const : undefined,
       style: { paddingInlineStart: 12 + 14 * depth },
@@ -102,6 +105,11 @@ export function NavigatorTree({ items, select }: {
         if (href && event.key === ' ') {
           event.preventDefault();
           if (!event.repeat) visit();
+          return;
+        }
+        if (group && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+          event.preventDefault();
+          if ((event.key === 'ArrowLeft') === expanded) toggle(item);
           return;
         }
         const step = Math.max(1, Math.floor(size / height) - 1);
@@ -128,7 +136,13 @@ export function NavigatorTree({ items, select }: {
         setFocus(pending.current);
       }
     };
-    const caption = <><span>{label}</span><small>{secondary}</small></>;
+    const caption = <>
+      {group && <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+        <path d={expanded ? 'M3 6l5 5 5-5' : 'M6 3l5 5-5 5'} fill="none"
+          stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      </svg>}
+      <span>{label}</span><small>{secondary}</small>
+    </>;
     return <div role="listitem" aria-posinset={index + 1} aria-setsize={rows.length} key={item.key}
       style={{ position: 'absolute', insetInline: 0, top: height * index, height }}>
       {href ? <a {...props} href={href} rel="noreferrer" onClick={event => {
@@ -137,7 +151,7 @@ export function NavigatorTree({ items, select }: {
         visit();
       }}>{caption}</a> :
         <button type="button" {...props} aria-expanded={group ? expanded : undefined}
-          disabled={disabled(rows[index])} onClick={visit}>{caption}</button>}
+          disabled={!verify && disabled(rows[index])} onClick={visit}>{caption}</button>}
     </div>;
   };
   const held = focus ? rows.findIndex(r => r.item.key === focus) : -1;
@@ -152,7 +166,8 @@ export function NavigatorTree({ items, select }: {
     </div>
     <p className="nav-hint" role="status">{filter.trim() ? rows.length + ' tiêu đề phù hợp' :
       session.preview ? 'Đọc thử · Không lưu tiến độ' :
-        items.filter(m => m.downloaded && !m.preview && m.revision).length + ' mục đã tải trên thiết bị'}</p>
+        items.length + ' mục · ' + items.filter(m => m.downloaded && !m.preview && m.revision).length +
+          ' đã tải trên thiết bị'}</p>
     <div className="nav-list" ref={list} role="list" aria-label="Danh sách chương"
       onScroll={event => setOffset(memory.scroll.toc = event.currentTarget.scrollTop)}>
       <div role="presentation" style={{ position: 'relative', height: rows.length * height }}>

@@ -162,3 +162,69 @@ test('4F: interrupted update, two live tabs, saved position and cold offline reb
   await assert.rejects((await browser.newPage()).goto(origin), /ERR_INTERNET_DISCONNECTED|ERR_CONNECTION_REFUSED/);
   t.diagnostic(JSON.stringify({ buildA, buildB, bookmark: mark.location, saved: before.location }));
 });
+
+test('4G.3: cold offline chapter, explicit OLED on light OS, reload and unavailable link', { timeout: 90000 }, async t => {
+  const temp = await mkdtemp(join(tmpdir(), 'keyv-4g-'));
+  const server = localServer('dist');
+  const origin = await server.listen();
+  const start = offline => chromium.launchPersistentContext(temp, {
+    executablePath: process.env.KEYV_BROWSER_EXECUTABLE, headless: true, offline,
+    viewport: { width: 390, height: 704 }, colorScheme: 'light',
+    reducedMotion: 'reduce', args: ['--disable-webgl']
+  });
+  let browser;
+  t.after(async () => {
+    try { await browser?.close(); } finally {
+      await server.stop();
+      await rm(temp, { recursive: true, force: true });
+    }
+  });
+  browser = await start(false);
+  const shelf = await browser.newPage();
+  await shelf.goto(origin);
+  await shelf.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated');
+  await fixture(shelf);
+  await shelf.evaluate(() => localStorage.setItem('keyv.reader.style.v1.paper', 'night-oled'));
+  const saved = await progress(shelf);
+  await browser.close();
+  await server.stop();
+
+  browser = await start(true);
+  const page = await browser.newPage();
+  // Inspect each rendered frame up to content rather than just the final
+  // paper. about:blank before the navigation is not part of the application.
+  await page.addInitScript(() => {
+    window.readingFrames = [];
+    const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    const frame = () => {
+      const room = document.querySelector('[data-keyv-reader]');
+      const pending = document.querySelector('#library-shell[aria-hidden=true]');
+      if (document.body && location.hash.startsWith('#/read/')) {
+        const style = room ? getComputedStyle(room) : pending ? getComputedStyle(pending, '::after')
+          : getComputedStyle(document.documentElement);
+        ctx.clearRect(0, 0, 1, 1);
+        ctx.fillStyle = style.backgroundColor;
+        ctx.fillRect(0, 0, 1, 1);
+        const [r,g,b,a] = ctx.getImageData(0, 0, 1, 1).data;
+        window.readingFrames.push({ phase: room?.dataset.phase ?? (pending ? 'pending' : 'boot'),
+          dark: a === 255 && Math.max(r,g,b) < 128 });
+      }
+      if (room?.dataset.phase !== 'content' && !document.querySelector('.chapter-unavailable')) requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  });
+  const room = page.locator('[data-keyv-reader]');
+  for (const visit of ['open', 'reload']) {
+    const response = visit === 'open' ? await page.goto(origin + '/#/read/kiem-lai/kiem-lai%3A1') : await page.reload();
+    assert.ok(response.fromServiceWorker());
+    await expect(room).toHaveAttribute('data-paper', 'night-oled');
+    await page.waitForFunction(() => window.readingFrames.at(-1)?.phase === 'content');
+    const frames = await page.evaluate(() => window.readingFrames);
+    assert.deepEqual(frames.filter(f => !f.dark), []);
+    assert.deepEqual(await progress(page), saved);
+  }
+  await page.goto(origin + '/#/read/missing/unknown');
+  await expect(page.locator('.chapter-unavailable')).toHaveCSS('color-scheme', 'dark');
+  await page.getByRole('button', { name: 'Về thư viện' }).click();
+  await expect(page.locator('#library-shell')).not.toHaveAttribute('aria-hidden', 'true');
+});

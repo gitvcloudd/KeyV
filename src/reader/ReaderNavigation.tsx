@@ -1,4 +1,5 @@
 import { createContext, useContext, useRef, type ReactNode, type MutableRefObject } from 'react';
+import { chapterMeta } from '../db/chapterCatalog';
 import { storageAdapter } from '../db/storageAdapter';
 import type { KvbChapterMeta, KvbChapterRecord, ReadingLocation } from '../types/keyv';
 import type { ReaderSession } from './types';
@@ -32,6 +33,7 @@ interface Value {
   finish: (resume: boolean) => Promise<void>;
 }
 const Navigation = createContext<Value | null>(null);
+export class UnavailableContent extends Error {}
 const changed = 'Nội dung đã thay đổi hoặc không còn trên thiết bị. Mốc cũ được giữ nguyên. Hãy mở lại sách.';
 export function useReaderNavigation() {
   const value = useContext(Navigation);
@@ -68,7 +70,12 @@ export function ReaderNavigation({ session, update, children }: {
     if (!sameReaderSource(chapter, current)) throw new Error(changed);
     const target = meta.key === chapter.key ? current : await liveChapter(book.id, meta.key);
     signal.throwIfAborted();
-    if (!validItem(meta, target) || (location && !matchesLocation(target, location)) ||
+    // Pre-4G projections marked uncaptioned images as absent. An explicit
+    // verification may open the fresh row, but never retarget a hit or mark.
+    const verifyEmpty = !meta.downloaded && !location && !hash && !hit;
+    const fresh = verifyEmpty ? chapterMeta(target) : meta;
+    if (verifyEmpty && !fresh.downloaded) throw new UnavailableContent('Chương này chưa tải hoặc không có nội dung hiển thị.');
+    if (!fresh.revision || !validItem(fresh, target) || (location && !matchesLocation(target, location)) ||
         (hash && hash !== await fingerprint(target))) throw new Error(changed);
     signal.throwIfAborted();
     if (!hit) {

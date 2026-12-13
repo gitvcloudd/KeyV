@@ -62,3 +62,15 @@ test('4D: equal-length replacement invalidates references without changing revis
   assert.equal(await db.change(bookmark), true);
   assert.deepEqual(await db.list(chapter.bookId), [old]);
 });
+
+test('4G.6: do not resume a result page across an equal-length chapter replacement', async () => {
+  const many = { ...chapter, blocks: [{ type: 'p', text: 'Mùa '.repeat(41) }] };
+  const query = 'mua';
+  const first = await searchBatch({ rows: [{ chapter: many, meta: chapterMeta(many) }], query, limit: 40 });
+  assert.equal(first.hits.length, 40);
+  const changed = { ...many, blocks: [{ type: 'p', text: 'Hè! ' + 'Mùa '.repeat(40) }] };
+  const next = await searchBatch({ rows: [{ chapter: changed, meta: chapterMeta(changed) }],
+    query, limit: 40, cursor: first.next });
+  assert.equal(next.skipped, 1);
+  assert.equal(next.hits.length, 0);
+});
