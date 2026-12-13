@@ -90,6 +90,12 @@ html[data-theme="night"] .reading-panel {
 .reading-options p {
   margin: 8px 0 0; color: var(--settings-muted); font-size: 12px; line-height: 1.55;
 }
+/* Leave more room for “Không chuyển động” than for “Trượt”. */
+.reading-motion .reading-segments button { flex-basis: auto; text-wrap: balance; }
+.reading-motion-note { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .reading-motion-note { display: block; }
+}
 .reading-papers, .reading-fonts {
   display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 2px;
 }

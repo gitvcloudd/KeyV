@@ -218,3 +218,34 @@ test('4C: compact scroll keeps both Vietnamese accent edges after one step', asy
   }
   await expect.poll(async () => (await progress(page)).location.offset).toBeGreaterThan(0);
 });
+
+test('4E: the copy of a scrolled table preserves its position without cancelling the turn', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await open(page, { blockId: 'table', offset: 0 });
+  await mode(page).selectOption('single');
+  const root = area(page);
+  await expect(root).toHaveAttribute('data-page-first', /\d+/);
+  const before = Number(await root.getAttribute('data-page-first'));
+  const table = root.locator('.reader-table-scroll');
+  await expect(table).toBeInViewport();
+  const settle = () => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+  const left = await table.evaluate(el => { el.scrollLeft = el.scrollWidth; return el.scrollLeft; });
+  expect(left).toBeGreaterThan(0);
+  await settle();
+  const paper = await page.locator('.reader-content-page').boundingBox();
+  const cdp = await page.context().newCDPSession(page);
+  const touch = (type, t) => cdp.send('Input.dispatchTouchEvent', {
+    type, touchPoints: t === undefined ? [] : [{ x: paper.x + paper.width * t, y: paper.y + paper.height - 6 }]
+  });
+  await touch('touchStart', .96);
+  await touch('touchMove', .7);
+  await touch('touchMove', .45);
+  await settle();
+  const copy = page.locator('.reader-paper-turn [data-face=front] .reader-table-scroll');
+  await expect(copy).toHaveCount(1);
+  expect(await copy.evaluate(el => el.scrollLeft)).toBe(left);
+  expect(Number(await root.getAttribute('data-page-first'))).toBe(before);
+  await touch('touchEnd');
+  await expect(root).toHaveAttribute('data-page-first', String(before + 1));
+  await expect(page.locator('.reader-paper-turn')).toHaveCount(0);
+});

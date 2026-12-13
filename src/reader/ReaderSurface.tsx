@@ -20,7 +20,7 @@ import { lastPageMode, rememberPageMode } from './readingStyle';
 import { BookControlIcon, PageNavigation, ReadingModePicker } from './PageNavigation';
 import type { ChapterEntry } from './adjacentChapter';
 import type { TextPoint } from './textAddress';
-import type { PageState, ReaderPaginationApi } from './paginationTypes';
+import type { BoundaryGuard, PageState, ReaderPaginationApi } from './paginationTypes';
 import '../styles/reading-room.css';
 import '../styles/reader-controls.css';
 import '../styles/reading-style.css';
@@ -29,7 +29,7 @@ import '../styles/reader-focus.css';
 
 export const ReaderSurface: React.FC<{
   session: ReaderSession & { enter?: ChapterEntry };
-  onBoundary: (direction: -1 | 1, preferred?: TextPoint) => Promise<string | undefined>;
+  onBoundary: (direction: -1 | 1, preferred?: TextPoint, expected?: BoundaryGuard) => Promise<string | undefined>;
   onExit: () => void; onPhase: (phase: ReaderPhase) => void;
   onMotionEnd: () => void; onBinding: (mode: BindingMode) => void; onSaveError: (error: unknown) => void;
 }> = ({ session: s, onBoundary, onExit, onPhase, onMotionEnd, onBinding, onSaveError }) => {
@@ -46,17 +46,24 @@ export const ReaderSurface: React.FC<{
   const api = useRef<ReaderPaginationApi | null>(null);
   const [page, setPage] = useState<PageState>();
   const [boundaryMessage, setBoundaryMessage] = useState<string>();
-  useLayoutEffect(() => setBoundaryMessage(undefined), [s.chapter, s.phase, searching]);
+  useLayoutEffect(() => setBoundaryMessage(undefined), [s.chapter, s.phase, searching, page?.first]);
   const [loading, setLoading] = useState(false);
   const inFlight = useRef(false);
   const locked = loading || paperSize.locked;
 
-  const boundary = useCallback(async (direction: -1 | 1, preferred?: TextPoint) => {
+  const boundary = useCallback(async (direction: -1 | 1, preferred?: TextPoint, expected?: BoundaryGuard) => {
     if (inFlight.current) return;
     inFlight.current = true;
-    setLoading(true);
-    try { setBoundaryMessage(await onBoundary(direction, preferred)); }
-    finally { inFlight.current = false; setLoading(false); }
+    // A turned leaf stays mounted until the destination is revalidated.
+    // Locking the paginator here would tear down its pending cancellation.
+    if (!expected) setLoading(true);
+    try {
+      const message = await onBoundary(direction, preferred, expected);
+      if (!expected?.signal.aborted) setBoundaryMessage(message);
+    } finally {
+      inFlight.current = false;
+      if (!expected) setLoading(false);
+    }
   }, [onBoundary]);
   const step = (direction: -1 | 1) => {
     if (locked || inFlight.current) return;
@@ -69,6 +76,7 @@ export const ReaderSurface: React.FC<{
   }, []);
   const selectMode = (mode: ReadingMode) => {
     if (locked || mode === paperSize.mode) return;
+    api.current?.cancel();
     setBoundaryMessage(undefined);
     if (mode !== 'scroll') {
       setPriorMode(mode);
@@ -89,7 +97,7 @@ export const ReaderSurface: React.FC<{
 
   const content = s.phase === 'content' && !!s.chapter;
   const tools = useReaderTools(root, { active: content, locked, searching, chapter: s.chapter,
-    columns: paperSize.columns, step, exit: onExit, goBack: () => void finish(false) });
+    columns: paperSize.columns, api, step, exit: onExit, goBack: () => void finish(false) });
   useReaderLifecycle(root, s.phase, tools.key);
   const advisory = s.notice || (s.preview ? 'Bản thử · Không thay đổi tiến độ đọc' : saved);
   const fullLabel = !tools.canFull ? 'Trình duyệt không hỗ trợ toàn màn hình'
@@ -107,7 +115,7 @@ export const ReaderSurface: React.FC<{
     data-paper={paper.id} data-dark-paper={!!paper.dark} data-frame={style.frame}
     data-align={style.align} data-inset={style.inset || undefined} data-head={visible('head')} data-foot={visible('foot')}
     data-paging={paperSize.paged} data-resizing={paperSize.locked} style={variables} data-phase={s.phase} data-reader-preview={s.preview}>
-    <header className="reader-toolbar" style={paperSize.style as React.CSSProperties} aria-hidden={tools.focused || undefined}>
+    <header onClickCapture={() => api.current?.cancel()} className="reader-toolbar" style={paperSize.style as React.CSSProperties} aria-hidden={tools.focused || undefined}>
       <button type="button" className="reader-tool" onClick={onExit} aria-label="Thoát phòng đọc">← <span>Quay lại</span></button>
       {content && <button className="reader-tool reader-nav-open" type="button" disabled={locked}
         onClick={show('navigator')} aria-label="Mục lục" aria-expanded={panel === 'navigator'} aria-haspopup="dialog"
@@ -165,10 +173,13 @@ export const ReaderSurface: React.FC<{
             {!s.chapter && s.book.summary && <p className="mobile-intro">{s.book.summary}</p>}
             <p className="reader-imprint">KeyV <span>Thư phòng cá nhân</span></p>
           </div>
-          <div className="reader-content-page" hidden={s.pageView !== 'content'}>
+          <div className="reader-content-page" hidden={s.pageView !== 'content'}
+            onClickCapture={e => {
+              if ((e.target as Element).closest('.reader-note-ref')) api.current?.cancel();
+            }}>
             <ReaderFurniture {...furniture('head')} />
             <ReaderBody key={s.book.id + (s.chapter?.key || '')} book={s.book} chapter={s.chapter}
-              pagination={{ columns: paperSize.columns, locked, apiRef: api, onPageState: updatePage,
+              pagination={{ columns: paperSize.columns, motion: style.motion, locked, apiRef: api, onPageState: updatePage,
                 onBoundary: boundary, enter: s.enter }}
               preview={s.preview} active={textVisible && s.phase === 'content'} restore={s.restore} error={s.contentError} onSaveError={onSaveError} />
             <ReaderFurniture {...furniture('foot')} />
@@ -186,7 +197,7 @@ export const ReaderSurface: React.FC<{
       {content && <PageNavigation chapter={s.chapter!} step={step} paged={paperSize.paged}
         page={page} busy={paperSize.locked} loading={loading} />}
       {!content && <span>{!s.chapter ? 'Thông tin sách' : s.preview ? 'Bản đọc thử' : 'Trên thiết bị'} · {binding === 'hardcover' ? 'Bìa cứng' : 'Bìa mềm'}</span>}
-      <div>
+      <div onClickCapture={() => api.current?.cancel()}>
         {content && !searching && <button type="button" className="reader-tool reader-focus-toggle"
           disabled={locked} aria-label="Thu công cụ" aria-keyshortcuts="F2" onClick={tools.toggle}
           title="Thu công cụ · Chạm giữa trang hoặc nhấn F2 để hiện lại"><ToolsIcon kind="focus" /></button>}

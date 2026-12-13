@@ -116,6 +116,17 @@ function PageSettings({ options: { style, choose }, layout }: { options: Options
       {layout.columns === 1 && (!layout.canPair || mode === 'double') &&
         <p>{mode === 'double' && 'Đã chọn 2 trang. '}Khổ hiện tại chỉ đủ chỗ cho một trang.</p>}
     </section>}
+    {paged && <section className="reading-motion">
+      <Group label="Hiệu ứng chuyển trang">
+        {(['flip', 'slide', 'none'] as const).map((motion, index) =>
+          <button key={motion} aria-pressed={style.motion === motion} onClick={() => choose('motion', motion)}>
+            {['Lật giấy', 'Trượt', 'Không chuyển động'][index]}
+          </button>)}
+      </Group>
+      {style.motion !== 'none' && <p className="reading-motion-note">
+        Thiết bị đang giảm chuyển động. Hiệu ứng sẽ trở lại khi bạn tắt chế độ này.
+      </p>}
+    </section>}
     <Group label="Khung trang">
       <button aria-pressed={style.frame === 'physical'} onClick={() => choose('frame', 'physical')}>Khung sách</button>
       <button aria-pressed={style.frame === 'flat'} onClick={() => choose('frame', 'flat')}>Trang phẳng</button>

@@ -1,3 +1,4 @@
+import { useTurnNeighbor } from './useTurnNeighbor';
 import { useReaderNavigation } from './ReaderNavigation';
 import { useSearchHighlight } from './useSearchHighlight';
 import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -25,11 +26,12 @@ const Body: React.FC<BodyProps> = ({ book, chapter, preview, active, restore, er
   const viewport = useRef<HTMLDivElement>(null);
   const source = useMemo(() => chapter ? indexChapter(chapter) : [], [chapter]);
   const { read, session, searching } = useReaderNavigation();
+  const { pages, measure } = useTurnNeighbor(viewport, pagination);
   const capture = useReadingLayout(viewport, active, source, restore, (point, withinChapterOffset) => {
     if (active && chapter && !preview && !searching) {
       persistReaderPosition(book, chapter, point, withinChapterOffset).catch(onSaveError);
     }
-  }, pagination, session.restoreTop);
+  }, pages, session.restoreTop);
   useLayoutEffect(() => {
     read.current = capture;
     return () => { read.current = undefined; };
@@ -60,6 +62,7 @@ const Body: React.FC<BodyProps> = ({ book, chapter, preview, active, restore, er
       <p>{error || 'Bìa và hồ sơ đã có trong tủ. Bạn cần nhập nội dung trước khi đọc ấn bản này.'}</p>
     </div>}
   </div>
+  {measure}
   {note && active && <ReaderNote note={note} dismiss={dismiss} />}
   </>;
 };

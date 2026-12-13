@@ -22,7 +22,7 @@ test('4C: 15 distinct papers, two full 3 × 5 groups; explicit default for a new
   assert.equal(papers.find(p => p.id === 'crisp').bg, '#FAFBFD');
   assert.deepEqual(faceGroups.map(g => g.length), [15, 15]);
   assert.deepEqual(loadReadingStyle(), { paper: 'crisp', font: 'literata', size: 19, weight: 400,
-    leading: 1.75, inset: 0, align: 'left', frame: 'physical', running: 'off', folio: 'off' });
+    leading: 1.75, inset: 0, align: 'left', frame: 'physical', motion: 'flip', running: 'off', folio: 'off' });
   assert.equal(values.size, 0);
 });
 
@@ -68,4 +68,19 @@ test('4C: invalid stored IDs, numbers or permissions never inject family names o
   Object.defineProperty(globalThis, 'localStorage', { get() { throw new Error('denied'); } });
   assert.doesNotThrow(() => saveStyleChoice('weight', 700));
   assert.deepEqual(loadReadingStyle(), prefs);
+});
+
+test('4E: page motion persists separately from layout, frame, binding and browser preferences', t => {
+  const key = 'keyv.reader.style.v1.motion';
+  const values = storage(t, { 'keyv.reader.style.v1.frame': 'flat', 'keyv.reader.mode': 'scroll', [key]: 'invalid' });
+  assert.equal(loadReadingStyle().motion, 'flip');
+  assert.equal(values.get(key), 'invalid');
+  for (const motion of ['slide', 'none', 'flip']) {
+    saveStyleChoice('motion', motion);
+    const style = loadReadingStyle();
+    assert.equal(style.motion, motion);
+    assert.equal(style.frame, 'flat');
+    assert.equal(values.get('keyv.reader.mode'), 'scroll');
+    assert.equal(values.size, 3);
+  }
 });

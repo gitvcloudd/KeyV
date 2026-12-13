@@ -8,6 +8,7 @@ import { loadReaderContent } from './contentBridge';
 import { prepareReaderAssets } from './prepareAssets';
 import { ReaderIntent, ReaderSession } from './types';
 import { adjacentChapter, type ChapterEntry } from './adjacentChapter';
+import type { BoundaryGuard } from './paginationTypes';
 import { ReaderSurface } from './ReaderSurface';
 import { chapterRevision, sameReaderSource, type TextPoint } from './textAddress';
 
@@ -110,8 +111,15 @@ export const ReaderProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   }, []);
 
   useEffect(() => {
-    const resize = () => setSession(s => !s ? s : s.phase === 'opening'
-      ? { ...s, phase: s.pageView } : ['closing','arriving'].includes(s.phase) ? { ...s, phase: 'cover' } : s);
+    // Mobile toolbars can emit resize without changing the page width.
+    // CoverMotion remeasures the same pose; don't snap a 650 ms turn shut.
+    let width = window.innerWidth;
+    const resize = () => {
+      if (width === window.innerWidth) return;
+      width = window.innerWidth;
+      setSession(s => !s ? s : s.phase === 'opening'
+        ? { ...s, phase: s.pageView } : ['closing','arriving'].includes(s.phase) ? { ...s, phase: 'cover' } : s);
+    };
     window.addEventListener('resize', resize);
     return () => window.removeEventListener('resize', resize);
   }, []);
@@ -130,17 +138,24 @@ export const ReaderProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }
   };
 
-  const changeChapter = useCallback(async (direction: -1 | 1, preferred?: TextPoint) => {
+  const changeChapter = useCallback(async (direction: -1 | 1, preferred?: TextPoint, expected?: BoundaryGuard) => {
     const from = current.current;
     if (!from || from.phase !== 'content') return;
     if (from.excursion) return 'Chọn “Đọc từ đây” để chuyển chương hoặc quay về câu cũ.';
     const ticket = request.current;
-    window.dispatchEvent(new Event('keyv:flush-reader'));
+    if (expected?.blocked) return expected.blocked;
+    if (!expected) window.dispatchEvent(new Event('keyv:flush-reader'));
     try {
       const target = await adjacentChapter(from, direction);
+      if (expected?.signal.aborted) return;
       if (request.current !== ticket || current.current?.phase !== 'content' ||
           current.current.chapter !== from.chapter) return;
       if ('message' in target) return target.message;
+      // The destination was measured before the drag. Another tab may
+      // have rewritten it under the same key/revision in the meantime.
+      if (expected?.chapter && !sameReaderSource(expected.chapter, target.chapter)) {
+        return 'Nội dung chương đã thay đổi. Mốc cũ được giữ nguyên. Hãy mở lại sách.';
+      }
       const last = from.returnPoint;
       const back = last?.chapter.key === target.chapter.key ? last : undefined;
       if (back && !sameReaderSource(back.chapter, target.chapter)) {
@@ -151,7 +166,7 @@ export const ReaderProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       const returnPoint = preferred && from.chapter
         ? { chapter: from.chapter, point: { blockId: preferred.blockId, offset: preferred.offset } }
         : back ? undefined : last;
-      setSession(previous => !previous || previous.chapter !== from.chapter || previous.phase !== 'content'
+      setSession(previous => expected?.signal.aborted || !previous || previous.chapter !== from.chapter || previous.phase !== 'content'
         ? previous : { ...previous, ...target, intent: { mode: 'chapter', chapterKey: target.chapter.key },
           preview: false, contentError: undefined, restore, returnPoint, notice: undefined });
     } catch {

@@ -1,10 +1,11 @@
 import { RefObject, useCallback, useLayoutEffect, useRef, useState } from 'react';
+import type { ReaderPagination } from './paginationTypes';
 import { useReaderBack } from './useReaderBack';
 import { hasSelection, useReaderGestures } from './useReaderGestures';
 
 export function useReaderTools(root: RefObject<HTMLElement>, options: {
   active: boolean; locked: boolean; searching: boolean; chapter: unknown; columns: number;
-  step: (direction: -1 | 1) => void; exit: () => void; goBack: () => void;
+  api: ReaderPagination['apiRef']; step: (direction: -1 | 1) => void; exit: () => void; goBack: () => void;
 }) {
   const { active, locked, chapter, columns, step, exit, searching } = options;
   const [quiet, setQuiet] = useState(false);
@@ -52,9 +53,12 @@ export function useReaderTools(root: RefObject<HTMLElement>, options: {
     return () => clearTimeout(timer);
   }, [warning]);
 
+  const cancelGesture = useReaderGestures(root, active && !locked, chapter, columns, toggle, step, options.api);
   const closeLayer = () => {
     const dialog = root.current?.querySelector('dialog[open]');
     if (dialog) dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
+    else if (cancelGesture()) return true;
+    else if (options.api.current?.busy()) options.api.current.cancel();
     else if (document.fullscreenElement === root.current) void fullscreen();
     else if (focused) setQuiet(false);
     else if (active && searching) options.goBack();
@@ -62,7 +66,6 @@ export function useReaderTools(root: RefObject<HTMLElement>, options: {
     return true;
   };
   useReaderBack(closeLayer, exit);
-  useReaderGestures(root, active && !locked, chapter, columns, toggle, step);
 
   // Reader keyboard commands never apply inside a modal, form, table or
   // resize grip. The existing layout hooks own navigation inside the text.

@@ -1,4 +1,5 @@
 import { MutableRefObject, RefObject, useLayoutEffect, useRef } from 'react';
+import { turnDriver } from './turnDriver';
 import { proseSignature, watchProse } from './proseLayout';
 import { ProsePaginator } from './ProsePaginator';
 import { ReaderPagination, ReaderPaginationApi } from './paginationTypes';
@@ -15,6 +16,7 @@ export function usePageLayout(ref: RefObject<HTMLDivElement>, active: boolean, s
   const visual = useRef<string>();
   const pagePoint = useRef<VisiblePoint>();
   const action = useRef<ReaderPaginationApi['step']>();
+  const turn = useRef<ReaderPaginationApi>();
   const check = useRef<() => void>();
   const columns = pagination?.columns ?? 0;
   const locked = !!pagination?.locked;
@@ -25,7 +27,13 @@ export function usePageLayout(ref: RefObject<HTMLDivElement>, active: boolean, s
   useLayoutEffect(() => { check.current?.(); });
   useLayoutEffect(() => {
     if (!apiRef) return;
-    apiRef.current = { step: direction => action.current?.(direction) };
+    apiRef.current = {
+      step: direction => action.current?.(direction),
+      drag: (...args) => turn.current?.drag(...args),
+      release: commit => turn.current?.release(commit),
+      cancel: () => turn.current?.cancel(),
+      busy: () => !!turn.current?.busy(),
+    };
     return () => { apiRef.current = null; };
   }, [apiRef]);
 
@@ -50,6 +58,7 @@ export function usePageLayout(ref: RefObject<HTMLDivElement>, active: boolean, s
       latest.current.pagination?.onPageState(state);
     };
     const layout = () => {
+      turn.current?.cancel();
       if (cancelled || document.hidden || !root.clientHeight || latest.current.pagination?.locked) return;
       const start = performance.now();
       const next = ProsePaginator(root, article, source, columns);
@@ -66,15 +75,28 @@ export function usePageLayout(ref: RefObject<HTMLDivElement>, active: boolean, s
       if (enter) entered.current = true;
       root.dataset.layoutMs = (performance.now() - start).toFixed(2);
     };
-    const step: ReaderPaginationApi['step'] = direction => {
-      if (cancelled || document.hidden || !root.clientHeight || latest.current.pagination?.locked) return;
+    const driver = turnDriver(root, columns, () => {
+      const prefs = latest.current.pagination;
+      if (!prefs || cancelled || document.hidden || !root.clientHeight || prefs.locked) return;
       if (signature !== size()) layout();
       if (!map) return;
-      const next = first + direction * columns;
-      if (next < 0 || next > map.end) {
-        latest.current.pagination?.onBoundary(direction, preferred && map.isInterior(preferred) ? preferred : undefined);
-      } else show(next, true);
-    };
+      const snapshot = map;
+      return {
+        current: { key: prefs.faces?.key ?? '', title: prefs.faces?.title ?? '', first, leaf: map.leaf },
+        end: map.end, prefs,
+        valid: () => !cancelled && !document.hidden && root.isConnected && !latest.current.pagination?.locked &&
+          prefs.motion === latest.current.pagination?.motion && snapshot === map && signature === size(),
+        commit: (next, expected) => {
+          if (next < 0 || next > snapshot.end) {
+            return latest.current.pagination?.onBoundary(next < 0 ? -1 : 1,
+              preferred && snapshot.isInterior(preferred) ? preferred : undefined, expected);
+          }
+          show(next, true);
+        }
+      };
+    });
+    turn.current = driver.api;
+    const step = driver.api.step;
     const key = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.defaultPrevented ||
         (event.target as Element).closest('.reader-table-scroll,pre,.reader-note-ref') || !document.getSelection()?.isCollapsed) return;
@@ -94,6 +116,8 @@ export function usePageLayout(ref: RefObject<HTMLDivElement>, active: boolean, s
     const unwatch = watchProse(article, layout);
     return () => {
       cancelled = true;
+      driver.destroy();
+      turn.current = undefined;
       check.current = undefined;
       action.current = undefined;
       observer.disconnect();

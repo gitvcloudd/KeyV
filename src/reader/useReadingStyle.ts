@@ -54,7 +54,7 @@ export function useReadingStyle() {
   const { family, message } = useFace(face, style.weight);
   function choose<K extends keyof ReadingStyle>(key: K, choice: ReadingStyle[K]) {
     if (style[key] === choice) return;
-    if (key !== 'paper' && key !== 'frame') window.dispatchEvent(new Event('keyv:flush-reader'));
+    if (key !== 'paper' && key !== 'frame' && key !== 'motion') window.dispatchEvent(new Event('keyv:flush-reader'));
     saveStyleChoice(key, choice);
     setStyle(current => ({ ...current, [key]: choice }));
   }

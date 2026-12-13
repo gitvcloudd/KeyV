@@ -1,0 +1,29 @@
+import type { TurnDirection } from './paginationTypes';
+
+export const turnDuration = 410;
+export const clampTurn = (value: number) => Math.max(0, Math.min(1, value));
+
+/** Physical slots, zero based. Looking backwards, the left page lifts,
+ * the preceding right page lands, the preceding left page is uncovered. */
+export function turnSlots(first: number, target: number, columns: 1 | 2, direction: TurnDirection) {
+  const side = direction === 1 ? columns - 1 : 0;
+  return { side, front: first + side, back: target + columns - 1 - side, base: target + side };
+}
+
+/** A fold is the perpendicular bisector between the original corner
+ * and its reflection. Reflect the printed verso a second time so its
+ * glyphs are upright (not mirror writing) at the end of the turn. */
+export function foldAt(width: number, height: number, direction: TurnDirection, corner: number, progress: number) {
+  const t = clampTurn(progress), lift = Math.sin(Math.PI * t);
+  const tilt = (clampTurn(corner) - .5) * lift * Math.min(.48 * width / height, .52);
+  const x = width * (direction > 0 ? 1 - t : t);
+  const top = x + direction * tilt * height / 2, bottom = 2 * x - top;
+  const theta = Math.atan(tilt);
+  const nx = direction * Math.cos(theta), ny = Math.sin(theta);
+  const distance = 2 * nx * (width - top);
+  return {
+    top, bottom, x, angle: direction * theta, lift,
+    matrix: [2 * nx * nx - 1, 2 * nx * ny, -2 * nx * ny, 1 - 2 * ny * ny,
+      width - distance * nx, -distance * ny]
+  };
+}

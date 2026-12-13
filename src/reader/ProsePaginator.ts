@@ -1,3 +1,4 @@
+import type { LeafSlice } from './pageFaces';
 import { lowerBound, pageMap, pointAtOffset } from './pageMap';
 import { fragments, revealCell, VisiblePoint } from './textViewport';
 import { graphemeStart, TextBlock } from './textAddress';
@@ -108,6 +109,15 @@ export function ProsePaginator(root: HTMLElement, article: HTMLElement, source: 
   // An ordinary spread start is reproducible from the layout. Only a
   // preferred position *inside* a spread needs a chapter round-trip hint.
   const isInterior = (p: VisiblePoint) => absolute(p) > pages.visible(find(p)).ranges[0].from;
-  return { render, find, findImage, isInterior, end: pages.end };
+  const leaf = (i: number): LeafSlice | undefined => {
+    if (i < 0 || i >= total) return;
+    const index = Math.floor(i / columns) * columns;
+    return {
+      blocks, source, opening: flow.querySelector<HTMLElement>('.reader-opening'),
+      x: left() + offsets[i], margin: gap / 2, width: leaves[i].width, top: root.getBoundingClientRect().top,
+      range: pages.visible(index).ranges[i - index],
+    };
+  };
+  return { render, find, findImage, isInterior, leaf, end: pages.end };
 }
 

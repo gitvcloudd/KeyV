@@ -147,3 +147,26 @@ test('compact chapter: folding and reopening stay clear of the reading controls'
   }
   expect(await marker()).toBe(before);
 });
+
+test('4E: a redundant resize or browser-bar height change does not finish a cover in mid-turn', async ({ page }) => {
+  await prepare(page, 'Bìa cứng');
+  await press(page, 'Mở bìa sách →');
+  await sample(page, 160, 'opening');
+  await page.evaluate(() => dispatchEvent(new Event('resize')));
+  await sample(page, 160, 'opening');
+  await sample(page, 370, 'title');
+  await press(page, 'Gập về bìa');
+  await sample(page, 160, 'closing');
+  await page.setViewportSize({ width: 384, height: 732 });
+  await sample(page, 160, 'closing');
+  await sample(page, 370, 'cover');
+  await press(page, 'Bìa mềm');
+  await expect(page.getByRole('button', { name: 'Bìa mềm', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await press(page, 'Mở bìa sách →');
+  await sample(page, 200, 'opening');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.clock.runFor(32);
+  await phase(page, 'title');
+  await press(page, 'Gập về bìa');
+  await phase(page, 'cover');
+});

@@ -16,7 +16,10 @@ export function fragments(block: HTMLElement): Fragment[] {
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
     const node = n as Text;
     const element = node.parentElement;
-    if (!node.length || element?.closest('rt,rp,[data-reader-decoration],[aria-hidden=true]')) continue;
+    // An inert staging ancestor hides the whole neighbouring page from
+    // assistive technology, not its source from the column measurer.
+    const decoration = element?.closest('rt,rp,[data-reader-decoration],[aria-hidden=true]');
+    if (!node.length || (decoration && block.contains(decoration))) continue;
     const start = Number(element?.dataset.sourceStart ?? next);
     result.push({ node, start });
     next = start + node.length;

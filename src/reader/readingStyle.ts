@@ -1,3 +1,5 @@
+import type { PageMotion } from './paginationTypes';
+
 // IDs are stable. Paper and type are independent of the scene and of the
 // book's binding. Keep the three previous colours exact on existing devices.
 export type Paper = {
@@ -72,6 +74,7 @@ export type Placement = 'off' | 'head' | 'foot';
 export type ReadingStyle = {
   paper: string; font: string; size: number; weight: number; leading: number; inset: number;
   align: 'left' | 'justify'; frame: 'physical' | 'flat'; running: Placement; folio: Placement;
+  motion: PageMotion;
 };
 
 const prefix = 'keyv.reader.style.v1.';
@@ -93,7 +96,7 @@ export function priorPaper(): Paper | undefined {
 export function loadReadingStyle(): ReadingStyle {
   const oldSize = 15 + 2 * whole(read('keyv.reader.size'), 0, 6, 2);
   const paper = value('paper'), font = value('font'), weight = Number(value('weight'));
-  const leading = Number(value('leading'));
+  const leading = Number(value('leading')), motion = value('motion');
   return {
     paper: papers.find(p => p.id === paper)?.id ?? priorPaper()?.id ?? 'crisp',
     font: typefaces.find(f => f.id === font)?.id ?? 'literata',
@@ -104,6 +107,7 @@ export function loadReadingStyle(): ReadingStyle {
     align: value('align') === 'justify' ? 'justify' : 'left',
     frame: value('frame') === 'flat' ? 'flat' : 'physical',
     running: placement(value('running')), folio: placement(value('folio')),
+    motion: motion === 'slide' || motion === 'none' ? motion : 'flip',
   };
 }
 
