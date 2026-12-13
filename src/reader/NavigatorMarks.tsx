@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
+import { holdReaderUpdate } from '../pwa/readerUpdateGate';
 import { storageAdapter } from '../db/storageAdapter';
 import type { BookmarkRecord } from '../types/keyv';
 import { useReaderNavigation } from './ReaderNavigation';
@@ -35,6 +36,7 @@ export function NavigatorMarks({ select }: { select: (mark: BookmarkRecord) => v
 
   const change = async (remove?: BookmarkRecord) => {
     if (busy || !chapter || preview) return;
+    const release = holdReaderUpdate();
     setBusy(true);
     setConfirm(undefined);
     try {
@@ -48,12 +50,12 @@ export function NavigatorMarks({ select }: { select: (mark: BookmarkRecord) => v
         return;
       }
       const ok = await storageAdapter.bookmarks.change(bookmark, remove ? undefined : chapter);
-      if (!ok) { setStatus('Nội dung hoặc dấu trang đã thay đổi. Hãy mở lại sách.'); return; }
+      if (!ok) { release(false); setStatus('Nội dung hoặc dấu trang đã thay đổi. Hãy mở lại sách.'); return; }
       setMarks(old => remove ? old.filter(m => m.id !== remove.id) : [bookmark, ...old]);
-      if (!remove) list.current!.scrollTop = 0;
+      if (!remove && list.current) list.current.scrollTop = 0;
       setStatus(remove ? 'Đã xóa dấu trang.' : 'Đã thêm dấu trang.');
-    } catch { setStatus('Không lưu được thay đổi. Hãy thử lại.'); }
-    finally { setBusy(false); }
+    } catch { release(false); setStatus('Không lưu được thay đổi. Hãy thử lại.'); }
+    finally { release(); setBusy(false); }
   };
 
   return <>

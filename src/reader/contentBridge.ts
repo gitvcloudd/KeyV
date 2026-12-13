@@ -29,12 +29,16 @@ export async function loadReaderContent(book: BookRecord, requested: ReaderInten
 }
 
 export async function loadChapterContent(bookId: string, intent: ReaderIntent, progress?: ReadingProgressRecord): Promise<ReaderContentData> {
-  const location = intent.mode === 'resume' && progress?.bookId === bookId ? progress.location : undefined;
+  // A link is an explicit chapter, never a hint to substitute the last
+  // chapter. Restore a matching local marker only, including 0% progress.
+  const linked = intent.mode === 'chapter' && intent.linked;
+  const location = (intent.mode === 'resume' || linked) && progress?.bookId === bookId
+    ? progress.location : undefined;
   const key = intent.mode === 'chapter' ? intent.chapterKey :
     typeof location?.chapterKey === 'string' && location.chapterKey ? location.chapterKey : undefined;
   const { chapter, exact } = await storageAdapter.getReaderChapter(bookId, key);
   if (intent.mode==='chapter' && !(exact && chapter?.key===key && chapter?.bookId===bookId)) {
-    if(bookId===sample.bookId && key===sample.key && chapter?.preview!==false)
+    if(!linked && bookId===sample.bookId && key===sample.key && chapter?.preview!==false)
       return {chapter:sample,preview:true,notice:'Tam Thể · Chương đọc thử từ EPUB · Không lưu tiến độ.'};
     return {preview:true,contentError:'Không tìm thấy chương đã chọn.',notice:'Chương này không còn trên thiết bị. Hãy mở lại mục lục.'};
   }
@@ -55,7 +59,7 @@ export async function loadChapterContent(bookId: string, intent: ReaderIntent, p
   const valid = !preview && progress?.status === 'reading' && exact && matchesLocation(chapter, location);
   const notice = preview
     ? 'Nội dung mẫu hoặc chưa được xác nhận đầy đủ · Không ghi thay tiến độ đọc.'
-    : intent.mode === 'resume' && !valid
+    : !valid && (intent.mode === 'resume' || linked && location?.chapterKey === key)
       ? 'Chưa có mốc đọc chính xác phù hợp với bản nội dung này. Đang mở chương khả dụng; mốc cũ được giữ cho tới khi bạn đọc tiếp.'
       : undefined;
   return { chapter, preview, notice, restore: valid ? location : undefined };

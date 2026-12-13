@@ -1,3 +1,4 @@
+import { holdReaderUpdate } from '../pwa/readerUpdateGate';
 import { storageAdapter } from '../db/storageAdapter';
 import { BookRecord, KvbChapterRecord, ReadingProgressRecord } from '../types/keyv';
 import { READER_PROGRESS_EVENT } from '../store/useReaderProgressSync';
@@ -26,7 +27,11 @@ export function persistReaderPosition(book: BookRecord, chapter: KvbChapterRecor
     if (!updated) throw new Error('Reader position was not committed');
     window.dispatchEvent(new CustomEvent(READER_PROGRESS_EVENT, { detail: updated }));
   };
+  // Hold before enqueueing: a fast exit may unmount the reader before
+  // the transaction starts. An empty catch queue does not imply success.
+  const release = holdReaderUpdate();
   const result = writes.then(action);
+  result.then(() => release(), () => release(false));
   writes = result.catch(() => {});
   return result;
 }

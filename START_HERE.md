@@ -6,8 +6,11 @@
 - [Ổn định 4B theo 1.3](review/PHIEN_4B_1_3_VERIFICATION.md): chống nhấp nháy khi chỉnh khổ, giữ khổ riêng và đúng ký tự khi qua biên chương. Đã nghiệm thu trên máy Dot; còn chờ xác minh viền bìa trên Edge Windows và thiết bị Android thật.
 - [Phiên 4C: chữ, giấy và trình bày nội dung](review/PHIEN_4C_1_3_VERIFICATION.md). Bản chạy thử trên nhánh Dot giữ mặc định cuộn dọc và mốc ký tự.
 - [Phiên 4D: đọc tập trung và điều hướng](review/PHIEN_4D_1_3_VERIFICATION.md). Các công cụ thu/gọi không dàn lại chữ; tìm và dấu trang tách khỏi việc ghi tiến độ.
-- [Phiên 4E: chuyển động bìa và lật giấy](review/PHIEN_4E_1_3_VERIFICATION.md). Cuộn dọc vẫn mặc định; khi phân trang, chọn Lật giấy/Trượt/Không chuyển động trong Aa → Trang. Chưa bắt đầu 4F.
+- [Phiên 4E: chuyển động bìa và lật giấy](review/PHIEN_4E_1_3_VERIFICATION.md). Cuộn dọc vẫn mặc định; khi phân trang, chọn Lật giấy/Trượt/Không chuyển động trong Aa → Trang.
+- [Phiên 4F: PWA và bàn giao](review/PHIEN_4F_1_3_VERIFICATION.md). Đã kiểm cập nhật bị gián đoạn, mở lạnh khi mất mạng và giữ dữ liệu v2. Nhánh tiếp nối sẵn cho tổng duyệt Codex; chưa merge hoặc triển khai. Còn ca cài PWA standalone trên thiết bị thật.
 
 Đọc [AGENTS.md](AGENTS.md) và [ghi nhớ](KEYV_PROJECT_MEMORY.md) ở gốc kho có package.json. 4A và 4B đã ổn định trên nhánh Dot; xem biên bản về giới hạn thiết bị và trình duyệt. Không dùng nhánh cũ, bản ZIP hoặc đường dẫn Windows làm điểm xuất phát. Không công khai dữ liệu thử.
 
 Kiểm thử Cloud/Linux đã chuẩn hóa tại review/BROWSER_TESTING.md. Dùng npm ci, npm run test:browser:install, npm run test:browser:check, npm test, npm run build, npm run test:browser và npm run test:browser:http. Playwright là devDependency đã chốt phiên bản; không cần mô-đun toàn cục. Nếu Cloud bị chặn cài browser, dùng workflow KeyV browser regression trên GitHub Actions Ubuntu và đọc artifact ảnh/báo cáo của chính commit đang kiểm tra. Script thiết lập môi trường: bash scripts/setup-codex-cloud.sh. Xem [biên bản hồi quy sau hợp nhất](review/BROWSER_239_VERIFICATION.md) và [CI Ubuntu 90336e7](https://github.com/gitvcloudd/KeyV/actions/runs/49025628604).
+
+Với PWA, sau khi build chạy `npm run test:pwa`, hoặc `npm run preview -- --host 127.0.0.1 --port 4173 --strictPort` trên hồ sơ thử riêng. Không chuyển dữ liệu giữa file.html và origin web bằng cách mở cùng tên sách.

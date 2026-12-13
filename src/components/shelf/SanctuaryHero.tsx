@@ -16,7 +16,7 @@ import '../../styles/home.css';
 import '../../styles/atelier.css';
 import {useBookFlight} from './useBookFlight';
 
-export const SanctuaryHero: React.FC<{ backgroundMotion: boolean }> = ({ backgroundMotion }) => {
+export const SanctuaryHero: React.FC<{ backgroundMotion: boolean; children?: React.ReactNode }> = ({ backgroundMotion, children }) => {
   const { active: reading, openReader } = useReader();
   const {
     books, prefs, anyModalOpen, landMenuOpen, setLandMenuOpen, closePopovers,
@@ -97,6 +97,7 @@ export const SanctuaryHero: React.FC<{ backgroundMotion: boolean }> = ({ backgro
         paused={anyModalOpen || reading}
       />
 
+      {children}
       <div className="open-sanctuary-triad">
 
         <div className="home-resume" data-current={Boolean(latest && latest.id === resolvedPlacedBook?.id)}>

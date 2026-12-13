@@ -1,0 +1,41 @@
+.keyv-pwa-notice {
+  /* In flow above the book, never over the controls or reading surface. */
+  position: relative;
+  z-index: 2;
+  width: min(100%, 30rem);
+  margin-inline: auto;
+  flex: none;
+  padding: 8px 10px 8px 16px;
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--ink-2);
+  border: 1px solid var(--hairline);
+  box-shadow: 0 8px 30px rgb(12 26 54 / 18%);
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  font: 500 13px/1.5 var(--sans);
+}
+.keyv-pwa-notice strong {
+  color: var(--ink);
+  display: block;
+  margin-bottom: 3px;
+  font-size: 14px;
+}
+.keyv-pwa-notice button {
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 22px;
+  background: var(--action-bg);
+  color: var(--action-fg);
+  font-weight: 600;
+}
+.keyv-pwa-notice button:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 3px;
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .keyv-pwa-notice { margin-top: max(14px, env(safe-area-inset-top)); }
+}

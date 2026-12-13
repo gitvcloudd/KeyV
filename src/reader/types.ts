@@ -1,7 +1,7 @@
 import { BookRecord, KvbChapterRecord, ReadingProgressRecord } from '../types/keyv';
 
 export type ReaderPhase = 'preparing' | 'arriving' | 'opening' | 'title' | 'content' | 'closing' | 'cover';
-export type ReaderIntent = { mode: 'auto' | 'start' | 'resume' } | { mode: 'chapter'; chapterKey: string };
+export type ReaderIntent = { mode: 'auto' | 'start' | 'resume' } | { mode: 'chapter'; chapterKey: string; linked?: boolean };
 export interface ReaderContentData {
   chapter?: KvbChapterRecord;
   preview: boolean;

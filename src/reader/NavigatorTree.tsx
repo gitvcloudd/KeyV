@@ -1,5 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { KvbChapterMeta } from '../types/keyv';
+import { chapterHash } from './chapterLink';
 import { chapterLabel, treeRows } from './navigationModel';
 import { useReaderNavigation } from './ReaderNavigation';
 
@@ -43,7 +44,7 @@ export function NavigatorTree({ items, select }: {
       reveal.current = undefined;
     }
     if (!pending.current) return;
-    const button = [...list.current!.querySelectorAll<HTMLButtonElement>('[data-toc-key]')]
+    const button = [...list.current!.querySelectorAll<HTMLElement>('[data-toc-key]')]
       .find(b => b.dataset.tocKey === pending.current);
     if (button) {
       button.focus({ preventScroll: true });
@@ -77,49 +78,66 @@ export function NavigatorTree({ items, select }: {
       item.key === current ? 'Đang đọc' : !item.downloaded ? 'Chưa tải' :
         item.preview ? 'Đọc thử' : !item.revision ? 'Chưa xác nhận' :
         item.role === 'volume' ? 'Tập' : item.role === 'part' ? 'Phần' : String(item.chapterIndex);
+    // Keep the plain tap inside this reader. Native open-in-new-tab and
+    // copy-link on a real chapter address the local edition, not a server.
+    const href = !group && !disabled(rows[index]) && /^https?:$/.test(location.protocol)
+      ? chapterHash(session.book.id, item.key) : undefined;
+    const visit = () => {
+      if (group) toggle(item);
+      else {
+        memory.focus = item.key;
+        memory.scroll.toc = list.current!.scrollTop;
+        select(item);
+      }
+    };
+    const props = {
+      'data-toc-key': item.key,
+      title: label,
+      className: 'nav-chapter',
+      'aria-current': current === item.key ? 'location' as const : undefined,
+      style: { paddingInlineStart: 12 + 14 * depth },
+      onFocus: () => setFocus(memory.focus = item.key),
+      onBlur: () => setFocus(undefined),
+      onKeyDown: (event: React.KeyboardEvent<HTMLElement>) => {
+        if (href && event.key === ' ') {
+          event.preventDefault();
+          if (!event.repeat) visit();
+          return;
+        }
+        const step = Math.max(1, Math.floor(size / height) - 1);
+        const moves: Record<string, number> = { ArrowUp: index - 1, ArrowDown: index + 1,
+          Home: 0, End: rows.length - 1, PageUp: index - step, PageDown: index + step };
+        if (!(event.key in moves)) return;
+        event.preventDefault();
+        const direction = ['Home', 'PageDown', 'ArrowDown'].includes(event.key) ? 1 : -1;
+        const ideal = Math.max(0, Math.min(rows.length - 1, moves[event.key]));
+        let dest = ideal;
+        while (rows[dest] && disabled(rows[dest])) dest += direction;
+        // A partial final page may end with unavailable rows. Seek back
+        // towards the focused row, not past the end of the virtual list.
+        if (!rows[dest]) {
+          dest = ideal;
+          while (dest !== index && disabled(rows[dest])) dest += Math.sign(index - dest);
+        }
+        if (dest === index) return;
+        const el = list.current!;
+        pending.current = rows[dest].item.key;
+        if (dest * height < el.scrollTop) el.scrollTop = dest * height;
+        else if ((dest + 1) * height > el.scrollTop + size) el.scrollTop = (dest + 1) * height - size;
+        setOffset(memory.scroll.toc = el.scrollTop);
+        setFocus(pending.current);
+      }
+    };
+    const caption = <><span>{label}</span><small>{secondary}</small></>;
     return <div role="listitem" aria-posinset={index + 1} aria-setsize={rows.length} key={item.key}
       style={{ position: 'absolute', insetInline: 0, top: height * index, height }}>
-      <button type="button" data-toc-key={item.key} title={label} className="nav-chapter"
-        aria-current={current === item.key ? 'location' : undefined}
-        aria-expanded={group ? expanded : undefined}
-        disabled={disabled(rows[index])}
-        style={{ paddingInlineStart: 12 + 14 * depth }}
-        onFocus={() => setFocus(memory.focus = item.key)} onBlur={() => setFocus(undefined)}
-        onKeyDown={event => {
-          const step = Math.max(1, Math.floor(size / height) - 1);
-          const moves: Record<string, number> = { ArrowUp: index - 1, ArrowDown: index + 1,
-            Home: 0, End: rows.length - 1, PageUp: index - step, PageDown: index + step };
-          if (!(event.key in moves)) return;
-          event.preventDefault();
-          const direction = ['Home', 'PageDown', 'ArrowDown'].includes(event.key) ? 1 : -1;
-          const ideal = Math.max(0, Math.min(rows.length - 1, moves[event.key]));
-          let dest = ideal;
-          while (rows[dest] && disabled(rows[dest])) dest += direction;
-          // A partial final page may end with unavailable rows. Seek back
-          // towards the focused row, not past the end of the virtual list.
-          if (!rows[dest]) {
-            dest = ideal;
-            while (dest !== index && disabled(rows[dest])) dest += Math.sign(index - dest);
-          }
-          if (dest === index) return;
-          const el = list.current!;
-          pending.current = rows[dest].item.key;
-          if (dest * height < el.scrollTop) el.scrollTop = dest * height;
-          else if ((dest + 1) * height > el.scrollTop + size) el.scrollTop = (dest + 1) * height - size;
-          setOffset(memory.scroll.toc = el.scrollTop);
-          setFocus(pending.current);
-        }}
-        onClick={() => {
-          if (group) toggle(item);
-          else {
-            memory.focus = item.key;
-            memory.scroll.toc = list.current!.scrollTop;
-            select(item);
-          }
-        }}>
-        <span>{label}</span>
-        <small>{secondary}</small>
-      </button>
+      {href ? <a {...props} href={href} rel="noreferrer" onClick={event => {
+        if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        visit();
+      }}>{caption}</a> :
+        <button type="button" {...props} aria-expanded={group ? expanded : undefined}
+          disabled={disabled(rows[index])} onClick={visit}>{caption}</button>}
     </div>;
   };
   const held = focus ? rows.findIndex(r => r.item.key === focus) : -1;

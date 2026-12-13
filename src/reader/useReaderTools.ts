@@ -1,6 +1,5 @@
 import { RefObject, useCallback, useLayoutEffect, useRef, useState } from 'react';
 import type { ReaderPagination } from './paginationTypes';
-import { useReaderBack } from './useReaderBack';
 import { hasSelection, useReaderGestures } from './useReaderGestures';
 
 export function useReaderTools(root: RefObject<HTMLElement>, options: {
@@ -65,7 +64,6 @@ export function useReaderTools(root: RefObject<HTMLElement>, options: {
     else return false;
     return true;
   };
-  useReaderBack(closeLayer, exit);
 
   // Reader keyboard commands never apply inside a modal, form, table or
   // resize grip. The existing layout hooks own navigation inside the text.
@@ -97,5 +95,5 @@ export function useReaderTools(root: RefObject<HTMLElement>, options: {
       if (!event.repeat) toggle();
     }
   };
-  return { focused, toggle, full, fullscreen, warning, canFull, key };
+  return { focused, toggle, full, fullscreen, warning, canFull, key, closeLayer };
 }

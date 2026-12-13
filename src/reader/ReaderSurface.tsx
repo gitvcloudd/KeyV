@@ -29,10 +29,11 @@ import '../styles/reader-focus.css';
 
 export const ReaderSurface: React.FC<{
   session: ReaderSession & { enter?: ChapterEntry };
+  backLayer: React.MutableRefObject<(() => boolean) | undefined>;
   onBoundary: (direction: -1 | 1, preferred?: TextPoint, expected?: BoundaryGuard) => Promise<string | undefined>;
   onExit: () => void; onPhase: (phase: ReaderPhase) => void;
   onMotionEnd: () => void; onBinding: (mode: BindingMode) => void; onSaveError: (error: unknown) => void;
-}> = ({ session: s, onBoundary, onExit, onPhase, onMotionEnd, onBinding, onSaveError }) => {
+}> = ({ session: s, backLayer, onBoundary, onExit, onPhase, onMotionEnd, onBinding, onSaveError }) => {
   const root = useRef<HTMLDivElement>(null);
   const shell = useRef<HTMLDivElement>(null);
   const { searching, finish } = useReaderNavigation();
@@ -99,6 +100,10 @@ export const ReaderSurface: React.FC<{
   const tools = useReaderTools(root, { active: content, locked, searching, chapter: s.chapter,
     columns: paperSize.columns, api, step, exit: onExit, goBack: () => void finish(false) });
   useReaderLifecycle(root, s.phase, tools.key);
+  useLayoutEffect(() => {
+    backLayer.current = tools.closeLayer;
+    return () => { backLayer.current = undefined; };
+  }, [backLayer, tools.closeLayer]);
   const advisory = s.notice || (s.preview ? 'Bản thử · Không thay đổi tiến độ đọc' : saved);
   const fullLabel = !tools.canFull ? 'Trình duyệt không hỗ trợ toàn màn hình'
     : tools.full ? 'Thoát toàn màn hình' : 'Toàn màn hình';

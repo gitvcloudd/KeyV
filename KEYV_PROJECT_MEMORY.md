@@ -6,6 +6,8 @@
 - Loại hoàn toàn sách nói, TTS, tạo và xuất âm thanh khỏi định hướng dài hạn. Giữ trợ năng.
 - [Ổn định 4A theo 1.3](review/PHIEN_4A_1_3_VERIFICATION.md) trên nhánh tiếp nối: sửa đúng hàng mục lục lệch trong giao dịch, giữ mốc khi tab khác đổi nội dung dù revision không đổi. Đã đo ghi thật 100 lượt trên 2.400 chương; vẫn còn chi phí đọc mục lục theo số chương. Khổ giấy, kéo và viền bìa thuộc bước ổn định 4B.
 
+- [Phiên 4F: PWA và bàn giao](review/PHIEN_4F_1_3_VERIFICATION.md). Đã kiểm cập nhật bị gián đoạn, mở lạnh khi mất mạng và giữ dữ liệu v2. Nhánh tiếp nối sẵn cho tổng duyệt Codex; chưa merge hoặc triển khai. Còn ca cài PWA standalone trên thiết bị thật.
+
 ### Mốc đối chiếu trước kế hoạch 1.3
 
 - `main` vẫn là mốc KeyV 2.3.9 sau PR #1 và #2 (`00a84e2`). Bản Phiên 4A đã nghiệm thu trên Cloud của Dot và nằm ở nhánh riêng `dot/keyv-phien-4a-20261213`, chưa hợp nhất. Xem nhật ký 4A bên dưới, [AGENTS.md](AGENTS.md) và [kế hoạch 1.2](review/PHIEN_4_REVIEW.md). Mốc này đứng riêng trước 4B.
@@ -261,3 +263,11 @@ Kết quả thực chạy: [workflow 49024149977](https://github.com/gitvcloudd/
 - Mặt trước/sau/nền mang chữ thật, không đổi dàn trang đang đọc cho đến khi đích hợp lệ; cặp lẻ và biên chương giữ mốc; dọn lớp tạm khi hủy hoặc hoàn tất, không nhân ID, không làm phản hồi trợ năng đọc trùng. Sửa vuốt gần mép và cản trở từ bảng cuộn ngang; giữ chọn chữ, kéo bảng, ghi thử = 0 và dữ liệu v2.
 - Hai lượt nghiệm thu độc lập GPT-6.3 Astra Ultra. Dot Cloud xác minh 39 unit, 64 file, 64 HTTP trên đúng app (63 + 1 trong mỗi bộ browser sau đồng bộ phép thử kéo chậm chỉ ở fixture). Xem [biên bản 4E](review/PHIEN_4E_1_3_VERIFICATION.md) về 84 lượt đối chiếu lá, 100 lật/chế độ giảm, frame chậm và sách 2.400 chương. HTML SHA-256 `031a989e97e608d890d6047d405362c218b47ee5b0963cd590f2a5b460cb1f76`.
 - Chưa thử Galaxy A57/Edge Windows thật; viền bìa cứng không tái hiện trên kiểm soát Chromium Linux. Không kết luận 60fps. Giữ ZIP 2.3.9, quay lui về `f7a7dba` nếu cần; `main` giữ nguyên, không merge/deploy/Work/Codex Cloud/Windows. Chưa làm 4F.
+
+
+## 13/12/2026 · Phiên 4F theo kế hoạch 1.3
+
+- Nối `12fa6fd` trên `dot/keyv-phien-4b-20261213`. Giữ mục lục và hình thức đọc 4E, thêm đường dẫn vào chương đã có trên máy. Mở link không tạo mốc mới, có đường về kệ nếu thiếu chương. Sửa nút về kệ của link lồng và ưu tiên CSS bảng điều hướng. Không thêm định dạng, dịch vụ, TTS hoặc thiết kế lại trang chủ.
+- PWA tối thiểu: manifest và icon, `/sw.js` và ID vỏ khác nhau qua mỗi build, tài sản cục bộ, thông báo cập nhật không ép tải lại. Cache không chứa dữ liệu đọc cá nhân; không đổi schema IndexedDB v2. Ca cập nhật lỗi và quota giữ bản trước. Cùng profile giữ nguyên dữ liệu khi nâng từ 4E và khi cập nhật vỏ 4F.
+- 44 unit, 66 HTML, 66 HTTP và 1 kịch bản PWA tích hợp đạt trong vòng chính của Dot; hai nghiệm thu GPT-6.3 Astra Ultra độc lập không thấy blocker. Mã thử, SHA, phép đo, giới hạn thiết bị và cách quay lui tại [biên bản 4F](review/PHIEN_4F_1_3_VERIFICATION.md). Viền bìa Edge Windows, Galaxy A57 và cửa sổ PWA cài thật chưa được thử. Bản HTML xem thử không cài PWA.
+- Để Codex review tổng thể trên nhánh tích hợp trước khi quyết định merge. Không tự triển khai, không sửa lộ trình Phiên 5 trở đi, không chạm kho gốc hoặc ZIP 2.3.9.

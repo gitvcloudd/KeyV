@@ -7,6 +7,7 @@ import { LibraryShowcase } from './components/shelf/LibraryShowcase';
 import { SanctuaryHero } from './components/shelf/SanctuaryHero';
 import { LibraryProvider, useLibrary } from './store/LibraryContext';
 import { ReaderProvider, useReader } from './reader/ReaderContext';
+import { usePwaNotice } from './pwa/usePwaNotice';
 
 const motionKey = 'keyv.animate';
 
@@ -20,6 +21,7 @@ function readBackgroundMotion() {
 
 const QuietGalleryShell: React.FC = () => {
   const { active: reading } = useReader();
+  const notice = usePwaNotice();
   const {
     page,
     toastMessage,
@@ -143,7 +145,7 @@ const QuietGalleryShell: React.FC = () => {
 
       {page === 'shelf' && (
         <main className="gallery-container">
-          <SanctuaryHero backgroundMotion={backgroundMotion} />
+          <SanctuaryHero backgroundMotion={backgroundMotion}>{notice}</SanctuaryHero>
           <LibraryShowcase />
         </main>
       )}
