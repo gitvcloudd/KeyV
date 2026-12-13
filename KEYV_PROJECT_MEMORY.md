@@ -2,7 +2,12 @@
 
 ## Trạng thái hiện hành · 13/12/2026
 
-- Nguồn chuẩn là `main` sau PR #1 và #2, KeyV 2.3.9. Xem [AGENTS.md](AGENTS.md) và [kế hoạch 1.2](review/PHIEN_4_REVIEW.md). Chưa triển khai 4A. Chỉ bắt đầu khi chủ dự án yêu cầu.
+- [Kế hoạch 1.3](review/PHIEN_4_REVIEW.md) và [bàn giao Dot](review/PHIEN_4_DOT.md) thay hướng dẫn cũ về điểm bắt đầu. Mã main vẫn là 2.3.9. Tiếp tục trên HEAD của `dot/keyv-phien-4b-20261213` sau `ceca0488`. Dot sửa tồn đọng rồi làm hết 4C–4F khi được giao. Codex review sau 4F, chưa merge, chưa deploy.
+- Loại hoàn toàn sách nói, TTS, tạo và xuất âm thanh khỏi định hướng dài hạn. Giữ trợ năng.
+
+### Mốc đối chiếu trước kế hoạch 1.3
+
+- Bản chính sau PR #1 và #2 giữ nguyên mã ứng dụng 2.3.9.
 - Bìa 650 ms theo 2.3.9. 350 dòng là ngưỡng cảnh báo cho TS, TSX và CSS. Hai quyết định này thay các mốc 530 ms và giới hạn cứng trước đây.
 - [CI Ubuntu 90336e7](https://github.com/gitvcloudd/KeyV/actions/runs/49025628604) đạt cài sạch, build, 12/12 unit test, 6/6 HTML ngoại tuyến và 6/6 HTTP. Xem [biên bản](review/BROWSER_239_VERIFICATION.md).
 - Các mốc theo ngày và đường dẫn bàn giao cũ là lịch sử. Trạng thái chờ duyệt cũ không tự tạo yêu cầu xác nhận mới. Giữ các yêu cầu nghiệm thu hiện hành.
@@ -21,7 +26,7 @@
 - Vercel phục vụ ứng dụng; tiến độ/bookmark/tùy chọn và ghi chú tương lai lưu trong cloud của người dùng (ưu tiên Google Drive), không xây backend tài khoản trung tâm lúc này.
 - Kho mặc định: sách được chủ kho biên tập, chuẩn hóa KVB, bìa/metadata hoàn thiện trước khi xuất bản; tải từng cuốn theo nhu cầu. Chưa chọn dịch vụ lưu kho chung.
 - Notebook làm sau khi các chức năng chính hoàn tất, không còn bị loại trừ. Hiện chỉ chuẩn bị khả năng mở rộng neo nội dung.
-- TTS/audiobook/M4B, Writer Studio và âm thanh nền ngoài phạm vi hiện tại.
+- Writer Studio và âm thanh nền ngoài phạm vi hiện tại.
 - Giữ Quiet Gallery, kính điều hướng, phong cảnh WebGL hai lượt, sách CSS 3D; không thiết kế lại thư viện.
 - Trình đọc cũ là tài sản để chuyển kiến trúc, không bắt đầu lại chức năng từ đầu.
 
