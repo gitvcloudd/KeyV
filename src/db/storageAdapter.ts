@@ -5,7 +5,7 @@ import {
   LibraryBackupPayload, ReadingProgressRecord, StorageDiagnostics, UserPreferencesRecord
 } from '../types/keyv';
 import { INITIAL_BOOKS, SEED_CHAPTERS } from '../data/catalog';
-import { readReaderChapter } from './chapterAccess';
+import { readChapterSlice, readReaderChapter } from './chapterAccess';
 import { readChapterBoundary } from './chapterBoundary';
 import { backfillCatalog, chapterCatalog, putIndexedChapter } from './chapterIndex';
 import { seedEmptyLibrary } from './seedLibrary';
@@ -202,9 +202,7 @@ class KeyVStorageAdapter {
     });
   }
 
-  get bookmarks() {
-    return readerBookmarks(this.db, this.memBookmarks, this.memChapters);
-  }
+  get bookmarks() { return readerBookmarks(this.db, this.memBookmarks, this.memChapters); }
 
   getChapterCatalog(bookId: string) {
     return chapterCatalog(this.db, this.memChapters, bookId);
@@ -218,8 +216,11 @@ class KeyVStorageAdapter {
     return readChapterBoundary(this.db, this.memChapters, source, index);
   }
 
-  getReaderChapter(bookId: string, key?: string) {
-    return readReaderChapter(this.db, this.memChapters, bookId, key);
+  getReaderSlice(bookId: string, keys: string[]) {
+    return readChapterSlice(this.db, this.memChapters, bookId, keys);
+  }
+  getReaderChapter(bookId: string, key?: string, mode: 'open' | 'inspect' = 'open') {
+    return readReaderChapter(this.db, this.memChapters, bookId, key, mode);
   }
   async listProgress() {
     return !this.db || this.useMemoryFallback ? [...this.memProgress.values()] : this.txGetAll<ReadingProgressRecord>('progress');

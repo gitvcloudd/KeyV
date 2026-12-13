@@ -101,14 +101,18 @@ test('4A: stale same-key source reopens from dossier, repairs only its row and c
     await write(writer, [chapter(1, 'r2')]);
     await page.reload();
     expect((await meta(page, 1)).revision).toBe('r');
+    await observeBoundary(page);
     await openFirst(page, 'r2');
+    // 4G reconciles immediately, not on the next turn.
+    expect(await page.evaluate(() => window.boundary.sidecars)).toEqual([key(1)]);
+    expect(await meta(page, 1)).toMatchObject({ revision: 'r2', title: chapter(1, 'r2').title });
     expect(await progress(page)).toEqual(before);
     await observeBoundary(page);
     await next(page);
     await expect(title(page)).toHaveText(chapter(2).title);
     await expect.poll(async () => (await progress(page)).curCh).toBe(2);
     const counts = await page.evaluate(() => window.boundary);
-    expect(counts.sidecars).toEqual([key(1)]);
+    expect(counts.sidecars).toEqual([]);
     expect(counts.progress).toBe(1);
     // One live source check + one target read + one target validation on save.
     // A repair retries the projection only, never another body or a full scan.

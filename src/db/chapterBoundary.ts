@@ -1,7 +1,7 @@
 import type { KvbChapterMeta, KvbChapterRecord } from '../types/keyv';
 import { sameReaderSource } from '../reader/textAddress';
 import { isReaderChapter } from '../reader/validateContent';
-import { chapterMeta } from './chapterCatalog';
+import { chapterMeta, sameMeta } from './chapterCatalog';
 import { catalogInTransaction, chapterCatalog, indexChapter } from './chapterIndex';
 
 type Boundary = { catalog: KvbChapterMeta[]; chapter?: KvbChapterRecord };
@@ -15,8 +15,7 @@ function targetKey(catalog: KvbChapterMeta[], source: KvbChapterRecord, index: n
 
 function needsRepair(catalog: KvbChapterMeta[], chapter: KvbChapterRecord) {
   const row = catalog.find(item => item.key === chapter.key);
-  const actual = chapterMeta(chapter);
-  return !row || (Object.keys(actual) as (keyof KvbChapterMeta)[]).some(k => row[k] !== actual[k]);
+  return !sameMeta(row, chapterMeta(chapter));
 }
 
 // Read only the open key and a unique candidate, under the same lock as the
@@ -48,7 +47,7 @@ export async function readChapterBoundary(db: IDBDatabase | null, memory: Map<st
         const touched = chapter ? [live, chapter] : [live];
         const repairs = touched.filter(c => needsRepair(catalog, c));
         if (!repairs.length) { snapshot = { catalog, chapter }; return; }
-        for (const body of repairs) indexChapter(tx, body);
+        for (const body of repairs) if (!indexChapter(tx, body)) return;
         catalogInTransaction(tx, bookId, fresh => {
           if (repairs.some(c => needsRepair(fresh, c))) { tx.abort(); return; }
           snapshot = { catalog: fresh, chapter };

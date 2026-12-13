@@ -98,9 +98,12 @@ function verse(block: KvbSemanticBlock, text: string, actions: Annotations) {
 function Illustration({ block }: { block: KvbSemanticBlock }) {
   const [failed, setFailed] = useState(false);
   const src = !failed && readerRaster(block.src);
-  if (!src && !block.caption) return null;
+  if (!src && !failed && !block.caption) return null;
   return <figure>
     {src && <img src={src} alt={block.alt || ''} onError={() => setFailed(true)} />}
+    {failed && <span data-reader-decoration role="status" className="reader-image-failure">
+      Không hiển thị được hình minh họa{block.alt?.trim() ? ': ' + block.alt : '.'}
+    </span>}
     {block.caption && <figcaption>{block.caption}</figcaption>}
   </figure>;
 }

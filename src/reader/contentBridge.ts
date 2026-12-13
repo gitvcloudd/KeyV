@@ -4,7 +4,8 @@ import { BookRecord, KvbChapterRecord, ReadingProgressRecord } from '../types/ke
 import fixture from './tamTheFixture.json';
 import { ReaderContentData, ReaderIntent } from './types';
 import { isReaderChapter } from './validateContent';
-import { chapterLength, chapterRevision, matchesLocation } from './textAddress';
+import { chapterMeta } from '../db/chapterCatalog';
+import { chapterRevision, matchesLocation } from './textAddress';
 
 export function resolveReaderIntent(book: BookRecord, requested: ReaderIntent, progress?: ReadingProgressRecord): ReaderIntent {
   if (requested.mode !== 'auto') return requested;
@@ -28,7 +29,8 @@ export async function loadReaderContent(book: BookRecord, requested: ReaderInten
   return { ...await loadChapterContent(book.id, intent, progress), intent };
 }
 
-export async function loadChapterContent(bookId: string, intent: ReaderIntent, progress?: ReadingProgressRecord): Promise<ReaderContentData> {
+export async function loadChapterContent(bookId: string, intent: ReaderIntent, progress?: ReadingProgressRecord,
+  mode: 'open' | 'inspect' = 'open'): Promise<ReaderContentData> {
   // A link is an explicit chapter, never a hint to substitute the last
   // chapter. Restore a matching local marker only, including 0% progress.
   const linked = intent.mode === 'chapter' && intent.linked;
@@ -36,7 +38,7 @@ export async function loadChapterContent(bookId: string, intent: ReaderIntent, p
     ? progress.location : undefined;
   const key = intent.mode === 'chapter' ? intent.chapterKey :
     typeof location?.chapterKey === 'string' && location.chapterKey ? location.chapterKey : undefined;
-  const { chapter, exact } = await storageAdapter.getReaderChapter(bookId, key);
+  const { chapter, exact } = await storageAdapter.getReaderChapter(bookId, key, mode);
   if (intent.mode==='chapter' && !(exact && chapter?.key===key && chapter?.bookId===bookId)) {
     if(!linked && bookId===sample.bookId && key===sample.key && chapter?.preview!==false)
       return {chapter:sample,preview:true,notice:'Tam Thể · Chương đọc thử từ EPUB · Không lưu tiến độ.'};
@@ -53,8 +55,12 @@ export async function loadChapterContent(bookId: string, intent: ReaderIntent, p
     return { chapter: sample, preview: true,
       notice: 'Tam Thể · Chương đọc thử từ EPUB · Không lưu tiến độ.' };
   }
-  if (!chapter?.blocks.length || !chapterLength(chapter)) return { preview: true,
-    notice: 'Chưa có nội dung chương trên thiết bị. Mốc cũ được giữ nguyên.' };
+  if (!chapter || !chapterMeta(chapter).downloaded) {
+    const reason = chapter?.blocks.some(block => block.type === 'figure' && block.src)
+      ? 'Không hiển thị được hình minh họa. Hãy kiểm tra lại tệp ảnh.'
+      : 'Chưa có nội dung chương trên thiết bị.';
+    return { preview: true, notice: linked ? reason : reason + ' Mốc cũ được giữ nguyên.' };
+  }
   const preview = chapter.preview !== false || !chapterRevision(chapter);
   const valid = !preview && progress?.status === 'reading' && exact && matchesLocation(chapter, location);
   const notice = preview

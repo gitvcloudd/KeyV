@@ -1,4 +1,4 @@
-import { chapterMeta } from '../db/chapterCatalog';
+import { chapterMeta, sameMeta } from '../db/chapterCatalog';
 import type { BookmarkRecord, KvbChapterMeta, KvbChapterRecord, ReadingLocation } from '../types/keyv';
 import { chapterRevision, graphemeStart, indexChapter, sourceGlyph, type TextPoint } from './textAddress';
 import { isReaderChapter } from './validateContent';
@@ -42,8 +42,7 @@ export function treeRows(items: KvbChapterMeta[], folded: Set<string>, filter = 
 
 export function validItem(meta: KvbChapterMeta, chapter?: KvbChapterRecord): chapter is KvbChapterRecord {
   if (!isReaderChapter(chapter) || !meta.downloaded) return false;
-  const actual = chapterMeta(chapter);
-  return (Object.keys(actual) as (keyof KvbChapterMeta)[]).every(k => meta[k] === actual[k]);
+  return sameMeta(meta, chapterMeta(chapter));
 }
 
 // Old v2 writers can reuse chapterKey, revision, block ids and lengths.

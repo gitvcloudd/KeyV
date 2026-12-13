@@ -1,5 +1,6 @@
 import { BookRecord, KvbChapterMeta, KvbChapterRecord } from '../types/keyv';
 import { chapterLength, chapterRevision } from '../reader/textAddress';
+import { readerRaster } from '../reader/readerRaster';
 import { isReaderChapter } from '../reader/validateContent';
 
 export function chapterMeta(chapter: KvbChapterRecord): KvbChapterMeta {
@@ -13,8 +14,15 @@ export function chapterMeta(chapter: KvbChapterRecord): KvbChapterMeta {
     parentKey: typeof chapter.parentKey === 'string' ? chapter.parentKey : undefined,
     revision: valid ? chapterRevision(chapter) : '',
     preview: chapter.preview !== false,
-    downloaded: textLength > 0, textLength
+    // An illustration is viewable without introducing a character, bookmark
+    // or progress unit for the image or its accessibility label.
+    downloaded: textLength > 0 || (valid && chapter.blocks.some(b => b.type === 'figure' && !!readerRaster(b.src))),
+    textLength
   };
+}
+
+export function sameMeta(row: KvbChapterMeta | undefined, actual: KvbChapterMeta) {
+  return !!row && (Object.keys(actual) as (keyof KvbChapterMeta)[]).every(k => row[k] === actual[k]);
 }
 
 // Equal ordinals use IndexedDB's string-key ordering, never a device locale.

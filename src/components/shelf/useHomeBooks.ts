@@ -14,7 +14,7 @@ export type HomeEntry = {
 const unavailable = { action: 'Mở sách', phoneAction: 'Xem bìa', note: 'Chưa có nội dung trên thiết bị' };
 
 async function inspect(id: string, progress?: ReadingProgressRecord): Promise<HomeEntry> {
-  const data = await loadChapterContent(id, {mode:'resume'}, progress);
+  const data = await loadChapterContent(id, {mode:'resume'}, progress, 'inspect');
   if (!data.chapter?.blocks.length) return data.contentError
     ? {...unavailable, note:'Cần kiểm tra tệp nguồn', phoneNote:'Kiểm tra tệp nguồn'} : unavailable;
   if (data.preview) return {action:'Đọc thử', note:'Bản trích đọc · Không lưu tiến độ', phoneNote:'Không lưu tiến độ'};

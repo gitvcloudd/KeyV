@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { chapterMeta } from '../db/chapterCatalog';
 import { storageAdapter } from '../db/storageAdapter';
 import type { KvbChapterMeta } from '../types/keyv';
 import type { SearchBatch, SearchCursor, SearchPage } from './searchModel';
@@ -29,9 +30,12 @@ export async function searchBook(items: KvbChapterMeta[], query: string, signal:
   try {
     for (let from = first; from < items.length; from += 8) {
       signal.throwIfAborted();
-      const rows = await Promise.all(items.slice(from, from + 8).map(async meta => ({
-        meta, chapter: (await storageAdapter.getReaderChapter(meta.bookId, meta.key)).chapter
-      })));
+      const sliceItems = items.slice(from, from + 8);
+      const chapters = await storageAdapter.getReaderSlice(sliceItems[0].bookId, sliceItems.map(m => m.key));
+      const rows = sliceItems.map((meta, i) => {
+        const chapter = chapters[i];
+        return { meta: chapter ? chapterMeta(chapter) : meta, chapter };
+      });
       signal.throwIfAborted();
       const slice = await run(worker, { rows, query, cursor, limit: 40 - result.hits.length }, signal);
       signal.throwIfAborted();

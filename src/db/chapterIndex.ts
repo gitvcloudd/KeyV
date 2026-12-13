@@ -4,13 +4,22 @@ import { chapterMeta, chapterOrder } from './chapterCatalog';
 // v2's assets_settings keyPath accepts arrays. No upgrade/version lock and no
 // collisions with string settings. The sidecar is disposable, not a backup.
 const TAG = 'keyv:toc:1';
+export const indexKey = (bookId: string, key: string) => [TAG, bookId, key];
 const stores = ['chapters', 'assets_settings'];
 const range = (prefix: string[]) => IDBKeyRange.bound(prefix, [...prefix, []]);
 type Entry = { key: string[]; value: KvbChapterMeta };
 
 export function indexChapter(tx: IDBTransaction, chapter: KvbChapterRecord) {
-  const value = chapterMeta(chapter);
-  tx.objectStore('assets_settings').put({ key: [TAG, value.bookId, value.key], value });
+  // put() itself may throw before IndexedDB returns a request. Do not let
+  // that escape a success callback as an uncaught exception or partial write.
+  try {
+    const value = chapterMeta(chapter);
+    tx.objectStore('assets_settings').put({ key: indexKey(value.bookId, value.key), value });
+    return true;
+  } catch {
+    tx.abort();
+    return false;
+  }
 }
 
 export function putIndexedChapter(db: IDBDatabase, chapter: KvbChapterRecord) {

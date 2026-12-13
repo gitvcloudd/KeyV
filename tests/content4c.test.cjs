@@ -8,6 +8,7 @@ const { sameReaderSource, indexChapter } = load('src/reader/textAddress.ts');
 test('4C: only bounded inline raster payloads enter the image decoder', () => {
   const px = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
   assert.equal(readerRaster(px), px);
+  assert.equal(readerRaster(px.slice(0, -16)), undefined, 'header alone is not a complete PNG');
   for (const bad of [undefined, 'https://example.invalid/a.png', 'file:///a.png',
     'data:image/svg+xml;base64,PHN2Zy8+', 'data:image/png;base64,PHN2Zy8+',
     'data:image/jpeg;base64,////##==', 'data:image/png;base64,iVBORw0KGgoA' + 'A'.repeat(11_184_812)]) {

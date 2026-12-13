@@ -23,7 +23,8 @@ export function ReaderNavigator({ onClose }: { onClose: () => void }) {
       .then(items => { if (mounted) setCatalog(items); })
       .catch(() => { if (mounted) setError('Không thể đọc mục lục trên thiết bị.'); });
     return () => { mounted = false; request.current?.abort(); };
-  }, [book.id, preview, chapter]);
+  // A completed (or cancelled) search may have repaired a stale row.
+  }, [book.id, preview, chapter, active]);
 
   async function visit(target: Parameters<typeof go>[0]) {
     request.current?.abort();

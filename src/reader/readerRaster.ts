@@ -10,7 +10,10 @@ export function readerRaster(src?: string) {
   if (body.length * 3 / 4 - (body.endsWith('==') ? 2 : body.endsWith('=') ? 1 : 0) > 8 * 1024 * 1024) return;
   const prefix = atob(body.slice(0, 32));
   switch (header[1].toLowerCase()) {
-    case 'png': return prefix.startsWith('\x89PNG\r\n\x1a\n') ? src : undefined;
+    // A truncated PNG can still trigger load and report a natural width.
+    // Check the structural sentinels without decoding a multi-MiB buffer.
+    case 'png': return prefix.startsWith('\x89PNG\r\n\x1a\n\0\0\0\rIHDR') &&
+      atob(body.slice(-20)).endsWith('\0\0\0\0IEND\xaeB\x60\x82') ? src : undefined;
     case 'jpeg': return prefix.startsWith('\xff\xd8\xff') ? src : undefined;
     case 'gif': return /^GIF8[79]a/.test(prefix) ? src : undefined;
     case 'webp': return /^RIFF[\s\S]{4}WEBP/.test(prefix) ? src : undefined;

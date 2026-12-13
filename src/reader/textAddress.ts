@@ -104,7 +104,7 @@ export function matchesLocation(chapter: KvbChapterRecord, location: ReadingProg
       location.contentRevision !== chapterRevision(chapter)) return false;
   const i = chapter.blocks.findIndex((_, i) => blockKey(chapter, i) === location.blockId);
   if (i < 0) return false;
-  if (location.offset === undefined) return true;
+  if (location.offset === undefined) return !!blockText(chapter.blocks[i]);
   const { offset } = location;
   const text = blockText(chapter.blocks[i]);
   return Number.isSafeInteger(offset) && offset >= 0 && offset < text.length && graphemeStart(text, offset) === offset;
