@@ -28,7 +28,7 @@ export const CoverMotion: React.FC<{
       const css = getComputedStyle(stage.parentElement);
       return Math.min(parseFloat(css.paddingTop), parseFloat(css.paddingBottom));
     };
-    const chapterGap = measureGap();
+    let chapterGap = measureGap();
     let width = host.clientWidth, height=host.clientHeight;
     let lastProgress = phase === 'title' || phase === 'content' || phase === 'closing' ? 1 : 0;
     // Choose a single painted face even in embedded renderers with unreliable backface culling.
@@ -70,7 +70,7 @@ export const CoverMotion: React.FC<{
         const p = coverStripPose(index, width, progress, compact.matches);
         const theta=p.degrees*Math.PI/180;
         face(strip,(distance-p.z)*Math.cos(theta)-p.x*Math.sin(theta)<0);
-        const contour = compact.matches ? ` skewY(${p.shear}rad)` : '';
+        const contour = ` skewY(${p.shear}rad)`;
         strip.style.transform = `translate3d(${p.x}px,${p.y*scaleY}px,${p.z}px) rotateY(${p.degrees}deg) scale(${p.scaleX},${scaleY})${contour}`;
         strip.style.setProperty('--strip-shade', String(p.shade));
         if (compact.matches) {
@@ -79,7 +79,12 @@ export const CoverMotion: React.FC<{
         }
       });
     };
-    const resize = new ResizeObserver(([entry]) => {width=entry.contentRect.width;height=entry.contentRect.height;pose(lastProgress);});
+    const resize = new ResizeObserver(([entry]) => {
+      width = entry.contentRect.width;
+      height = entry.contentRect.height;
+      chapterGap = measureGap();
+      pose(lastProgress);
+    });
     resize.observe(host);
     const opened = phase === 'title' || phase === 'content';
     if (!['opening', 'closing', 'arriving'].includes(phase)) {
@@ -97,7 +102,7 @@ export const CoverMotion: React.FC<{
       if (shell.current) shell.current.style.transform = '';
       onDone();
     };
-    if (mq.matches || (phase==='arriving' && compact.matches)) { finish(); return () => resize.disconnect(); }
+    if (mq.matches || document.hidden || (phase==='arriving' && compact.matches)) { finish(); return () => resize.disconnect(); }
     let start: number | undefined;
     const initial = phase === 'closing' ? 1 : 0;
     pose(initial);
@@ -121,9 +126,19 @@ export const CoverMotion: React.FC<{
       stage.style.transform = 'translate3d('+tx+'px,'+ty+'px,0) scale('+sx+','+sy+')';
     }
     frame = requestAnimationFrame(tick);
-    const reduce = () => { if (mq.matches) finish(); };
-    mq.addEventListener('change', reduce);
-    return () => { if(stage) stage.style.transform=''; ended = true; resize.disconnect(); cancelAnimationFrame(frame); mq.removeEventListener('change', reduce); };
+    // Background tabs can suspend rAF for minutes. This is a committed
+    // cover turn, not a pending page drag: settle on its intended face.
+    const settle = () => { if (mq.matches || document.hidden) finish(); };
+    mq.addEventListener('change', settle);
+    document.addEventListener('visibilitychange', settle);
+    return () => {
+      if (stage) stage.style.transform = '';
+      ended = true;
+      resize.disconnect();
+      cancelAnimationFrame(frame);
+      mq.removeEventListener('change', settle);
+      document.removeEventListener('visibilitychange', settle);
+    };
   }, [phase, hard, origin, shell, onDone]);
 
   return <>

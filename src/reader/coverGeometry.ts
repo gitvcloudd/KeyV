@@ -41,22 +41,22 @@ export function coverStripPose(index: number, width: number, progress: number, c
   // Integrate a circular arc along the original sheet length. The free edge
   // trails the hinge, so the printed face bends gradually over the whole turn.
   const turn = Math.PI * progress;
-  const flex = compact ? Math.sin(turn) ** 2 : 0;
-  const angle = turn - .21 * flex;
+  const flex = Math.sin(turn) ** 2 * (compact ? 1 : .45);
+  const angle = turn - (compact ? .21 * flex : 0);
   const bend = 1.94 * Math.sin(turn);
   const sinc = (a:number) => Math.abs(a)<1e-6 ? 1 : Math.sin(a)/a;
   const chord = width*u*sinc(bend*u/2);
   const center = angle + bend*(1-u)/2;
   const strip = angle + bend*(.5-u-.5/COVER_STRIPS);
-  const start = compact && paperJoint(u, width, flex, progress);
-  const end = compact && paperJoint(u + 1 / COVER_STRIPS, width, flex, progress);
+  const start = paperJoint(u, width, flex, progress);
+  const end = paperJoint(u + 1 / COVER_STRIPS, width, flex, progress);
   return {
     x: chord*Math.cos(center),
     z: chord*Math.sin(center),
-    y: start ? start.lift : 0,
-    shear: start && end && width ? Math.atan((end.lift-start.lift)*COVER_STRIPS/width) : 0,
-    lightStart: start ? start.light : 0,
-    lightEnd: end ? end.light : 0,
+    y: start.lift,
+    shear: width ? Math.atan((end.lift-start.lift)*COVER_STRIPS/width) : 0,
+    lightStart: start.light,
+    lightEnd: end.light,
     degrees: -strip*180/Math.PI,
     scaleX: sinc(bend/(2*COVER_STRIPS)),
     shade: .35*Math.sin(strip)**2

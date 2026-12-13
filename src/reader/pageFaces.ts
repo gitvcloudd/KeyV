@@ -7,7 +7,7 @@ import type { TextBlock } from './textAddress';
  * Never carry ids, controls or reader source markers into the visual plane. */
 export type LeafSlice = {
   blocks: HTMLElement[]; source: TextBlock[]; range: PageSpan;
-  opening?: HTMLElement | null; x: number; width: number; top: number; margin: number;
+  opening?: HTMLElement | null; titleVisible?: boolean; x: number; width: number; top: number; margin: number;
 };
 
 function overlap(el: HTMLElement, { x, width }: LeafSlice) {
@@ -67,7 +67,25 @@ export function putInk(face: HTMLElement, leaf: LeafSlice, top: number, height: 
       scrolls.push(() => { node.scrollLeft = el.scrollLeft; node.scrollTop = el.scrollTop; });
     }
   };
-  if (leaf.opening) put(leaf.opening);
+  if (leaf.opening) {
+    const opening = leaf.opening;
+    const boxes = Array.from(opening.getClientRects());
+    const part = boxes.findIndex(r => r.right > leaf.x && r.left < leaf.x + leaf.width);
+    if (boxes.length < 2) put(opening);
+    else if (part >= 0) {
+      // An exceptionally long title spans multiple columns. Recreate its
+      // measured fragments, not the entire heading repeated on each face.
+      const window = document.createElement('div');
+      const columns = document.createElement('div');
+      Object.assign(window.style, { position: 'absolute', left: leaf.margin + 'px',
+        top: boxes[0].top - leaf.top + 'px', width: leaf.width + 'px', height: boxes[0].height + 'px', overflow: 'clip' });
+      Object.assign(columns.style, { columnCount: '1', columnFill: 'auto', columnGap: '0',
+        height: '100%', transform: 'translateX(' + -100 * part + '%)' });
+      columns.append(opening.cloneNode(true));
+      window.append(columns);
+      sheet.append(window);
+    }
+  }
   const { blocks } = leaf;
   const start = lowerBound(blocks.length, i => {
     const boxes = blocks[i].getClientRects();

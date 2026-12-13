@@ -15,7 +15,13 @@ export function turnSlots(first: number, target: number, columns: 1 | 2, directi
  * glyphs are upright (not mirror writing) at the end of the turn. */
 export function foldAt(width: number, height: number, direction: TurnDirection, corner: number, progress: number) {
   const t = clampTurn(progress), lift = Math.sin(Math.PI * t);
-  const tilt = (clampTurn(corner) - .5) * lift * Math.min(.48 * width / height, .52);
+  // For the first fraction of a pull the far corner stays on the desk.
+  // Release it smoothly into a full-width crease. A central pull stays flat.
+  const side = clampTurn(corner) - .5;
+  const seed = Math.max(-1, Math.min(1, side * 4)) * Math.min(.85, 2 * t * width / height);
+  const sweep = side * lift * Math.min(.48 * width / height, .52);
+  const u = clampTurn((t - .12) / .37);
+  const tilt = seed + (sweep - seed) * u * u * (3 - 2 * u);
   const x = width * (direction > 0 ? 1 - t : t);
   const top = x + direction * tilt * height / 2, bottom = 2 * x - top;
   const theta = Math.atan(tilt);

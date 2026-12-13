@@ -228,8 +228,10 @@ dialog.reader-note::backdrop { background: #10182217 }
   color: var(--reader-accent);
 }
 .reader-prose .reader-opening .reader-subtitle { margin-block: 0; font-size: .91em; }
-.reader-content-page:has(> .reader-pages[data-page-first="1"] .reader-opening h1, > [data-opening-visible])
-  > .reader-furniture[data-position="head"] > div:first-child > span { display: none; }
+.reader-content-page:has(> [data-opening-visible]:not(.reader-turn-measure))
+  > .reader-furniture[data-position="head"] > div:first-child > span,
+.reader-content-page:has(> .reader-pages[data-opening-right]:not(.reader-turn-measure))
+  > .reader-furniture[data-position="head"] > div:nth-child(2) > span { display: none; }
 
 @media (max-height: 610px) {
   .reader-prose .reader-opening { padding-block-start: 0; margin-block-end: .6em; }

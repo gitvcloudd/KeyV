@@ -177,3 +177,35 @@ test('4E: a redundant resize or browser-bar height change does not finish a cove
   await press(page, 'Trang trước');
   await phase(page, 'cover');
 });
+
+test('4G: rapid presses and interruption settle a committed cover on its intended face', async ({ page }) => {
+  await prepare(page, 'Bìa mềm');
+  const rapid = name => page.locator('[data-keyv-reader]').getByRole('button', { name, exact: true })
+    .evaluate(button => { button.click(); button.click(); button.click(); });
+  const hide = () => page.evaluate(() => {
+    // Model a tab becoming hidden while the animation clock is suspended.
+    Object.defineProperty(document, 'hidden', { configurable: true, value: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+    delete document.hidden;
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await rapid('Chạm bìa để mở');
+  await sample(page, 230, 'opening');
+  await hide();
+  await phase(page, 'title');
+  await rapid('Trang trước');
+  await sample(page, 170, 'closing');
+  await page.setViewportSize({ width: 662, height: 384 });
+  await sample(page, 540, 'cover');
+  await rapid('Chạm bìa để mở');
+  await sample(page, 170, 'opening');
+  await page.setViewportSize({ width: 384, height: 662 });
+  await sample(page, 540, 'title');
+  await rapid('Trang trước');
+  await sample(page, 380, 'closing');
+  await hide();
+  await phase(page, 'cover');
+  await page.clock.runFor(800);
+  await phase(page, 'cover');
+  await expect(page.getByRole('button', { name: 'Chạm bìa để mở' })).toBeFocused();
+});

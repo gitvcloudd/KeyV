@@ -50,3 +50,18 @@ test('paperback flex extends to the outer edge and does not detach from the spin
     assert.ok(Number.isFinite(pose(4,0,t).scaleX));
   }
 });
+
+test('4G: the softer ridge is continuous on desktop and compact, duration stays at 650 ms', () => {
+  assert.equal(geometry.COVER_DURATION_MS, 650);
+  for (const compact of [true, false]) {
+    const edge = pose(0, 400, .5, compact);
+    const ridge = pose(count / 2, 400, .5, compact);
+    assert.equal(Math.abs(edge.y), 0);
+    assert.ok(ridge.y < -3);
+    for (let i = 0; i < count - 1; i++) {
+      const a = pose(i, 400, .5, compact), b = pose(i + 1, 400, .5, compact);
+      assert.ok(Math.abs(a.y + Math.tan(a.shear) * 400 / count - b.y) < 1e-8);
+      assert.equal(a.lightEnd, b.lightStart);
+    }
+  }
+});

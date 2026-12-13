@@ -7,7 +7,9 @@ const stack = '.reader-paper-turn';
 const button = (page, name) => page.getByRole('button', { name, exact: true });
 const first = page => page.locator(live).evaluate(el => Number(el.dataset.pageFirst));
 const note = 'A\u0306\u0301nh đèn soi con dốc. 👩🏽‍💻 Gió qua khung cửa sổ. ';
-const text = note.repeat(105);
+// The roomier 4G spread can now fit the former sample on five leaves.
+// Provide at least three *complete* spreads for the interior face checks.
+const text = note.repeat(240);
 const chapter = (i, body) => ({
   key: key(i), bookId: BOOK, chapterIndex: i, revision: 'r4e', preview: false,
   title: 'Khung cửa số ' + i, blocks: [{ id: 'a', type: 'p',
@@ -79,6 +81,7 @@ for (const [mode, columns, width, height] of [['single',1,390,704], ['double',2,
   test('4E: ' + mode + ' folds the actual grapheme slices forwards/back; cancel keeps the same point', async ({ page }) => {
     await page.setViewportSize({ width, height });
     await open(page, mode);
+    expect(Number(await page.locator(live).getAttribute('data-page-total'))).toBeGreaterThanOrEqual(3 * columns);
     await button(page, 'Trang sau').evaluate(b => b.click());
     await expect.poll(() => first(page)).toBe(1 + columns);
     await expect.poll(async () => (await progress(page)).location.offset).toBeGreaterThan(0);

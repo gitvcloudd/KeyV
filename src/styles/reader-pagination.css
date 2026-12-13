@@ -20,9 +20,9 @@
 }
 .reader-pages[data-columns="2"] > article.reader-prose { column-count: 2; }
 .reader-pages .reader-page-flow { display: flow-root; }
-.reader-pages .reader-prose :is(p, blockquote, pre) { widows: 2; orphans: 2; }
-.reader-pages .reader-prose :is(h1, h2, .reader-page-kicker) { break-after: avoid-column; }
-.reader-pages .reader-prose .reader-title-rule {
+:is(.reader-pages,.reader-turn-ink) .reader-prose :is(p, blockquote, pre) { widows: 2; orphans: 2; }
+:is(.reader-pages,.reader-turn-ink) .reader-prose :is(h1, h2, .reader-page-kicker) { break-after: avoid-column; }
+:is(.reader-pages,.reader-turn-ink) .reader-prose .reader-title-rule {
   margin: clamp(8px, 3cqh, 24px) auto;
   break-after: avoid-column;
 }

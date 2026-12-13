@@ -29,3 +29,18 @@ test('4E: front, verso and crease intersect exactly from either corner; endpoint
     }
   }
 });
+
+test('4G: lift the touched corner first, then release the whole crease in either direction', () => {
+  for (const [w, h] of [[342, 614], [555, 790], [498, 182]]) {
+    for (const dir of [-1, 1]) for (const corner of [.08, .92]) {
+      const seed = foldAt(w, h, dir, corner, .08);
+      const edge = dir === 1 ? w : 0;
+      const near = corner < .5 ? seed.top : seed.bottom;
+      const far = corner < .5 ? seed.bottom : seed.top;
+      assert.ok(Math.abs(near - edge) > .15 * w);
+      assert.ok(Math.abs(far - edge) < 1e-8);
+      const mid = foldAt(w, h, dir, corner, .5);
+      assert.ok(Math.min(mid.top, mid.bottom, w - mid.top, w - mid.bottom) > w * .3);
+    }
+  }
+});

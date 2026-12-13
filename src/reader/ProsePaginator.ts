@@ -43,6 +43,11 @@ export function ProsePaginator(root: HTMLElement, article: HTMLElement, source: 
   const leaves = Array.from(flow.getClientRects()).filter(r => r.width > 0 && r.height > 0);
   if (!leaves.length) return;
   const offsets = leaves.map(r => r.left - origin);
+  const opening = flow.querySelector<HTMLElement>('.reader-opening');
+  const title = opening?.querySelector('h1');
+  const titleFragments = Array.from(title?.getClientRects() ?? []);
+  const hasTitle = (i: number) => !!leaves[i] && titleFragments.some(r =>
+    r.left < leaves[i].right && r.right > leaves[i].left);
   const gap = parseFloat(getComputedStyle(article).columnGap);
   const blocks = [...flow.querySelectorAll<HTMLElement>('[data-reader-block]')];
   const controls = [...flow.querySelectorAll<HTMLElement>('.reader-note-ref,.reader-table-scroll')];
@@ -110,6 +115,8 @@ export function ProsePaginator(root: HTMLElement, article: HTMLElement, source: 
     const offset = preferred && absolute(preferred);
     const point = preferred && offset !== undefined && offset >= from && offset < to
       ? preferred : from < to ? pointAtOffset(source, from) : undefined;
+    root.toggleAttribute('data-opening-visible', hasTitle(first));
+    root.toggleAttribute('data-opening-right', columns === 2 && hasTitle(first + 1));
     article.style.setProperty('--page-shift', `${-offsets[first]}px`);
     const box = (controls.length || images.length) ? root.getBoundingClientRect() : undefined;
     if (point && controls.length) {
@@ -144,7 +151,7 @@ export function ProsePaginator(root: HTMLElement, article: HTMLElement, source: 
     if (i < 0 || i >= total) return;
     const index = Math.floor(i / columns) * columns;
     return {
-      blocks, source, opening: flow.querySelector<HTMLElement>('.reader-opening'),
+      blocks, source, opening, titleVisible: hasTitle(i),
       x: left() + offsets[i], margin: gap / 2, width: leaves[i].width, top: root.getBoundingClientRect().top,
       range: pages.visible(index).ranges[i - index],
     };
