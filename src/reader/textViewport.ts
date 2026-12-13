@@ -124,6 +124,18 @@ export function textViewport(root: HTMLElement, source: TextBlock[]) {
     root.scrollTop += rect.top - box.top - top;
   }
 
+  // At a clamped chapter edge, the user's saved point can be many lines
+  // below the first visible glyph. Reuse it only if it is still fully visible.
+  function visible(anchor: VisiblePoint) {
+    const target = byId.get(anchor.blockId);
+    if (!target?.block) return;
+    const glyph = glyphAt(fragments(target.block), target.item.text, anchor.offset);
+    if (!glyph || glyph.offset !== anchor.offset) return;
+    const r = glyph.rect, box = root.getBoundingClientRect();
+    if (!r.width || r.top < box.top || r.bottom > box.bottom || r.left < box.left || r.right > box.right) return;
+    return { point: { ...anchor, top: r.top - box.top }, absolute: target.item.start + anchor.offset };
+  }
+
   function fitEdges() {
     const box = root.getBoundingClientRect();
     if (!box.height) return;
@@ -144,5 +156,5 @@ export function textViewport(root: HTMLElement, source: TextBlock[]) {
     root.style.clipPath = top || bottom ? `inset(${top}px 0 ${bottom}px)` : '';
   }
 
-  return { capture, restore, fitEdges };
+  return { capture, restore, visible, fitEdges };
 }

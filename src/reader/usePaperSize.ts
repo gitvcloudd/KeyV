@@ -1,21 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKey, PointerEvent as ReactPointer, RefObject } from 'react';
 
-export type ReadingMode = 'scroll' | 'auto' | 'single' | 'double';
-const modes: ReadingMode[] = ['scroll', 'auto', 'single', 'double'];
-const modeKey = 'keyv.reader.mode';
-const widthKey = 'keyv.reader.paperRatio';
-
-function local(key: string) {
-  try { return localStorage.getItem(key); } catch { return null; }
-}
-
-function remember(key: string, value?: string) {
-  try {
-    if (value === undefined) localStorage.removeItem(key);
-    else localStorage.setItem(key, value);
-  } catch { /* Private contexts retain this choice for the current reader only. */ }
-}
+import { changeMode, initialMode, isReadingMode, loadMeasures, saveMeasure } from './paperPreferences';
+import type { PaperChoice, ReadingMode } from './paperPreferences';
+export type { ReadingMode } from './paperPreferences';
 
 function frame() {
   const compact = matchMedia('(max-width:760px),(max-height:520px)').matches;
@@ -34,40 +22,48 @@ function fitPair(width: number, fontSize: number, paired: boolean) {
   return measure >= Math.max(275, 15 * fontSize) + (paired ? 0 : 24);
 }
 
+type ViewportHistory = {
+  mode: ReadingMode; choice?: PaperChoice; font: number; origin: number; paired: boolean;
+};
+type Draft = { width: number; paired: boolean };
 type Drag = {
   start: number; width: number; side: -1 | 1; id: number; target: HTMLElement;
-  frame: number; next: number;
+  frame: number; next: Draft; startedPaired: boolean;
 };
 
 export function usePaperSize(shell: RefObject<HTMLDivElement>, font: number, isContent: boolean) {
   const [bounds, setBounds] = useState(frame);
-  const [mode, setMode] = useState<ReadingMode>(() => {
-    const stored = local(modeKey) as ReadingMode;
-    return modes.includes(stored) ? stored : 'scroll';
-  });
-  const [ratio, setRatio] = useState(() => {
-    const value = Number(local(widthKey));
-    return value > 0 && value <= 1 ? value : undefined;
-  });
-  const [draft, setDraft] = useState<number>();
+  const [mode, setMode] = useState(initialMode);
+  const [preferences, setPreferences] = useState(() => loadMeasures(mode));
+  const saved = mode === 'scroll' ? undefined : preferences.measures[mode];
+  const [draft, setDraft] = useState<Draft>();
   const drag = useRef<Drag>();
-  const paired = useRef(false);
   const paged = isContent && mode !== 'scroll';
   const { width: available, height, compact, handles } = bounds;
   const minimum = Math.min(available, 380);
   const limit = (value: number) => Math.max(minimum, Math.min(available, value));
   const auto = mode === 'single' ? Math.max(530, Math.min(900, height * .78))
     : Math.max(940, Math.min(1800, height * 1.58));
-  const width = handles ? limit(draft ?? (ratio ? available * ratio : auto)) : available;
-  const fits = !compact && fitPair(width, font, paired.current);
-  const columns = !paged ? 0 : mode === 'single' || !fits ? 1 : 2;
+  const width = handles ? limit(draft?.width ?? (saved ? available * saved.ratio : auto)) : available;
+  const pairAt = (value: number, paired: boolean) =>
+    mode !== 'single' && !compact && fitPair(value, font, paired);
+  // A desktop window resize has its own transient branch. Do not let
+  // mobile fallback, a different mode, or a cancelled drag overwrite it.
+  const viewport = useRef<ViewportHistory>();
+  const last = viewport.current;
+  const sameChoice = last && last.mode === mode && last.choice === saved && last.font === font;
+  const origin = sameChoice ? last.origin : available;
+  const prior = sameChoice && handles && available !== origin ? last.paired : saved?.paired ?? false;
+  const paired = draft?.paired ?? pairAt(width, prior);
+  const columns = !paged ? 0 : paired ? 2 : 1;
   const canPair = !compact && fitPair(available, font, false);
   const canDrag = handles && paged;
   const locked = draft !== undefined;
 
   useLayoutEffect(() => {
-    if (!locked && paged) paired.current = columns === 2;
-  }, [columns, locked, paged]);
+    if (locked) return;
+    viewport.current = paged && handles ? { mode, choice: saved, font, origin, paired } : undefined;
+  }, [locked, paged, handles, mode, saved, font, origin, paired]);
 
   function cancel() {
     const d = drag.current;
@@ -120,22 +116,27 @@ export function usePaperSize(shell: RefObject<HTMLDivElement>, font: number, isC
     };
   }, []);
 
-  function commit(value?: number) {
-    const saved = value === undefined ? undefined : limit(value) / available;
-    setRatio(saved);
-    remember(widthKey, saved?.toString());
+  function commit(value?: number, previous = paired) {
+    const choice = value === undefined ? undefined : {
+      ratio: limit(value) / available,
+      paired: pairAt(limit(value), previous),
+    };
+    setPreferences(saveMeasure(preferences, mode, choice));
   }
 
   function select(next: ReadingMode) {
-    if (locked || !modes.includes(next)) return;
+    if (locked || !isReadingMode(next)) return;
     window.dispatchEvent(new Event('keyv:flush-reader'));
-    if (next === 'double' && canPair && ratio && !fitPair(available * ratio, font, false)) commit();
+    const legacyFits = !preferences.legacy || !canPair || fitPair(available * preferences.legacy, font, false);
+    setPreferences(changeMode(preferences, next, legacyFits));
     setMode(next);
-    remember(modeKey, next);
   }
 
   function handle(side: -1 | 1) {
-    const position = (d: Drag, clientX: number) => limit(d.width + 2 * side * (clientX - d.start));
+    const position = (d: Drag, clientX: number) => limit(d.width + 2 * d.side * (clientX - d.start));
+    const cancelPointer = (e: ReactPointer) => {
+      if (drag.current?.id === e.pointerId) cancel();
+    };
     return {
       role: 'slider', tabIndex: 0, 'aria-orientation': 'horizontal' as const,
       'aria-label': side === 1 ? 'Chỉnh khổ giấy bên phải' : 'Chỉnh khổ giấy bên trái',
@@ -147,23 +148,33 @@ export function usePaperSize(shell: RefObject<HTMLDivElement>, font: number, isC
         window.dispatchEvent(new Event('keyv:flush-reader'));
         const target = e.currentTarget as HTMLElement;
         target.setPointerCapture(e.pointerId);
-        drag.current = { id: e.pointerId, start: e.clientX, width, target, side, next: width, frame: 0 };
-        setDraft(width);
+        const next = { width, paired };
+        drag.current = { id: e.pointerId, start: e.clientX, width, target, side, next, frame: 0, startedPaired: paired };
+        setDraft(next);
       },
       onPointerMove: (e: ReactPointer) => {
         const d = drag.current;
         if (!d || d.id !== e.pointerId) return;
-        d.next = position(d, e.clientX);
-        if (!d.frame) d.frame = requestAnimationFrame(() => { d.frame = 0; setDraft(d.next); });
+        // Track every threshold crossing, even across moves coalesced into
+        // one paint. Draft history is isolated from the committed choice.
+        const value = position(d, e.clientX);
+        d.next = { width: value, paired: pairAt(value, d.next.paired) };
+        if (!d.frame) d.frame = requestAnimationFrame(() => {
+          d.frame = 0;
+          if (drag.current === d) setDraft(d.next);
+        });
       },
       onPointerUp: (e: ReactPointer) => {
         const d = drag.current;
         if (!d || d.id !== e.pointerId) return;
-        if (Math.abs(e.clientX - d.start) >= 1) commit(position(d, e.clientX));
+        const value = position(d, e.clientX);
+        if (Math.abs(e.clientX - d.start) >= 1 || pairAt(value, d.next.paired) !== d.startedPaired) {
+          commit(value, d.next.paired);
+        }
         cancel();
       },
-      onPointerCancel: cancel,
-      onLostPointerCapture: cancel,
+      onPointerCancel: cancelPointer,
+      onLostPointerCapture: cancelPointer,
       onDoubleClick: () => { window.dispatchEvent(new Event('keyv:flush-reader')); commit(); },
       onKeyDown: (e: ReactKey) => {
         if (locked || !['ArrowLeft', 'ArrowRight', 'Home'].includes(e.key)) return;

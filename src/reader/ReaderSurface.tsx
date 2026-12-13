@@ -10,6 +10,7 @@ import { useReaderLifecycle } from './useReaderLifecycle';
 import { usePaperSize } from './usePaperSize';
 import { BookControlIcon, PageNavigation, ReadingModePicker } from './PageNavigation';
 import type { ChapterEntry } from './adjacentChapter';
+import type { TextPoint } from './textAddress';
 import type { PageState, ReaderPaginationApi } from './paginationTypes';
 import '../styles/reading-room.css';
 import '../styles/reader-controls.css';
@@ -24,7 +25,7 @@ function setting(key:string, fallback:number, max:number) {
 
 export const ReaderSurface: React.FC<{
   session: ReaderSession & { enter?: ChapterEntry };
-  onBoundary: (direction: -1 | 1) => Promise<string | undefined>;
+  onBoundary: (direction: -1 | 1, preferred?: TextPoint) => Promise<string | undefined>;
   onExit: () => void; onPhase: (phase: ReaderPhase) => void;
   onMotionEnd: () => void; onBinding: (mode: BindingMode) => void; onSaveError: (error: unknown) => void;
 }> = ({ session: s, onBoundary, onExit, onPhase, onMotionEnd, onBinding, onSaveError }) => {
@@ -41,11 +42,11 @@ export const ReaderSurface: React.FC<{
   const inFlight = useRef(false);
   const locked = loading || paperSize.locked;
 
-  const boundary = useCallback(async (direction: -1 | 1) => {
+  const boundary = useCallback(async (direction: -1 | 1, preferred?: TextPoint) => {
     if (inFlight.current) return;
     inFlight.current = true;
     setLoading(true);
-    try { setBoundaryMessage(await onBoundary(direction)); }
+    try { setBoundaryMessage(await onBoundary(direction, preferred)); }
     finally { inFlight.current = false; setLoading(false); }
   }, [onBoundary]);
   const step = (direction: -1 | 1) => {

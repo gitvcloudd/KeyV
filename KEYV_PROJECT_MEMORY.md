@@ -233,3 +233,10 @@ Kết quả thực chạy: [workflow 49024149977](https://github.com/gitvcloudd/
 
 - Đi tiếp từ c7ac3a0. Các tab cũ có thể bỏ qua mục lục: giao dịch chỉ sửa bản ghi lệch, thử lại một lần và không bỏ qua chương thiếu. So nội dung đang đọc với bản lưu, kể cả khi revision giữ nguyên; không thêm lượt đọc chương khi ghi tiến độ. Không đổi IndexedDB v2, cơ chế bản đọc thử hoặc giao diện.
 - Xem [biên bản](review/PHIEN_4A_1_3_VERIFICATION.md) cho kết quả đối chứng hai tab, 100 lượt ghi, phép thử lỗi ghi, môi trường và cách quay lui. Giữ nguyên main, không deploy. Chưa làm các việc về khổ/viền bìa của 4B hoặc 4C.
+
+## 13/12/2026 · Ổn định dàn trang và khổ 4B · kế hoạch 1.3
+
+- Bắt đầu từ `64a9ae7` trên nhánh Dot. Giữ hai ngưỡng số cột trong khi kéo cả hai bên và khi co cửa sổ; hủy kéo không lưu nhầm. Tự động, trang đơn và trang đôi có tỷ lệ riêng; reset chỉ tác động lựa chọn đang chỉnh. Tùy chọn số cũ giữ nguyên, không tăng phiên bản IndexedDB.
+- Qua chương rồi quay lại giữ đúng mốc ký tự, kể cả khi mốc nằm giữa mặt giấy cuối hoặc vùng cuộn bị chặn ở biên; kiểm nội dung đổi cùng revision, không nhảy qua chữ hoặc ghi tiến độ khi chỉ dàn lại. Cuộn dọc vẫn mặc định. Lề ngoài khoảng 17 px ở dọc 390 px được giữ.
+- Hai lượt nghiệm thu độc lập GPT-6.3 Astra Ultra trên Dot Cloud. Xem [biên bản 4B theo 1.3](review/PHIEN_4B_1_3_VERIFICATION.md) cho 28 unit, 39 + 2 ca trên file và 39 + 2 trên HTTP (hai ca tách nền WebGL trong fixture, không đổi app), kiểm mốc/ảnh và phép đo 2.400 chương. HTML SHA-256 `e8c47e161d1ef86e5caf9634712ad44da5fe8aa9bc858cbe26220f5449cd9fcc`.
+- Viền bìa không tái hiện quanh 500 ms trên Chromium Linux, vẫn chờ kiểm riêng trên Edge Windows. Chưa thử Samsung A57 thật. Không dùng Windows người dùng, Codex Cloud hay ChatGPT Work. Quay lui về đúng mốc `64a9ae7` trên nhánh, giữ ZIP gốc và dữ liệu v2; `main` không thay. Chưa merge, deploy hoặc bắt đầu 4C.

@@ -101,6 +101,8 @@ test('dossier: chapter entry returns to the same dossier and focused chapter', a
 for (const preview of [false, true]) {
   test(preview ? 'preview: reading synthetic sample preserves existing progress'
     : 'first-open: stop at cover and wait for the reader to open it', async ({ page }, testInfo) => {
+    // Keep the cover animation, but leave continuous WebGL draws to desktopMotion.
+    await page.addInitScript(() => localStorage.setItem('keyv.animate', 'no'));
     await seed(page, { progress: preview, preview });
     const previous = await progress(page);
     const button = page.locator('.tray-spine-btn[aria-label="Kiếm Lai"]');

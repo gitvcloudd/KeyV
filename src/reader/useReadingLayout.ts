@@ -54,7 +54,7 @@ export function useReadingLayout(ref: RefObject<HTMLDivElement>, active: boolean
       const enter = !entered.current && latest.current.pagination?.enter;
       if (enter && !latest.current.pagination?.locked) {
         root.scrollTop = enter === 'end' ? root.scrollHeight : 0;
-        const landed = viewport.capture(lineHeight);
+        const landed = (anchor.current && viewport.visible(anchor.current)) ?? viewport.capture(lineHeight);
         entered.current = true;
         if (landed) {
           anchor.current = landed.point;
@@ -107,7 +107,9 @@ export function useReadingLayout(ref: RefObject<HTMLDivElement>, active: boolean
       gestureUntil = 0;
       if (before === root.scrollTop) {
         commit();
-        latest.current.pagination?.onBoundary(direction);
+        const point = anchor.current && viewport.visible(anchor.current);
+        const interior = point && point.absolute !== viewport.capture(lineHeight)?.absolute;
+        latest.current.pagination?.onBoundary(direction, interior ? point.point : undefined);
       }
     };
     const key = (event: KeyboardEvent) => {

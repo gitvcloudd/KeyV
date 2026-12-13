@@ -2,8 +2,9 @@
 
 - [Kế hoạch 1.3](review/PHIEN_4_REVIEW.md) và [bàn giao Dot](review/PHIEN_4_DOT.md) thay hướng dẫn cũ về điểm bắt đầu. Mã main vẫn là 2.3.9. Tiếp tục trên HEAD của `dot/keyv-phien-4b-20261213` sau `ceca0488`. Dot sửa tồn đọng rồi làm hết 4C–4F khi được giao. Codex review sau 4F, chưa merge, chưa deploy.
 - Loại hoàn toàn sách nói, TTS, tạo và xuất âm thanh khỏi định hướng dài hạn. Giữ trợ năng.
-- [Ổn định 4A theo 1.3](review/PHIEN_4A_1_3_VERIFICATION.md): sửa lệch chỉ mục, bảo toàn mốc khi nội dung đổi và đo 100 lượt ghi thật. 4B còn phần khổ giấy, kéo và viền bìa; chưa bắt đầu 4C.
+- [Ổn định 4A theo 1.3](review/PHIEN_4A_1_3_VERIFICATION.md): bảo toàn chỉ mục và mốc khi nội dung đổi.
+- [Ổn định 4B theo 1.3](review/PHIEN_4B_1_3_VERIFICATION.md): chống nhấp nháy khi chỉnh khổ, giữ khổ riêng và đúng ký tự khi qua biên chương. Đã nghiệm thu trên máy Dot; còn chờ xác minh viền bìa trên Edge Windows và thiết bị Android thật. Chưa bắt đầu 4C.
 
-Đọc [AGENTS.md](AGENTS.md) và [ghi nhớ](KEYV_PROJECT_MEMORY.md) ở gốc kho có package.json. 4A và 4B đã có bản thử trên nhánh Dot, chưa nghiệm thu cuối. Không dùng nhánh cũ, bản ZIP hoặc đường dẫn Windows làm điểm xuất phát. Không công khai dữ liệu thử.
+Đọc [AGENTS.md](AGENTS.md) và [ghi nhớ](KEYV_PROJECT_MEMORY.md) ở gốc kho có package.json. 4A và 4B đã ổn định trên nhánh Dot; xem biên bản về giới hạn thiết bị và trình duyệt. Không dùng nhánh cũ, bản ZIP hoặc đường dẫn Windows làm điểm xuất phát. Không công khai dữ liệu thử.
 
 Kiểm thử Cloud/Linux đã chuẩn hóa tại review/BROWSER_TESTING.md. Dùng npm ci, npm run test:browser:install, npm run test:browser:check, npm test, npm run build, npm run test:browser và npm run test:browser:http. Playwright là devDependency đã chốt phiên bản; không cần mô-đun toàn cục. Nếu Cloud bị chặn cài browser, dùng workflow KeyV browser regression trên GitHub Actions Ubuntu và đọc artifact ảnh/báo cáo của chính commit đang kiểm tra. Script thiết lập môi trường: bash scripts/setup-codex-cloud.sh. Xem [biên bản hồi quy sau hợp nhất](review/BROWSER_239_VERIFICATION.md) và [CI Ubuntu 90336e7](https://github.com/gitvcloudd/KeyV/actions/runs/49025628604).

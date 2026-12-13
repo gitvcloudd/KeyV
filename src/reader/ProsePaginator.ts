@@ -77,6 +77,9 @@ export function ProsePaginator(root: HTMLElement, article: HTMLElement, source: 
     });
     return { state, point, absolute: point ? (ids.get(point.blockId) ?? 0) + point.offset : from };
   };
-  return { render, find, end: pages.end };
+  // An ordinary spread start is reproducible from the layout. Only a
+  // preferred position *inside* a spread needs a chapter round-trip hint.
+  const isInterior = (p: VisiblePoint) => absolute(p) > pages.visible(find(p)).ranges[0].from;
+  return { render, find, isInterior, end: pages.end };
 }
 

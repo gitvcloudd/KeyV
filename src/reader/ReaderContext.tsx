@@ -8,6 +8,11 @@ import { prepareReaderAssets } from './prepareAssets';
 import { ReaderIntent, ReaderSession } from './types';
 import { adjacentChapter, type ChapterEntry } from './adjacentChapter';
 import { ReaderSurface } from './ReaderSurface';
+import { chapterRevision, sameReaderSource, type TextPoint } from './textAddress';
+
+// Keep at most one exceptional in-spread marker for this open session.
+// Its immutable source guards against legacy edits with unchanged revision.
+type ReturnPoint = { chapter: NonNullable<ReaderSession['chapter']>; point: TextPoint };
 
 interface ReaderValue {
   active: boolean;
@@ -19,7 +24,7 @@ const ReaderContext = createContext<ReaderValue | null>(null);
 export const ReaderProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { books, findBookById, closeAllModals, openDossier, dossierBookId, setBookBinding, showToast } = useLibrary();
   const [returnChapter,setReturnChapter]=useState<string>();
-  const [session, setSession] = useState<(ReaderSession & { enter?: ChapterEntry }) | null>(null);
+  const [session, setSession] = useState<(ReaderSession & { enter?: ChapterEntry; returnPoint?: ReturnPoint }) | null>(null);
   const current = useRef(session);
   current.current = session;
   const request = useRef(0);
@@ -124,7 +129,7 @@ export const ReaderProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }
   };
 
-  const changeChapter = useCallback(async (direction: -1 | 1) => {
+  const changeChapter = useCallback(async (direction: -1 | 1, preferred?: TextPoint) => {
     const from = current.current;
     if (!from || from.phase !== 'content') return;
     const ticket = request.current;
@@ -134,9 +139,19 @@ export const ReaderProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       if (request.current !== ticket || current.current?.phase !== 'content' ||
           current.current.chapter !== from.chapter) return;
       if ('message' in target) return target.message;
+      const last = from.returnPoint;
+      const back = last?.chapter.key === target.chapter.key ? last : undefined;
+      if (back && !sameReaderSource(back.chapter, target.chapter)) {
+        return 'Nội dung chương đã thay đổi. Mốc cũ được giữ nguyên. Hãy mở lại sách.';
+      }
+      const restore = back && { chapterKey: target.chapter.key, contentRevision: chapterRevision(target.chapter),
+        blockId: back.point.blockId, offset: back.point.offset };
+      const returnPoint = preferred && from.chapter
+        ? { chapter: from.chapter, point: { blockId: preferred.blockId, offset: preferred.offset } }
+        : back ? undefined : last;
       setSession(previous => !previous || previous.chapter !== from.chapter || previous.phase !== 'content'
         ? previous : { ...previous, ...target, intent: { mode: 'chapter', chapterKey: target.chapter.key },
-          preview: false, contentError: undefined, restore: undefined, notice: undefined });
+          preview: false, contentError: undefined, restore, returnPoint, notice: undefined });
     } catch {
       if (request.current === ticket) return 'Chưa mở được chương. Hãy thử lại.';
     }

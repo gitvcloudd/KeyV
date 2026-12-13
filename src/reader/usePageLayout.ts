@@ -58,7 +58,9 @@ export function usePageLayout(ref: RefObject<HTMLDivElement>, active: boolean, s
       map = next;
       preferred = anchor.current;
       const enter = !entered.current && latest.current.pagination?.enter;
-      const target = enter === 'end' ? map.end : preferred ? map.find(preferred) : 0;
+      // A return hint must never skip text. Enter at the requested edge;
+      // render uses the preferred point only on the spread that contains it.
+      const target = enter === 'end' ? map.end : enter === 'start' ? 0 : preferred ? map.find(preferred) : 0;
       show(target, !!enter);
       if (enter) entered.current = true;
       root.dataset.layoutMs = (performance.now() - start).toFixed(2);
@@ -68,8 +70,9 @@ export function usePageLayout(ref: RefObject<HTMLDivElement>, active: boolean, s
       if (signature !== size()) layout();
       if (!map) return;
       const next = first + direction * columns;
-      if (next < 0 || next > map.end) latest.current.pagination?.onBoundary(direction);
-      else show(next, true);
+      if (next < 0 || next > map.end) {
+        latest.current.pagination?.onBoundary(direction, preferred && map.isInterior(preferred) ? preferred : undefined);
+      } else show(next, true);
     };
     const key = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.defaultPrevented ||
