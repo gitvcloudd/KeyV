@@ -5,6 +5,7 @@ import { BindingMode } from '../types/keyv';
 import { loadReaderContent } from './contentBridge';
 import { prepareReaderAssets } from './prepareAssets';
 import { ReaderIntent, ReaderSession } from './types';
+import { adjacentChapter, type ChapterEntry } from './adjacentChapter';
 import { ReaderSurface } from './ReaderSurface';
 
 interface ReaderValue {
@@ -17,7 +18,7 @@ const ReaderContext = createContext<ReaderValue | null>(null);
 export const ReaderProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { books, findBookById, closeAllModals, openDossier, dossierBookId, setBookBinding, showToast } = useLibrary();
   const [returnChapter,setReturnChapter]=useState<string>();
-  const [session, setSession] = useState<ReaderSession | null>(null);
+  const [session, setSession] = useState<(ReaderSession & { enter?: ChapterEntry }) | null>(null);
   const current = useRef(session);
   current.current = session;
   const request = useRef(0);
@@ -122,10 +123,28 @@ export const ReaderProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }
   };
 
+  const changeChapter = useCallback(async (direction: -1 | 1) => {
+    const from = current.current;
+    if (!from || from.phase !== 'content') return;
+    const ticket = request.current;
+    window.dispatchEvent(new Event('keyv:flush-reader'));
+    try {
+      const target = await adjacentChapter(from, direction);
+      if (request.current !== ticket || current.current?.phase !== 'content' ||
+          current.current.chapter !== from.chapter) return;
+      if ('message' in target) return target.message;
+      setSession(previous => !previous || previous.chapter !== from.chapter || previous.phase !== 'content'
+        ? previous : { ...previous, ...target, intent: { mode: 'chapter', chapterKey: target.chapter.key },
+          preview: false, contentError: undefined, restore: undefined, notice: undefined });
+    } catch {
+      if (request.current === ticket) return 'Chưa mở được chương. Hãy thử lại.';
+    }
+  }, []);
+
   const renderTicket = request.current;
   return <ReaderContext.Provider value={{ active: !!session, openReader, returnChapter }}>
     {children}
-    {session && createPortal(<ReaderSurface session={session} onExit={close} onMotionEnd={finishMotion}
+    {session && createPortal(<ReaderSurface session={session} onExit={close} onBoundary={changeChapter} onMotionEnd={finishMotion}
       onBinding={changeBinding} onPhase={phase => {
         window.dispatchEvent(new Event('keyv:flush-reader'));
         setSession(s => s && ({ ...s, phase, pageView: phase === 'content' || phase === 'title' ? phase : s.pageView }));

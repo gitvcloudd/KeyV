@@ -9,7 +9,7 @@ export type VisiblePoint = TextPoint & { top: number };
 
 /** Map only the mounted block being measured. The source may be split across
  * styled runs, table cells or verse lines. Ignore non-source decorations. */
-function fragments(block: HTMLElement): Fragment[] {
+export function fragments(block: HTMLElement): Fragment[] {
   const result: Fragment[] = [];
   const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
   let next = 0;

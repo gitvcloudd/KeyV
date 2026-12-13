@@ -1,0 +1,82 @@
+import { lowerBound, pageMap, pointAtOffset } from './pageMap';
+import { fragments, VisiblePoint } from './textViewport';
+import { graphemeStart, TextBlock } from './textAddress';
+
+/** CSS lays out exactly one live chapter. One fragment of the flow wrapper
+ * corresponds to one physical leaf. Retain fractional origins, NOT integer
+ * scrollWidth or a rounded page width multiplied by the number of turns. */
+export function ProsePaginator(root: HTMLElement, article: HTMLElement, source: TextBlock[], columns: 1 | 2) {
+  const flow = article.querySelector<HTMLElement>('.reader-page-flow')!;
+  const origin = article.getBoundingClientRect().left;
+  const leaves = Array.from(flow.getClientRects()).filter(r => r.width > 0 && r.height > 0);
+  if (!leaves.length) return;
+  const offsets = leaves.map(r => r.left - origin);
+  const gap = parseFloat(getComputedStyle(article).columnGap);
+  const blocks = [...flow.querySelectorAll<HTMLElement>('[data-reader-block]')];
+  const length = source[source.length - 1].start + source[source.length - 1].text.length;
+  const ids = new Map(source.map(item => [item.id, item.start]));
+  const absolute = (p: VisiblePoint) => (ids.get(p.blockId) ?? 0) + p.offset;
+  const left = () => article.getBoundingClientRect().left;
+  const cuts = (column: number) => left() + offsets[column] - gap / 2;
+
+  // Ignore margins, decorations and the end caption when counting the last page.
+  let final = source.length - 1;
+  while (final > 0 && !source[final].text.trim()) final--;
+  const lastRects = blocks[final].getClientRects();
+  const lastX = lastRects[lastRects.length - 1]?.left ?? origin;
+  const total = Math.max(1, lowerBound(leaves.length, i => origin + offsets[i] - gap / 2 > lastX));
+
+  function findStart(column: number) {
+    const cut = cuts(column);
+    // Block boxes are in KVB order even if IDs are not sorted.
+    const first = lowerBound(blocks.length, i => {
+      const rects = blocks[i].getClientRects();
+      return rects[rects.length - 1]?.left >= cut;
+    });
+    const probe = document.createRange();
+    for (let i = first; i < source.length; i++) {
+      const item = source[i], block = blocks[i];
+      if (!item.text.length) continue;
+      if (block.getClientRects()[0]?.left >= cut) return item.start;
+
+      // A split paragraph can contain many styled runs. Only its boundary
+      // needs a Range search, never a scan of all glyphs in the book.
+      for (const { node, start } of fragments(block)) {
+        const isAfter = (j: number) => {
+          probe.setStart(node, j);
+          probe.setEnd(node, j + 1);
+          const rect = probe.getClientRects()[0];
+          if (rect) return rect.left >= cut;
+          // Collapsed whitespace belongs to the preceding visible fragment.
+          probe.setStart(node, 0);
+          const rects = probe.getClientRects();
+          return rects[rects.length - 1]?.left >= cut;
+        };
+        if (!isAfter(node.length - 1)) continue;
+        const offset = start + lowerBound(node.length, isAfter);
+        return item.start + graphemeStart(item.text, offset);
+      }
+    }
+    return length;
+  }
+
+  const pages = pageMap(total, columns, length, findStart);
+  const find = (p: VisiblePoint) => pages.containing(absolute(p));
+  const render = (first: number, preferred?: VisiblePoint) => {
+    const { ranges, ...state } = pages.visible(first);
+    const from = ranges[0].from, to = ranges[ranges.length - 1].to;
+    const offset = preferred && absolute(preferred);
+    const point = preferred && offset !== undefined && offset >= from && offset < to
+      ? preferred : from < to ? pointAtOffset(source, from) : undefined;
+    article.style.setProperty('--page-shift', `${-offsets[first]}px`);
+    // Compact geometry and intervals for diagnostics, not a copy of book text.
+    Object.assign(root.dataset, {
+      pageFirst: state.first, pageLast: state.last, pageTotal: total, pageRanges: JSON.stringify(ranges),
+      pageWidth: leaves[0].width, pageGap: gap, pageShift: offsets[first],
+      pageStride: offsets[1] ?? leaves[0].width + gap
+    });
+    return { state, point, absolute: point ? (ids.get(point.blockId) ?? 0) + point.offset : from };
+  };
+  return { render, find, end: pages.end };
+}
+
