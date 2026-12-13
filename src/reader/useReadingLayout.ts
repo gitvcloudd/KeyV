@@ -2,6 +2,7 @@ import { RefObject, useLayoutEffect, useRef } from 'react';
 import { ReadingLocation } from '../types/keyv';
 import { TextBlock, TextPoint } from './textAddress';
 import type { ReaderPagination } from './paginationTypes';
+import { proseSignature, watchProse } from './proseLayout';
 import { usePageLayout } from './usePageLayout';
 import { textViewport, VisiblePoint } from './textViewport';
 
@@ -13,7 +14,9 @@ export function useReadingLayout(ref: RefObject<HTMLDivElement>, active: boolean
   source: TextBlock[], restore: ReadingLocation | undefined, save: Save, pagination?: ReaderPagination) {
   const anchor = useRef<VisiblePoint | undefined>(restore &&
     { blockId: restore.blockId, offset: restore.offset ?? 0, top: 18 });
-  const { latest, entered, action, columns, locked } =
+  const check = useRef<() => void>();
+  useLayoutEffect(() => { check.current?.(); });
+  const { latest, entered, action, columns, locked, visual } =
     usePageLayout(ref, active, source, anchor, save, pagination);
 
   useLayoutEffect(() => {
@@ -28,12 +31,7 @@ export function useReadingLayout(ref: RefObject<HTMLDivElement>, active: boolean
     let step = 0, lineHeight = 0, lastScroll = 0, gestureUntil = 0;
     let settle = 0, debounce = 0;
     let measured = '';
-    const signature = () => {
-      const css = getComputedStyle(article);
-      return [root.clientWidth, root.clientHeight, article.offsetHeight,
-        css.fontSize, css.lineHeight, css.fontFamily, css.fontWeight].join('/');
-    };
-
+    const signature = () => proseSignature(root, article);
     const commit = () => {
       clearTimeout(debounce);
       if (!pending) return;
@@ -49,7 +47,10 @@ export function useReadingLayout(ref: RefObject<HTMLDivElement>, active: boolean
       const rows = Math.floor(root.clientHeight / lineHeight);
       step = Math.max(1, rows - 1) * lineHeight;
       measured = signature();
-      if (anchor.current) viewport.restore(anchor.current);
+      const image = visual.current && [...article.querySelectorAll<HTMLElement>('[data-reader-block]')]
+        .find(block => block.dataset.readerBlock === visual.current)?.querySelector('img');
+      if (image) root.scrollTop += image.getBoundingClientRect().top - root.getBoundingClientRect().top;
+      else if (anchor.current) viewport.restore(anchor.current);
       else root.scrollTop = 0;
       const enter = !entered.current && latest.current.pagination?.enter;
       if (enter && !latest.current.pagination?.locked) {
@@ -81,6 +82,7 @@ export function useReadingLayout(ref: RefObject<HTMLDivElement>, active: boolean
       gestureUntil = performance.now() + 280;
       const moved = viewport.capture(lineHeight);
       if (!moved) return;
+      visual.current = undefined;
       anchor.current = moved.point;
       pending = moved;
       clearTimeout(debounce);
@@ -114,12 +116,13 @@ export function useReadingLayout(ref: RefObject<HTMLDivElement>, active: boolean
     };
     const key = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.defaultPrevented) return;
+      if ((event.target as Element).closest('.reader-table-scroll,pre,.reader-note-ref')) return;
       if (['ArrowDown', 'ArrowUp', 'Home', 'End', 'PageDown', 'PageUp', ' '].includes(event.key)) {
         gesture();
         return;
       }
       if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-      if ((event.target as Element).closest('.reader-table-scroll,pre') || !document.getSelection()?.isCollapsed) return;
+      if (!document.getSelection()?.isCollapsed) return;
       event.preventDefault();
       advance(event.key === 'ArrowLeft' ? -1 : 1);
     };
@@ -133,13 +136,14 @@ export function useReadingLayout(ref: RefObject<HTMLDivElement>, active: boolean
     layout();
     action.current = advance;
     latest.current.pagination?.onPageState({ first: 1, last: 1, total: 1, ready: true });
-    const observer = new ResizeObserver(() => { if (signature() !== measured) layout(); });
+    check.current = () => { if (signature() !== measured) layout(); };
+    const observer = new ResizeObserver(check.current);
     observer.observe(root);
     observer.observe(article);
     window.addEventListener('keyv:flush-reader', flush);
     window.addEventListener('pagehide', flush);
     document.addEventListener('visibilitychange', visibility);
-    document.fonts.addEventListener('loadingdone', layout);
+    const unwatch = watchProse(article, layout);
     root.addEventListener('scroll', scroll, { passive: true });
     root.addEventListener('keydown', key);
     root.addEventListener('wheel', wheel, { passive: true });
@@ -155,7 +159,8 @@ export function useReadingLayout(ref: RefObject<HTMLDivElement>, active: boolean
       window.removeEventListener('keyv:flush-reader', flush);
       window.removeEventListener('pagehide', flush);
       document.removeEventListener('visibilitychange', visibility);
-      document.fonts.removeEventListener('loadingdone', layout);
+      unwatch();
+      check.current = undefined;
       root.removeEventListener('scroll', scroll);
       root.removeEventListener('keydown', key);
       root.removeEventListener('wheel', wheel);
@@ -163,5 +168,5 @@ export function useReadingLayout(ref: RefObject<HTMLDivElement>, active: boolean
       root.removeEventListener('pointerdown', drag);
       root.removeEventListener('pointermove', drag);
     };
-  }, [active, ref, source, columns, locked, action, entered, latest]);
+  }, [active, ref, source, columns, locked, action, entered, latest, visual]);
 }

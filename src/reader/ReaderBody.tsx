@@ -1,47 +1,14 @@
-import React, { useMemo, useRef } from 'react';
-import { BookRecord, KvbChapterRecord, KvbSemanticBlock, ReadingLocation } from '../types/keyv';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
+import { BookRecord, KvbChapterRecord, ReadingLocation } from '../types/keyv';
 import { useReadingLayout } from './useReadingLayout';
 import { persistReaderPosition } from './persistence';
 import { indexChapter } from './textAddress';
 import type { ReaderPagination } from './paginationTypes';
 import '../styles/reader-pagination.css';
 
-function Block({ block, source }: { block: KvbSemanticBlock; source: string }) {
-  if (block.type === 'hr') return <hr />;
-  if (block.type === 'table') {
-    let offset = 0;
-    return <div className="reader-table-scroll"><table><tbody>
-      {block.rows?.map((row, i) => {
-        const rowStart = offset;
-        offset += row.join('\t').length + 1;
-        let at = rowStart;
-        return <tr key={i}>{row.map((cell, j) => {
-          const start = at;
-          at += cell.length + 1;
-          return <td key={j} data-source-start={start}>{cell}</td>;
-        })}</tr>;
-      })}
-    </tbody></table></div>;
-  }
-  if (block.type === 'figure') return <figure>
-    <figcaption data-reader-decoration={source ? undefined : true}>
-      {source || 'Ảnh minh họa sẽ được hỗ trợ trong phòng đọc đầy đủ.'}
-    </figcaption>
-  </figure>;
-
-  const useRuns = block.runs?.length && !(block.type === 'verse' && block.lines?.length);
-  const text = useRuns ? block.runs?.map((run, i) => {
-    const content = run.code ? <code>{run.text}</code> : run.text;
-    return <span key={i} style={{
-      fontWeight: run.bold ? 700 : undefined, fontStyle: run.italic ? 'italic' : undefined
-    }}>{content}</span>;
-  }) : source;
-  if (block.type === 'subhead') return <h2>{text}</h2>;
-  if (block.type === 'verse') return <blockquote className="reader-verse">{text}</blockquote>;
-  if (block.type === 'quote') return <blockquote>{text}</blockquote>;
-  if (block.type === 'code') return <pre>{text}</pre>;
-  return <p className={block.type === 'author_note' ? 'reader-author-note' : undefined}>{text}</p>;
-}
+import { Block, notesFor, Opening } from './ReaderContent';
+import { Note, ReaderNote } from './ReaderNote';
+import '../styles/reader-content.css';
 
 export const ReaderBody: React.FC<{
   book: BookRecord; chapter?: KvbChapterRecord; preview: boolean; active: boolean;
@@ -55,17 +22,22 @@ export const ReaderBody: React.FC<{
     }
   }, pagination);
   const columns = pagination?.columns ?? 0;
-  const content = useMemo(() => chapter && <>
-      <p className="reader-page-kicker">{preview ? 'Bản đọc thử' : `Chương ${chapter.chapterIndex}`}</p>
-      <h1>{chapter.title}</h1>
-      <span className="reader-title-rule" aria-hidden="true">◆</span>
+  const [note, setNote] = useState<Note>();
+  const dismiss = useCallback(() => setNote(undefined), []);
+  const content = useMemo(() => {
+    if (!chapter) return;
+    const actions = { notes: notesFor(chapter), open: setNote };
+    const end = chapter.role === 'volume' ? 'Hết quyển' : chapter.role === 'part' ? 'Hết phần' : 'Hết chương';
+    return <>
+      <Opening chapter={chapter} preview={preview} />
       {chapter.blocks.map((block, i) => <div key={source[i].id} data-reader-block={source[i].id}>
-        <Block block={block} source={source[i].text} />
+        <Block block={block} source={source[i].text} actions={actions} />
       </div>)}
-      <p className="reader-section-end">{preview ? 'Hết phần đọc thử' : 'Hết chương'}</p>
-    </>, [chapter, source, preview]);
+      <p className="reader-section-end">{preview ? 'Hết phần đọc thử' : end}</p>
+    </>;
+  }, [chapter, source, preview]);
 
-  return <div className={columns ? 'reader-body-scroll reader-pages' : 'reader-body-scroll'}
+  return <><div className={columns ? 'reader-body-scroll reader-pages' : 'reader-body-scroll'}
     data-columns={columns} ref={viewport} tabIndex={0} aria-label="Nội dung chương">
     {chapter ? <article className="reader-prose">
       {columns ? <div className="reader-page-flow">{content}</div> : content}
@@ -73,5 +45,7 @@ export const ReaderBody: React.FC<{
       <h1>{error ? 'Chưa thể hiển thị chương' : 'Chưa có nội dung sách'}</h1>
       <p>{error || 'Bìa và hồ sơ đã có trong tủ. Bạn cần nhập nội dung trước khi đọc ấn bản này.'}</p>
     </div>}
-  </div>;
+  </div>
+  {note && active && <ReaderNote note={note} dismiss={dismiss} />}
+  </>;
 };

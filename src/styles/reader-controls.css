@@ -55,7 +55,6 @@
   border-radius: 2px;
   opacity: .68;
 }
-.reader-portal[data-paper="2"] .reader-resize-grip,
 html[data-theme="night"] .reader-resize-grip { color: #dde6ef; }
 .reader-resize-grip:hover,
 .reader-resize-grip:focus-visible,

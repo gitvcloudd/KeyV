@@ -1,0 +1,125 @@
+// IDs are stable. Paper and type are independent of the scene and of the
+// book's binding. Keep the three previous colours exact on existing devices.
+export type Paper = {
+  id: string; name: string; bg: string; ink: string; dark?: boolean; grain?: string;
+};
+export const papers: Paper[] = [
+  { id: 'crisp', name: 'Trắng dịu', bg: '#FAFBFD', ink: '#17202E' },
+  { id: 'quiet', name: 'Yên tĩnh', bg: '#E4E9EF', ink: '#182433' },
+  { id: 'paper', name: 'Giấy in', bg: '#F3F2EE', ink: '#1E2229' },
+  { id: 'bold', name: 'Đậm nét', bg: '#FFFFFF', ink: '#070B12' },
+  { id: 'calm', name: 'Êm dịu', bg: '#EFE3CE', ink: '#2C2117' },
+  { id: 'focus', name: 'Tập trung', bg: '#FAF6EC', ink: '#25201A' },
+  { id: 'raw', name: 'Giấy mộc', bg: '#ECE6DA', ink: '#27221C',
+    grain: 'radial-gradient(ellipse,#fffcf573,#9b876923)' },
+  { id: 'vintage', name: 'Giấy cũ', bg: '#EBDDCA', ink: '#2D2013',
+    grain: 'radial-gradient(ellipse,#f4ead6 38%,#cfb38c)' },
+  { id: 'do', name: 'Giấy dó', bg: '#E4DFCE', ink: '#26221B',
+    grain: 'radial-gradient(ellipse at 30% 25%,#fffdf673,#9c90742d)' },
+  { id: 'night', name: 'Đêm than', bg: '#131720', ink: '#D6DEE9', dark: true },
+  { id: 'night-navy', name: 'Đêm chàm', bg: '#0E1626', ink: '#CFDDF0', dark: true },
+  { id: 'night-warm', name: 'Đêm ấm', bg: '#1B1714', ink: '#DFD3C3', dark: true },
+  { id: 'night-moss', name: 'Đêm rêu', bg: '#101916', ink: '#CFE0DA', dark: true },
+  { id: 'night-slate', name: 'Đêm xám', bg: '#1E2025', ink: '#DCDEE3', dark: true },
+  { id: 'night-oled', name: 'Đêm OLED', bg: '#050608', ink: '#C4CDD9', dark: true },
+];
+const legacyPapers: Paper[] = [
+  { id: 'ivory', name: 'Ngà', bg: '#FAF4E5', ink: '#30281E' },
+  { id: 'white', name: 'Trắng', bg: '#FAFBFD', ink: '#202B3A' },
+  { id: 'dark', name: 'Đêm', bg: '#202930', ink: '#EEE5D4', dark: true },
+];
+
+export type Face = { id: string; name: string; embedded?: boolean };
+export const faceGroups: Face[][] = [
+  [
+    { id: 'literata', name: 'Literata', embedded: true },
+    { id: 'jakarta', name: 'Plus Jakarta Sans', embedded: true },
+    { id: 'georgia', name: 'Georgia' },
+    { id: 'cambria', name: 'Cambria' },
+    { id: 'times', name: 'Times New Roman' },
+    { id: 'palatino', name: 'Palatino Linotype' },
+    { id: 'arial', name: 'Arial' },
+    { id: 'segoe', name: 'Segoe UI' },
+    { id: 'roboto', name: 'Roboto' },
+    { id: 'notoserif', name: 'Noto Serif' },
+    { id: 'notosans', name: 'Noto Sans' },
+    { id: 'dejavu', name: 'DejaVu Serif' },
+    { id: 'courier', name: 'Courier New' },
+    { id: 'menlo', name: 'Menlo' },
+    { id: 'consolas', name: 'Consolas' },
+  ],
+  [
+    { id: 'newsreader', name: 'Newsreader' },
+    { id: 'sourceserif', name: 'Source Serif 4' },
+    { id: 'lora', name: 'Lora' },
+    { id: 'ebgaramond', name: 'EB Garamond' },
+    { id: 'crimson', name: 'Crimson Pro' },
+    { id: 'alegreya', name: 'Alegreya' },
+    { id: 'bitter', name: 'Bitter' },
+    { id: 'vollkorn', name: 'Vollkorn' },
+    { id: 'merriweather', name: 'Merriweather' },
+    { id: 'bevietnam', name: 'Be Vietnam Pro' },
+    { id: 'signika', name: 'Signika Negative' },
+    { id: 'plexmono', name: 'IBM Plex Mono' },
+    { id: 'jetmono', name: 'JetBrains Mono' },
+    { id: 'inter', name: 'Inter' },
+    { id: 'lato', name: 'Lato' },
+  ],
+];
+export const typefaces = faceGroups.flat();
+
+export type Placement = 'off' | 'head' | 'foot';
+export type ReadingStyle = {
+  paper: string; font: string; size: number; weight: number; leading: number; inset: number;
+  align: 'left' | 'justify'; frame: 'physical' | 'flat'; running: Placement; folio: Placement;
+};
+
+const prefix = 'keyv.reader.style.v1.';
+function read(key: string) {
+  try { return localStorage.getItem(key); } catch { return null; }
+}
+function value(key: keyof ReadingStyle) { return read(prefix + key); }
+function whole(raw: string | null, min: number, max: number, fallback: number) {
+  if (!raw || !/^\d+$/.test(raw)) return fallback;
+  const n = Number(raw);
+  return n >= min && n <= max ? n : fallback;
+}
+function placement(p: string | null): Placement { return p === 'head' || p === 'foot' ? p : 'off'; }
+
+export function priorPaper(): Paper | undefined {
+  return legacyPapers[whole(read('keyv.reader.paper'), 0, 2, -1)];
+}
+
+export function loadReadingStyle(): ReadingStyle {
+  const oldSize = 15 + 2 * whole(read('keyv.reader.size'), 0, 6, 2);
+  const paper = value('paper'), font = value('font'), weight = Number(value('weight'));
+  const leading = Number(value('leading'));
+  return {
+    paper: papers.find(p => p.id === paper)?.id ?? priorPaper()?.id ?? 'crisp',
+    font: typefaces.find(f => f.id === font)?.id ?? 'literata',
+    size: whole(value('size'), 14, 32, oldSize),
+    weight: [400, 600, 700].includes(weight) ? weight : 400,
+    leading: leading >= 1.4 && leading <= 2.4 ? Math.round(leading * 20) / 20 : 1.75,
+    inset: whole(value('inset'), 12, 84, 0),
+    align: value('align') === 'justify' ? 'justify' : 'left',
+    frame: value('frame') === 'flat' ? 'flat' : 'physical',
+    running: placement(value('running')), folio: placement(value('folio')),
+  };
+}
+
+// Never write migration defaults on mount, or overwrite unrelated choices
+// from a second tab. The old keys and the v2 paper ratios are read-only here.
+export function saveStyleChoice<K extends keyof ReadingStyle>(key: K, choice: ReadingStyle[K]) {
+  try { localStorage.setItem(prefix + key, String(choice)); }
+  catch { /* Session-only when local storage is unavailable. */ }
+}
+
+// Switching to scroll should not discard a deliberate column choice.
+export function lastPageMode() {
+  const value = read(prefix + 'pageMode');
+  return value === 'double' || value === 'single' ? value : 'auto';
+}
+
+export function rememberPageMode(mode: 'single' | 'double' | 'auto') {
+  try { localStorage.setItem(prefix + 'pageMode', mode); } catch { /* Current session only. */ }
+}

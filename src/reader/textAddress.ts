@@ -30,6 +30,7 @@ export function blockKey(chapter: KvbChapterRecord, i: number): string {
 // Table cells must match individually: flattening tabs/newlines can hide edits.
 function sameBlock(a: KvbSemanticBlock, b: KvbSemanticBlock) {
   if (a.type !== b.type) return false;
+  if (a.type === 'figure') return a.src === b.src && a.alt === b.alt && a.caption === b.caption;
   if (a.type === 'table') {
     const rows = a.rows ?? [], other = b.rows ?? [];
     return rows.length === other.length && rows.every((row, i) =>
@@ -38,13 +39,18 @@ function sameBlock(a: KvbSemanticBlock, b: KvbSemanticBlock) {
   if (a.runs?.length || b.runs?.length) {
     const left = a.runs ?? [], right = b.runs ?? [];
     if (left.length !== right.length || !left.every((run, i) => run.text === right[i].text &&
+      run.ruby === right[i].ruby && run.footnote === right[i].footnote &&
       !!run.code === !!right[i].code && !!run.bold === !!right[i].bold && !!run.italic === !!right[i].italic)) return false;
   }
   return blockText(a) === blockText(b);
 }
 
 export function sameReaderSource(open: KvbChapterRecord, live: KvbChapterRecord) {
+  const notes = open.footnotes ?? {}, other = live.footnotes ?? {};
+  if (Object.keys(notes).length !== Object.keys(other).length ||
+    Object.keys(notes).some(id => !Object.prototype.hasOwnProperty.call(other, id) || notes[id] !== other[id])) return false;
   return live.key === open.key && live.bookId === open.bookId && live.chapterIndex === open.chapterIndex &&
+    (live.role ?? 'chapter') === (open.role ?? 'chapter') && live.subtitle === open.subtitle &&
     live.preview === false && open.preview === false && live.title === open.title && !!chapterRevision(live) &&
     chapterRevision(live) === chapterRevision(open) && live.blocks.length === open.blocks.length &&
     live.blocks.every((block, i) => blockKey(live, i) === blockKey(open, i) && sameBlock(block, open.blocks[i]));

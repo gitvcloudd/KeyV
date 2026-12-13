@@ -15,15 +15,16 @@ function frame() {
   };
 }
 
-function fitPair(width: number, fontSize: number, paired: boolean) {
+function fitPair(width: number, fontSize: number, paired: boolean, inset: number) {
   // Same metric as the column flow: an outer inset and half a gutter.
-  const margin = Math.max(16, Math.min(52, width * .045));
+  const margin = inset ? Math.max(16, Math.min(inset, width * .12))
+    : Math.max(16, Math.min(52, width * .045));
   const measure = width / 2 - 2 * margin;
   return measure >= Math.max(275, 15 * fontSize) + (paired ? 0 : 24);
 }
 
 type ViewportHistory = {
-  mode: ReadingMode; choice?: PaperChoice; font: number; origin: number; paired: boolean;
+  mode: ReadingMode; choice?: PaperChoice; font: number; inset: number; origin: number; paired: boolean;
 };
 type Draft = { width: number; paired: boolean };
 type Drag = {
@@ -31,7 +32,7 @@ type Drag = {
   frame: number; next: Draft; startedPaired: boolean;
 };
 
-export function usePaperSize(shell: RefObject<HTMLDivElement>, font: number, isContent: boolean) {
+export function usePaperSize(shell: RefObject<HTMLDivElement>, font: number, isContent: boolean, inset = 0) {
   const [bounds, setBounds] = useState(frame);
   const [mode, setMode] = useState(initialMode);
   const [preferences, setPreferences] = useState(() => loadMeasures(mode));
@@ -46,24 +47,24 @@ export function usePaperSize(shell: RefObject<HTMLDivElement>, font: number, isC
     : Math.max(940, Math.min(1800, height * 1.58));
   const width = handles ? limit(draft?.width ?? (saved ? available * saved.ratio : auto)) : available;
   const pairAt = (value: number, paired: boolean) =>
-    mode !== 'single' && !compact && fitPair(value, font, paired);
+    mode !== 'single' && !compact && fitPair(value, font, paired, inset);
   // A desktop window resize has its own transient branch. Do not let
   // mobile fallback, a different mode, or a cancelled drag overwrite it.
   const viewport = useRef<ViewportHistory>();
   const last = viewport.current;
-  const sameChoice = last && last.mode === mode && last.choice === saved && last.font === font;
+  const sameChoice = last && last.mode === mode && last.choice === saved && last.font === font && last.inset === inset;
   const origin = sameChoice ? last.origin : available;
   const prior = sameChoice && handles && available !== origin ? last.paired : saved?.paired ?? false;
   const paired = draft?.paired ?? pairAt(width, prior);
   const columns = !paged ? 0 : paired ? 2 : 1;
-  const canPair = !compact && fitPair(available, font, false);
+  const canPair = !compact && fitPair(available, font, false, inset);
   const canDrag = handles && paged;
   const locked = draft !== undefined;
 
   useLayoutEffect(() => {
     if (locked) return;
-    viewport.current = paged && handles ? { mode, choice: saved, font, origin, paired } : undefined;
-  }, [locked, paged, handles, mode, saved, font, origin, paired]);
+    viewport.current = paged && handles ? { mode, choice: saved, font, inset, origin, paired } : undefined;
+  }, [locked, paged, handles, mode, saved, font, inset, origin, paired]);
 
   function cancel() {
     const d = drag.current;
@@ -127,7 +128,7 @@ export function usePaperSize(shell: RefObject<HTMLDivElement>, font: number, isC
   function select(next: ReadingMode) {
     if (locked || !isReadingMode(next)) return;
     window.dispatchEvent(new Event('keyv:flush-reader'));
-    const legacyFits = !preferences.legacy || !canPair || fitPair(available * preferences.legacy, font, false);
+    const legacyFits = !preferences.legacy || !canPair || fitPair(available * preferences.legacy, font, false, inset);
     setPreferences(changeMode(preferences, next, legacyFits));
     setMode(next);
   }

@@ -1,5 +1,5 @@
 import { lowerBound, pageMap, pointAtOffset } from './pageMap';
-import { fragments, VisiblePoint } from './textViewport';
+import { fragments, revealCell, VisiblePoint } from './textViewport';
 import { graphemeStart, TextBlock } from './textAddress';
 
 /** CSS lays out exactly one live chapter. One fragment of the flow wrapper
@@ -13,6 +13,8 @@ export function ProsePaginator(root: HTMLElement, article: HTMLElement, source: 
   const offsets = leaves.map(r => r.left - origin);
   const gap = parseFloat(getComputedStyle(article).columnGap);
   const blocks = [...flow.querySelectorAll<HTMLElement>('[data-reader-block]')];
+  const controls = [...flow.querySelectorAll<HTMLElement>('.reader-note-ref,.reader-table-scroll')];
+  const images = [...flow.querySelectorAll<HTMLImageElement>('figure img')];
   const length = source[source.length - 1].start + source[source.length - 1].text.length;
   const ids = new Map(source.map(item => [item.id, item.start]));
   const absolute = (p: VisiblePoint) => (ids.get(p.blockId) ?? 0) + p.offset;
@@ -21,7 +23,7 @@ export function ProsePaginator(root: HTMLElement, article: HTMLElement, source: 
 
   // Ignore margins, decorations and the end caption when counting the last page.
   let final = source.length - 1;
-  while (final > 0 && !source[final].text.trim()) final--;
+  while (final > 0 && !source[final].text.trim() && !blocks[final].querySelector('figure img')) final--;
   const lastRects = blocks[final].getClientRects();
   const lastX = lastRects[lastRects.length - 1]?.left ?? origin;
   const total = Math.max(1, lowerBound(leaves.length, i => origin + offsets[i] - gap / 2 > lastX));
@@ -62,6 +64,14 @@ export function ProsePaginator(root: HTMLElement, article: HTMLElement, source: 
 
   const pages = pageMap(total, columns, length, findStart);
   const find = (p: VisiblePoint) => pages.containing(absolute(p));
+  const imageId = (img: HTMLImageElement) => img.closest<HTMLElement>('[data-reader-block]')?.dataset.readerBlock;
+  const findImage = (id?: string) => {
+    const img = id && images.find(item => imageId(item) === id);
+    if (!img) return;
+    const x = img.getBoundingClientRect().left;
+    const column = lowerBound(total, i => cuts(i) > x) - 1;
+    return Math.max(0, Math.floor(column / columns) * columns);
+  };
   const render = (first: number, preferred?: VisiblePoint) => {
     const { ranges, ...state } = pages.visible(first);
     const from = ranges[0].from, to = ranges[ranges.length - 1].to;
@@ -69,17 +79,35 @@ export function ProsePaginator(root: HTMLElement, article: HTMLElement, source: 
     const point = preferred && offset !== undefined && offset >= from && offset < to
       ? preferred : from < to ? pointAtOffset(source, from) : undefined;
     article.style.setProperty('--page-shift', `${-offsets[first]}px`);
+    const box = (controls.length || images.length) ? root.getBoundingClientRect() : undefined;
+    if (point && controls.length) {
+      const block = controls.find(el => el.classList.contains('reader-table-scroll') &&
+        el.parentElement?.dataset.readerBlock === point.blockId)?.parentElement;
+      if (block) revealCell(block, point.offset);
+    }
+    const inView = (element: HTMLElement) => {
+      const r = element.getBoundingClientRect();
+      return !!box && r.right > box.left && r.left < box.right && r.width > 0;
+    };
+    for (const control of controls) {
+      control.tabIndex = inView(control) ? 0 : -1;
+      if (control.tabIndex < 0 && control === document.activeElement) root.focus({ preventScroll: true });
+    }
+    // An illustration can own a leaf without owning a single UTF-16 unit.
+    // Keep only a transient visual hint; never invent a text position for it.
+    const visibleImage = !point && images.find(inView);
+    const image = visibleImage ? imageId(visibleImage) : undefined;
     // Compact geometry and intervals for diagnostics, not a copy of book text.
     Object.assign(root.dataset, {
       pageFirst: state.first, pageLast: state.last, pageTotal: total, pageRanges: JSON.stringify(ranges),
       pageWidth: leaves[0].width, pageGap: gap, pageShift: offsets[first],
       pageStride: offsets[1] ?? leaves[0].width + gap
     });
-    return { state, point, absolute: point ? (ids.get(point.blockId) ?? 0) + point.offset : from };
+    return { state, point, image, absolute: point ? (ids.get(point.blockId) ?? 0) + point.offset : from };
   };
   // An ordinary spread start is reproducible from the layout. Only a
   // preferred position *inside* a spread needs a chapter round-trip hint.
   const isInterior = (p: VisiblePoint) => absolute(p) > pages.visible(find(p)).ranges[0].from;
-  return { render, find, isInterior, end: pages.end };
+  return { render, find, findImage, isInterior, end: pages.end };
 }
 

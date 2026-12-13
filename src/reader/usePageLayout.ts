@@ -1,4 +1,5 @@
 import { MutableRefObject, RefObject, useLayoutEffect, useRef } from 'react';
+import { proseSignature, watchProse } from './proseLayout';
 import { ProsePaginator } from './ProsePaginator';
 import { ReaderPagination, ReaderPaginationApi } from './paginationTypes';
 import { VisiblePoint } from './textViewport';
@@ -11,6 +12,7 @@ export function usePageLayout(ref: RefObject<HTMLDivElement>, active: boolean, s
   const latest = useRef({ pagination, save });
   latest.current = { pagination, save };
   const entered = useRef(false);
+  const visual = useRef<string>();
   const action = useRef<ReaderPaginationApi['step']>();
   const check = useRef<() => void>();
   const columns = pagination?.columns ?? 0;
@@ -33,16 +35,12 @@ export function usePageLayout(ref: RefObject<HTMLDivElement>, active: boolean, s
     let cancelled = false, first = 0, signature = '';
     let map: ReturnType<typeof ProsePaginator>;
     let preferred = anchor.current;
-    const size = () => {
-      const box = root.getBoundingClientRect();
-      const css = getComputedStyle(article);
-      return [box.width, box.height, css.fontSize, css.lineHeight, css.fontFamily,
-        css.fontWeight, css.columnGap, css.letterSpacing].join('/');
-    };
+    const size = () => proseSignature(root, article);
     const show = (index: number, deliberate: boolean) => {
       if (!map || cancelled || document.hidden || latest.current.pagination?.locked) return;
-      const { point, state, absolute } = map.render(index, preferred);
+      const { point, state, absolute, image } = map.render(index, preferred);
       first = index;
+      if (deliberate || !point) visual.current = image;
       if (point && deliberate) {
         anchor.current = { ...point, top: 'top' in point ? Number(point.top) : 18 };
         latest.current.save(point, absolute);
@@ -60,7 +58,8 @@ export function usePageLayout(ref: RefObject<HTMLDivElement>, active: boolean, s
       const enter = !entered.current && latest.current.pagination?.enter;
       // A return hint must never skip text. Enter at the requested edge;
       // render uses the preferred point only on the spread that contains it.
-      const target = enter === 'end' ? map.end : enter === 'start' ? 0 : preferred ? map.find(preferred) : 0;
+      const target = enter === 'end' ? map.end : enter === 'start' ? 0 :
+        map.findImage(visual.current) ?? (preferred ? map.find(preferred) : 0);
       show(target, !!enter);
       if (enter) entered.current = true;
       root.dataset.layoutMs = (performance.now() - start).toFixed(2);
@@ -76,7 +75,7 @@ export function usePageLayout(ref: RefObject<HTMLDivElement>, active: boolean, s
     };
     const key = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.defaultPrevented ||
-        (event.target as Element).closest('.reader-table-scroll,pre') || !document.getSelection()?.isCollapsed) return;
+        (event.target as Element).closest('.reader-table-scroll,pre,.reader-note-ref') || !document.getSelection()?.isCollapsed) return;
       if (!['ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown'].includes(event.key)) return;
       event.preventDefault();
       step(event.key === 'ArrowLeft' || event.key === 'PageUp' ? -1 : 1);
@@ -90,8 +89,7 @@ export function usePageLayout(ref: RefObject<HTMLDivElement>, active: boolean, s
     observer.observe(article);
     root.addEventListener('keydown', key);
     document.addEventListener('visibilitychange', layout);
-    document.fonts.addEventListener('loadingdone', layout);
-    document.fonts.addEventListener('loadingerror', layout);
+    const unwatch = watchProse(article, layout);
     return () => {
       cancelled = true;
       check.current = undefined;
@@ -99,11 +97,10 @@ export function usePageLayout(ref: RefObject<HTMLDivElement>, active: boolean, s
       observer.disconnect();
       root.removeEventListener('keydown', key);
       document.removeEventListener('visibilitychange', layout);
-      document.fonts.removeEventListener('loadingdone', layout);
-      document.fonts.removeEventListener('loadingerror', layout);
+      unwatch();
     };
   }, [ref, source, active, columns, locked, anchor]);
 
-  return { latest, entered, action, columns, locked };
+  return { latest, entered, action, columns, locked, visual };
 }
 

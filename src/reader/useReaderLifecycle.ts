@@ -10,12 +10,13 @@ export function useReaderLifecycle(ref: RefObject<HTMLElement>, exit: () => void
     document.body.style.overflow = 'hidden';
     document.documentElement.dataset.reading = 'true';
     if (shell) shell.inert = true;
-    const controls = () => [...root.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), [tabindex="0"], a[href]')]
-      .filter(element => element.getClientRects().length > 0 && !element.closest('[inert], [aria-hidden="true"]'));
+    const controls = () => [...root.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), select:not(:disabled), [tabindex="0"], a[href]')]
+      .filter(element => element.tabIndex >= 0 && element.getClientRects().length > 0 && !element.closest('[inert], [aria-hidden="true"]'));
     const focusInside = () => {
       if (!root.contains(document.activeElement)) controls()[0]?.focus({ preventScroll: true });
     };
     const keyboard = (event: KeyboardEvent) => {
+      if (root.querySelector('dialog[open]')) return;
       if (event.key === 'Escape') { event.preventDefault(); event.stopImmediatePropagation(); exit(); return; }
       if (event.key === 'Tab') {
         const items = controls();

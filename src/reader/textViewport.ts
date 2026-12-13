@@ -38,6 +38,29 @@ function glyphAt(parts: Fragment[], text: string, candidate: number) {
   return { offset: glyph.start, rect: range.getBoundingClientRect() };
 }
 
+/** The text address can point inside a table's own overflow viewport.
+ * Reveal the cell there before aligning the chapter. Never scroll ancestors
+ * via scrollIntoView(), which could additionally move the page or toolbar. */
+export function revealCell(block: HTMLElement, offset: number) {
+  const table = block.querySelector<HTMLElement>('.reader-table-scroll');
+  if (!table) return;
+  for (const cell of table.querySelectorAll('td')) {
+    const index = offset - Number(cell.dataset.sourceStart);
+    if (index < 0) return;
+    const text = cell.firstChild;
+    if (!(text instanceof Text) || index >= text.length) continue;
+    const box = table.getBoundingClientRect(), rect = cell.getBoundingClientRect();
+    const glyph = glyphAt([{ node: text, start: 0 }], text.data, index)?.rect;
+    const x = glyph && rect.width > table.clientWidth ? glyph : rect;
+    const y = glyph && rect.height > table.clientHeight ? glyph : rect;
+    const dx = x.left < box.left ? x.left - box.left - 1 : Math.max(0, x.right - box.left - table.clientWidth + 1);
+    const dy = y.top < box.top ? y.top - box.top - 1 : Math.max(0, y.bottom - box.top - table.clientHeight + 1);
+    if (dx) table.scrollLeft += dx;
+    if (dy) table.scrollTop += dy;
+    return;
+  }
+}
+
 function pointAt(parts: Fragment[], x: number, y: number) {
   const doc = document as CaretDocument;
   const caret = doc.caretPositionFromPoint?.(x, y);
@@ -115,6 +138,7 @@ export function textViewport(root: HTMLElement, source: TextBlock[]) {
   function restore(anchor: VisiblePoint) {
     const target = byId.get(anchor.blockId);
     if (!target?.block) return;
+    revealCell(target.block, anchor.offset);
     const glyph = glyphAt(fragments(target.block), target.item.text, anchor.offset);
     const rect = glyph?.rect || target.block.getBoundingClientRect();
     const box = root.getBoundingClientRect();
@@ -140,6 +164,7 @@ export function textViewport(root: HTMLElement, source: TextBlock[]) {
     const box = root.getBoundingClientRect();
     if (!box.height) return;
     let top = 0, bottom = 0;
+    let first = box.height, last = box.height;
     for (const edge of [box.top, box.bottom]) {
       const block = blocks[firstBlock(blocks, edge)];
       if (!block || block.getBoundingClientRect().top >= edge || block.querySelector('table,figure')) continue;
@@ -147,12 +172,26 @@ export function textViewport(root: HTMLElement, source: TextBlock[]) {
       for (const { node } of fragments(block)) {
         range.selectNodeContents(node);
         for (const line of range.getClientRects()) {
-          if (line.top >= edge || line.bottom <= edge || line.height > box.height / 3) continue;
-          if (edge === box.top) top = Math.max(top, Math.ceil(line.bottom - edge));
-          else bottom = Math.max(bottom, Math.ceil(edge - line.top));
+          if (!line.width || line.height > box.height / 3) continue;
+          // Font boxes can overlap at tight leading. The rectangle of the
+          // cropped row must never mask the next complete row's diacritics.
+          if (line.top >= box.top && line.bottom <= box.bottom) {
+            first = Math.min(first, line.top - box.top);
+            last = Math.min(last, box.bottom - line.bottom);
+            continue;
+          }
+          if (line.top >= edge || line.bottom <= edge) continue;
+          if (edge === box.top) top = Math.max(top, line.bottom - edge);
+          else bottom = Math.max(bottom, edge - line.top);
         }
       }
     }
+    // At tight leading the overlap is shared whitespace. Split that band
+    // rather than putting a whole extra row of pixels on either line.
+    const inset = (partial: number, full: number) => partial > full
+      ? Math.floor((partial + full) / 2) : Math.ceil(partial);
+    top = inset(top, first);
+    bottom = inset(bottom, last);
     root.style.clipPath = top || bottom ? `inset(${top}px 0 ${bottom}px)` : '';
   }
 

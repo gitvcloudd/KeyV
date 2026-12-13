@@ -1,5 +1,5 @@
 import { BOOK_PALETTES } from '../data/catalog';
-import React, { useRef, useState, useLayoutEffect, useCallback } from 'react';
+import React, { useRef, useState, useCallback } from 'react';
 import { BindingMode } from '../types/keyv';
 import { inferDefaultBinding } from '../utils/bookFormatting';
 import { ReaderPhase, ReaderSession } from './types';
@@ -7,21 +7,19 @@ import { CoverMotion } from './CoverMotion';
 import { ReaderBody } from './ReaderBody';
 import { useReaderLifecycle } from './useReaderLifecycle';
 
-import { usePaperSize } from './usePaperSize';
+import { usePaperSize, type ReadingMode } from './usePaperSize';
+import { ReadingPanel } from './ReadingPanel';
+import { ReaderFurniture } from './ReaderFurniture';
+import { useReadingStyle } from './useReadingStyle';
+import { lastPageMode, rememberPageMode } from './readingStyle';
 import { BookControlIcon, PageNavigation, ReadingModePicker } from './PageNavigation';
 import type { ChapterEntry } from './adjacentChapter';
 import type { TextPoint } from './textAddress';
 import type { PageState, ReaderPaginationApi } from './paginationTypes';
 import '../styles/reading-room.css';
 import '../styles/reader-controls.css';
-
-const papers = ['Ngà','Trắng','Đêm'];
-function setting(key:string, fallback:number, max:number) {
-  try {
-    const n=Number(localStorage.getItem('keyv.reader.'+key) ?? fallback);
-    return Number.isInteger(n) && n>=0 && n<=max ? n : fallback;
-  } catch { return fallback; }
-}
+import '../styles/reading-style.css';
+import '../styles/reading-panel.css';
 
 export const ReaderSurface: React.FC<{
   session: ReaderSession & { enter?: ChapterEntry };
@@ -32,9 +30,11 @@ export const ReaderSurface: React.FC<{
   const root = useRef<HTMLDivElement>(null);
   const shell = useRef<HTMLDivElement>(null);
   useReaderLifecycle(root, onExit, s.phase);
-  const [paper,setPaper]=useState(()=>setting('paper',0,2));
-  const [size,setSize]=useState(()=>setting('size',2,6));
-  const paperSize = usePaperSize(shell, 15 + 2 * size, s.pageView === 'content');
+  const options = useReadingStyle();
+  const { style, paper, choose, variables } = options;
+  const [panel, setPanel] = useState(false);
+  const paperSize = usePaperSize(shell, style.size, s.pageView === 'content', style.inset);
+  const [priorMode, setPriorMode] = useState(() => paperSize.mode === 'scroll' ? lastPageMode() : paperSize.mode);
   const api = useRef<ReaderPaginationApi | null>(null);
   const [page, setPage] = useState<PageState>();
   const [boundaryMessage, setBoundaryMessage] = useState<string>();
@@ -58,16 +58,21 @@ export const ReaderSurface: React.FC<{
     setPage(old => old && old.first === next.first && old.last === next.last &&
       old.total === next.total && old.ready === next.ready ? old : next);
   }, []);
-  const resizeText = (step: number) => {
-    window.dispatchEvent(new Event('keyv:flush-reader'));
-    setSize(n => Math.min(6, Math.max(0, n + step)));
+  const selectMode = (mode: ReadingMode) => {
+    if (locked || mode === paperSize.mode) return;
+    setBoundaryMessage(undefined);
+    if (mode !== 'scroll') {
+      setPriorMode(mode);
+      rememberPageMode(mode);
+    }
+    paperSize.select(mode);
   };
-  useLayoutEffect(()=>{
-    try {
-      localStorage.setItem('keyv.reader.paper',String(paper));
-      localStorage.setItem('keyv.reader.size',String(size));
-    } catch { /* Settings still work in memory. */ }
-  },[size,paper]);
+  const furniture = (position: 'head' | 'foot') => ({
+    position, page, columns: paperSize.columns,
+    title: style.running === position ? s.chapter?.title.trim() || s.book.title.trim() : undefined,
+    numbered: paperSize.paged && style.folio === position,
+  });
+  const visible = (position: 'head' | 'foot') => !!(furniture(position).title || furniture(position).numbered);
   const binding = inferDefaultBinding(s.book);
   const busy = ['preparing', 'arriving', 'opening', 'closing'].includes(s.phase);
   const closed = ['cover', 'arriving', 'preparing'].includes(s.phase);
@@ -77,18 +82,25 @@ export const ReaderSurface: React.FC<{
   const advisory = s.notice || (s.preview ? 'Bản thử · Không thay đổi tiến độ đọc' : 'Vị trí đọc được lưu trên thiết bị');
   return <div ref={root} className={`reader-portal binding-${binding}`} role="dialog" aria-modal="true"
     aria-label={`Phòng đọc · ${s.book.title}`} aria-busy={busy} tabIndex={-1}
-    data-keyv-reader data-paper={paper} data-paging={paperSize.paged} data-resizing={paperSize.locked} style={{"--text-size":(15+2*size)+"px"} as React.CSSProperties} data-phase={s.phase} data-reader-preview={s.preview}>
+    data-keyv-reader data-paper={paper.id} data-dark-paper={!!paper.dark} data-frame={style.frame}
+    data-align={style.align} data-inset={style.inset || undefined} data-head={visible('head')} data-foot={visible('foot')}
+    data-paging={paperSize.paged} data-resizing={paperSize.locked} style={variables} data-phase={s.phase} data-reader-preview={s.preview}>
     <header className="reader-toolbar">
       <button type="button" className="reader-tool" onClick={onExit} aria-label="Thoát phòng đọc">← <span>Quay lại</span></button>
       <span className="reader-toolbar-title">{s.book.title}</span>
-      {content && <ReadingModePicker mode={paperSize.mode} select={mode => {
-        setBoundaryMessage(undefined);
-        paperSize.select(mode);
-      }} columns={paperSize.columns} canPair={paperSize.canPair} disabled={locked} />}
+      {content && <ReadingModePicker mode={paperSize.mode} select={selectMode} columns={paperSize.columns} canPair={paperSize.canPair} disabled={locked} />}
       {s.phase==='content' ? <div className="reader-binding-control" role="group" aria-label="Tùy chỉnh trang đọc">
-        <button onClick={()=>resizeText(-1)} disabled={locked || size===0} aria-label="Giảm cỡ chữ">A−</button>
-        <button onClick={()=>resizeText(1)} disabled={locked || size===6} aria-label="Tăng cỡ chữ">A+</button>
-        <button disabled={locked} onClick={()=>setPaper(n=>(n+1)%papers.length)} title="Đổi màu giấy" aria-label={'Đổi màu giấy · '+papers[paper]}>{papers[paper]}</button>
+        <button onClick={() => choose('size', Math.max(14, style.size - 2))}
+          disabled={locked || style.size === 14} aria-label="Giảm cỡ chữ">A−</button>
+        <button onClick={() => choose('size', Math.min(32, style.size + 2))}
+          disabled={locked || style.size === 32} aria-label="Tăng cỡ chữ">A+</button>
+        <button className="reading-open" disabled={locked} onClick={() => setPanel(true)}
+          title="Tùy chỉnh đọc" aria-label="Tùy chỉnh đọc" aria-haspopup="dialog" aria-expanded={panel}>
+          <span aria-hidden="true">Aa</span>
+          <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none">
+            <path d="M2 4l4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+          </svg>
+        </button>
       </div> : <div className="reader-binding-control" role="group" aria-label="Kiểu bìa của ấn bản"
         title={!s.bindingEditable ? 'Lưu ấn bản vào tủ sách để chọn kiểu bìa' : undefined}>
         <button type="button" disabled={busy || !s.bindingEditable} aria-pressed={binding === 'hardcover'} onClick={() => onBinding('hardcover')}>Bìa cứng</button>
@@ -96,7 +108,7 @@ export const ReaderSurface: React.FC<{
       </div>}
     </header>
 
-    <div className="reader-status" role="status">{s.phase === 'preparing' ? 'Đang chuẩn bị sách…' : content && boundaryMessage ? boundaryMessage : advisory}</div>
+    <div className="reader-status" role="status">{s.phase === 'preparing' ? 'Đang chuẩn bị sách…' : content && boundaryMessage ? boundaryMessage : content && !s.notice && options.message ? options.message : advisory}</div>
 
     <main className="reader-stage" aria-label="Sách đang mở">
       <div className={`reader-book-shell ${closed ? 'is-closed' : 'is-open'} ${s.phase === 'preparing' ? 'is-preparing' : ''}`}
@@ -123,10 +135,12 @@ export const ReaderSurface: React.FC<{
             <p className="reader-imprint">KeyV <span>Thư phòng cá nhân</span></p>
           </div>
           <div className="reader-content-page" hidden={s.pageView !== 'content'}>
+            <ReaderFurniture {...furniture('head')} />
             <ReaderBody key={s.book.id + (s.chapter?.key || '')} book={s.book} chapter={s.chapter}
               pagination={{ columns: paperSize.columns, locked, apiRef: api, onPageState: updatePage,
                 onBoundary: boundary, enter: s.enter }}
               preview={s.preview} active={textVisible && s.phase === 'content'} restore={s.restore} error={s.contentError} onSaveError={onSaveError} />
+            <ReaderFurniture {...furniture('foot')} />
           </div>
         </div>
         <div className="reader-spine-fold" aria-hidden="true" />
@@ -152,5 +166,8 @@ export const ReaderSurface: React.FC<{
         </button>}
       </div>
     </footer>
+    {panel && s.phase === 'content' && <ReadingPanel options={options} dismiss={() => setPanel(false)}
+      layout={{ ...paperSize, select: selectMode, binding, onBinding, bindingEditable: s.bindingEditable,
+        resumeMode: priorMode, hasTitle: !!(s.chapter?.title.trim() || s.book.title.trim()) }}/>}
   </div>;
 };

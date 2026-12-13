@@ -1,0 +1,69 @@
+/* The desk belongs to the room, not the paper. */
+html:not([data-theme="night"]) .reader-portal .reader-toolbar { color: #243247; }
+.reader-portal .reader-right-page { background-image: var(--paper-grain); }
+.reader-portal[data-dark-paper="true"] .reader-right-page { box-shadow: 3px 0 #555a60, 6px 0 #303942; }
+.reader-portal[data-dark-paper="true"] .reader-spine-fold {
+  background: linear-gradient(90deg, transparent, #0008 49%, #fff1 52%, transparent);
+}
+.reader-portal .reader-book-shell .reader-endpaper {
+  background: linear-gradient(90deg,#0001,transparent 8%),var(--paper-grain),var(--reader-paper);
+}
+
+/* Hide the case only while reading; keep the binding and hinge intact. */
+.reader-portal[data-frame="flat"][data-phase="content"] .reader-book-shell { filter: none; }
+.reader-portal[data-frame="flat"][data-phase="content"] :is(.reader-case, .reader-spine-fold) {
+  visibility: hidden;
+}
+.reader-portal[data-frame="flat"][data-phase="content"] .reader-right-page {
+  box-shadow: none; border-radius: 0;
+}
+.reader-portal[data-frame="flat"][data-phase="content"] .reader-endpaper {
+  box-shadow: none;
+  background: var(--paper-grain),var(--reader-paper);
+}
+.reader-content-page:not([hidden]) {
+  display: flex; flex-direction: column;
+}
+.reader-content-page > .reader-body-scroll {
+  min-height: 0; flex: 1 1 0; min-width: 0;
+}
+.reader-furniture {
+  display: flex; flex: 0 0 24px; color: var(--reader-muted);
+  font: 500 12px/1.4 var(--sans,sans-serif);
+  user-select: none; pointer-events: none;
+}
+.reader-furniture > div {
+  flex: 1 1 0; min-width: 0; display: flex; gap: 10px; align-items: center;
+  justify-content: center; padding-inline: clamp(18px, 5%, 54px);
+}
+.reader-furniture span {
+  font-style: italic; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.reader-furniture b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.reader-furniture[data-position="head"] > div { padding-bottom: 5px; }
+.reader-furniture[data-position="foot"] > div { padding-top: 5px; }
+.reader-content-page .reader-body-scroll .reader-prose {
+  font-family: var(--reading-face);
+  font-size: var(--text-size);
+  font-weight: var(--reading-weight);
+  line-height: var(--reading-leading);
+  text-align: var(--reading-align);
+}
+.reader-prose :is(h1,h2,pre,blockquote,figcaption,table,.reader-page-kicker):not(.reader-opening *) { text-align: start; }
+
+/* Custom insets remain a preference, not a forced width. Keep this formula
+   in step with fitPair; a two-page margin is at least 16px at the fold. */
+.reader-portal[data-inset] .reader-pages > article.reader-prose {
+  --page-margin: clamp(12px, var(--reading-inset), 20cqi);
+}
+.reader-portal[data-inset] .reader-pages[data-columns="2"] > article.reader-prose {
+  --page-margin: clamp(16px, var(--reading-inset), 12cqi);
+}
+.reader-portal[data-inset] .reader-body-scroll:not(.reader-pages) > article.reader-prose {
+  padding-inline: clamp(12px, var(--reading-inset), 20%);
+}
+@media (min-width: 761px) and (min-height: 521px) {
+  .reader-portal[data-inset][data-frame="physical"] .reader-body-scroll:not(.reader-pages) > article.reader-prose {
+    padding-inline-start: max(calc(var(--fold) + 5px), min(var(--reading-inset), 20%));
+  }
+}

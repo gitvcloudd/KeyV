@@ -1,0 +1,189 @@
+/* At compact leading, a Literata glyph box can be taller than the user's
+   chosen line spacing. Reserve only that overhang at both physical edges. */
+.reader-body-scroll.reader-pages > article.reader-prose {
+  --ink-overhang: max(0px, calc(var(--text-size) * (1.6 - var(--reading-leading, 1.75)) / 2));
+  padding-block: var(--ink-overhang);
+}
+.reader-pages .reader-prose .reader-table-scroll { max-height: calc(100cqh - 2 * var(--ink-overhang)) }
+
+/* Running heads belong to the frame. The opening belongs to the source. */
+.reader-prose .reader-opening {
+  margin: 0 auto 1.25em;
+  text-align: center;
+  break-after: avoid-column;
+  break-inside: avoid-column;
+}
+.reader-prose .reader-opening :is(h1, p) { text-align: center }
+.reader-prose .reader-opening h1,
+.reader-body-scroll .reader-prose h2 { line-height: 1.56 }
+.reader-prose .reader-opening .reader-page-kicker {
+  color: var(--reader-accent);
+  font: 600 max(.62em, 11px)/1.5 var(--sans, sans-serif);
+  letter-spacing: .15em;
+  margin: 0 0 .8em;
+}
+.reader-prose .reader-opening[data-role=volume] h1 { font-size: 1.65em }
+.reader-prose .reader-opening .reader-subtitle {
+  margin: .65em 0 0;
+  font-size: .94em;
+  line-height: 1.55;
+  font-style: italic;
+  color: var(--reader-muted);
+  text-wrap: balance;
+}
+.reader-prose .reader-opening .reader-title-rule {
+  --diamond: 6px;
+  position: relative;
+  display: block;
+  width: min(9em, 50%);
+  height: 1px;
+  margin: 1.4em auto;
+  background: linear-gradient(90deg,transparent,currentColor 36%,transparent 45% 55%,currentColor 64%,transparent);
+}
+.reader-opening .reader-title-rule::before {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto 50%;
+  width: var(--diamond);
+  height: var(--diamond);
+  transform: translate(-50%,-50%) rotate(45deg);
+  background: currentColor;
+}
+.reader-prose .reader-callout {
+  border-inline-start: 2px solid var(--reader-accent);
+  padding-inline-start: 1em;
+}
+.reader-prose .reader-author-note { font-size: .92em }
+.reader-prose .reader-verse {
+  margin-block: 1.18em 1.24em;
+  padding-inline-start: min(2.35em, 10%);
+  color: var(--reader-ink);
+  font-style: italic;
+  font-synthesis: weight;
+  line-height: max(1.84em, 1lh);
+  white-space: normal;
+  text-align: left;
+  break-inside: avoid-column;
+}
+.reader-prose .reader-verse.long-verse { break-inside: auto }
+.reader-prose .reader-verse.is-luc-bat { padding-inline-start: min(1.8em, 8%) }
+.reader-verse .v-line {
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-indent: -.85em;
+  padding-inline-start: .85em;
+  break-inside: avoid-column;
+}
+.reader-verse .v-line.v-luc { margin-inline-start: min(.92em, 8%) }
+.reader-verse.is-couplet .v-line + .v-line { margin-top: .28em }
+.reader-verse .v-stanza-gap { display: block; min-height: .65em; break-after: avoid-column }
+.reader-prose .reader-table-scroll {
+  max-inline-size: 100%;
+  margin-block: 1em;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.reader-table-scroll:focus-visible { outline: 2px solid var(--reader-accent); outline-offset: -2px }
+.reader-prose .reader-table-scroll table {
+  border-collapse: collapse;
+  text-align: left;
+  font: inherit;
+  line-height: 1.55;
+}
+.reader-prose .reader-table-scroll td {
+  white-space: pre-wrap;
+  min-width: 5.5em;
+  overflow-wrap: anywhere;
+  vertical-align: top;
+}
+.reader-prose :is(pre, code) {
+  tab-size: 4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: left;
+  font: .9em/1.55 ui-monospace, monospace;
+}
+.reader-prose figure {
+  margin: 1em 0;
+  text-align: center;
+  break-inside: avoid-column;
+}
+.reader-prose figure img {
+  display: block;
+  margin-inline: auto;
+  max-width: 100%;
+  max-height: 70dvh;
+  object-fit: contain;
+}
+.reader-pages .reader-prose figure img { max-height: 70cqh }
+.reader-prose figcaption {
+  margin-block-start: .55em;
+  font-size: .88em;
+  line-height: 1.5;
+  color: var(--reader-muted);
+  overflow-wrap: anywhere;
+}
+.reader-prose rt { font-size: .56em }
+.reader-prose rt::before { content: attr(data-ruby) }
+.reader-prose small[data-ruby]::after { content: " (" attr(data-ruby) ")"; color: var(--reader-muted) }
+.reader-prose button.reader-note-ref {
+  display: inline-block;
+  appearance: none;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0 .22em;
+  vertical-align: .2em;
+  margin-inline: .12em;
+  font: 600 max(.64em, 12px)/1.2 var(--sans, sans-serif);
+  border-radius: .7em;
+  border: 0;
+  cursor: pointer;
+  background: color-mix(in srgb, var(--reader-accent) 10%, transparent);
+  color: var(--reader-accent);
+}
+.reader-prose button.reader-note-ref::before { content: attr(data-note-number) }
+.reader-prose button.reader-note-ref:is(:hover,:focus-visible) {
+  background: color-mix(in srgb, var(--reader-accent) 20%, transparent);
+  outline-offset: -1px;
+}
+dialog.reader-note {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 0 1em 1em;
+  width: min(24rem, 100vw - 24px);
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+  border: 1px solid var(--reader-rule);
+  border-radius: 1em;
+  box-shadow: 0 10px 40px #0e192324;
+  background: var(--reader-paper);
+  color: var(--reader-ink);
+}
+dialog.reader-note::backdrop { background: #10182217 }
+.reader-note header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 600 14px/1.5 var(--sans, sans-serif);
+}
+.reader-note header button {
+  font: 24px/1 var(--sans, sans-serif);
+  min-width: 44px;
+  min-height: 44px;
+  background: transparent;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  border-radius: 50%;
+}
+.reader-note-text {
+  font: 400 clamp(16px, var(--text-size), 23px)/1.6 var(--reading-face, var(--serif, serif));
+  white-space: pre-wrap;
+  max-height: min(40dvh, 22em);
+  overflow: auto;
+  overscroll-behavior: contain;
+}

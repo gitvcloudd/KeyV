@@ -73,6 +73,9 @@ export interface KvbSemanticBlock {
   runs?: KvbTextRun[];
   lines?: string[];
   caption?: string;
+  /** Optional embedded raster, never a request for a file or remote URL. */
+  src?: string;
+  alt?: string;
   rows?: string[][];
 }
 
@@ -87,6 +90,9 @@ export interface KvbChapterRecord {
   bookId: string;
   chapterIndex: number;
   title: string;
+  subtitle?: string;
+  /** A run may refer to a local key instead of holding the note itself. */
+  footnotes?: Record<string, string>;
   blocks: KvbSemanticBlock[];
   updatedAt: number;
 }
