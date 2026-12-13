@@ -20,7 +20,6 @@
   --settings-card: #ffffffdb;
   --settings-active: #fff;
   --settings-accent: #1c67cb;
-  --settings-on-accent: #fff;
   --settings-space: 24px;
   position: fixed; inset: auto 0 max(16px,env(safe-area-inset-bottom)); margin: 0 auto;
   padding: 0; overflow: hidden; color-scheme: light;
@@ -36,7 +35,7 @@
   --settings-muted: #bccadc; --settings-line: #b0c0d433;
   --settings-tray: #a4beee14; --settings-mark: #a6d1ff;
   --settings-card: #263245; --settings-active: #364967;
-  --settings-accent: #9ac9ff; --settings-on-accent: #10243c;
+  --settings-accent: #9ac9ff;
   color-scheme: dark;
 }
 .reading-panel::backdrop { background: #0c18292d; backdrop-filter: blur(5px); }
@@ -109,15 +108,16 @@
   display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px;
 }
 .reading-papers button {
+  background: var(--paper-grain) var(--reader-paper); color: var(--reader-ink);
   min-height: 80px; padding: 8px 4px; position: relative; border-radius: 14px; font-size: 12px;
   box-shadow: inset 0 0 0 1px var(--settings-line);
 }
 .reading-papers button span { display: block; margin-bottom: 4px; font: 500 23px/1.2 var(--serif,serif); }
-.reading-papers button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--settings-accent); }
+.reading-papers button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--reader-accent); }
 .reading-papers i {
   position: absolute; top: 5px; right: 5px; display: grid; place-items: center;
   width: 15px; height: 15px; border-radius: 50%; font: 700 10px/1 var(--sans,sans-serif);
-  background: var(--settings-accent); color: var(--settings-on-accent);
+  background: var(--reader-accent); color: var(--reader-paper);
 }
 .reading-panel .reading-cover { background: var(--settings-card); color: var(--settings-mark); }
 .reading-prior { margin-top: 6px; }

@@ -1,0 +1,106 @@
+/* A linked book can be pending after the catalog loads but before its portal
+   mounts. Don't expose one bright frame of the shelf in between. */
+html:not([data-reading]) #library-shell[aria-hidden=true]::after {
+  content: ""; position: fixed; inset: 0; z-index: 219; background: #141e30;
+  pointer-events: none;
+}
+
+/* The page behind the fixed reader is also dark during rubber-band scroll
+   and browser viewport changes. The library retains its independent theme. */
+html[data-reading=true]:has(body > .reader-portal[data-dark-paper=true]),
+html[data-reading=true]:has(body > .reader-portal[data-dark-paper=true]) body {
+  background: #10141b; transition: none;
+}
+
+/* Paper, not the home scene or the clock, sets the light in this room. */
+html .reader-portal[data-paper], dialog.chapter-unavailable[data-dark-paper] {
+  --reader-desk: color-mix(in srgb, var(--reader-paper) 79%, #929eae);
+  --reader-edge: color-mix(in srgb, var(--reader-paper) 68%, #8694a4);
+  --reader-tool-bg: color-mix(in srgb, var(--reader-paper) 58%, white);
+  --reader-tool-hover: color-mix(in srgb, var(--reader-paper) 90%, var(--reader-ink));
+  --reader-tray: color-mix(in srgb, var(--reader-paper) 88%, #34465f);
+  --reader-border: color-mix(in srgb, var(--reader-paper) 75%, var(--reader-ink));
+  --reader-primary: #214971;
+  --reader-on-primary: #fff;
+  --reader-hit: #ffdf81;
+  --reader-hit-ink: #2c210d;
+  color-scheme: light;
+}
+html .reader-portal[data-dark-paper=true], dialog.chapter-unavailable[data-dark-paper=true] {
+  --reader-desk: color-mix(in srgb, var(--reader-paper) 73%, black);
+  --reader-edge: color-mix(in srgb, var(--reader-paper) 45%, black);
+  --reader-tool-bg: color-mix(in srgb, var(--reader-paper) 90%, var(--reader-ink));
+  --reader-tool-hover: color-mix(in srgb, var(--reader-paper) 82%, var(--reader-ink));
+  --reader-tray: color-mix(in srgb, var(--reader-paper) 94%, var(--reader-ink));
+  --reader-primary: #b1d4fc;
+  --reader-on-primary: #0e1e2f;
+  --reader-hit: #725021;
+  --reader-hit-ink: #fff3cd;
+  color-scheme: dark;
+}
+html .reader-portal[data-paper] {
+  background: linear-gradient(145deg, var(--reader-desk), var(--reader-edge)) var(--reader-desk);
+  color: var(--reader-ink);
+  accent-color: var(--reader-primary);
+}
+html .reader-portal[data-paper] :is(.reader-toolbar, .reader-footer, .reader-resize-grip) {
+  color: var(--reader-ink);
+}
+html .reader-portal[data-paper] .reader-status {
+  color: color-mix(in srgb, var(--reader-ink) 38%, var(--reader-muted));
+}
+.reader-portal[data-paper] :is(.reader-mode, .reader-tool, .reader-binding-control button) {
+  border-color: var(--reader-border);
+  background: var(--reader-tool-bg);
+  color: var(--reader-ink);
+  transition: none;
+}
+.reader-portal[data-paper] .reader-binding-control { background: var(--reader-tray); }
+.reader-portal[data-paper] .reader-binding-control button:not(.reading-open):not([aria-pressed=true]) {
+  color: var(--reader-muted); background: transparent; border-color: transparent;
+}
+.reader-portal[data-paper] :is(.reader-mode,.reader-tool,.reader-binding-control button):hover {
+  background: var(--reader-tool-hover);
+}
+.reader-portal[data-paper] :is(.reader-primary,.reader-open-cover) {
+  color: var(--reader-on-primary); background: var(--reader-primary);
+  border-color: var(--reader-primary);
+}
+.reader-portal[data-paper] :is(.reader-tool,.reader-mode,.reader-resize-grip,.reading-open,
+    .reader-body-scroll):focus-visible { outline-color: var(--reader-primary); }
+.reader-portal[data-paper] .reader-navigator {
+  background: var(--reader-tool-bg); border-color: var(--reader-border);
+  color-scheme: inherit;
+}
+html .reader-portal[data-paper] :is(.reader-return,.reader-nav-inner) {
+  --nav-base: var(--reader-tool-bg);
+  --nav-ink: var(--reader-ink);
+  --nav-sub: var(--reader-muted);
+  --nav-line: var(--reader-border);
+  --nav-tray: var(--reader-tray);
+  --nav-primary: var(--reader-primary);
+  --nav-chosen: var(--reader-on-primary);
+  color-scheme: inherit;
+}
+.reader-portal[data-paper] .nav-form input::placeholder { color: var(--reader-muted); opacity: 1; }
+.reader-portal[data-paper] .nav-list mark {
+  background: var(--reader-hit); color: var(--reader-hit-ink);
+}
+.reader-portal[data-paper] .reader-body-scroll ::highlight(keyv-found) {
+  background-color: var(--reader-hit); color: var(--reader-hit-ink);
+}
+.reader-portal[data-paper] dialog.reader-note { color-scheme: inherit; }
+.reader-portal[data-dark-paper=true] dialog::backdrop { background-color: #0006; }
+html .reader-portal[data-paper=night-oled] .reading-panel {
+  --settings-surface: #080b0f; --settings-card: #141920; --settings-active: #283443;
+}
+.reader-portal[data-paper=night-oled][data-frame=physical] .reader-right-page {
+  box-shadow: 2px 0 #1d2330, 4px 0 #10131c;
+}
+dialog.chapter-unavailable[data-dark-paper] {
+  --water-rim-shadow: 0 12px 36px #080e1929;
+  --surface: var(--reader-tool-bg); --ink: var(--reader-ink); --ink-2: var(--reader-muted);
+  --action-bg: var(--reader-primary); --action-fg: var(--reader-on-primary);
+  --hairline: var(--reader-border); --signal: var(--reader-primary);
+}
+dialog.chapter-unavailable[data-dark-paper=true]::backdrop { background: var(--reader-desk); }

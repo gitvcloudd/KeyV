@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { loadPaperChoices, loadReadingStyle, savePaperChoice, saveStyleChoice, typefaces, weightsOf } from './readingStyle';
+import { loadPaperChoices, loadReadingStyle, savePaperChoice, saveStyleChoice, typefaces, weightsOf, paperInk } from './readingStyle';
 import type { ReadingStyle, Face, PaperMode } from './readingStyle';
 
 const fallback = '"Literata", serif';
@@ -46,8 +46,7 @@ function useFace(face: Face, weight: number) {
   return { family: '"' + loaded.alias + '", ' + fallback, message: '' };
 }
 
-export function useReadingStyle() {
-  const [saved, setStyle] = useState(loadReadingStyle);
+export function usePaperTone() {
   const [choices, setChoices] = useState(loadPaperChoices);
   const [media] = useState(() => matchMedia('(prefers-color-scheme: dark)'));
   const [systemDark, setSystemDark] = useState(media.matches);
@@ -64,6 +63,12 @@ export function useReadingStyle() {
     savePaperChoice(mode, selected, selected.dark ? choices.light : choices.dark);
     setChoices({ ...choices, mode, [selected.dark ? 'dark' : 'light']: selected });
   }
+  return { paper, previous, paperMode, selectPaper };
+}
+
+export function useReadingStyle() {
+  const [saved, setStyle] = useState(loadReadingStyle);
+  const { paper, previous, paperMode, selectPaper } = usePaperTone();
   const face = typefaces.find(f => f.id === saved.font) ?? typefaces[0];
   const weights = weightsOf(face);
   const style = { ...saved, paper: paper.id, weight: weights.includes(saved.weight) ? saved.weight : 400 };
@@ -75,10 +80,7 @@ export function useReadingStyle() {
     setStyle(current => ({ ...current, [key]: choice }));
   }
   const variables = {
-    '--reader-paper': paper.bg, '--reader-ink': paper.ink, '--paper-grain': paper.grain ?? 'none',
-    '--reader-muted': paper.dark ? '#B5BDCA' : '#4F4C48',
-    '--reader-accent': paper.dark ? '#F2C88B' : '#77391F',
-    '--reader-rule': paper.dark ? '#6F7A85' : '#AAA9A3',
+    ...paperInk(paper),
     '--text-size': style.size + 'px', '--reading-face': family, '--reading-weight': style.weight,
     '--reading-leading': style.leading, '--reading-align': style.align,
     '--reading-paragraph-gap': style.paragraphGap + 'em', '--reading-indent': style.indent ? '1.4em' : '0px',

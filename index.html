@@ -3,6 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+    <!-- A direct chapter link can open before the application or IndexedDB.
+         No storage read or book identifier is needed for the neutral boot mat. -->
+    <script>if (/^#\/read(?:\/|$)/.test(location.hash)) document.documentElement.dataset.readerStart = '';</script>
+    <style>
+      html[data-reader-start]:not(:has(#root > *)),
+      html[data-reader-start]:not(:has(#root > *)) body { background: #141e30; color-scheme: dark; transition: none; }
+    </style>
     <title>KeyV · Thư viện và phòng đọc cá nhân</title>
   </head>
   <body>

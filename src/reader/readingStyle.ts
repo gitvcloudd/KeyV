@@ -3,8 +3,28 @@ import type { PageMotion } from './paginationTypes';
 // IDs are stable. Paper and type are independent of the scene and of the
 // book's binding. Keep the three previous colours exact on existing devices.
 export type Paper = {
-  id: string; name: string; bg: string; ink: string; dark?: boolean; grain?: string;
+  id: string; name: string; bg: string; ink: string; dark?: boolean; grain?: string; accent?: string;
 };
+// Small self-contained paper tiles, painted by the browser as backgrounds.
+// Their natural size keeps the same fibre scale on thumbnails and full pages.
+function texture(frequency: string, opacity: number, fibres = '') {
+  const tile = '<svg xmlns="http://www.w3.org/2000/svg" width="137" height="151">' +
+    '<filter id="f"><feTurbulence type="fractalNoise" baseFrequency="' + frequency +
+    '" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>' +
+    '<rect width="100%" height="100%" filter="url(#f)" opacity="' + opacity + '"/>' +
+    (fibres ? '<path fill="none" stroke="#624d2f" opacity=".12" stroke-width=".6" d="' + fibres + '"/>' : '') +
+    '</svg>';
+  return 'url("data:image/svg+xml,' + encodeURIComponent(tile) + '")';
+}
+export function paperInk(paper: Paper) {
+  return {
+    '--reader-paper': paper.bg, '--reader-ink': paper.ink, '--paper-grain': paper.grain ?? 'none',
+    '--reader-muted': paper.dark ? '#B5BDCA' : '#4B4A43',
+    '--reader-accent': paper.accent ?? (paper.dark ? '#F2C88B' : '#77391F'),
+    '--reader-rule': paper.dark ? '#6F7A85' : '#AAA9A3',
+  };
+}
+
 export const papers: Paper[] = [
   { id: 'crisp', name: 'Trắng dịu', bg: '#FAFBFD', ink: '#17202E' },
   { id: 'quiet', name: 'Yên tĩnh', bg: '#E4E9EF', ink: '#182433' },
@@ -12,18 +32,20 @@ export const papers: Paper[] = [
   { id: 'bold', name: 'Đậm nét', bg: '#FFFFFF', ink: '#070B12' },
   { id: 'calm', name: 'Êm dịu', bg: '#EFE3CE', ink: '#2C2117' },
   { id: 'focus', name: 'Tập trung', bg: '#FAF6EC', ink: '#25201A' },
-  { id: 'raw', name: 'Giấy mộc', bg: '#ECE6DA', ink: '#27221C',
-    grain: 'radial-gradient(ellipse,#fffcf573,#9b876923)' },
-  { id: 'vintage', name: 'Giấy cũ', bg: '#EBDDCA', ink: '#2D2013',
-    grain: 'radial-gradient(ellipse,#f4ead6 38%,#cfb38c)' },
-  { id: 'do', name: 'Giấy dó', bg: '#E4DFCE', ink: '#26221B',
-    grain: 'radial-gradient(ellipse at 30% 25%,#fffdf673,#9c90742d)' },
+  { id: 'raw', name: 'Giấy mộc', bg: '#E9DECB', ink: '#32291C', accent: '#65442A',
+    grain: texture('.24 .68', .28) + ',linear-gradient(108deg,#fffdf132,transparent 53%,#98775412)' },
+  { id: 'vintage', name: 'Giấy cũ', bg: '#E8CB9F', ink: '#38220D', accent: '#733615',
+    grain: texture('.09 .11', .19) + ',radial-gradient(ellipse at 46% 42%,#fff5d692 8%,#fff0cd4a 60%,#985c2a26)' },
+  { id: 'do', name: 'Giấy dó', bg: '#EEEBD8', ink: '#2F3123', accent: '#54512C',
+    grain: texture('.54 .47', .21,
+      'M8 11l5 3m32 1l1 7m34-12l-9 4m40 12l3 -5M23 60l-6 3m28 4l12 -4m36 8l1 4m30 -20l-4 -3M6 103l6 -1m23 -12l-3 5m36 4l-8 1m26 32l5 -7m32 -14l-7 5M39 140l-8 -3') +
+      ',radial-gradient(ellipse at 32% 27%,#fffef437,transparent 66%,#91925511)' },
   { id: 'night', name: 'Đêm than', bg: '#131720', ink: '#D6DEE9', dark: true },
   { id: 'night-navy', name: 'Đêm chàm', bg: '#0E1626', ink: '#CFDDF0', dark: true },
   { id: 'night-warm', name: 'Đêm ấm', bg: '#1B1714', ink: '#DFD3C3', dark: true },
   { id: 'night-moss', name: 'Đêm rêu', bg: '#101916', ink: '#CFE0DA', dark: true },
   { id: 'night-slate', name: 'Đêm xám', bg: '#1E2025', ink: '#DCDEE3', dark: true },
-  { id: 'night-oled', name: 'Đêm OLED', bg: '#050608', ink: '#C4CDD9', dark: true },
+  { id: 'night-oled', name: 'Đêm OLED', bg: '#000000', ink: '#C4CDD9', dark: true },
 ];
 const legacyPapers: Paper[] = [
   { id: 'ivory', name: 'Ngà', bg: '#FAF4E5', ink: '#30281E' },

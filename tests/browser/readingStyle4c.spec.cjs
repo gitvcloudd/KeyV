@@ -35,7 +35,9 @@ test('4C: switch colour, spacing, weight, running text and folio without changin
   await expect(panel(page).locator('[data-paper-id]')).toHaveCount(6);
   await button(panel(page), 'Đêm than').click();
   await expect(page.locator('.reader-right-page')).toHaveCSS('background-color', 'rgb(19, 23, 32)');
-  expect(await desk()).toEqual(before);
+  expect(await desk()).not.toEqual(before);
+  await expect(root(page)).toHaveCSS('color-scheme', 'dark');
+  await expect(panel(page)).toHaveCSS('color-scheme', 'dark');
   await button(panel(page), '600').click();
   await button(panel(page), 'Căn đều').click();
   await panel(page).getByLabel('Cỡ chữ', { exact: true }).press('ArrowLeft');

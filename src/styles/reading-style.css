@@ -1,5 +1,4 @@
-/* The desk belongs to the room, not the paper. */
-html:not([data-theme="night"]) .reader-portal .reader-toolbar { color: #243247; }
+@import './reading-ambient.css';
 .reader-portal .reader-right-page { background-image: var(--paper-grain); }
 .reader-portal[data-dark-paper="true"] .reader-right-page { box-shadow: 3px 0 #555a60, 6px 0 #303942; }
 .reader-portal[data-dark-paper="true"] .reader-spine-fold {

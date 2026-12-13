@@ -3,7 +3,7 @@ import type { BindingMode } from '../types/keyv';
 import type { ReadingMode } from './usePaperSize';
 import type { useReadingStyle } from './useReadingStyle';
 import type { Placement } from './readingStyle';
-import { faceGroups, papers, toneOf } from './readingStyle';
+import { faceGroups, papers, toneOf, paperInk } from './readingStyle';
 
 type Options = ReturnType<typeof useReadingStyle>;
 type PageOptions = {
@@ -50,7 +50,7 @@ function PaperSettings({ style, paper, previous, choose, paperMode, selectPaper 
       <div className="reading-papers">
         {papers.filter(p => toneOf(p) === toneOf(paper)).map(p =>
           <button key={p.id} aria-label={p.name} data-paper-id={p.id} aria-pressed={p.id === paper.id}
-            style={{ backgroundColor: p.bg, backgroundImage: p.grain, color: p.ink }}
+            style={paperInk(p) as React.CSSProperties}
             onClick={() => selectPaper(toneOf(p), p)}>
             <span>Aa</span>{p.name}
             {paper.id === p.id && <i aria-hidden="true">✓</i>}
