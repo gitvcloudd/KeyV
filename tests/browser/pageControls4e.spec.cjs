@@ -165,11 +165,11 @@ test('4E: keyboard, Back, settings, fold and quick exit cancel only the unfinish
   await expect(page.locator('.reading-panel')).toBeVisible();
   await page.keyboard.press('Escape');
   await begin();
-  await click('Gập về bìa');
+  await page.keyboard.press('Alt+PageUp');
   await expect(turn(page)).toHaveCount(0);
   await expect(room(page)).toHaveAttribute('data-phase', 'closing');
   await page.clock.runFor(700);
-  await click('Mở bìa sách →');
+  await click('Chạm bìa để mở');
   await page.clock.runFor(700);
   await expect(room(page)).toHaveAttribute('data-phase', 'content');
   expect(await first(page)).toBe(start);

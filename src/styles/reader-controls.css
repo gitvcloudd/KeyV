@@ -93,11 +93,9 @@ html[data-theme="night"] .reader-resize-grip { color: #dde6ef; }
   line-height: 1.42;
 }
 .reader-folio span:nth-child(2) { font-weight: 700; }
-.reader-control-icon { display: none; }
 
 @media (max-width: 660px), (max-height: 520px) {
   .reader-portal[data-phase=content] .reader-control-text { display: none; }
-  .reader-portal[data-phase=content] .reader-control-icon { display: block; }
   .reader-portal[data-phase=content] .reader-footer .reader-tool {
     min-width: 44px;
     min-height: 44px;
@@ -116,3 +114,9 @@ html[data-theme="night"] .reader-resize-grip { color: #dde6ef; }
   .reader-portal[data-phase=content] .reader-toolbar .reader-tool span { display: none; }
   .reader-mode { width: clamp(94px, 31vw, 110px); }
 }
+.cover-hit, .reader-title-page { touch-action: pan-y pinch-zoom; }
+.reader-portal .cover-hit:focus-visible { outline-offset: -4px; }
+.reader-portal .reader-title-page:focus-visible { outline: 2px solid var(--reader-accent); outline-offset: -3px; }
+.reader-portal[data-phase=title] .reader-footer { justify-content: center; }
+.reader-portal:not([data-phase=content]) .reader-footer > div:empty { display: none; }
+.reader-entry-hint { margin: 0; font-size: 12px; text-align: center; }

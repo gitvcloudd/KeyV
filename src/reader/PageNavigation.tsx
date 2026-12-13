@@ -39,11 +39,3 @@ export function PageNavigation({ step, chapter, paged, page, busy, loading }: {
     </button>
   </nav>;
 }
-
-export function BookControlIcon({ title = false }: { title?: boolean }) {
-  return <svg className="reader-control-icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"
-    fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-    {title ? <path d="M5 3h14v18H5z M9 8h6 M10 12h4"/> :
-      <path d="M6 3h12v15H6a2 2 0 0 0 0 4h12M4 20V5a2 2 0 0 1 2-2M8 3v15M17 18v4"/>}
-  </svg>;
-}

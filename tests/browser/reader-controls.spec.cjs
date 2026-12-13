@@ -14,8 +14,8 @@ async function openPreview(page) {
   await ready(page);
   if (transport === 'file') await page.context().setOffline(true);
   await page.locator('.home-actions button').first().click();
-  await page.locator('.reader-open-cover').click();
-  await page.locator('.reader-primary').click();
+  await page.getByRole('button', { name: 'Chạm bìa để mở' }).click();
+  await page.getByRole('button', { name: 'Trang sau', exact: true }).click();
   await expect(select(page)).toBeVisible();
 }
 

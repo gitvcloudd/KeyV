@@ -32,7 +32,6 @@
   .reader-colophon p:last-child {-webkit-line-clamp:3}
 }
 
-.reader-footer .reader-open-cover {position:static;background:#25364a;color:white;box-shadow:none}
 .reader-portal[data-phase=cover] .reader-footer {justify-content:center}
 .reader-portal[data-phase=cover] .reader-footer>span {display:none}
 /* Render the opaque inside cover OR the stationary sheet, never a blend. */

@@ -193,14 +193,14 @@ dialog.reader-note::backdrop { background: #10182217 }
 .reader-portal[data-drop-cap="true"] { --reading-initial: 2; }
 .reader-portal[data-indent="true"] .reader-paragraph.is-indented { text-indent: var(--reading-indent, 1.4em); }
 .reader-prose p.reader-paragraph { margin-block: 0 var(--reading-paragraph-gap, .38em); white-space: pre-line; }
-.reader-portal[data-drop-cap="true"] .reader-paragraph.has-initial::first-letter {
+.reader-portal[data-drop-cap="true"] .reader-paragraph.has-initial:not(.inline-initial)::first-letter {
   color: var(--reader-accent);
   font-weight: 600;
   initial-letter: var(--reading-initial);
   margin-inline-end: .27em;
 }
 @supports not (initial-letter: 2) {
-  .reader-portal[data-drop-cap="true"] .reader-paragraph.has-initial::first-letter {
+  .reader-portal[data-drop-cap="true"] .reader-paragraph.has-initial:not(.inline-initial)::first-letter {
     float: left;
     font-size: 2.8em;
     line-height: 1.15;
@@ -259,6 +259,9 @@ dialog.reader-note::backdrop { background: #10182217 }
 .reader-portal :is(.reader-pages, .reader-turn-ink) .reader-opening.is-compact h1 {
   line-height: 1.33;
   font-size: clamp(19px, 1.13em, 26px);
+}
+.reader-portal[data-drop-cap="true"] :is(.reader-pages, .reader-turn-ink) .reader-paragraph.inset-initial {
+  padding-block-start: .85em;
 }
 .reader-pages .reader-paragraph.starts-next-leaf { break-before: column; }
 .reader-prose hr {

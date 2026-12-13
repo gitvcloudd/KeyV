@@ -10,10 +10,10 @@ test('portrait: give the chapter room without hiding the notice or shrinking tou
   await page.locator('.home-actions button').first().tap();
   const reader = page.locator('[data-keyv-reader]');
   await expect(reader).toHaveAttribute('data-phase', 'cover');
-  await reader.locator('.reader-open-cover').tap();
+  await reader.getByRole('button', { name: 'Chạm bìa để mở' }).tap();
   await expect(reader).toHaveAttribute('data-phase', 'title');
   const title = await reader.locator('.reader-title-page').boundingBox();
-  await reader.locator('.reader-primary').tap();
+  await reader.getByRole('button', { name: 'Trang sau', exact: true }).tap();
   await expect(reader).toHaveAttribute('data-phase', 'content');
   const notice = reader.getByRole('status');
   await expect(notice).toContainText('Không lưu tiến độ');
@@ -45,7 +45,8 @@ test('portrait: give the chapter room without hiding the notice or shrinking tou
       };
     });
     expect(metrics.font).toBe('19px');
-    expect(metrics.paperWidth).toBeGreaterThanOrEqual(width - 20);
+    // 4G restores the same physical frame for scroll and pagination.
+    expect(metrics.paperWidth).toBeCloseTo(width - 2 * Math.max(14, .044 * width), 1);
     expect(metrics.textWidth).toBeGreaterThanOrEqual(width - 60);
     expect(metrics.height).toBeGreaterThanOrEqual(height - 170);
     expect(metrics.overflow).toBeLessThanOrEqual(1);
@@ -55,14 +56,16 @@ test('portrait: give the chapter room without hiding the notice or shrinking tou
   // A chapter fold retains the same page view. A deliberate return to the
   // title page restores its original aspect and margins instead.
   const rect = await body.boundingBox();
-  await reader.getByRole('button', { name: 'Gập về bìa' }).tap();
+  await reader.getByRole('button', { name: 'Tùy chỉnh đọc' }).tap();
+  await reader.getByRole('button', { name: 'Trang', exact: true }).tap();
+  await reader.getByRole('button', { name: 'Xem bìa', exact: true }).tap();
   await expect(reader).toHaveAttribute('data-phase', 'cover');
   const cover = await reader.locator('.reader-cover-layer').boundingBox();
   expect(cover.height / cover.width).toBeCloseTo(1.4, 2);
-  await reader.locator('.reader-open-cover').tap();
+  await reader.getByRole('button', { name: 'Chạm bìa để mở' }).tap();
   await expect(reader).toHaveAttribute('data-phase', 'content');
   expect(await body.boundingBox()).toEqual(rect);
-  await reader.getByRole('button', { name: 'Trang tên sách' }).tap();
+  await reader.getByRole('button', { name: 'Trang trước' }).tap();
   await expect(reader).toHaveAttribute('data-phase', 'title');
   expect(await reader.locator('.reader-title-page').boundingBox()).toEqual(title);
 });

@@ -9,8 +9,8 @@ test('4B portrait paper leaves symmetric space and keeps settled text and contro
   if (transport === 'file') await page.context().setOffline(true);
   await page.locator('.home-actions').getByRole('button', { name: /Đọc thử/ }).click();
   const reader = page.locator('[data-keyv-reader]');
-  await reader.locator('.reader-open-cover').click();
-  await reader.locator('.reader-primary').click();
+  await reader.getByRole('button', { name: 'Chạm bìa để mở' }).click();
+  await reader.getByRole('button', { name: 'Trang sau', exact: true }).click();
   const mode = reader.getByRole('combobox', { name: 'Chế độ đọc' });
   const metrics = () => page.evaluate(() => {
     const shell = document.querySelector('.reader-book-shell');
@@ -54,9 +54,11 @@ test('4B portrait paper leaves symmetric space and keeps settled text and contro
     proof.push({ width, height, ...m });
   }
   const beforeFold = await metrics();
-  await reader.getByRole('button', { name: 'Gập về bìa', exact: true }).click();
+  await reader.getByRole('button', { name: 'Tùy chỉnh đọc' }).click();
+  await reader.getByRole('button', { name: 'Trang', exact: true }).click();
+  await reader.getByRole('button', { name: 'Xem bìa', exact: true }).click();
   await expect(reader).toHaveAttribute('data-phase', 'cover');
-  await reader.locator('.reader-open-cover').click();
+  await reader.getByRole('button', { name: 'Chạm bìa để mở' }).click();
   await expect(reader).toHaveAttribute('data-phase', 'content');
   await expect(root).toHaveAttribute('data-page-first', '1');
   expect((await metrics()).outer).toEqual(beforeFold.outer);

@@ -151,8 +151,8 @@ test('4B: CSS leaves conserve Tam Thể preview in both directions without write
   if (transport === 'file') await page.context().setOffline(true);
   const original = await stored(page, 'progress', sample.bookId);
   await page.locator('.home-actions').getByRole('button', { name: /Đọc thử/ }).click();
-  await page.locator('.reader-open-cover').click();
-  await page.locator('.reader-primary').click();
+  await page.getByRole('button', { name: 'Chạm bìa để mở' }).click();
+  await page.getByRole('button', { name: 'Trang sau', exact: true }).click();
   await mode(page).selectOption('double');
   const result = await audit(page, sample.blocks, info, 'preview');
   expect(result.columns).toBe(2);
@@ -190,13 +190,15 @@ test('4B: mid-run emoji survives reflow and exact out-and-back page navigation',
   await expect.poll(async () => (await progress(page)).location).toEqual(old.location);
   await check();
   const after = await progress(page);
+  await page.getByRole('button', { name: 'Tùy chỉnh đọc' }).click();
   await button(page, 'Tăng cỡ chữ').click();
+  await page.getByRole('button', { name: 'Đóng tùy chỉnh' }).click();
   await check();
   await mode(page).selectOption('single');
   await check();
   await page.setViewportSize({ width: 390, height: 844 });
   await check();
-  await button(page, 'Gập về bìa').click();
+  await page.keyboard.press('Alt+PageUp');
   await expect(page.locator('[data-keyv-reader]')).toHaveAttribute('data-phase', 'cover');
   await button(page, 'Chạm bìa để mở').click();
   await expect(page.locator('[data-keyv-reader]')).toHaveAttribute('data-phase', 'content');

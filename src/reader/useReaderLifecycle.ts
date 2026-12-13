@@ -53,7 +53,7 @@ export function useReaderLifecycle(ref: RefObject<HTMLElement>, phase: string, o
     if (!root) return;
     if (phase!=='cover' && phase!=='content' && phase!=='title' && active && root.contains(active) && active.getClientRects().length &&
       !active.closest('[inert], [hidden], [aria-hidden="true"], :disabled')) return;
-    const target = root.querySelector<HTMLElement>(phase === 'cover' ? '.reader-open-cover'
+    const target = root.querySelector<HTMLElement>(phase === 'cover' ? '.cover-hit'
       : phase === 'content' ? '.reader-body-scroll' : phase === 'title' ? '.reader-title-page' : '.reader-tool');
     target?.focus({ preventScroll: true });
   }, [ref, phase]);

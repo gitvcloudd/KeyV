@@ -32,9 +32,8 @@ export function ToolsIcon({ kind }: { kind: 'contents' | 'focus' | 'full' | 'res
 }
 
 
-// Preserve the 44 px controls on a narrow phone. Font sizes stay available
-// in Aa. Wider screens can also show the two one-tap shortcuts.
-export function useRoomForShortcuts() {
+// During search the return actions need the toolbar on a narrow phone.
+export function useWideToolbar() {
   const [media] = useState(() => matchMedia('(min-width: 580px)'));
   const [room, setRoom] = useState(media.matches);
   useLayoutEffect(() => {

@@ -9,15 +9,28 @@ import { graphemeStart, TextBlock } from './textAddress';
  * leaf instead of cutting a two-line letter at the page edge. */
 function fitOpening(flow: HTMLElement, article: HTMLElement) {
   const heading = flow.querySelector<HTMLElement>('.reader-opening');
-  const paragraph = heading?.nextElementSibling?.querySelector<HTMLElement>(':scope > .reader-paragraph');
-  if (!heading || !paragraph) return;
-  heading.classList.remove('is-compact');
-  paragraph.classList.remove('starts-next-leaf');
+  const paragraph = flow.querySelector<HTMLElement>(':scope > [data-reader-block] > .reader-paragraph.has-initial')
+    ?? heading?.nextElementSibling?.querySelector<HTMLElement>(':scope > .reader-paragraph');
+  if (!paragraph) return;
+  heading?.classList.remove('is-compact');
+  paragraph.classList.remove('starts-next-leaf', 'inset-initial', 'inline-initial');
   const first = () => paragraph.getClientRects()[0];
-  const threshold = parseFloat(getComputedStyle(article).lineHeight) * 2 - .5;
+  const style = getComputedStyle(article);
+  const threshold = parseFloat(style.lineHeight) * 2 - .5;
   const short = () => paragraph.getClientRects().length > 1 && first().height < threshold;
-  if (short() || first()?.left > article.getBoundingClientRect().left + .5) heading.classList.add('is-compact');
-  if (short()) paragraph.classList.add('starts-next-leaf');
+  if (heading) {
+    if (short() || first()?.left > article.getBoundingClientRect().left + .5) heading.classList.add('is-compact');
+    if (short()) paragraph.classList.add('starts-next-leaf');
+  }
+  // A cap aligns to the cap-height, not the top of Vietnamese diacritics.
+  // At a column edge reserve room above it on the measured and printed
+  // faces alike. Very short leaves keep an inline initial at the chosen size.
+  if (!paragraph.classList.contains('has-initial') || !style.getPropertyValue('--reading-initial')) return;
+  const leaf = article.getBoundingClientRect();
+  const headroom = parseFloat(style.fontSize) * .85;
+  if (first()?.top < leaf.top + headroom) {
+    paragraph.classList.add(leaf.height >= threshold + headroom + 1 ? 'inset-initial' : 'inline-initial');
+  }
 }
 
 /** CSS lays out exactly one live chapter. One fragment of the flow wrapper

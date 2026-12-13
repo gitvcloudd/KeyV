@@ -16,9 +16,16 @@ const phase = (page, value) => expect(page.locator('[data-keyv-reader]')).toHave
 const press = (page, name) => page.locator('[data-keyv-reader]').getByRole('button', { name, exact: true })
   .evaluate(button => button.click());
 
-async function prepare(page, binding) {
+async function chooseBinding(page, binding) {
+  await press(page, 'Tùy chỉnh đọc');
+  await press(page, 'Trang');
   await press(page, binding);
   await expect(page.getByRole('button', { name: binding, exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await press(page, 'Đóng tùy chỉnh');
+}
+
+async function prepare(page, binding) {
+  await chooseBinding(page, binding);
   await page.clock.pauseAt(await page.evaluate(() => new Date(Date.now() + 1000).toISOString()));
 }
 
@@ -54,12 +61,12 @@ async function rearIsVisible(page, info, name) {
 
 test('hardcover: no doubled top rim while lifting or settling, final case intact', async ({ page }, info) => {
   await prepare(page, 'Bìa cứng');
-  await press(page, 'Mở bìa sách →');
+  await press(page, 'Chạm bìa để mở');
   await sample(page, 150, 'opening');
   expect(await rearIsVisible(page, info, 'lift')).toBe(false);
   await sample(page, 540, 'title');
   expect(await rearIsVisible(page, info, 'open')).toBe(true);
-  await press(page, 'Gập về bìa');
+  await press(page, 'Trang trước');
   await sample(page, 500, 'closing');
   expect(await rearIsVisible(page, info, 'settle')).toBe(false);
   await sample(page, 190, 'cover');
@@ -107,12 +114,12 @@ async function paperbackOutline(page, info, name) {
 test('paperback: visible arc, rolled fore-edge and printed face on both passes', async ({ page }, info) => {
   await prepare(page, 'Bìa mềm');
   await expect(page.locator('.flat-soft-cover')).toBeVisible();
-  await press(page, 'Mở bìa sách →');
+  await press(page, 'Chạm bìa để mở');
   await sample(page, 261, 'opening');
   await paperbackOutline(page, info, 'paper-opening');
   const opening = await sample(page, 75, 'opening');
   await sample(page, 354, 'title');
-  await press(page, 'Gập về bìa');
+  await press(page, 'Trang trước');
   const closing = await sample(page, 336, 'closing');
   await sample(page, 65, 'closing');
   await paperbackOutline(page, info, 'paper-closing');
@@ -130,14 +137,15 @@ test('compact chapter: folding and reopening stay clear of the reading controls'
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom: 24 } });
   await prepare(page, 'Bìa mềm');
-  await press(page, 'Mở bìa sách →');
+  await press(page, 'Chạm bìa để mở');
   await sample(page, 690, 'title');
-  await press(page, 'Đọc thử →');
+  await press(page, 'Trang sau');
   await phase(page, 'content');
   const marker = () => page.locator('.reader-body-scroll').evaluate(el => el.scrollTop);
   const before = await marker();
-  for (const [action, phase, end] of [['Gập về bìa', 'closing', 'cover'], ['Mở bìa sách →', 'opening', 'content']]) {
-    await press(page, action);
+  for (const [action, phase, end] of [['Xem bìa', 'closing', 'cover'], ['Chạm bìa để mở', 'opening', 'content']]) {
+    if (phase === 'closing') await page.keyboard.press('Alt+PageUp');
+    else await press(page, action);
     const middle = await sample(page, 336, phase);
     expect(middle.fraction).toBeGreaterThan(.09);
     expect(Number.isFinite(middle.gap)).toBe(true);
@@ -150,23 +158,22 @@ test('compact chapter: folding and reopening stay clear of the reading controls'
 
 test('4E: a redundant resize or browser-bar height change does not finish a cover in mid-turn', async ({ page }) => {
   await prepare(page, 'Bìa cứng');
-  await press(page, 'Mở bìa sách →');
+  await press(page, 'Chạm bìa để mở');
   await sample(page, 160, 'opening');
   await page.evaluate(() => dispatchEvent(new Event('resize')));
   await sample(page, 160, 'opening');
   await sample(page, 370, 'title');
-  await press(page, 'Gập về bìa');
+  await press(page, 'Trang trước');
   await sample(page, 160, 'closing');
   await page.setViewportSize({ width: 384, height: 732 });
   await sample(page, 160, 'closing');
   await sample(page, 370, 'cover');
-  await press(page, 'Bìa mềm');
-  await expect(page.getByRole('button', { name: 'Bìa mềm', exact: true })).toHaveAttribute('aria-pressed', 'true');
-  await press(page, 'Mở bìa sách →');
+  await chooseBinding(page, 'Bìa mềm');
+  await press(page, 'Chạm bìa để mở');
   await sample(page, 200, 'opening');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.clock.runFor(32);
   await phase(page, 'title');
-  await press(page, 'Gập về bìa');
+  await press(page, 'Trang trước');
   await phase(page, 'cover');
 });

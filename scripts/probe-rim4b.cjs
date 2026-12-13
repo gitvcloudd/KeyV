@@ -91,15 +91,18 @@ async function sample(page, name, phase) {
       .evaluate(button => button.click());
     await page.locator('.home-actions').getByRole('button', { name: /Đọc thử/ }).click();
     await expect(page.locator('[data-keyv-reader]')).toHaveAttribute('data-phase', 'cover');
+    await press('Tùy chỉnh đọc');
+    await press('Trang');
     await press('Bìa cứng');
     await expect(page.getByRole('button', { name: 'Bìa cứng', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await press('Đóng tùy chỉnh');
     await page.clock.pauseAt(await page.evaluate(() => new Date(Date.now() + 1000).toISOString()));
-    await press('Mở bìa sách →');
+    await press('Chạm bìa để mở');
     await page.clock.runFor(150);
     rows.push(await sample(page, 'lift150', 'opening'));
     await page.clock.runFor(540);
     rows.push(await sample(page, 'open', 'title'));
-    await press('Gập về bìa');
+    await press('Trang trước');
     let prev = 0;
     for (const ms of [484, 500, 516]) {
       await page.clock.runFor(ms - prev);

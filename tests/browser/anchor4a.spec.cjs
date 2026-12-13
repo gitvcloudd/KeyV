@@ -89,7 +89,9 @@ test('4A: same source glyph across rotation, font, fold, reload and end clamp', 
   await page.setViewportSize(landscape);
   measures.rotated = await measure(page, start);
   visible(measures.rotated, measures.opened.top);
+  await page.getByRole('button', { name: 'Tùy chỉnh đọc' }).click();
   await page.getByRole('button', { name: 'Tăng cỡ chữ' }).click();
+  await page.getByRole('button', { name: 'Đóng tùy chỉnh' }).click();
   measures.font = await measure(page, start);
   visible(measures.font, measures.opened.top);
   await page.setViewportSize(phone);
@@ -106,7 +108,7 @@ test('4A: same source glyph across rotation, font, fold, reload and end clamp', 
   expect(next.location).toEqual({ ...old.location, offset: saved });
   measures.moved = await measure(page, saved);
   visible(measures.moved, 18);
-  await page.getByRole('button', { name: 'Gập về bìa', exact: true }).click();
+  await page.keyboard.press('Alt+PageUp');
   await expect(reader(page)).toHaveAttribute('data-phase', 'cover');
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.getByRole('button', { name: 'Chạm bìa để mở' }).click();
@@ -139,12 +141,14 @@ test('4A: changed revision cannot resume or replace old position without visible
   await entry(page).click();
   await expect(reader(page)).toHaveAttribute('data-phase', 'cover');
   await expect(page.locator('.reader-status')).toContainText(/mốc/i);
-  await page.getByRole('button', { name: 'Mở bìa sách →' }).click();
-  await page.getByRole('button', { name: 'Bắt đầu đọc →' }).click();
+  await page.getByRole('button', { name: 'Chạm bìa để mở' }).click();
+  await page.getByRole('button', { name: 'Trang sau' }).click();
   await expect(reader(page)).toHaveAttribute('data-phase', 'content');
   await body(page).press('ArrowLeft'); // Cannot move beyond the chapter start.
   await page.setViewportSize(landscape);
+  await page.getByRole('button', { name: 'Tùy chỉnh đọc' }).click();
   await page.getByRole('button', { name: 'Tăng cỡ chữ' }).click();
+  await page.getByRole('button', { name: 'Đóng tùy chỉnh' }).click();
   await body(page).evaluate(el => {
     Object.defineProperty(document, 'hidden', { value: true, configurable: true });
     document.dispatchEvent(new Event('visibilitychange'));

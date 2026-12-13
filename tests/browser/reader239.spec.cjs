@@ -18,7 +18,7 @@ for (const reduced of [false, true]) {
     const saved = (await progress(page)).location.blockId;
     expect(saved).toBe('p34');
     await evidence(page, testInfo, '01-saved-p34');
-    await page.getByRole('button', { name: 'Gập về bìa', exact: true }).click();
+    await page.keyboard.press('Alt+PageUp');
     await expect(page.locator('[data-keyv-reader]')).toHaveAttribute('data-phase', 'cover');
     await page.setViewportSize({ width: 844, height: 390 });
     // Wait through hidden reflow and the 220 ms persistence debounce.
@@ -49,8 +49,7 @@ test('quick-exit: flush movement before debounce and exit during cover motion', 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await resume(page);
-  const fold = page.getByRole('button', { name: 'Gập về bìa', exact: true });
-  await fold.click({ trial: true });
+  await expect(page.locator('[data-keyv-reader]')).toHaveAttribute('aria-keyshortcuts', /Alt\+PageUp/);
   await page.evaluate(() => {
     const timing = window.exitTiming = {};
     window.addEventListener('keydown', event => {
@@ -65,8 +64,7 @@ test('quick-exit: flush movement before debounce and exit during cover motion', 
     }, { once: true });
   });
   await page.locator('.reader-body-scroll').press('ArrowRight');
-  // Avoid spending the debounce window on a second actionability check.
-  await fold.evaluate(button => button.click());
+  await page.keyboard.press('Alt+PageUp');
   await page.keyboard.press('Escape');
   const timing = await page.evaluate(() => window.exitTiming);
   await testInfo.attach('exit-timing', { body: JSON.stringify(timing), contentType: 'application/json' });
@@ -116,9 +114,9 @@ for (const preview of [false, true]) {
     await page.waitForTimeout(750);
     await expect(page.locator('[data-keyv-reader]')).toHaveAttribute('data-phase', 'cover');
     await evidence(page, testInfo, 'first-closed-cover');
-    await page.getByRole('button', { name: 'Mở bìa sách →', exact: true }).click();
+    await page.getByRole('button', { name: 'Chạm bìa để mở', exact: true }).click();
     await expect(page.locator('[data-keyv-reader]')).toHaveAttribute('data-phase', 'title');
-    await page.getByRole('button', { name: preview ? 'Đọc thử →' : 'Bắt đầu đọc →', exact: true }).click();
+    await page.getByRole('button', { name: 'Trang sau', exact: true }).click();
     await expect(page.locator('[data-keyv-reader]')).toHaveAttribute('data-phase', 'content');
     await page.locator('.reader-body-scroll').press('ArrowRight');
     await page.keyboard.press('Escape');
