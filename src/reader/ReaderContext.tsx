@@ -1,3 +1,4 @@
+import { ReaderNavigation, type NavigationState } from './ReaderNavigation';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChangedChapterError } from '../db/bookMutations';
@@ -24,7 +25,7 @@ const ReaderContext = createContext<ReaderValue | null>(null);
 export const ReaderProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { books, findBookById, closeAllModals, openDossier, dossierBookId, setBookBinding, showToast } = useLibrary();
   const [returnChapter,setReturnChapter]=useState<string>();
-  const [session, setSession] = useState<(ReaderSession & { enter?: ChapterEntry; returnPoint?: ReturnPoint }) | null>(null);
+  const [session, setSession] = useState<(ReaderSession & NavigationState & { enter?: ChapterEntry; returnPoint?: ReturnPoint }) | null>(null);
   const current = useRef(session);
   current.current = session;
   const request = useRef(0);
@@ -132,6 +133,7 @@ export const ReaderProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const changeChapter = useCallback(async (direction: -1 | 1, preferred?: TextPoint) => {
     const from = current.current;
     if (!from || from.phase !== 'content') return;
+    if (from.excursion) return 'Chọn “Đọc từ đây” để chuyển chương hoặc quay về câu cũ.';
     const ticket = request.current;
     window.dispatchEvent(new Event('keyv:flush-reader'));
     try {
@@ -160,7 +162,10 @@ export const ReaderProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const renderTicket = request.current;
   return <ReaderContext.Provider value={{ active: !!session, openReader, returnChapter }}>
     {children}
-    {session && createPortal(<ReaderSurface session={session} onExit={close} onBoundary={changeChapter} onMotionEnd={finishMotion}
+    {session && createPortal(<ReaderNavigation session={session} update={(from, patch, jump) => {
+      setSession(old => !old || old.chapter !== from.chapter || old.phase !== 'content' || old.epoch !== from.epoch
+        ? old : { ...old, ...patch, ...(jump ? { enter: undefined, returnPoint: undefined } : {}) });
+    }}><ReaderSurface session={session} onExit={close} onBoundary={changeChapter} onMotionEnd={finishMotion}
       onBinding={changeBinding} onPhase={phase => {
         window.dispatchEvent(new Event('keyv:flush-reader'));
         setSession(s => s && ({ ...s, phase, pageView: phase === 'content' || phase === 'title' ? phase : s.pageView }));
@@ -171,7 +176,7 @@ export const ReaderProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           : 'Chưa lưu được vị trí đọc. Hãy thử lại trước khi đóng ứng dụng.';
         if (request.current === renderTicket) setSession(s => s && ({ ...s, notice }));
         else if (!occupied.current) showToast(`${session.book.title}: ${notice}`);
-      }} />, document.body)}
+      }} /></ReaderNavigation>, document.body)}
   </ReaderContext.Provider>;
 };
 

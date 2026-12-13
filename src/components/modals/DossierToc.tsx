@@ -1,3 +1,4 @@
+import { treeRows } from '../../reader/navigationModel';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { KvbChapterMeta } from '../../types/keyv';
 import { useReader } from '../../reader/ReaderContext';
@@ -12,31 +13,6 @@ function dossierItems(bookId: string, rows: KvbChapterMeta[]) {
   if (bookId !== excerpt.bookId) return entries;
   return entries.some(m => m.downloaded && !m.preview)
     ? entries.filter(m => !m.preview || !m.downloaded) : [excerpt];
-}
-
-// Structural levels are bounded. An orphan, invalid parent or cyclic link
-// never hides a readable chapter or changes its linear reading position.
-function treeRows(items: KvbChapterMeta[], folded: Set<string>) {
-  const byKey = new Map(items.map(item => [item.key, item]));
-  const children = new Map<string, KvbChapterMeta[]>();
-  const roots: KvbChapterMeta[] = [];
-  for (const item of items) {
-    const parent = item.parentKey && byKey.get(item.parentKey);
-    if (parent && (parent.role === 'volume' && item.role !== 'volume' ||
-      parent.role === 'part' && item.role === 'chapter')) {
-      const list = children.get(parent.key) ?? [];
-      list.push(item);
-      children.set(parent.key, list);
-    } else roots.push(item);
-  }
-  const out: { item: KvbChapterMeta; depth: number; group: boolean }[] = [];
-  function visit(item: KvbChapterMeta, depth: number) {
-    const nested = children.get(item.key);
-    if (item.downloaded || nested) out.push({ item, depth, group: !!nested && !item.downloaded });
-    if (item.downloaded || !folded.has(item.key)) nested?.forEach(child => visit(child, depth + 1));
-  }
-  roots.forEach(item => visit(item, 0));
-  return out;
 }
 
 const PAGE = 12;

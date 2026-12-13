@@ -198,6 +198,7 @@ export interface ReadingProgressRecord {
 }
 
 export interface BookmarkRecord {
+  sourceHash?: string;
   location?: ReadingLocation;
   id: string;
   bookId: string;

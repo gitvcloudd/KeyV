@@ -1,3 +1,4 @@
+import { runTexts } from './textAddress';
 import React, { useState } from 'react';
 import type { KvbChapterRecord, KvbSemanticBlock, KvbTextRun } from '../types/keyv';
 import type { Note } from './ReaderNote';
@@ -75,8 +76,9 @@ function verse(block: KvbSemanticBlock, text: string, actions: Annotations) {
     counts[filled[0]] === counts[filled[1]];
   const fmt = lucBat ? ' is-luc-bat' : couplet ? ' is-couplet' : '';
   const rows: React.ReactNode[][] = [[]];
-  if (!block.lines?.length) block.runs?.forEach((run, i) => {
-    const parts = run.text.split('\n');
+  const pieces = !block.lines?.length && block.runs && runTexts(block.runs, text);
+  if (pieces) block.runs?.forEach((run, i) => {
+    const parts = pieces[i].split('\n');
     parts.forEach((piece, j) => {
       if (j) rows.push([]);
       rows[rows.length - 1].push(rich(run, i, actions, piece, j === parts.length - 1));
@@ -122,7 +124,8 @@ export function Block({ block, source, actions }: { block: KvbSemanticBlock; sou
   }
   if (block.type === 'figure') return <Illustration block={block} />;
   if (block.type === 'verse') return verse(block, source, actions);
-  const text = block.runs?.length ? block.runs.map((run, i) => rich(run, i, actions)) : source;
+  const pieces = block.runs?.length ? runTexts(block.runs, source) : undefined;
+  const text = pieces ? block.runs!.map((run, i) => rich(run, i, actions, pieces[i])) : source;
   if (block.type === 'subhead') return <h2>{text}</h2>;
   if (block.type === 'quote') return <blockquote>{text}</blockquote>;
   if (block.type === 'code') return <pre>{text}</pre>;

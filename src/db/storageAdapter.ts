@@ -1,3 +1,4 @@
+import { readerBookmarks } from './readerBookmarks';
 import { parseTextIntoKvbBlocks } from './parseTextBlocks';
 import {
   BookmarkRecord, BookRecord, CloudCatalogItem, KvbChapterRecord, KvbSemanticBlock,
@@ -199,6 +200,10 @@ class KeyVStorageAdapter {
       tx.oncomplete = () => resolve();
       tx.onabort = () => reject(tx.error || new Error('Write aborted'));
     });
+  }
+
+  get bookmarks() {
+    return readerBookmarks(this.db, this.memBookmarks, this.memChapters);
   }
 
   getChapterCatalog(bookId: string) {

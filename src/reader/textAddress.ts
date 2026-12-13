@@ -1,5 +1,5 @@
 /// <reference lib="es2022.intl" />
-import type { KvbChapterRecord, KvbSemanticBlock, ReadingProgressRecord } from '../types/keyv';
+import type { KvbChapterRecord, KvbSemanticBlock, KvbTextRun, ReadingProgressRecord } from '../types/keyv';
 
 /** KVB source coordinates, not decorated DOM text. Preserve NFD and count UTF-16
  * units. A run's text is its base; ruby/footnote labels never occupy offsets.
@@ -74,6 +74,22 @@ const graphemes = typeof Intl.Segmenter === 'function'
 
 /** If Unicode segmentation isn't available, only block-start is provably safe.
  * Never guess a UTF-16 boundary by walking one code unit at a time. */
+// A source run may end inside a grapheme. Carry the complete cluster in
+// the run where it starts, before any footnote/ruby decoration. Preserve
+// the original run objects as note keys and keep the source text unchanged.
+export function runTexts(runs: KvbTextRun[], source: string) {
+  if (runs.length < 2 || !graphemes) return runs.map(run => run.text);
+  const parts = graphemes.segment(source);
+  let boundary = 0, next = 0;
+  return runs.map(run => {
+    boundary += run.text.length;
+    const from = next;
+    const part = parts.containing(boundary - 1);
+    next = Math.max(from, part ? part.index + part.segment.length : boundary);
+    return source.slice(from, next);
+  });
+}
+
 export function sourceGlyph(text: string, offset: number) {
   const part = graphemes?.segment(text).containing(offset);
   if (part) return { start: part.index, end: part.index + part.segment.length };

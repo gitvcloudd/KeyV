@@ -13,6 +13,7 @@ export function usePageLayout(ref: RefObject<HTMLDivElement>, active: boolean, s
   latest.current = { pagination, save };
   const entered = useRef(false);
   const visual = useRef<string>();
+  const pagePoint = useRef<VisiblePoint>();
   const action = useRef<ReaderPaginationApi['step']>();
   const check = useRef<() => void>();
   const columns = pagination?.columns ?? 0;
@@ -40,6 +41,7 @@ export function usePageLayout(ref: RefObject<HTMLDivElement>, active: boolean, s
       if (!map || cancelled || document.hidden || latest.current.pagination?.locked) return;
       const { point, state, absolute, image } = map.render(index, preferred);
       first = index;
+      pagePoint.current = point && { ...point, top: 'top' in point ? Number(point.top) : 18 };
       if (deliberate || !point) visual.current = image;
       if (point && deliberate) {
         anchor.current = { ...point, top: 'top' in point ? Number(point.top) : 18 };
@@ -101,6 +103,6 @@ export function usePageLayout(ref: RefObject<HTMLDivElement>, active: boolean, s
     };
   }, [ref, source, active, columns, locked, anchor]);
 
-  return { latest, entered, action, columns, locked, visual };
+  return { latest, entered, action, columns, locked, visual, pagePoint };
 }
 

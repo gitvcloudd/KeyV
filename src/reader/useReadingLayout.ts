@@ -11,12 +11,13 @@ type Save = (point: TextPoint, withinChapterOffset: number) => void;
 /** A single visible source point drives reflow AND persistence. Geometry
  * remains transient. Only user-initiated, measured movement can stage a write. */
 export function useReadingLayout(ref: RefObject<HTMLDivElement>, active: boolean,
-  source: TextBlock[], restore: ReadingLocation | undefined, save: Save, pagination?: ReaderPagination) {
+  source: TextBlock[], restore: ReadingLocation | undefined, save: Save, pagination?: ReaderPagination, restoreTop = 18) {
   const anchor = useRef<VisiblePoint | undefined>(restore &&
-    { blockId: restore.blockId, offset: restore.offset ?? 0, top: 18 });
+    { blockId: restore.blockId, offset: restore.offset ?? 0, top: restoreTop });
   const check = useRef<() => void>();
+  const capture = useRef<() => VisiblePoint | undefined>();
   useLayoutEffect(() => { check.current?.(); });
-  const { latest, entered, action, columns, locked, visual } =
+  const { latest, entered, action, columns, locked, visual, pagePoint } =
     usePageLayout(ref, active, source, anchor, save, pagination);
 
   useLayoutEffect(() => {
@@ -27,6 +28,10 @@ export function useReadingLayout(ref: RefObject<HTMLDivElement>, active: boolean
       'pageGap', 'pageShift', 'pageStride', 'layoutMs']) delete root.dataset[key];
     article.style.removeProperty('--page-shift');
     const viewport = textViewport(root, source);
+    capture.current = () => {
+      const held = anchor.current && viewport.visible(anchor.current);
+      return held?.point ?? viewport.capture(lineHeight)?.point;
+    };
     let pending: ReturnType<typeof viewport.capture>;
     let step = 0, lineHeight = 0, lastScroll = 0, gestureUntil = 0;
     let settle = 0, debounce = 0;
@@ -152,6 +157,7 @@ export function useReadingLayout(ref: RefObject<HTMLDivElement>, active: boolean
     root.addEventListener('pointermove', drag);
     return () => {
       action.current = undefined;
+      capture.current = undefined;
       observer.disconnect();
       clearTimeout(settle);
       clearTimeout(debounce);
@@ -169,4 +175,9 @@ export function useReadingLayout(ref: RefObject<HTMLDivElement>, active: boolean
       root.removeEventListener('pointermove', drag);
     };
   }, [active, ref, source, columns, locked, action, entered, latest, visual]);
+
+  return () => ({
+    point: columns ? pagePoint.current : capture.current?.(),
+    opening: !anchor.current && (columns ? ref.current?.dataset.pageFirst === '1' : ref.current?.scrollTop === 0)
+  });
 }

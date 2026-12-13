@@ -1,4 +1,5 @@
 import React from 'react';
+import type { KvbChapterRecord } from '../types/keyv';
 import type { PageState } from './paginationTypes';
 import type { ReadingMode } from './usePaperSize';
 
@@ -13,12 +14,13 @@ export function ReadingModePicker({ mode, select, canPair, columns, disabled }: 
     <option value="scroll">Cuộn dọc</option>
     <option value="auto">Tự động</option>
     <option value="single">1 trang</option>
-    <option value="double" disabled={!canPair}>{narrowed ? '2 → 1 trang' : '2 trang'}</option>
+    {(canPair || mode === 'double') &&
+      <option value="double" disabled={!canPair}>{narrowed ? '2 → 1 trang' : '2 trang'}</option>}
   </select>;
 }
 
 export function PageNavigation({ step, chapter, paged, page, busy, loading }: {
-  step: (direction: -1 | 1) => void; chapter: number; paged: boolean;
+  step: (direction: -1 | 1) => void; chapter: KvbChapterRecord; paged: boolean;
   page?: PageState; busy: boolean; loading: boolean;
 }) {
   const pending = busy || loading || (paged && !page?.ready);
@@ -29,7 +31,7 @@ export function PageNavigation({ step, chapter, paged, page, busy, loading }: {
       <span aria-hidden="true">←</span><span className="reader-control-text"> Trước</span>
     </button>
     <span className="reader-folio" aria-live="polite" aria-atomic="true">
-      <span>Chương {chapter}</span>
+      <span>{chapter.role === 'volume' ? 'Quyển' : chapter.role === 'part' ? 'Phần' : 'Chương ' + chapter.chapterIndex}</span>
       {paged && <span aria-label={range ? 'Trang trong chương ' + range : undefined}>{range || (loading ? 'Đang mở…' : '…')}</span>}
     </span>
     <button type="button" className="reader-tool" onClick={() => step(1)} disabled={pending} aria-label="Trang sau">

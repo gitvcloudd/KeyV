@@ -1,4 +1,6 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import { useReaderNavigation } from './ReaderNavigation';
+import { useSearchHighlight } from './useSearchHighlight';
+import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { BookRecord, KvbChapterRecord, ReadingLocation } from '../types/keyv';
 import { useReadingLayout } from './useReadingLayout';
 import { persistReaderPosition } from './persistence';
@@ -10,17 +12,29 @@ import { Block, notesFor, Opening } from './ReaderContent';
 import { Note, ReaderNote } from './ReaderNote';
 import '../styles/reader-content.css';
 
-export const ReaderBody: React.FC<{
+type BodyProps = {
   book: BookRecord; chapter?: KvbChapterRecord; preview: boolean; active: boolean;
   pagination?: ReaderPagination; restore?: ReadingLocation; error?: string; onSaveError: (error: unknown) => void;
-}> = ({ book, chapter, preview, active, restore, error, onSaveError, pagination }) => {
+};
+export function ReaderBody(props: BodyProps) {
+  const { session } = useReaderNavigation();
+  return <Body key={session.epoch} {...props} />;
+}
+
+const Body: React.FC<BodyProps> = ({ book, chapter, preview, active, restore, error, onSaveError, pagination }) => {
   const viewport = useRef<HTMLDivElement>(null);
   const source = useMemo(() => chapter ? indexChapter(chapter) : [], [chapter]);
-  useReadingLayout(viewport, active, source, restore, (point, withinChapterOffset) => {
-    if (active && chapter && !preview) {
+  const { read, session, searching } = useReaderNavigation();
+  const capture = useReadingLayout(viewport, active, source, restore, (point, withinChapterOffset) => {
+    if (active && chapter && !preview && !searching) {
       persistReaderPosition(book, chapter, point, withinChapterOffset).catch(onSaveError);
     }
-  }, pagination);
+  }, pagination, session.restoreTop);
+  useLayoutEffect(() => {
+    read.current = capture;
+    return () => { read.current = undefined; };
+  });
+  useSearchHighlight(viewport, active ? session.excursion?.hit : undefined, !!pagination?.columns);
   const columns = pagination?.columns ?? 0;
   const [note, setNote] = useState<Note>();
   const dismiss = useCallback(() => setNote(undefined), []);

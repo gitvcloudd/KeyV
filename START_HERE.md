@@ -4,7 +4,8 @@
 - Loại hoàn toàn sách nói, TTS, tạo và xuất âm thanh khỏi định hướng dài hạn. Giữ trợ năng.
 - [Ổn định 4A theo 1.3](review/PHIEN_4A_1_3_VERIFICATION.md): bảo toàn chỉ mục và mốc khi nội dung đổi.
 - [Ổn định 4B theo 1.3](review/PHIEN_4B_1_3_VERIFICATION.md): chống nhấp nháy khi chỉnh khổ, giữ khổ riêng và đúng ký tự khi qua biên chương. Đã nghiệm thu trên máy Dot; còn chờ xác minh viền bìa trên Edge Windows và thiết bị Android thật.
-- [Phiên 4C: chữ, giấy và trình bày nội dung](review/PHIEN_4C_1_3_VERIFICATION.md). Bản chạy thử trên nhánh Dot giữ mặc định cuộn dọc và mốc ký tự. Chưa bắt đầu 4D.
+- [Phiên 4C: chữ, giấy và trình bày nội dung](review/PHIEN_4C_1_3_VERIFICATION.md). Bản chạy thử trên nhánh Dot giữ mặc định cuộn dọc và mốc ký tự.
+- [Phiên 4D: đọc tập trung và điều hướng](review/PHIEN_4D_1_3_VERIFICATION.md). Các công cụ thu/gọi không dàn lại chữ; tìm và dấu trang tách khỏi việc ghi tiến độ. Chưa bắt đầu 4E.
 
 Đọc [AGENTS.md](AGENTS.md) và [ghi nhớ](KEYV_PROJECT_MEMORY.md) ở gốc kho có package.json. 4A và 4B đã ổn định trên nhánh Dot; xem biên bản về giới hạn thiết bị và trình duyệt. Không dùng nhánh cũ, bản ZIP hoặc đường dẫn Windows làm điểm xuất phát. Không công khai dữ liệu thử.
 
