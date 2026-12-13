@@ -56,6 +56,9 @@ export function putInk(face: HTMLElement, leaf: LeafSlice, top: number, height: 
       position: 'absolute', margin: '0', left: r.left - leaf.x + leaf.margin + 'px',
       top: r.top - leaf.top + 'px', width: r.width + 'px'
     });
+    if (split && item && leaf.range.from > item.start) {
+      node.classList.remove('has-initial', 'is-indented');
+    }
     if (split && item && leaf.range.to < item.start + item.text.length && getComputedStyle(el).textAlign === 'justify') {
       node.style.textAlignLast = 'justify';
     }

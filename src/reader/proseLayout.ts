@@ -6,7 +6,8 @@ export function proseSignature(root: HTMLElement, article: HTMLElement) {
   return [box.width, box.height, root.clientWidth, article.offsetHeight, css.width,
     css.fontFamily, css.fontSize, css.fontWeight, css.fontStyle, css.lineHeight,
     css.letterSpacing, css.textAlign, css.columnGap, css.columnCount, css.paddingInline,
-    css.paddingBlock, css.marginInline, css.marginBlock].join('/');
+    css.paddingBlock, css.marginInline, css.marginBlock, css.getPropertyValue('--reading-indent'),
+    css.getPropertyValue('--reading-paragraph-gap'), css.getPropertyValue('--reading-initial')].join('/');
 }
 
 /** A late image decode may change columns without a ResizeObserver callback.

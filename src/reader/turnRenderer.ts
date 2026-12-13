@@ -43,7 +43,7 @@ export function turnRenderer(root: HTMLElement, columns: 1 | 2, direction: TurnD
       bar.dataset.position = template.dataset.position;
       bar.style.top = template.getBoundingClientRect().top - rect.top + 'px';
       const row = div('');
-      if (template.querySelector('span')) {
+      if (template.querySelector('span') && (page || !slice.opening?.querySelector('h1') || bar.dataset.position !== 'head')) {
         const title = document.createElement('span');
         title.textContent = spread.title;
         row.append(title);

@@ -3,11 +3,29 @@ import { lowerBound, pageMap, pointAtOffset } from './pageMap';
 import { fragments, revealCell, VisiblePoint } from './textViewport';
 import { graphemeStart, TextBlock } from './textAddress';
 
+/** The title and subtitle belong to the edition, never shorten them.
+ * When a long opening leaves less than two lines, first reclaim ornamental
+ * space. If that is still insufficient, move the whole initial to the next
+ * leaf instead of cutting a two-line letter at the page edge. */
+function fitOpening(flow: HTMLElement, article: HTMLElement) {
+  const heading = flow.querySelector<HTMLElement>('.reader-opening');
+  const paragraph = heading?.nextElementSibling?.querySelector<HTMLElement>(':scope > .reader-paragraph');
+  if (!heading || !paragraph) return;
+  heading.classList.remove('is-compact');
+  paragraph.classList.remove('starts-next-leaf');
+  const first = () => paragraph.getClientRects()[0];
+  const threshold = parseFloat(getComputedStyle(article).lineHeight) * 2 - .5;
+  const short = () => paragraph.getClientRects().length > 1 && first().height < threshold;
+  if (short() || first()?.left > article.getBoundingClientRect().left + .5) heading.classList.add('is-compact');
+  if (short()) paragraph.classList.add('starts-next-leaf');
+}
+
 /** CSS lays out exactly one live chapter. One fragment of the flow wrapper
  * corresponds to one physical leaf. Retain fractional origins, NOT integer
  * scrollWidth or a rounded page width multiplied by the number of turns. */
 export function ProsePaginator(root: HTMLElement, article: HTMLElement, source: TextBlock[], columns: 1 | 2) {
   const flow = article.querySelector<HTMLElement>('.reader-page-flow')!;
+  fitOpening(flow, article);
   const origin = article.getBoundingClientRect().left;
   const leaves = Array.from(flow.getClientRects()).filter(r => r.width > 0 && r.height > 0);
   if (!leaves.length) return;

@@ -38,6 +38,18 @@ const Body: React.FC<BodyProps> = ({ book, chapter, preview, active, restore, er
   });
   useSearchHighlight(viewport, active ? session.excursion?.hit : undefined, !!pagination?.columns);
   const columns = pagination?.columns ?? 0;
+  useLayoutEffect(() => {
+    const root = viewport.current;
+    const opening = root?.querySelector('.reader-opening h1');
+    if (!root || columns || !opening || !active) return;
+    // Running furniture retains its space so a title coming into view
+    // cannot itself change the line that is on screen.
+    const observer = new IntersectionObserver(([entry]) => {
+      root.toggleAttribute('data-opening-visible', entry.isIntersecting);
+    }, { root });
+    observer.observe(opening);
+    return () => { observer.disconnect(); root.removeAttribute('data-opening-visible'); };
+  }, [active, chapter, columns]);
   const [note, setNote] = useState<Note>();
   const dismiss = useCallback(() => setNote(undefined), []);
   const content = useMemo(() => {
@@ -47,7 +59,7 @@ const Body: React.FC<BodyProps> = ({ book, chapter, preview, active, restore, er
     return <>
       <Opening chapter={chapter} preview={preview} />
       {chapter.blocks.map((block, i) => <div key={source[i].id} data-reader-block={source[i].id}>
-        <Block block={block} source={source[i].text} actions={actions} />
+        <Block block={block} source={source[i].text} actions={actions} previous={chapter.blocks[i - 1]} />
       </div>)}
       <p className="reader-section-end">{preview ? 'Hết phần đọc thử' : end}</p>
     </>;

@@ -68,15 +68,17 @@ function Measure({ stage, fallback }: { stage: Stage; fallback: string }) {
       } });
     };
     const pending = [...root.querySelectorAll('img')].filter(image => !image.complete);
-    if (!pending.length) run();
-    else Promise.allSettled(pending.map(image => image.decode())).then(run);
+    // Force layout to request only the faces used by this neighbour.
+    root.getBoundingClientRect();
+    if (!pending.length && document.fonts.status === 'loaded') run();
+    else Promise.allSettled([document.fonts.ready, ...pending.map(image => image.decode())]).then(run);
   }, [stage]);
   return <div ref={ref} className="reader-body-scroll reader-pages reader-turn-measure" data-columns={columns}
     aria-hidden="true" style={{ height: stage.height }}>
     <article className="reader-prose"><div className="reader-page-flow">
       <Opening chapter={chapter} preview={false} />
       {chapter.blocks.map((block, i) => <div key={source[i].id} data-reader-block={source[i].id}>
-        <Block block={block} source={source[i].text} actions={actions} />
+        <Block block={block} source={source[i].text} actions={actions} previous={chapter.blocks[i - 1]} />
       </div>)}
     </div></article>
   </div>;

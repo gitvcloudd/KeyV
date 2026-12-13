@@ -11,14 +11,16 @@ export function Opening({ chapter, preview }: { chapter: KvbChapterRecord; previ
   const subtitle = chapter.subtitle?.trim();
   // A volume's reading ordinal is not its volume number. Never derive a
   // subtitle, author line or parent title from a key or the next paragraph.
-  const kicker = preview ? 'Bản đọc thử' : title.toLocaleLowerCase('vi').startsWith(label.toLocaleLowerCase('vi') + ' ')
+  const heading = /^(Chương|Phần|Quyển)\s+([0-9]+|[ivxlcdm]+)\s*[:.·–—-]\s+(.+)$/iu.exec(title);
+  const numbered = heading?.[1].toLocaleLowerCase('vi') === label.toLocaleLowerCase('vi') ? heading : null;
+  const kicker = numbered ? numbered[1] + ' ' + numbered[2] : title.toLocaleLowerCase('vi').startsWith(label.toLocaleLowerCase('vi') + ' ')
     ? '' : role === 'chapter' ? label + ' ' + chapter.chapterIndex : label;
   if (!title && !subtitle && !preview) return null;
   return <header className="reader-opening" data-role={role}>
     {kicker && <p className="reader-page-kicker">{kicker}</p>}
-    {title && <h1>{chapter.title}</h1>}
-    {subtitle && <p className="reader-subtitle">{chapter.subtitle}</p>}
+    {title && <h1>{numbered?.[3] || chapter.title}</h1>}
     {title && <span className="reader-title-rule" aria-hidden="true" />}
+    {subtitle && <p className="reader-subtitle">{chapter.subtitle}</p>}
   </header>;
 }
 
@@ -108,7 +110,9 @@ function Illustration({ block }: { block: KvbSemanticBlock }) {
   </figure>;
 }
 
-export function Block({ block, source, actions }: { block: KvbSemanticBlock; source: string; actions: Annotations }) {
+export function Block({ block, source, actions, previous }: {
+  block: KvbSemanticBlock; source: string; actions: Annotations; previous?: KvbSemanticBlock;
+}) {
   if (block.type === 'hr') return <hr />;
   if (block.type === 'table') {
     let offset = 0;
@@ -132,6 +136,12 @@ export function Block({ block, source, actions }: { block: KvbSemanticBlock; sou
   if (block.type === 'subhead') return <h2>{text}</h2>;
   if (block.type === 'quote') return <blockquote>{text}</blockquote>;
   if (block.type === 'code') return <pre>{text}</pre>;
-  return <p className={block.type === 'author_note' ? 'reader-author-note' :
-    block.type === 'callout' ? 'reader-callout' : undefined}>{text}</p>;
+  if (block.type === 'author_note') return <p className="reader-author-note">{text}</p>;
+  if (block.type === 'callout') return <p className="reader-callout">{text}</p>;
+  // CSS shapes the initial directly from the original glyphs. No split text
+  // node, inserted character or normalized copy enters source coordinates.
+  const initial = !previous && /^[\p{Ps}\p{Pi}"'‘’“”]*\p{L}/u.test(source) &&
+    !block.runs?.[0]?.ruby && !block.runs?.[0]?.code;
+  const indent = previous && previous.type !== 'hr' && previous.type !== 'subhead';
+  return <p className={'reader-paragraph' + (initial ? ' has-initial' : indent ? ' is-indented' : '')}>{text}</p>;
 }

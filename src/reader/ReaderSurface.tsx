@@ -119,6 +119,7 @@ export const ReaderSurface: React.FC<{
     aria-label={`Phòng đọc · ${s.book.title}`} aria-busy={busy} tabIndex={-1}
     data-keyv-reader data-focused={tools.focused} data-searching={searching} aria-keyshortcuts={content ? 'F2' : undefined}
     data-paper={paper.id} data-dark-paper={!!paper.dark} data-frame={style.frame}
+    data-drop-cap={style.dropCap} data-indent={style.indent}
     data-align={style.align} data-inset={style.inset || undefined} data-head={visible('head')} data-foot={visible('foot')}
     data-paging={paperSize.paged} data-resizing={paperSize.locked} style={variables} data-phase={s.phase} data-reader-preview={s.preview}>
     <header onClickCapture={() => api.current?.cancel()} className="reader-toolbar" style={paperSize.style as React.CSSProperties} aria-hidden={tools.focused || undefined}>
