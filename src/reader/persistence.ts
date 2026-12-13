@@ -22,7 +22,7 @@ export function persistReaderPosition(book: BookRecord, chapter: KvbChapterRecor
   const action = async () => {
     // The adapter checks the current edition/revision and the catalog before
     // assigning any percentage. Never derive a book percentage from scrollTop.
-    const updated = await storageAdapter.saveReaderProgress(progress, withinChapterOffset);
+    const updated = await storageAdapter.saveReaderProgress(progress, withinChapterOffset, chapter);
     if (!updated) throw new Error('Reader position was not committed');
     window.dispatchEvent(new CustomEvent(READER_PROGRESS_EVENT, { detail: updated }));
   };

@@ -26,7 +26,7 @@ export const ReaderSurface: React.FC<{
   session: ReaderSession & { enter?: ChapterEntry };
   onBoundary: (direction: -1 | 1) => Promise<string | undefined>;
   onExit: () => void; onPhase: (phase: ReaderPhase) => void;
-  onMotionEnd: () => void; onBinding: (mode: BindingMode) => void; onSaveError: () => void;
+  onMotionEnd: () => void; onBinding: (mode: BindingMode) => void; onSaveError: (error: unknown) => void;
 }> = ({ session: s, onBoundary, onExit, onPhase, onMotionEnd, onBinding, onSaveError }) => {
   const root = useRef<HTMLDivElement>(null);
   const shell = useRef<HTMLDivElement>(null);

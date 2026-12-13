@@ -5,6 +5,7 @@ import {
 } from '../types/keyv';
 import { INITIAL_BOOKS, SEED_CHAPTERS } from '../data/catalog';
 import { readReaderChapter } from './chapterAccess';
+import { readChapterBoundary } from './chapterBoundary';
 import { backfillCatalog, chapterCatalog, putIndexedChapter } from './chapterIndex';
 import { seedEmptyLibrary } from './seedLibrary';
 import { addCatalogBook, bookWithProgress, patchStoredBook, saveStoredProgress } from './bookMutations';
@@ -181,8 +182,9 @@ class KeyVStorageAdapter {
   patchBook(id: string, patch: Partial<BookRecord>) {
     return patchStoredBook(this.db, this.memBooks, id, patch);
   }
-  saveReaderProgress(progress: ReadingProgressRecord, withinChapterOffset: number) {
-    return saveStoredProgress(this.db, this.memBooks, this.memProgress, progress, withinChapterOffset, this.memChapters);
+  saveReaderProgress(progress: ReadingProgressRecord, withinChapterOffset: number, mounted: KvbChapterRecord) {
+    return saveStoredProgress(this.db, this.memBooks, this.memProgress, progress,
+      withinChapterOffset, this.memChapters, mounted);
   }
 
   async putBooksBatch(books: BookRecord[]): Promise<void> {
@@ -205,6 +207,10 @@ class KeyVStorageAdapter {
 
   addCatalogBook(item: CloudCatalogItem) {
     return addCatalogBook(this.db, this.memBooks, item);
+  }
+
+  getChapterBoundary(source: KvbChapterRecord, index: number) {
+    return readChapterBoundary(this.db, this.memChapters, source, index);
   }
 
   getReaderChapter(bookId: string, key?: string) {

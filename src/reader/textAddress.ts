@@ -25,6 +25,31 @@ export function blockKey(chapter: KvbChapterRecord, i: number): string {
   return chapter.blocks[i].id || `${chapter.key}:block-${i}`;
 }
 
+// A legacy writer can replace text without bumping the revision. Compare the
+// mounted text and source boundaries directly, without a digest or new DB field.
+// Table cells must match individually: flattening tabs/newlines can hide edits.
+function sameBlock(a: KvbSemanticBlock, b: KvbSemanticBlock) {
+  if (a.type !== b.type) return false;
+  if (a.type === 'table') {
+    const rows = a.rows ?? [], other = b.rows ?? [];
+    return rows.length === other.length && rows.every((row, i) =>
+      row.length === other[i].length && row.every((cell, j) => cell === other[i][j]));
+  }
+  if (a.runs?.length || b.runs?.length) {
+    const left = a.runs ?? [], right = b.runs ?? [];
+    if (left.length !== right.length || !left.every((run, i) => run.text === right[i].text &&
+      !!run.code === !!right[i].code && !!run.bold === !!right[i].bold && !!run.italic === !!right[i].italic)) return false;
+  }
+  return blockText(a) === blockText(b);
+}
+
+export function sameReaderSource(open: KvbChapterRecord, live: KvbChapterRecord) {
+  return live.key === open.key && live.bookId === open.bookId && live.chapterIndex === open.chapterIndex &&
+    live.preview === false && open.preview === false && live.title === open.title && !!chapterRevision(live) &&
+    chapterRevision(live) === chapterRevision(open) && live.blocks.length === open.blocks.length &&
+    live.blocks.every((block, i) => blockKey(live, i) === blockKey(open, i) && sameBlock(block, open.blocks[i]));
+}
+
 export type TextPoint = { blockId: string; offset: number };
 export type TextBlock = { id: string; text: string; start: number };
 

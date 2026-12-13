@@ -1,5 +1,5 @@
 import { BookRecord, CloudCatalogItem, KvbChapterMeta, KvbChapterRecord, ReadingProgressRecord } from '../types/keyv';
-import { matchesLocation } from '../reader/textAddress';
+import { chapterRevision, matchesLocation, sameReaderSource } from '../reader/textAddress';
 import { isReaderChapter } from '../reader/validateContent';
 import { chapterExtent, chapterMeta, chapterOrder } from './chapterCatalog';
 import { catalogInTransaction } from './chapterIndex';
@@ -48,10 +48,17 @@ export async function addCatalogBook(db: IDBDatabase | null, memory: Map<string,
   });
 }
 
+export class ChangedChapterError extends Error {}
+
 function movedPosition(book: BookRecord | undefined, previous: ReadingProgressRecord | undefined,
-  next: ReadingProgressRecord, chapter: KvbChapterRecord | undefined, catalog: KvbChapterMeta[], offset: number) {
-  if (!book || !isReaderChapter(chapter) || chapter.preview !== false || chapter.bookId !== book.id ||
-      next.curCh !== chapter.chapterIndex || !matchesLocation(chapter, next.location) ||
+  next: ReadingProgressRecord, chapter: KvbChapterRecord | undefined, catalog: KvbChapterMeta[], offset: number,
+  mounted?: KvbChapterRecord) {
+  if (!isReaderChapter(chapter) || chapter.preview !== false || chapter.bookId !== next.bookId ||
+      next.curCh !== chapter.chapterIndex || chapterRevision(chapter) !== next.location?.contentRevision ||
+      (mounted && !sameReaderSource(mounted, chapter))) {
+    throw new ChangedChapterError('Reading source has changed');
+  }
+  if (!book || chapter.bookId !== book.id || !matchesLocation(chapter, next.location) ||
       !Number.isSafeInteger(offset) || offset < 0 || previous && previous.updatedAt > next.updatedAt) {
     throw new Error('Reading target has changed');
   }
@@ -80,12 +87,12 @@ export function bookWithProgress(book: BookRecord, p: ReadingProgressRecord): Bo
 
 export async function saveStoredProgress(db: IDBDatabase | null, books: Map<string, BookRecord>,
   progress: Map<string, ReadingProgressRecord>, next: ReadingProgressRecord, offset?: number,
-  chapters?: Map<string, KvbChapterRecord>) {
+  chapters?: Map<string, KvbChapterRecord>, mounted?: KvbChapterRecord) {
   const merge = (book?: BookRecord, previous?: ReadingProgressRecord,
     chapter?: KvbChapterRecord, catalog: KvbChapterMeta[] = []) => {
     // Legacy metadata updates carry no movement evidence. Preserve status.
     const saved: ReadingProgressRecord = offset !== undefined
-      ? movedPosition(book, previous, next, chapter, catalog, offset)
+      ? movedPosition(book, previous, next, chapter, catalog, offset, mounted)
       : { ...previous, ...next, status: previous?.status === 'completed' || book?.status === 'completed'
           ? 'completed' : next.status };
     return { saved, updated: book && bookWithProgress(book, saved) };

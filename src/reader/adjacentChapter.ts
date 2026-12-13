@@ -1,7 +1,6 @@
 import { storageAdapter } from '../db/storageAdapter';
 import type { ReaderSession } from './types';
 import { chapterRevision } from './textAddress';
-import { loadChapterContent } from './contentBridge';
 
 export type ChapterEntry = 'start' | 'end';
 type Neighbor = { message: string } | { chapter: NonNullable<ReaderSession['chapter']>; enter: ChapterEntry };
@@ -15,11 +14,14 @@ export async function adjacentChapter(session: ReaderSession, direction: -1 | 1)
   if (!source) return { message: 'Chưa có nội dung trên thiết bị.' };
   const index = source.chapterIndex + direction;
   if (index < 1) return { message: 'Đã ở đầu sách.' };
-  const catalog = await storageAdapter.getChapterCatalog(book.id);
+  const invalid = { message: 'Mục lục đã thay đổi. Hãy mở lại sách.' };
+  if (source.bookId !== book.id || source.preview !== false) return invalid;
+  const boundary = await storageAdapter.getChapterBoundary(source, index);
+  if (!boundary) return invalid;
+  const { catalog, chapter } = boundary;
   const order = catalog.filter(c => c.role === 'chapter' || c.downloaded);
   const current = order.filter(c => c.chapterIndex === source.chapterIndex);
   const next = order.filter(c => c.chapterIndex === index);
-  const invalid = { message: 'Mục lục đã thay đổi. Hãy mở lại sách.' };
   if (current.length !== 1 || current[0].key !== source.key || current[0].preview ||
       current[0].revision !== chapterRevision(source) || next.length > 1) return invalid;
   const target = next[0];
@@ -29,9 +31,8 @@ export async function adjacentChapter(session: ReaderSession, direction: -1 | 1)
     return { message: 'Chương ' + index + ' chưa có trên thiết bị.' };
   }
   if (target.preview || !target.revision) return { message: 'Chương ' + index + ' chỉ có bản đọc thử.' };
-  const entry = await loadChapterContent(book.id, { mode: 'chapter', chapterKey: target.key });
-  const { chapter } = entry;
-  if (!chapter || entry.preview || chapter.key !== target.key || chapter.chapterIndex !== index ||
+  if (!chapter || chapter.preview !== false || chapter.bookId !== book.id ||
+    chapter.key !== target.key || chapter.chapterIndex !== index ||
     chapterRevision(chapter) !== target.revision) return invalid;
   return { chapter, enter: direction === 1 ? 'start' : 'end' };
 }

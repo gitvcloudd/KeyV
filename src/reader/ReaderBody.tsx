@@ -45,7 +45,7 @@ function Block({ block, source }: { block: KvbSemanticBlock; source: string }) {
 
 export const ReaderBody: React.FC<{
   book: BookRecord; chapter?: KvbChapterRecord; preview: boolean; active: boolean;
-  pagination?: ReaderPagination; restore?: ReadingLocation; error?: string; onSaveError: () => void;
+  pagination?: ReaderPagination; restore?: ReadingLocation; error?: string; onSaveError: (error: unknown) => void;
 }> = ({ book, chapter, preview, active, restore, error, onSaveError, pagination }) => {
   const viewport = useRef<HTMLDivElement>(null);
   const source = useMemo(() => chapter ? indexChapter(chapter) : [], [chapter]);

@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { ChangedChapterError } from '../db/bookMutations';
 import { useLibrary } from '../store/LibraryContext';
 import { BindingMode } from '../types/keyv';
 import { loadReaderContent } from './contentBridge';
@@ -149,8 +150,10 @@ export const ReaderProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         window.dispatchEvent(new Event('keyv:flush-reader'));
         setSession(s => s && ({ ...s, phase, pageView: phase === 'content' || phase === 'title' ? phase : s.pageView }));
       }}
-      onSaveError={() => {
-        const notice = 'Chưa lưu được vị trí đọc. Hãy thử lại trước khi đóng ứng dụng.';
+      onSaveError={error => {
+        const notice = error instanceof ChangedChapterError
+          ? 'Nội dung chương đã thay đổi. Mốc cũ được giữ nguyên. Hãy mở lại sách.'
+          : 'Chưa lưu được vị trí đọc. Hãy thử lại trước khi đóng ứng dụng.';
         if (request.current === renderTicket) setSession(s => s && ({ ...s, notice }));
         else if (!occupied.current) showToast(`${session.book.title}: ${notice}`);
       }} />, document.body)}

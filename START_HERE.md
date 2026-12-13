@@ -2,6 +2,7 @@
 
 - [Kế hoạch 1.3](review/PHIEN_4_REVIEW.md) và [bàn giao Dot](review/PHIEN_4_DOT.md) thay hướng dẫn cũ về điểm bắt đầu. Mã main vẫn là 2.3.9. Tiếp tục trên HEAD của `dot/keyv-phien-4b-20261213` sau `ceca0488`. Dot sửa tồn đọng rồi làm hết 4C–4F khi được giao. Codex review sau 4F, chưa merge, chưa deploy.
 - Loại hoàn toàn sách nói, TTS, tạo và xuất âm thanh khỏi định hướng dài hạn. Giữ trợ năng.
+- [Ổn định 4A theo 1.3](review/PHIEN_4A_1_3_VERIFICATION.md): sửa lệch chỉ mục, bảo toàn mốc khi nội dung đổi và đo 100 lượt ghi thật. 4B còn phần khổ giấy, kéo và viền bìa; chưa bắt đầu 4C.
 
 Đọc [AGENTS.md](AGENTS.md) và [ghi nhớ](KEYV_PROJECT_MEMORY.md) ở gốc kho có package.json. 4A và 4B đã có bản thử trên nhánh Dot, chưa nghiệm thu cuối. Không dùng nhánh cũ, bản ZIP hoặc đường dẫn Windows làm điểm xuất phát. Không công khai dữ liệu thử.
 

@@ -4,6 +4,7 @@
 
 - [Kế hoạch 1.3](review/PHIEN_4_REVIEW.md) và [bàn giao Dot](review/PHIEN_4_DOT.md) thay hướng dẫn cũ về điểm bắt đầu. Mã main vẫn là 2.3.9. Tiếp tục trên HEAD của `dot/keyv-phien-4b-20261213` sau `ceca0488`. Dot sửa tồn đọng rồi làm hết 4C–4F khi được giao. Codex review sau 4F, chưa merge, chưa deploy.
 - Loại hoàn toàn sách nói, TTS, tạo và xuất âm thanh khỏi định hướng dài hạn. Giữ trợ năng.
+- [Ổn định 4A theo 1.3](review/PHIEN_4A_1_3_VERIFICATION.md) trên nhánh tiếp nối: sửa đúng hàng mục lục lệch trong giao dịch, giữ mốc khi tab khác đổi nội dung dù revision không đổi. Đã đo ghi thật 100 lượt trên 2.400 chương; vẫn còn chi phí đọc mục lục theo số chương. Khổ giấy, kéo và viền bìa thuộc bước ổn định 4B.
 
 ### Mốc đối chiếu trước kế hoạch 1.3
 
@@ -227,3 +228,8 @@ Kết quả thực chạy: [workflow 49024149977](https://github.com/gitvcloudd/
 - CSS nhiều cột chỉ dựng một chương; tọa độ cột tính bằng DOM Range/các mảnh cột, không lưu tọa độ. Giữ định danh/độ lệch cụm chữ 4A qua đổi khổ, đổi font/cỡ, chế độ, xoay, gập/mở, tải lại. Có trang đơn/đôi/tự động và cuộn. Tay nắm hai phía giữ tâm, reset nhấp đúp, hỗ trợ phím, hủy kéo; chuyển đúng chương liền kề, không qua chương thiếu hoặc tự ghi tiến độ bản thử. Không thay kho dữ liệu v2.
 - Kiểm thử Cloud: 24 unit, 28 ngoại tuyến, 28 HTTP, tổng 80 lượt. Duyệt toàn chương trích Tam Thể và mẫu hỗn hợp; đo thêm mốc di chuyển thật và quay lùi, mốc không đổi khi chỉ dàn lại. Thử danh mục 2.400 chương giả: mở hồ sơ đọc 0 thân chương, vào chương cuối đọc 1 thân đúng đích. Tất cả số liệu và giới hạn nằm ở [biên bản 4B](review/PHIEN_4B_VERIFICATION.md).
 - `KeyV_Phien_4B_LeThoang.html`, SHA-256 `da456dbef515a91978d5b6b99d795d780c469255c8b574a1feaf71a6f1073220`. Bản thay cho HTML thử 4B đầu: nới mép giấy mobile 8 → 17 px ở 390, viền mảnh, không đổi desktop. Không ghi đè bản mốc người dùng nhận trước. `main` chưa đổi; rollback về nhánh thử `d2bdc91`, không giả định dữ liệu tự chuyển giữa các tệp HTML khác tên. Chưa xác nhận Android/Windows thật và chưa bắt đầu 4C–4F.
+
+## 13/12/2026 · Ổn định dữ liệu và mốc đọc 4A · kế hoạch 1.3
+
+- Đi tiếp từ c7ac3a0. Các tab cũ có thể bỏ qua mục lục: giao dịch chỉ sửa bản ghi lệch, thử lại một lần và không bỏ qua chương thiếu. So nội dung đang đọc với bản lưu, kể cả khi revision giữ nguyên; không thêm lượt đọc chương khi ghi tiến độ. Không đổi IndexedDB v2, cơ chế bản đọc thử hoặc giao diện.
+- Xem [biên bản](review/PHIEN_4A_1_3_VERIFICATION.md) cho kết quả đối chứng hai tab, 100 lượt ghi, phép thử lỗi ghi, môi trường và cách quay lui. Giữ nguyên main, không deploy. Chưa làm các việc về khổ/viền bìa của 4B hoặc 4C.
