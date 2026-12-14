@@ -1,4 +1,4 @@
-import { useState, type MouseEventHandler, type ReactNode } from 'react';
+import { useLayoutEffect, useState, type MouseEventHandler, type ReactNode } from 'react';
 import { ToolsIcon } from './ReaderTools';
 import '../styles/reader-paged-tools.css';
 
@@ -12,7 +12,13 @@ export function PagedReaderTools({ visible, disabled, onExit, onGestures, onCont
   cancelTurn: () => void; children?: ReactNode;
 }) {
   const [expanded, setExpanded] = useState(panel === 'settings' || panel === 'gestures');
-  return <div className="reader-page-tools" hidden={!visible} onClickCapture={cancelTurn}>
+  // Closing the whole overlay ends this expansion. Modal sheets temporarily
+  // cover it, so they leave the launcher available for focus restoration.
+  useLayoutEffect(() => {
+    if (!visible) setExpanded(false);
+  }, [visible]);
+  return <div className="reader-page-tools" data-visible={visible} data-expanded={expanded}
+    aria-hidden={!visible} ref={node => { if (node) node.inert = !visible; }} onClickCapture={cancelTurn}>
     <button type="button" className="reader-tool page-tools-exit" aria-label="Thoát phòng đọc" onClick={onExit}>
       <ToolsIcon kind="close" />
     </button>
@@ -23,7 +29,8 @@ export function PagedReaderTools({ visible, disabled, onExit, onGestures, onCont
         disabled={disabled} onClick={onMarks}><ToolsIcon kind="mark" /></button>}
     </div>
     <div className="page-tools-lower" role="group" aria-label="Công cụ đọc">
-      {expanded && <>
+      <div className="page-tools-stack" aria-hidden={!expanded}
+        ref={node => { if (node) node.inert = !expanded; }}>
         <button type="button" className="reader-tool reader-fullscreen" aria-label={fullLabel}
           disabled={disabled || !canFull} onClick={onFull}><ToolsIcon kind={full ? 'restore' : 'full'} /></button>
         <button type="button" className="reader-tool reading-open" aria-label="Tùy chỉnh đọc" aria-haspopup="dialog"
@@ -32,12 +39,13 @@ export function PagedReaderTools({ visible, disabled, onExit, onGestures, onCont
           disabled={disabled} onClick={onSearch}><ToolsIcon kind="find" /></button>
         <button type="button" className="reader-tool" aria-label="Cử chỉ" aria-haspopup="dialog"
           disabled={disabled} onClick={onGestures}><ToolsIcon kind="gesture" /></button>
-      </>}
+      </div>
       <button type="button" className="reader-tool page-tools-expand" aria-label={expanded ? 'Đóng công cụ mở rộng' : 'Mở công cụ'}
         aria-expanded={expanded} onClick={() => setExpanded(open => !open)}>
-        {expanded ? <ToolsIcon kind="close" /> : <ToolsIcon kind="plus" />}
+        <ToolsIcon kind="plus" />
       </button>
     </div>
-    <div className="page-tools-position">{expanded && children}{warning && <p role="status">{warning}</p>}</div>
+    <div className="page-tools-position"><div className="page-tools-progress" aria-hidden={!expanded}
+      ref={node => { if (node) node.inert = !expanded; }}>{children}</div>{warning && <p role="status">{warning}</p>}</div>
   </div>;
 }

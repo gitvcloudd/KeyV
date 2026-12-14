@@ -76,7 +76,7 @@ test('4G.1: switching to scroll uses static cover and explicit navigation throug
 });
 
 test('4G.1: wheel never crosses chapters, arrows and buttons do from mid-text', async ({page})=>{
-  await page.addInitScript(()=>localStorage.setItem('keyv.reader.mode','scroll'));
+  await page.addInitScript(()=>localStorage.setItem('keyv.reader.book.v1.kiem-lai.mode','scroll'));
   await seed(page);
   const source=await stored(page,'chapters',BOOK+':1');
   await page.evaluate(async source=>{
@@ -114,7 +114,7 @@ test('4G.2: narrowing an open book never opts the reader into scrolling or chang
   await phase(page, 'cover');
   await key(page, 'ArrowRight');
   await phase(page, 'title');
-  const preference = () => page.evaluate(() => localStorage.getItem('keyv.reader.mode'));
+  const preference = () => page.evaluate(() => localStorage.getItem('keyv.reader.book.v1.tam-the-1.mode'));
   expect(await preference()).toBeNull();
   await page.setViewportSize({ width: 560, height: 790 });
   await expect(shell(page)).toHaveAttribute('data-columns', '1');
@@ -142,16 +142,18 @@ test('4G.2: narrowing an open book never opts the reader into scrolling or chang
   await expect(room(page).locator('.reader-paper-turn')).toHaveCount(0);
 });
 
-test('4G.2: first phone visit uses static cover and switching to paged brings back physical cover', async ({ page }) => {
+test('4G.2: first phone visit opens a physical book and supports switching both ways', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await ready(page);
   await page.locator('.home-actions button').first().click();
   await phase(page, 'cover');
-  await expect(room(page)).toHaveAttribute('data-mode', 'scroll');
-  await expect(room(page).locator('.reader-static-cover')).toBeVisible();
+  await expect(room(page)).toHaveAttribute('data-mode', 'auto');
+  await expect(room(page).locator('.reader-cover-layer:visible,.flat-soft-cover:visible')).toBeVisible();
   await page.getByRole('button', { name: 'Mở công cụ', exact: true }).click();
   await page.locator('.reading-open').click();
   await page.getByRole('button', { name: 'Trang', exact: true }).click();
+  await page.getByRole('button', { name: 'Cuộn dọc', exact: true }).click();
+  await expect(room(page).locator('.reader-static-cover')).toBeVisible();
   await page.getByRole('button', { name: 'Phân trang', exact: true }).click();
   await page.getByRole('button', { name: 'Đóng tùy chỉnh' }).click();
   await expect(shell(page)).toHaveAttribute('data-columns','1');

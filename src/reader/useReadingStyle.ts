@@ -58,9 +58,9 @@ export function usePaperTone() {
   return { paper, previous, paperMode, selectPaper };
 }
 
-export function useReadingStyle() {
+export function useReadingStyle(bookId: string) {
   const [runningChosen, setRunningChosen] = useState(hasRunningPreference);
-  const [saved, setStyle] = useState(loadReadingStyle);
+  const [saved, setStyle] = useState(() => loadReadingStyle(bookId));
   const { paper, previous, paperMode, selectPaper } = usePaperTone();
   const face = typefaces.find(f => f.id === saved.font) ?? typefaces[0];
   const weights = weightsOf(face);
@@ -70,7 +70,7 @@ export function useReadingStyle() {
     if (style[key] === choice && (key !== 'running' || runningChosen)) return;
     if (key === 'running') setRunningChosen(true);
     if (key !== 'frame' && key !== 'motion') window.dispatchEvent(new Event('keyv:flush-reader'));
-    saveStyleChoice(key, choice);
+    saveStyleChoice(key, choice, bookId);
     setStyle(current => ({ ...current, [key]: choice }));
   }
   const variables = {

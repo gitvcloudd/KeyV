@@ -56,15 +56,15 @@ export const ReaderSurface: React.FC<{
   const { searching, finish, memory } = useReaderNavigation();
   const wide = useWideToolbar();
   const saved = useSavedPosition(s.book);
-  const settings = useReadingStyle();
+  const settings = useReadingStyle(s.book.id);
   const [panel, setPanel] = useState<'settings' | 'navigator' | 'gestures'>();
   const returnTool = useRef<string | null>(null);
-  const paperSize = usePaperSize(shell, settings.style.size, s.pageView === 'content', settings.style.inset);
+  const paperSize = usePaperSize(s.book.id, shell, settings.style.size, s.pageView === 'content', settings.style.inset);
   // A continuous chapter needs no header until the reader explicitly requests one.
   const options = settings.runningChosen || paperSize.mode !== 'scroll' ? settings
     : { ...settings, style: { ...settings.style, running: 'off' as const } };
   const { style, paper, variables } = options;
-  const [priorMode, setPriorMode] = useState(() => paperSize.mode === 'scroll' ? lastPageMode() : paperSize.mode);
+  const [priorMode, setPriorMode] = useState(() => paperSize.mode === 'scroll' ? lastPageMode(s.book.id) : paperSize.mode);
   const api = useRef<ReaderPaginationApi | null>(null);
   const coverInside = useRef<HTMLElement>();
   const [page, setPage] = useState<PageState>();
@@ -113,7 +113,7 @@ export const ReaderSurface: React.FC<{
     setBoundaryMessage(undefined);
     if (mode !== 'scroll') {
       setPriorMode(mode);
-      rememberPageMode(mode);
+      rememberPageMode(mode, s.book.id);
     }
     paperSize.select(mode);
   };

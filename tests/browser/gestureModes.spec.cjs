@@ -4,8 +4,8 @@ test.use({viewport:{width:390,height:740},hasTouch:true,isMobile:true});
 async function launch(page,motion){
   await page.addInitScript(m=>{
     localStorage.setItem('keyv.animate','no');
-    localStorage.setItem('keyv.reader.mode','auto');
-    localStorage.setItem('keyv.reader.style.v1.motion',m);
+    localStorage.setItem('keyv.reader.book.v1.tam-the-1.mode','auto');
+    localStorage.setItem('keyv.reader.book.v1.tam-the-1.motion',m);
   },motion);
   await ready(page);
   await page.locator('.home-actions button').first().tap();
@@ -46,6 +46,7 @@ test('same controls and physical bounds across scroll and page modes',async({pag
   const snap=name=>page.screenshot({path:info.outputPath(name+'.jpg')});
   await tap('Mở công cụ');
   const bounds=()=>room.locator('.page-tools-lower button').evaluateAll(nodes=>nodes.map(b=>[b.ariaLabel,b.offsetLeft,b.getBoundingClientRect().y]));
+  await room.locator(".page-tools-lower").evaluate(el=>Promise.all(el.getAnimations({subtree:true}).map(a=>a.finished)));
   const start=await bounds();
   await snap('cover');
   await tap('Cử chỉ');

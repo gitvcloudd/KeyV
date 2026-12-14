@@ -1,5 +1,10 @@
 # KeyV · ghi nhớ hiện hành · 14/12/2026
 
+## Mặc định theo từng sách · 15/12/2026
+
+Mặc định cho sách mới trên cả điện thoại và desktop là phân trang tự động, giả lập sách, Lật giấy. Lưu mode, pageMode, motion, frame theo bookId trong keyv.reader.book.v1 trên cùng nguồn lưu trữ. Màu và phông vẫn dùng chung. Cụm nút điện thoại mở từ dấu cộng, giữ khi lật và đóng Aa, thu lại khi tắt toàn bộ công cụ. Lần hiện tiếp theo bắt đầu gọn. Không đặt hẹn giờ tự đóng. Giữ thanh công cụ trực tiếp trên desktop.
+
+
 ## Cử chỉ và cuộn dọc · 15/12/2026
 
 Dùng một cụm điều khiển xuyên suốt cho bìa, trang giới thiệu và nội dung, kể cả chế độ Cuộn dọc. Trên điện thoại, mở + rồi bàn tay để thay đổi vùng chạm. Tách chạm theo vùng và vuốt theo hướng. Cho phép vuốt rõ từ giữa ở cả ba kiểu chuyển trang, ưu tiên nhận kéo giấy sát mép. Giữ cuộn trong chương và điều hướng chủ động. Kiểm tra vùng nhận thao tác trên cả màn hình ngang thấp và desktop. Xem bằng chứng và giới hạn ở đầu START_HERE.md.

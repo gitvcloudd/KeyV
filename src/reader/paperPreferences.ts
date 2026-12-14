@@ -1,3 +1,5 @@
+import { bookPreference } from './bookPreference';
+
 export type PaperMode = 'auto' | 'single' | 'double';
 export type ReadingMode = 'scroll' | PaperMode;
 export type PaperChoice = { ratio: number; paired: boolean };
@@ -6,7 +8,7 @@ type Preferences = { measures: Measures; legacy?: number };
 
 const slots: PaperMode[] = ['auto', 'single', 'double'];
 const ratioKey = 'keyv.reader.paperRatio';
-const modeKey = 'keyv.reader.mode';
+const modeKey = (id: string) => bookPreference(id, 'mode');
 const slotKey = (mode: ReadingMode) => ratioKey + '.v2.' + mode;
 
 function local(key: string) {
@@ -22,11 +24,9 @@ export function isReadingMode(value: unknown): value is ReadingMode {
   return value === 'scroll' || slots.some(mode => mode === value);
 }
 
-export function initialMode(): ReadingMode {
-  const mode = local(modeKey);
-  if (isReadingMode(mode)) return mode;
-  return typeof matchMedia === 'function' && matchMedia('(min-width:761px) and (min-height:521px)').matches
-    ? 'auto' : 'scroll';
+export function initialMode(bookId: string): ReadingMode {
+  const mode = local(modeKey(bookId));
+  return isReadingMode(mode) ? mode : 'auto';
 }
 
 function validRatio(value: unknown): value is number {
@@ -59,7 +59,7 @@ export function loadMeasures(mode: ReadingMode): Preferences {
   return { measures, legacy };
 }
 
-export function changeMode(current: Preferences, next: ReadingMode, legacyFits: boolean) {
+export function changeMode(current: Preferences, next: ReadingMode, legacyFits: boolean, bookId: string) {
   const { measures, legacy } = current;
   let result = current;
   if (legacy) {
@@ -67,11 +67,11 @@ export function changeMode(current: Preferences, next: ReadingMode, legacyFits: 
     const slot = owner ?? (next === 'double' && !legacyFits ? 'single' : next);
     // Associate the number before replacing the last selected mode. A
     // different tab may already have adopted it while this tab was open.
-    const latest = loadMeasures(initialMode());
+    const latest = loadMeasures(initialMode(bookId));
     if (!latest.legacy) result = latest;
     else if (slot !== 'scroll') result = saveMeasure(current, slot, { ratio: legacy, paired: false });
   }
-  remember(modeKey, next);
+  remember(modeKey(bookId), next);
   return result;
 }
 

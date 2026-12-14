@@ -21,7 +21,7 @@ test('4C: 15 distinct papers, two full 3 × 5 groups; explicit default for a new
   assert.equal(new Set(papers.map(p => p.id)).size, 15);
   assert.equal(papers.find(p => p.id === 'crisp').bg, '#FCFCFC');
   assert.deepEqual(faceGroups.map(g => g.length), [15, 15]);
-  assert.deepEqual(loadReadingStyle(), { paper: 'crisp', font: 'literata', size: 19, weight: 400,
+  assert.deepEqual(loadReadingStyle('a'), { paper: 'crisp', font: 'literata', size: 19, weight: 400,
     verticalTap: false, wideTap: false, reverseTap: false,
     dropCap: true, indent: true, paragraphGap: .25, leading: 1.6, inset: 0, align: 'justify', frame: 'physical', motion: 'flip', running: 'head', folio: 'head' });
   assert.equal(values.size, 0);
@@ -32,19 +32,19 @@ test('4C: legacy paper and text remain exact; selecting one preference does not 
   const values = storage(t, { [ratio]: '{"ratio":0.47,"paired":false}', 'keyv.reader.mode': 'single' });
   for (const [i, id, color] of [[0, 'ivory', '#FAF4E5'], [1, 'white', '#FAFBFD'], [2, 'dark', '#202930']]) {
     values.set('keyv.reader.paper', String(i));
-    assert.equal(loadReadingStyle().paper, id);
+    assert.equal(loadReadingStyle('a').paper, id);
     assert.equal(priorPaper().bg, color);
   }
   for (let i = 0; i < 7; i++) {
     values.set('keyv.reader.size', String(i));
-    assert.equal(loadReadingStyle().size, 15 + 2 * i);
+    assert.equal(loadReadingStyle('a').size, 15 + 2 * i);
   }
   saveStyleChoice('paper', 'night-navy');
   saveStyleChoice('size', 18);
-  rememberPageMode('double');
-  assert.equal(lastPageMode(), 'double');
-  assert.equal(loadReadingStyle().paper, 'night-navy');
-  assert.equal(loadReadingStyle().size, 18);
+  rememberPageMode('double', 'a');
+  assert.equal(lastPageMode('a'), 'double');
+  assert.equal(loadReadingStyle('a').paper, 'night-navy');
+  assert.equal(loadReadingStyle('a').size, 18);
   assert.equal(values.get('keyv.reader.paper'), '2');
   assert.equal(values.get('keyv.reader.size'), '6');
   assert.equal(values.get('keyv.reader.mode'), 'single');
@@ -58,7 +58,7 @@ test('4C: invalid stored IDs, numbers or permissions never inject family names o
     'keyv.reader.style.v1.weight': '550', 'keyv.reader.style.v1.leading': 'NaN',
     'keyv.reader.style.v1.inset': '-8', 'keyv.reader.style.v1.running': 'invalid',
   });
-  const prefs = loadReadingStyle();
+  const prefs = loadReadingStyle('a');
   assert.equal(prefs.font, 'literata');
   assert.equal(prefs.paper, 'crisp');
   assert.equal(prefs.size, 19);
@@ -68,17 +68,17 @@ test('4C: invalid stored IDs, numbers or permissions never inject family names o
   assert.equal(prefs.running, 'head');
   Object.defineProperty(globalThis, 'localStorage', { get() { throw new Error('denied'); } });
   assert.doesNotThrow(() => saveStyleChoice('weight', 700));
-  assert.deepEqual(loadReadingStyle(), prefs);
+  assert.deepEqual(loadReadingStyle('a'), prefs);
 });
 
 test('4E: page motion persists separately from layout, frame, binding and browser preferences', t => {
-  const key = 'keyv.reader.style.v1.motion';
-  const values = storage(t, { 'keyv.reader.style.v1.frame': 'flat', 'keyv.reader.mode': 'scroll', [key]: 'invalid' });
-  assert.equal(loadReadingStyle().motion, 'flip');
+  const key = 'keyv.reader.book.v1.a.motion';
+  const values = storage(t, { 'keyv.reader.book.v1.a.frame': 'flat', 'keyv.reader.mode': 'scroll', [key]: 'invalid' });
+  assert.equal(loadReadingStyle('a').motion, 'flip');
   assert.equal(values.get(key), 'invalid');
   for (const motion of ['slide', 'none', 'flip']) {
-    saveStyleChoice('motion', motion);
-    const style = loadReadingStyle();
+    saveStyleChoice('motion', motion, 'a');
+    const style = loadReadingStyle('a');
     assert.equal(style.motion, motion);
     assert.equal(style.frame, 'flat');
     assert.equal(values.get('keyv.reader.mode'), 'scroll');
@@ -106,13 +106,13 @@ test('4G.1: switching tones remembers a previous manual paper, including legacy 
   assert.equal(values.get(key + 'paper'), 'night-oled');
   assert.deepEqual(loadPaperChoices(), { ...manual, mode: 'auto' });
   values.set(key + 'paragraphGap', '1.1');
-  assert.equal(loadReadingStyle().paragraphGap, .25);
+  assert.equal(loadReadingStyle('a').paragraphGap, .25);
   saveStyleChoice('paragraphGap', 0);
   saveStyleChoice('dropCap', false);
   saveStyleChoice('indent', false);
-  assert.equal(loadReadingStyle().paragraphGap, 0);
-  assert.equal(loadReadingStyle().dropCap, false);
-  assert.equal(loadReadingStyle().indent, false);
+  assert.equal(loadReadingStyle('a').paragraphGap, 0);
+  assert.equal(loadReadingStyle('a').dropCap, false);
+  assert.equal(loadReadingStyle('a').indent, false);
   assert.deepEqual(weightsOf(faceGroups[0][0]), [400, 600, 700]);
   assert.deepEqual(weightsOf(faceGroups[0].find(f => f.id === 'georgia')), [400, 700]);
 });
@@ -120,7 +120,7 @@ test('4G.1: switching tones remembers a previous manual paper, including legacy 
 test('4G: deliberate left alignment and hidden folios survive the refreshed defaults', t => {
   const key = 'keyv.reader.style.v1.';
   storage(t, { [key+'align']: 'left', [key+'running']: 'off', [key+'folio']: 'off' });
-  const { align, running, folio } = loadReadingStyle();
+  const { align, running, folio } = loadReadingStyle('a');
   assert.deepEqual([align, running, folio], ['left', 'off', 'off']);
 });
 

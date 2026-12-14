@@ -38,9 +38,9 @@ type Drag = {
   frame: number; next: Draft; startedPaired: boolean;
 };
 
-export function usePaperSize(shell: RefObject<HTMLDivElement>, font: number, isContent: boolean, inset = 0) {
+export function usePaperSize(bookId: string, shell: RefObject<HTMLDivElement>, font: number, isContent: boolean, inset = 0) {
   const [bounds, setBounds] = useState(frame);
-  const [mode, setMode] = useState(initialMode);
+  const [mode, setMode] = useState(() => initialMode(bookId));
   const [preferences, setPreferences] = useState(() => loadMeasures(mode));
   const saved = preferences.measures[mode];
   const [draft, setDraft] = useState<Draft>();
@@ -148,7 +148,7 @@ export function usePaperSize(shell: RefObject<HTMLDivElement>, font: number, isC
     if (locked || !isReadingMode(next)) return;
     window.dispatchEvent(new Event('keyv:flush-reader'));
     const legacyFits = !preferences.legacy || !canPair || fitPair(available * preferences.legacy, font, false, inset, full);
-    setPreferences(changeMode(preferences, next, legacyFits));
+    setPreferences(changeMode(preferences, next, legacyFits, bookId));
     setMode(next);
   }
 

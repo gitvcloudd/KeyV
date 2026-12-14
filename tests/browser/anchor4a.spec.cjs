@@ -8,7 +8,7 @@ const reader = page => page.locator('[data-keyv-reader]');
 const body = page => page.locator('.reader-body-scroll');
 
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('keyv.reader.mode', 'scroll'));
+  await page.addInitScript(() => localStorage.setItem('keyv.reader.book.v1.kiem-lai.mode', 'scroll'));
   page.on('pageerror', error => { throw error; });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize(phone);
@@ -172,3 +172,4 @@ test('4A: changed revision cannot resume or replace old position without visible
   await body(page).press('PageDown');
   await expect.poll(async () => (await progress(page)).location.contentRevision).toBe('r');
 });
+

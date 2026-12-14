@@ -32,16 +32,17 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test('4E: page effects belong to pagination only; preserve choices, frame and scroll default', async ({ page }, info) => {
+test('4E: page effects belong to pagination only; preserve choices, frame and paged default', async ({ page }, info) => {
   const saved = await progress(page);
-  const prefs = () => page.evaluate(() => localStorage.getItem('keyv.reader.style.v1.motion'));
+  const prefs = () => page.evaluate(() => localStorage.getItem('keyv.reader.book.v1.kiem-lai.motion'));
   const group = page.getByRole('group', { name: 'Hiệu ứng chuyển trang' });
   const settings = async () => {
     await button(page, 'Tùy chỉnh đọc').tap();
     await button(page, 'Trang').tap();
   };
-  await expect(room(page)).toHaveAttribute('data-mode', 'scroll');
+  await expect(room(page)).toHaveAttribute('data-mode', 'auto');
   await settings();
+  await button(page, 'Cuộn dọc').tap();
   await expect(group).toHaveCount(0);
   await button(page, 'Phân trang').tap();
   await expect(button(group, 'Lật giấy')).toHaveAttribute('aria-pressed', 'true');
@@ -226,3 +227,4 @@ test('4E: drag from blank desktop margins without stealing text selection; relea
   expect(await first(page)).toBe(start + 2);
   expect(await writes(page)).toBe(1);
 });
+

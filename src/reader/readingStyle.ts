@@ -1,3 +1,4 @@
+import { bookPreference } from './bookPreference';
 import type { PageMotion } from './paginationTypes';
 
 // IDs are stable. Paper and type are independent of the scene and of the
@@ -141,11 +142,11 @@ export function priorPaper(): Paper | undefined {
   return legacyPapers[whole(read('keyv.reader.paper'), 0, 2, -1)];
 }
 
-export function loadReadingStyle(): ReadingStyle {
+export function loadReadingStyle(bookId: string): ReadingStyle {
   const oldSize = 15 + 2 * whole(read('keyv.reader.size'), 0, 6, 2);
   const paper = value('paper'), savedFont = value('font'), weight = Number(value('weight'));
   const font = savedFont === 'origin' ? 'literata' : savedFont === 'classic' ? 'palatino' : savedFont;
-  const leading = Number(value('leading')), motion = value('motion');
+  const leading = Number(value('leading')), motion = read(bookPreference(bookId, 'motion'));
   const gap = value('paragraphGap');
   return {
     paper: papers.find(p => p.id === paper)?.id ?? priorPaper()?.id ?? 'crisp',
@@ -155,7 +156,7 @@ export function loadReadingStyle(): ReadingStyle {
     leading: leading >= 1.4 && leading <= 2.4 ? Math.round(leading * 20) / 20 : 1.6,
     inset: whole(value('inset'), 12, 84, 0),
     align: value('align') === 'left' ? 'left' : 'justify',
-    frame: value('frame') === 'flat' ? 'flat' : 'physical',
+    frame: read(bookPreference(bookId, 'frame')) === 'flat' ? 'flat' : 'physical',
     running: placement(value('running')), folio: placement(value('folio')),
     dropCap: value('dropCap') !== 'false', indent: value('indent') !== 'false',
     paragraphGap: gap && /^(?:0(?:\.\d{1,2})?|1(?:\.00?)?)$/.test(gap) ? Number(gap) : .25,
@@ -167,8 +168,9 @@ export function loadReadingStyle(): ReadingStyle {
 
 // Never write migration defaults on mount, or overwrite unrelated choices
 // from a second tab. The old keys and the v2 paper ratios are read-only here.
-export function saveStyleChoice<K extends keyof ReadingStyle>(key: K, choice: ReadingStyle[K]) {
-  try { localStorage.setItem(prefix + key, String(choice)); }
+export function saveStyleChoice<K extends keyof ReadingStyle>(key: K, choice: ReadingStyle[K], bookId?: string) {
+  try { localStorage.setItem(bookId !== undefined && (key === 'frame' || key === 'motion')
+    ? bookPreference(bookId, key) : prefix + key, String(choice)); }
   catch { /* Session-only when local storage is unavailable. */ }
 }
 
@@ -211,11 +213,11 @@ export function weightsOf(face: Face) {
 }
 
 // Switching to scroll should not discard a deliberate column choice.
-export function lastPageMode() {
-  const value = read(prefix + 'pageMode');
+export function lastPageMode(bookId: string) {
+  const value = read(bookPreference(bookId, 'pageMode'));
   return value === 'double' || value === 'single' ? value : 'auto';
 }
 
-export function rememberPageMode(mode: 'single' | 'double' | 'auto') {
-  try { localStorage.setItem(prefix + 'pageMode', mode); } catch { /* Current session only. */ }
+export function rememberPageMode(mode: 'single' | 'double' | 'auto', bookId: string) {
+  try { localStorage.setItem(bookPreference(bookId, 'pageMode'), mode); } catch { /* Current session only. */ }
 }

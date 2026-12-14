@@ -4,7 +4,7 @@ test.use({viewport:{width:1706,height:936},reducedMotion:'no-preference'});
 for(const mode of ['auto','single']) test('4G.4: no exposed chapter between the last folding frame and title in '+mode, async({page})=>{
   await page.addInitScript(mode=>{
     localStorage.setItem('keyv.animate','no');
-    localStorage.setItem('keyv.reader.mode',mode);
+    localStorage.setItem('keyv.reader.book.v1.tam-the-1.mode',mode);
   },mode);
   await ready(page);
   await page.locator('.home-actions button').first().click();

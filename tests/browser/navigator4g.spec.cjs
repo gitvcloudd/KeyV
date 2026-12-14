@@ -13,7 +13,7 @@ async function prepare(page, count) {
   page.on('pageerror', error => { throw error; });
   await page.addInitScript(() => {
     localStorage.setItem('keyv.animate', 'no');
-    localStorage.setItem('keyv.reader.mode', 'scroll');
+    localStorage.setItem('keyv.reader.book.v1.kiem-lai.mode', 'scroll');
   });
   await seed(page);
   await page.evaluate(async ({ bookId, count, long }) => {
@@ -199,3 +199,4 @@ test('4G.6: keep a highlighted phrase and jump to its exact bookmark after font 
     expect(await stored(page, 'bookmarks', id)).toBeNull();
     expect(await progress(page)).toEqual(before);
   });
+

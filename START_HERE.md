@@ -1,5 +1,16 @@
 # KeyV · Tiếp tục công việc trên Cloud
 
+## 15/12/2026 · Cụm công cụ và tùy chọn theo sách
+
+Build `81a757021effd3f17dea4378`. UI phiên 4 vẫn chờ duyệt. [Ảnh trước, giữa và sau khi mở](review/cloud/images/reader-launcher.jpg). Khung giữa dừng chuyển động ở 100 ms.
+
+Đã đối chiếu trực tiếp Kiếm Lai trên LaziBook ở Chromium 390 × 760 cảm ứng giả lập và 1366 × 768. Trên điện thoại KeyV, bốn nút bung lần lượt từ dấu cộng, cách tâm 56 px như mẫu. Đã thử để yên 11 giây, chuyển bìa qua trang giới thiệu vào nội dung, đóng Aa và ẩn rồi hiện lại công cụ. Cụm mở giữ nguyên cho tới khi đóng hoặc ẩn toàn bộ công cụ. Desktop KeyV vẫn dùng các nút trực tiếp. Tôn trọng giảm chuyển động.
+
+Sách chưa tùy chỉnh mở phân trang tự động, giả lập sách và Lật giấy. Kiểm tra đổi qua lại Tam Thể và Kiếm Lai, tải lại trang. Khóa chung cũ không có thông tin chủ sách nên không dùng để suy ra thiết lập từng cuốn. Không đổi IndexedDB hay tiến độ.
+
+Linux Chromium đạt 24 ca HTML cùng hai kiểm tra bổ sung về diện tích trang và cài đặt, 9 ca HTTP, 50 kiểm tra đơn vị và 2 PWA. Chưa xác nhận trên Android thật. Cần duyệt cảm giác chuyển động và kiểm tra khả năng lưu khi mở file qua content:// trên máy thật. Chưa merge hoặc deploy.
+
+
 ## 15/12/2026 · Chạm, vuốt và điều khiển cuộn dọc
 
 Build `b9f3e9e0a9df165e849944aa`. UI chờ duyệt. [Bìa, phân trang, cuộn và cử chỉ](review/cloud/images/gesture-modes.jpg) · [Bốn trạng thái desktop](review/cloud/images/gesture-desktop.jpg).

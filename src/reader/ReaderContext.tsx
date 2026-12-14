@@ -245,7 +245,7 @@ export const ReaderProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     {session && createPortal(<ReaderNavigation session={session} update={(from, patch, jump) => {
       setSession(old => !old || old.chapter !== from.chapter || old.phase !== from.phase || old.epoch !== from.epoch
         ? old : { ...old, ...patch, ...(jump ? { enter: undefined, returnPoint: undefined } : {}) });
-    }}><ReaderSurface session={session} backLayer={backLayer} onExit={close} onBoundary={changeChapter} onMotionEnd={finishMotion}
+    }}><ReaderSurface key={session.book.id} session={session} backLayer={backLayer} onExit={close} onBoundary={changeChapter} onMotionEnd={finishMotion}
       onBinding={changeBinding} onPhase={phase => {
         window.dispatchEvent(new Event('keyv:flush-reader'));
         setSession(s => s && ({ ...s, phase, pageView: phase === 'content' || phase === 'title' ? phase : s.pageView }));

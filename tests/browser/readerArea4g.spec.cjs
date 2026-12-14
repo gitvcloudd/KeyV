@@ -7,8 +7,8 @@ test('4G: a flat page gets the full phone area and toggling overlays never reflo
   await page.addInitScript(() => localStorage.setItem('keyv.animate', 'no'));
   await seed(page);
   await page.evaluate(() => {
-    localStorage.setItem('keyv.reader.mode', 'single');
-    localStorage.setItem('keyv.reader.style.v1.frame', 'flat');
+    localStorage.setItem('keyv.reader.book.v1.kiem-lai.mode', 'single');
+    localStorage.setItem('keyv.reader.book.v1.kiem-lai.frame', 'flat');
     localStorage.setItem('keyv.reader.style.v1.align', 'justify');
     localStorage.setItem('keyv.reader.style.v1.running', 'off');
     localStorage.setItem('keyv.reader.style.v1.folio', 'off');
@@ -37,6 +37,8 @@ test('4G: a flat page gets the full phone area and toggling overlays never reflo
     };
   });
   const evidence = [];
+  await expect(room).toHaveAttribute("data-focused", "false");
+  await page.keyboard.press("F2");
   for (const height of [844, 704]) {
     await page.setViewportSize({ width: 390, height });
     const before = await metrics();
@@ -47,15 +49,16 @@ test('4G: a flat page gets the full phone area and toggling overlays never reflo
     expect(before.mark[0]).toBeLessThan(390);
     expect(before.paper).toMatchObject({ x: 0, y: 0, width: 390, height });
     await expect(room).toHaveAttribute('data-focused', 'true');
-    await expect(room.locator('.reader-toolbar')).toBeHidden();
+    await expect(room.locator('.reader-page-tools')).toBeHidden();
     await page.touchscreen.tap(195, height / 2);
-    await expect(room.locator('.reader-toolbar')).toBeVisible();
+    await expect(room.locator('.reader-page-tools')).toBeVisible();
     expect(await metrics()).toEqual(before);
     await page.keyboard.press('F2');
-    await expect(room.locator('.reader-footer')).toBeHidden();
+    await expect(room.locator('.reader-page-tools')).toBeHidden();
     expect(await metrics()).toEqual(before);
     evidence.push(before);
   }
   expect(await progress(page)).toEqual(mark);
   await info.attach('flat-page-geometry', { body: JSON.stringify(evidence), contentType: 'application/json' });
 });
+

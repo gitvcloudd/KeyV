@@ -57,7 +57,6 @@ html .reader-portal[data-paper] .reader-status {
   border-color: var(--reader-border);
   background: var(--reader-tool-bg);
   color: var(--reader-ink);
-  transition: none;
 }
 .reader-portal[data-paper] .reader-binding-control { background: var(--reader-tray); }
 .reader-portal[data-paper] .reader-binding-control button:not(.reading-open):not([aria-pressed=true]) {

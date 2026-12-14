@@ -121,3 +121,58 @@ html .reader-portal[data-paper] .reader-page-tools .reader-folio { background: t
 @media (max-height:365px) and (max-width:539px) {
   .reader-page-tools .page-tools-position { left:50%; transform:translateX(-50%); }
 }
+
+/* Move from the centre of the launcher. Keep its location and the paper
+   rectangle fixed, including on short screens with a horizontal tool rail. */
+.reader-page-tools .page-tools-stack { display: contents; }
+.reader-page-tools .page-tools-lower {
+  --step: 56px;
+  --dx: 0px;
+  --dy: var(--step);
+  gap: calc(var(--step) - 44px);
+}
+.reader-page-tools .page-tools-stack button:nth-child(1) { --rank: 4; }
+.reader-page-tools .page-tools-stack button:nth-child(2) { --rank: 3; }
+.reader-page-tools .page-tools-stack button:nth-child(3) { --rank: 2; }
+.reader-page-tools .page-tools-stack button:nth-child(4) { --rank: 1; }
+.reader-page-tools .page-tools-expand { z-index: 1; }
+.reader-page-tools[data-expanded=true] .page-tools-expand svg { rotate: 45deg; }
+.reader-page-tools[data-visible=false],
+.reader-page-tools[data-expanded=false] :is(.page-tools-stack button,.page-tools-progress) {
+  visibility: hidden;
+  opacity: 0;
+}
+html .reader-portal .reader-page-tools[data-expanded=false] .page-tools-stack .reader-tool,
+html .reader-portal .reader-page-tools[data-visible=false] .reader-tool {
+  pointer-events: none;
+}
+@media (max-height:460px) {
+  .reader-page-tools .page-tools-lower { --step: 48px; }
+}
+@media (max-height:520px) and (min-width:540px), (max-height:365px) {
+  .reader-page-tools .page-tools-lower { --dx: var(--step); --dy: 0px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .reader-page-tools { transition: opacity 190ms ease-out, visibility 190ms; }
+  .reader-page-tools .page-tools-expand svg { transition: rotate 240ms cubic-bezier(.2,.85,.25,1.25); }
+  .reader-portal .reader-page-tools .page-tools-stack button {
+    transition: transform 230ms cubic-bezier(.2,.8,.25,1.04), opacity 180ms ease-out, visibility 180ms, scale 130ms ease-out;
+    transition-delay: calc((var(--rank) - 1) * 24ms);
+  }
+  .reader-portal .reader-page-tools[data-expanded=false] .page-tools-stack button {
+    transform: translate(calc(var(--rank) * var(--dx)),calc(var(--rank) * var(--dy))) scale(.72);
+    transition-duration: 165ms;
+    transition-delay: calc((4 - var(--rank)) * 14ms);
+  }
+  .reader-page-tools .page-tools-progress {
+    transition: opacity 180ms ease, transform 210ms ease, visibility 180ms;
+  }
+  .reader-page-tools[data-expanded=false] .page-tools-progress { transform: translateY(5px) scale(.94); }
+  .reader-portal :is(.reader-tool,.reading-open,.reading-close,.nav-close):enabled:active { scale: .91; }
+  .reader-portal :is(.reader-toolbar,.reader-footer) button, .reader-portal .reading-close,
+  .reader-portal .nav-close, .reader-page-tools button { transition: scale 140ms ease-out; }
+  .reader-page-tools .page-tools-stack button:active { scale: .93; }
+  .reader-portal .reader-toolbar button, .reader-portal .reader-footer button {
+    transition: scale 140ms ease-out, opacity 150ms ease;
+  }
+}

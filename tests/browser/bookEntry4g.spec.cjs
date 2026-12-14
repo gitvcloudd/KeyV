@@ -81,9 +81,9 @@ test('4G: touch, reverse, cancel and keyboard traverse both book leaves without 
 test('4G: one touchscreen tap turns only one leaf across the first-page boundary', async ({ page }) => {
   await seed(page, { progress: false });
   await page.evaluate(() => {
-    localStorage.setItem('keyv.reader.mode', 'auto');
-    localStorage.setItem('keyv.reader.style.v1.motion', 'none');
-    localStorage.setItem('keyv.reader.style.v1.frame', 'flat');
+    localStorage.setItem('keyv.reader.book.v1.kiem-lai.mode', 'auto');
+    localStorage.setItem('keyv.reader.book.v1.kiem-lai.motion', 'none');
+    localStorage.setItem('keyv.reader.book.v1.kiem-lai.frame', 'flat');
   });
   const spine = page.locator('.tray-spine-btn[aria-label="Kiếm Lai"]');
   if (await spine.getAttribute('aria-pressed') !== 'true') await spine.tap();
