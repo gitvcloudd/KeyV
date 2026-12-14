@@ -23,7 +23,7 @@ test('portrait: give the chapter room without hiding the notice or shrinking tou
   const body = reader.locator('.reader-body-scroll');
   await expect(body.locator('[data-reader-block]').first()).toBeVisible();
 
-  for (const [width, height] of [[320, 568], [430, 691], [384, 662]]) {
+  for (const [width, height, paperInset] of [[320, 568, 6], [430, 691, 27.64], [384, 662, 26.48]]) {
     await page.setViewportSize({ width, height });
     await expect(notice).toBeInViewport({ ratio: 1 });
     const metrics = await reader.evaluate(async root => {
@@ -37,7 +37,7 @@ test('portrait: give the chapter room without hiding the notice or shrinking tou
         textWidth: prose.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
         font: style.fontSize, height: area.clientHeight, overflow: area.scrollWidth - area.clientWidth,
         paperWidth: paper.width,
-        fullHeight: paper.height >= innerHeight - 17,
+        paperHeight: paper.height,
         touch: [...controls].every(button => {
           const { x, y, width, height } = button.getBoundingClientRect();
           return width >= 44 && height >= 44 && x >= 0 && x + width <= innerWidth
@@ -50,9 +50,10 @@ test('portrait: give the chapter room without hiding the notice or shrinking tou
     // 4G restores the same physical frame for scroll and pagination.
     expect(metrics.paperWidth).toBeCloseTo(width - 2 * Math.max(6, .018 * width), 1);
     expect(metrics.textWidth).toBeGreaterThanOrEqual(width - 60);
-    expect(metrics.height).toBeGreaterThanOrEqual(height - 42);
+    expect(metrics.paperHeight).toBeCloseTo(height - 2 * paperInset, 0);
+    expect(metrics.height).toBeGreaterThanOrEqual(height - 2 * paperInset - 25);
     expect(metrics.overflow).toBeLessThanOrEqual(1);
-    expect(metrics.fullHeight && metrics.touch).toBe(true);
+    expect(metrics.touch).toBe(true);
   }
 
   // A chapter fold retains the same page view. A deliberate return to the

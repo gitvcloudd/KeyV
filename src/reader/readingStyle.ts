@@ -1,7 +1,7 @@
 import type { PageMotion } from './paginationTypes';
 
 // IDs are stable. Paper and type are independent of the scene and of the
-// book's binding. Keep the three previous colours exact on existing devices.
+// book's binding. Legacy paper colours remain available for saved choices.
 export type Paper = {
   id: string; name: string; bg: string; ink: string; dark?: boolean; grain?: string; accent?: string;
 };
@@ -26,7 +26,7 @@ export function paperInk(paper: Paper) {
 }
 
 export const papers: Paper[] = [
-  { id: 'crisp', name: 'Trắng dịu', bg: '#FAFBFD', ink: '#1F2732', accent: '#A43929' },
+  { id: 'crisp', name: 'Trắng dịu', bg: '#FCFCFB', ink: '#1F2732', accent: '#A43929' },
   { id: 'quiet', name: 'Yên tĩnh', bg: '#E4E9EF', ink: '#182433' },
   { id: 'paper', name: 'Giấy in', bg: '#F3F2EE', ink: '#1E2229' },
   { id: 'bold', name: 'Đậm nét', bg: '#FFFFFF', ink: '#070B12' },

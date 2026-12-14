@@ -43,6 +43,10 @@ html .reader-portal[data-paper] {
   color: var(--reader-ink);
   accent-color: var(--reader-primary);
 }
+html .reader-portal[data-dark-paper=false] {
+  --reader-desk: color-mix(in srgb, #e7e5e1 84%, var(--reader-paper));
+  --reader-edge: color-mix(in srgb, #d3cfc8 88%, var(--reader-paper));
+}
 html .reader-portal[data-paper] :is(.reader-toolbar, .reader-footer, .reader-resize-grip) {
   color: var(--reader-ink);
 }

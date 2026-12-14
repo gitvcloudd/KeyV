@@ -77,19 +77,6 @@
   left:0; right:auto; background-position:right;
 }
 .reader-portal[data-frame=physical] .reader-paper-turn[data-motion=flip] { z-index:1; }
-@media (min-width:761px) and (min-height:521px) {
-  .reader-portal[data-frame=physical][data-paging=true] .reader-book-shell.is-open[data-columns="2"] {
-    --stack:clamp(7px,1.1vw,18px);
-  }
-  .reader-book-shell[data-columns="2"].is-open > .paper-edge {
-    position:absolute; top:0; bottom:0; z-index:2; pointer-events:none;
-    background:linear-gradient(90deg,transparent,#35230d0c 22%,#44392125),
-      repeating-linear-gradient(90deg,transparent 0 2px,#33211029 2px 3px);
-    box-shadow:-5px 0 12px #30210c0c;
-  }
-  .paper-edge.edge-read { left:0; transform:scaleX(-1); width:calc(var(--stack) * var(--turned)); }
-  .paper-edge.edge-unread { right:0; width:calc(var(--stack) * (1 - var(--turned))); }
-}
 .reader-portal[data-mode=scroll] .is-closed .reader-right-page { visibility:visible; }
 .reader-portal[data-mode=scroll] .is-closed .reader-right-page > * { visibility:hidden; }
 .reader-portal[data-mode=scroll] .is-closed .reader-static-cover {

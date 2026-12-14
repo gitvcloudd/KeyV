@@ -2,27 +2,49 @@
 .reader-portal[data-keyv-reader][data-paper][data-frame=physical] .reader-stage .reader-book-shell .reader-case {
   inset: -1px -2px; border-width: 1px 2px; border-radius: 2px;
   background: color-mix(in srgb,var(--reader-case) 40%,var(--reader-paper));
-  box-shadow: 0 2px 5px #141a231a,0 15px 32px #141a2326;
+  box-shadow: 0 2px 5px #27221c22,0 16px 29px #27221c26;
 }
 .reader-portal[data-frame=physical].binding-paperback .reader-stage .reader-book-shell .reader-case {
   inset: 0 -1px; border-width: 0 1px; background: var(--reader-paper);
 }
 .reader-portal[data-keyv-reader][data-paper][data-frame=physical] .reader-right-page {
   border-radius: 1px;
-  box-shadow: inset -1px 0 #30251820,1px 0 var(--reader-paper),2px 0 #30251826,3px 0 var(--reader-paper);
+  box-shadow: inset -1px 0 #30251820;
 }
 .reader-portal[data-keyv-reader][data-paper][data-frame=physical] .reader-right-page::before {
   background: linear-gradient(90deg,#352e2129 0,#352e2112 4px,transparent 21px,
     transparent calc(100% - 9px),#352e210c);
 }
 .reader-portal[data-keyv-reader][data-paper][data-frame=physical] .reader-book-shell.is-open[data-columns="2"] {
-  --stack: clamp(5px,.65vw,12px);
+  --stack: clamp(10px, calc(var(--paper-width) * .021), 34px);
   --gutter-radius: clamp(12px,1.35vw,24px);
   --gutter-shade: linear-gradient(90deg,transparent,#30291c0a 21%,#30291c38 46%,#211b1559 49%,#fff9 52%,#30291c18 62%,transparent);
 }
-.reader-portal[data-keyv-reader][data-paper] .paper-edge {
-  background: linear-gradient(90deg,#ffffff29,#514d4526),
-    repeating-linear-gradient(90deg,var(--reader-paper) 0 1px,#625e5329 1px 1.65px);
+.reader-book-shell > .paper-edge {
+  position: absolute;
+  inset-block: 1px;
+  z-index: 1;
+  pointer-events: none;
+  --edge-shadow: color-mix(in srgb, var(--reader-paper) 67%, #403932);
+  --edge-light: color-mix(in srgb, var(--reader-paper) 91%, #fff);
+  background:
+    linear-gradient(90deg, #29231d32, transparent 21%, #fff2 48%, #29231d35),
+    repeating-linear-gradient(90deg, var(--edge-shadow) 0 .75px,
+      var(--reader-paper) 1px 2px, var(--edge-light) 2.5px 3.5px,
+      var(--edge-shadow) 4px 4.5px, var(--reader-paper) 5px 6.5px);
+  filter: drop-shadow(1px 3px 3px #211c1836);
+}
+.paper-edge.edge-read {
+  right: 100%;
+  width: calc(var(--stack) * var(--turned));
+  transform: scaleX(-1);
+}
+.paper-edge.edge-unread {
+  left: 100%;
+  width: calc(var(--stack) * (1 - var(--turned)));
+}
+.reader-book-shell:not([data-columns="2"]) > .paper-edge.edge-unread {
+  width: clamp(4px, 1.55vw, 7px);
 }
 .reader-portal[data-keyv-reader][data-paper] .reader-leaf-back {
   border-width: 1px 0 1px 1px; border-radius: 2px 0 0 2px;

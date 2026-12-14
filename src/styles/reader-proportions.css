@@ -24,14 +24,8 @@
   background: linear-gradient(90deg,#30251812,transparent 9px,transparent calc(100% - 6px),#30251809);
 }
 .reader-portal[data-keyv-reader][data-paper][data-frame=physical] .reader-book-shell.is-open[data-columns="2"] {
-  --stack: clamp(4px,.5vw,8px);
   --gutter-radius: clamp(10px,1.2vw,18px);
   --gutter-shade: linear-gradient(90deg,transparent,#22170805 25%,#241a1120 46%,#130b0638 49%,#fff6 52%,#21170c0e 60%,transparent);
-}
-.reader-portal[data-keyv-reader][data-paper] .paper-edge {
-  background: linear-gradient(90deg,transparent,#3025180e),
-    repeating-linear-gradient(90deg,transparent 0 1px,#30251816 1px 1.6px);
-  box-shadow: none;
 }
 @media (min-width:761px) and (min-height:521px) {
   .reader-portal[data-keyv-reader][data-paper] .reader-stage .reader-book-shell:not([data-columns="2"]) {

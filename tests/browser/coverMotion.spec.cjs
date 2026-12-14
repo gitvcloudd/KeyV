@@ -162,31 +162,33 @@ test('paperback: visible arc, rolled fore-edge and printed face on both passes',
   await expect(page.locator('.flat-soft-cover')).toBeVisible();
 });
 
-test('compact chapter: folding and reopening stay within the safe viewport', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 568 });
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom: 24 } });
-  await prepare(page, 'Bìa mềm');
-  await press(page, 'Chạm bìa để mở');
-  await sample(page, 690, 'title');
-  await press(page, 'Trang sau');
-  await phase(page, 'content');
-  const marker = () => page.locator('.reader-body-scroll').evaluate(el => el.scrollTop);
-  const before = await marker();
-  for (const [action, phase, end] of [['Xem bìa', 'closing', 'cover'], ['Chạm bìa để mở', 'opening', 'content']]) {
-    if (phase === 'closing') await page.keyboard.press('Alt+PageUp');
-    else await press(page, action);
-    const middle = await sample(page, 336, phase);
-    expect(middle.fraction).toBeGreaterThan(.09);
-    await expect(page.locator('.reader-toolbar')).toBeHidden();
-    await expect(page.locator('.reader-footer')).toBeHidden();
-    expect(Number.isFinite(middle.gap)).toBe(true);
-    expect(middle.gap).toBeGreaterThanOrEqual(0);
-    expect(middle.overflow).toBe(0);
-    await sample(page, 354, end);
-  }
-  expect(await marker()).toBe(before);
-});
+for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 670 }]) {
+  test(`compact chapter: folding and reopening stay within the safe viewport at ${viewport.width}px`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom: 24 } });
+    await prepare(page, 'Bìa mềm');
+    await press(page, 'Chạm bìa để mở');
+    await sample(page, 690, 'title');
+    await press(page, 'Trang sau');
+    await phase(page, 'content');
+    const marker = () => page.locator('.reader-body-scroll').evaluate(el => el.scrollTop);
+    const before = await marker();
+    for (const [action, phase, end] of [['Xem bìa', 'closing', 'cover'], ['Chạm bìa để mở', 'opening', 'content']]) {
+      if (phase === 'closing') await page.keyboard.press('Alt+PageUp');
+      else await press(page, action);
+      const middle = await sample(page, 336, phase);
+      expect(middle.fraction).toBeGreaterThan(.09);
+      await expect(page.locator('.reader-toolbar')).toBeHidden();
+      await expect(page.locator('.reader-footer')).toBeHidden();
+      expect(Number.isFinite(middle.gap)).toBe(true);
+      expect(middle.gap).toBeGreaterThanOrEqual(0);
+      expect(middle.overflow).toBe(0);
+      await sample(page, 354, end);
+    }
+    expect(await marker()).toBe(before);
+  });
+}
 
 test('4E: a redundant resize or browser-bar height change does not finish a cover in mid-turn', async ({ page }) => {
   await prepare(page, 'Bìa cứng');

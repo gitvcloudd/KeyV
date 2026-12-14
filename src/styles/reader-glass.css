@@ -1,55 +1,139 @@
-/* Neutral control glass, independent of the selected paper and binding. */
 html .reader-portal[data-paper] {
-  --ui-text: #222e3c;
-  --ui-muted: #526174;
-  --ui-line: #53678029;
-  --ui-tray: #3a537b0c;
-  --ui-card: #ffffff99;
-  --ui-selected: #ffffffe0;
-  --ui-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 #ffffff40,
-    0 16px 48px #142b4726, 0 2px 8px #142b4712;
+  --ui-base: color-mix(in oklab, #fbfaf8 72%, var(--reader-paper));
+  --ui-surface: var(--ui-base);
+  --ui-fill: 73%;
+  --ui-tool-fill: 68%;
+  --ui-text: #272522;
+  --ui-muted: #57534e;
+  --ui-accent: #504b45;
+  --ui-on-accent: #fff;
+  --ui-line: #433b302b;
+  --ui-tray: #433b300e;
+  --ui-card: color-mix(in srgb, var(--ui-base) 59%, #fff);
+  --ui-selected: #fffc;
+  --ui-rim: #ffffffe0;
+  --ui-shadow: inset 0 1px 0 #fff9, inset 0 -1px 0 #52483819,
+    0 18px 44px #25211b35, 0 3px 9px #25211b1b;
+  --ui-scrim: #25211b15;
 }
 html .reader-portal[data-dark-paper=true] {
-  --ui-accent: #abc9e8;
-  --ui-text: #eef4fc;
-  --ui-muted: #becbdc;
-  --ui-card: #d4e4ff0f;
-  --ui-selected: #c5dbff25;
-  --ui-line: #d9eaff30;
-  --ui-tray: #07142826;
-  --ui-shadow: inset 0 1px 0 #ffffff29, 0 18px 52px #0005;
+  --ui-base: color-mix(in oklab, #292826 66%, var(--reader-paper));
+  --ui-fill: 83%;
+  --ui-tool-fill: 78%;
+  --ui-text: #f4f2ef;
+  --ui-muted: #cecbc6;
+  --ui-accent: #e5dfd7;
+  --ui-on-accent: #2d2925;
+  --ui-line: #fff3;
+  --ui-tray: #fff1;
+  --ui-card: color-mix(in srgb, var(--ui-base) 88%, #fff);
+  --ui-selected: #fff3;
+  --ui-rim: #ffffff55;
+  --ui-shadow: inset 0 1px 0 #fff3, inset 0 -1px 0 #fff1,
+    0 18px 44px #0007, 0 3px 9px #0004;
+  --ui-scrim: #0b0a091f;
 }
-@supports (backdrop-filter: blur(1px)) {
-  html .reader-portal[data-paper] { --ui-surface: #eff5fbbd; }
-  html .reader-portal[data-dark-paper=true] { --ui-surface: #182638cf; }
-  html .reader-portal[data-paper] :is(.reading-panel,.reader-navigator,.reader-note) {
-    backdrop-filter: blur(24px) saturate(1.35);
-    -webkit-backdrop-filter: blur(24px) saturate(1.35);
-    border-color: #ffffffa3;
-    background: linear-gradient(135deg,#ffffff4a,transparent 48%),var(--ui-surface);
-  }
-  html .reader-portal[data-dark-paper=true] :is(.reading-panel,.reader-navigator,.reader-note) {
-    border-color: #cce1ff32;
-  }
+
+html .reader-portal[data-paper] :is(.reading-panel,.reader-navigator,.reader-note) {
+  border-color: var(--ui-rim);
 }
 html .reader-portal[data-paper] .reader-nav-inner { background: transparent; }
 html .reader-portal[data-paper] :is(.reading-panel,.reader-navigator,.reader-note)::backdrop {
-  background: #12243c1a;
-  backdrop-filter: blur(2px);
+  background: var(--ui-scrim);
+  backdrop-filter: none;
 }
 html .reader-portal[data-paper] .reading-panel .reading-papers button[aria-pressed=true] {
   box-shadow: inset 0 0 0 2px var(--ui-accent);
 }
+
+@media (max-width:760px), (max-height:520px) {
+  html .reader-portal[data-paper] { --ui-fill: 85%; }
+  html .reader-portal[data-dark-paper=true] { --ui-fill: 90%; }
+  html .reader-portal[data-phase=content][data-paper] :is(.reader-toolbar,.reader-footer) {
+    color: var(--ui-text);
+    background: var(--ui-base);
+    border-color: var(--ui-rim);
+    box-shadow: var(--ui-shadow);
+  }
+  html .reader-portal[data-phase=content][data-paper] .reader-pocket-tools {
+    border-color: var(--ui-line);
+  }
+  html .reader-portal[data-phase=content][data-paper] .reader-pocket-tools :is(.reader-tool,.reading-open) {
+    background: transparent;
+  }
+  html .reader-portal[data-phase=content][data-paper] .reader-pocket-tools :is(.reader-tool,.reading-open):is(:focus-visible,[aria-expanded=true]) {
+    background: var(--ui-selected);
+  }
+}
+
+@media (min-width:761px) and (min-height:521px) {
+  html .reader-portal[data-keyv-reader][data-paper] :is(.reader-tool,.reader-binding-control,.reader-layout) {
+    background: var(--ui-base);
+    border-color: var(--ui-rim);
+    box-shadow: inset 0 1px 0 #fff5, 0 3px 9px #25211b25;
+  }
+  html .reader-portal[data-keyv-reader][data-paper] .reader-binding-control .reading-open[aria-expanded=true] {
+    background: var(--ui-selected);
+    border-radius: 50%;
+  }
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html .reader-portal[data-paper] {
+    --ui-surface: color-mix(in srgb, var(--ui-base) var(--ui-fill), transparent);
+    --ui-tool-glass: color-mix(in srgb, var(--ui-base) var(--ui-tool-fill), transparent);
+  }
+  html .reader-portal[data-paper] :is(.reading-panel,.reader-navigator,.reader-note) {
+    background: linear-gradient(160deg, #ffffff18, transparent 34%), var(--ui-surface);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+  @media (max-width:760px), (max-height:520px) {
+    html .reader-portal[data-phase=content][data-paper] :is(.reader-toolbar,.reader-footer) {
+      background: var(--ui-tool-glass);
+      -webkit-backdrop-filter: blur(13px);
+      backdrop-filter: blur(13px);
+    }
+  }
+  @media (min-width:761px) and (min-height:521px) {
+    html .reader-portal[data-keyv-reader][data-paper] :is(.reader-tool,.reader-binding-control,.reader-layout) {
+      background: var(--ui-tool-glass);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+    }
+  }
+}
+@supports (backdrop-filter: blur(1px) url("#keyv-glass-refraction")) {
+  html .reader-portal[data-paper] :is(.reading-panel,.reader-navigator,.reader-note) {
+    backdrop-filter: blur(10px) url("#keyv-glass-refraction");
+  }
+  @media (max-width:760px), (max-height:520px) {
+    html .reader-portal[data-phase=content][data-paper] :is(.reader-toolbar,.reader-footer) {
+      backdrop-filter: blur(9px) url("#keyv-glass-refraction");
+    }
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  html .reader-portal[data-paper] {
+    --ui-surface: var(--ui-base);
+    --ui-tool-glass: var(--ui-base);
+  }
+  html .reader-portal[data-keyv-reader][data-paper] :is(
+      .reading-panel,.reader-navigator,.reader-note,.reader-toolbar,.reader-footer,
+      .reader-tool,.reader-binding-control,.reader-layout) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
 html .reader-portal[data-paper] .reading-panel[data-adjusting] {
-  background: transparent; backdrop-filter: none; border-color: transparent; box-shadow: none;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-color: transparent;
+  box-shadow: none;
 }
 html .reader-portal[data-paper] .reading-panel[data-adjusting]::backdrop {
-  background: transparent; backdrop-filter: none;
-}
-@media (prefers-reduced-transparency: reduce) {
-  html .reader-portal[data-paper] { --ui-surface: #edf1f6; --ui-card: #fff; }
-  html .reader-portal[data-dark-paper=true] { --ui-surface: #1b293a; --ui-card: #26394e; }
-  html .reader-portal[data-paper] :is(.reading-panel,.reader-navigator,.reader-note) {
-    background: var(--ui-surface); backdrop-filter: none;
-  }
+  background: transparent;
 }

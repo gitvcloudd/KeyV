@@ -19,6 +19,7 @@ import { ToolsIcon, useWideToolbar, useSavedPosition } from './ReaderTools';
 import { usePaperSize, type ReadingMode } from './usePaperSize';
 import { ReadingPanel } from './ReadingPanel';
 import { ReaderFurniture } from './ReaderFurniture';
+import { ReaderGlass } from './ReaderGlass';
 import { useReadingStyle } from './useReadingStyle';
 import { lastPageMode, rememberPageMode } from './readingStyle';
 import { PageNavigation, ReadingModePicker } from './PageNavigation';
@@ -220,6 +221,7 @@ export const ReaderSurface: React.FC<{
     data-drop-cap={style.dropCap} data-indent={style.indent}
     data-align={style.align} data-inset={style.inset || undefined} data-head={visible('head')} data-foot={visible('foot')}
     data-mode={paperSize.mode} data-paging={paperSize.paged} data-resizing={paperSize.locked} style={variables} data-phase={s.phase} data-reader-preview={s.preview}>
+    <ReaderGlass />
     <header onClickCapture={() => api.current?.cancel()} className="reader-toolbar" style={paperSize.style as React.CSSProperties} aria-hidden={tools.focused || undefined}>
       <button type="button" className="reader-tool" onClick={onExit} title="Thoát phòng đọc" aria-label="Thoát phòng đọc">{!compact && !searching ? <ToolsIcon kind="close"/> : "←"} <span>Quay lại</span></button>
       {!compact && !searching && (viewCover || s.phase === 'title') &&
@@ -287,8 +289,8 @@ export const ReaderSurface: React.FC<{
             <ReaderFurniture {...furniture('foot')} />
           </div>
         </div>
-        {paperSize.columns === 2 && style.frame === 'physical' && !busy && !closed && <>
-          <i aria-hidden="true" className="paper-edge edge-read" />
+        {style.frame === 'physical' && !busy && !closed && <>
+          {paperSize.columns === 2 && <i aria-hidden="true" className="paper-edge edge-read" />}
           <i aria-hidden="true" className="paper-edge edge-unread" />
         </>}
         <div className="reader-spine-fold" aria-hidden="true" />

@@ -25,7 +25,7 @@ test('4C: switch colour, spacing, weight, running text and folio without changin
   await resume(page);
   const mark = await progress(page);
   await expect(root(page)).toHaveAttribute('data-paper', 'crisp');
-  await expect(page.locator('.reader-right-page')).toHaveCSS('background-color', 'rgb(250, 251, 253)');
+  await expect(page.locator('.reader-right-page')).toHaveCSS('background-color', 'rgb(252, 252, 251)');
   await expect(page.locator('.reader-mode')).toHaveCount(0);
   await open(page);
   await expect(panel(page).locator('[data-paper-id]')).toHaveCount(6);

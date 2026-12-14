@@ -61,7 +61,11 @@ export const CoverMotion: React.FC<{
     const measureGap = () => {
       if (!stage?.parentElement) return;
       const css = getComputedStyle(stage.parentElement);
-      return Math.min(parseFloat(css.paddingTop), parseFloat(css.paddingBottom));
+      // A cover may lift into the desk margin, but not into a system inset.
+      const safeTop = parseFloat(css.getPropertyValue('--reader-safe-top')) || 0;
+      const safeBottom = parseFloat(css.getPropertyValue('--reader-safe-bottom')) || 0;
+      return Math.max(0, Math.min(parseFloat(css.paddingTop) - safeTop,
+        parseFloat(css.paddingBottom) - safeBottom));
     };
     let chapterGap = measureGap();
     let width = host.clientWidth, height=host.clientHeight;
