@@ -2,9 +2,9 @@
 
 ## Nguồn và trạng thái
 
-- Nhánh: codex/keyv-r4-cloud-handoff-20261214. Nguồn src/, R4 nối tiếp bundle NEW DONE PHASE 4.
+- Nhánh tiếp tục là `codex/keyv-r4-paper-glass`. Nguồn `src/` nối tiếp bản R4 đầu vào tại `89d40cc` trên `codex/keyv-r4-cloud-handoff-20261214`. Xem [START_HERE.md](START_HERE.md) để lấy mốc mã, kết quả hiện hành và việc mở.
 - main tại aaa7bb7 là mốc trước bàn giao; nhánh Dot 4B/4F và tài liệu cũ không phải nguồn tiếp tục.
-- Sản phẩm đã qua Windows 50 đơn vị, 113 Edge file, 113 Chrome HTTP, 2 PWA; build 28e9203708c148770d00335f. UI chưa được duyệt, chưa Android thật, chưa deploy.
+- Bản R4 đầu vào build `28e9203708c148770d00335f` qua 50 đơn vị, 113 Edge file, 113 Chrome HTTP và 2 PWA trên Windows. UI chưa được duyệt. Chưa kiểm tra bản hiện hành trên Android thật, chưa deploy.
 - Bàn giao đầy đủ ở CLOUD_HANDOFF.md. Lịch sử nguyên văn trước dọn ở review/history/LOCAL_MEMORY_PRE_CLOUD.md.
 
 ## Những quyết định phải giữ
@@ -43,6 +43,6 @@
 
 ## Công việc tiếp theo
 
-Tự trải nghiệm R4 và mốc HTML cũ trên desktop/mobile, xem ảnh LaziBook. Xử lý sai lệch cụ thể còn tái hiện được và giao HTML + ảnh trước/sau. Không dừng ở audit kỹ thuật hoặc chỉ ghi nhớ để làm sau. Không tự mở Phiên 5.
+Theo danh sách việc mở trong [START_HERE.md](START_HERE.md). Hồ sơ đối chiếu chiều sâu nằm trong [ảnh trước/sau](review/cloud/images/keyv-r4-depth-comparison.jpg).
 
 Nợ cần theo dõi: cascade CSS nhiều lớp, Android GPU chưa kiểm; paginator vẫn đo DOM/CSS columns mặc dù source/mốc lưu độc lập DOM. Chỉ hợp nhất khi có ảnh hồi quy, không viết lại vì khẩu hiệu 350 dòng.

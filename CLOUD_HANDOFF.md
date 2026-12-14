@@ -1,5 +1,7 @@
 # KeyV · Bàn giao R4 cho Cloud · 14/12/2026
 
+Tài liệu này ghi lại mốc R4 đầu vào `89d40cc`. Xem [START_HERE.md](START_HERE.md) để chọn nhánh, dựng bản hiện hành và tiếp tục công việc.
+
 ## Nguồn chuẩn và trạng thái thật
 
 Nhánh `codex/keyv-r4-cloud-handoff-20261214` tiếp nối `main` tại `aaa7bb7`, đưa mã R4 cục bộ lên GitHub. `src/` trên nhánh này là nguồn tiếp tục. Không bắt đầu lại từ mã 2.3.9 trên main, nhánh Dot cũ hoặc các ZIP lịch sử.

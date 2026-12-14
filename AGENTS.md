@@ -15,4 +15,4 @@ Làm việc ở gốc có package.json. Đọc START_HERE.md, CLOUD_HANDOFF.md v
 
 Môi trường mới: npm ci, browser install/check theo review/BROWSER_TESTING.md. Sau sửa mã chạy test/build và hồi quy liên quan; thay UI/dàn trang phải xem ảnh và thao tác desktop/mobile, hỗ trợ cả HTML và HTTP. PWA dùng kiểm tra riêng. Không rebuild xóa dist khi suite đang chạy. Không dùng retry hoặc nới kiểm tra giữ mốc chữ để làm xanh kết quả.
 
-Sau mỗi mốc cập nhật KEYV_PROJECT_MEMORY.md, ghi ảnh/bằng chứng, kết quả, giới hạn và bước kế tiếp. Phân biệt kết quả Windows, Linux, mô phỏng và máy thật. Không dùng số test để nhận UI được duyệt. Không xóa nguồn ZIP gốc hoặc dữ liệu thật. Khi môi trường bị chặn, hoàn tất phần độc lập và báo đúng lý do.
+Sau mỗi mốc cập nhật START_HERE.md với trạng thái và việc mở, ghi thêm quyết định cần giữ trong KEYV_PROJECT_MEMORY.md. Đưa ghi chú và bằng chứng được phép lưu lên nhánh bàn giao cùng mã để Cloud sau lấy được. Phân biệt kết quả Windows, Linux, mô phỏng và máy thật. Không dùng số test để nhận UI được duyệt. Không xóa nguồn ZIP gốc hoặc dữ liệu thật. Khi môi trường bị chặn, hoàn tất phần độc lập và báo đúng lý do.

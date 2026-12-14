@@ -1,14 +1,51 @@
-# KeyV · bắt đầu từ R4
+# KeyV · Tiếp tục công việc trên Cloud
 
-Nguồn hiện hành là src/ trên nhánh codex/keyv-r4-cloud-handoff-20261214. Không quay lại main 2.3.9 hoặc nhánh Dot cũ. R4 chưa được chủ dự án nghiệm thu UI, chưa deploy.
+**Kho riêng `gitvcloudd/KeyV` · nhánh `codex/keyv-r4-paper-glass` · mốc mã R4 `9f6bb71` · 14/12/2026**
 
-1. Đọc [bàn giao đầy đủ](CLOUD_HANDOFF.md): yêu cầu, đánh giá, sai lầm cần tránh, bước làm tiếp và giới hạn.
-2. Mở [HTML R4 độc lập](KeyV-Phien-4-R4.html), [phòng đọc HTML cũ](references/KeyV-legacy-3.html), [ảnh đối chiếu](review/cloud/COMPARE.html).
-3. Đọc [ghi nhớ hiện hành](KEYV_PROJECT_MEMORY.md), [kiểm chứng R4](review/PHIEN_4_R4.md), [thiết lập kiểm thử](review/BROWSER_TESTING.md).
-4. Dùng [lời nhắn mở task Cloud](CLOUD_PROMPT.md).
+Dùng mã trong `src/` trên nhánh này. Mốc trước các chỉnh sửa Cloud là `89d40cc` trên nhánh `codex/keyv-r4-cloud-handoff-20261214`. [AGENTS.md](AGENTS.md) ghi quy tắc làm việc. [KEYV_PROJECT_MEMORY.md](KEYV_PROJECT_MEMORY.md) lưu quyết định và lịch sử. [CLOUD_HANDOFF.md](CLOUD_HANDOFF.md) ghi bối cảnh của mốc R4 đầu vào.
 
-Gói này gồm mã để build, lockfile, 113 ca trình duyệt, 50 đơn vị, kiểm tra PWA, HTML chạy ngay, mốc HTML cũ, KVB mẫu, ảnh gốc chọn lọc và logs. Không gồm node_modules, hồ sơ người đọc hay video lớn.
+## Tiến độ đã xác minh
 
-Trên môi trường mới chạy bash scripts/setup-codex-cloud.sh, npm test, npm run build. Sau đó tự mở trải nghiệm desktop/mobile trước khi kết luận. Chromium phải thực chạy được; nếu cài bị chặn, xử lý theo CLOUD_HANDOFF.md, không chuyển câu trả lời thành vòng giải thích.
+| Mốc mã | Đã thực hiện |
+| --- | --- |
+| `8cf2b02` | Cân lại khổ sách và mép trang. Thanh công cụ và popup Liquid Glass nhận sắc nhẹ từ giấy. Chromium có khúc xạ ở mép kính, với phương án dự phòng theo khả năng trình duyệt. |
+| `9129810` | Căn giữa thanh công cụ khi xoay ngang ở chế độ trang web cho máy tính. Ổn định vị trí chữ trang giới thiệu khi lật qua lại. Đổi Trắng dịu thành `#FCFCFC` trên nền trung tính. Khôi phục danh sách và thứ tự phông từ HTML cũ, kèm phương án dự phòng Palatino. |
+| `9f6bb71` | Tăng chiều sâu bằng chuyển sáng ở gáy, mép chồng giấy và bóng tiếp xúc với mặt bàn. Kiểm tra cả bố cục hai trang và một trang. Chế độ Trang phẳng giữ lề cũ. |
 
-Trạng thái đã xác nhận: build 28e9203708c148770d00335f, Windows 50 đơn vị + 113 Edge HTML + 113 Chrome HTTP + 2 PWA đạt. Chưa Android thật. Hạ tầng Cloud mới cần kết quả riêng, không gọi kết quả Windows là kết quả Linux.
+Bản dựng `6cfac45e41d9bde068f1cdd1` trên Cloud Linux đạt 50 kiểm thử đơn vị, 20 ca HTML, 28 ca HTTP được chọn cho hồi quy và 2 ca PWA. Đã mở HTML độc lập ngoại tuyến trên Chromium và kiểm tra desktop, điện thoại mô phỏng, giấy sáng, sẫm và cổ điển. Kết quả Windows trong bàn giao cũ thuộc mốc `89d40cc`. R4 **đang chờ người dùng duyệt giao diện**. Bản hiện hành chưa được kiểm chứng trên Android thật; chưa merge hoặc deploy.
+
+## Việc mở đầu tiên
+
+1. Dựng bản hiện hành theo lệnh bên dưới. Mở chương mẫu Tam Thể, so gáy, mép giấy và bóng trên desktop và điện thoại với [ảnh trước/sau mới nhất](review/cloud/images/keyv-r4-depth-comparison.jpg). [Bộ ảnh tham chiếu ban đầu](review/cloud/COMPARE.html) và [HTML KeyV cũ](references/KeyV-legacy-3.html) giúp đối chiếu thao tác và danh sách phông.
+2. Khi có Chrome Android thật, kiểm tra xoay ngang ở chế độ trang web cho máy tính khi đang mở thanh công cụ hoặc bảng Trình bày. Kiểm tra chữ qua bìa → giới thiệu → nội dung rồi lật ngược. Ghi thiết bị, kích thước cửa sổ CSS, chế độ hiển thị và lỗi còn tái hiện. Video Android trước đó ghi bản trước các sửa đổi.
+3. Xử lý vấn đề còn tái hiện trong phạm vi người dùng giao. Nếu có sửa giao diện, ghi lại ảnh và kết quả trên cả desktop/mobile, giữ vị trí câu đang đọc qua lật, xoay và đổi trình bày. Phiên 5, merge và deploy cần chỉ đạo riêng.
+
+## Dựng trên Cloud mới
+
+Chọn nhánh `codex/keyv-r4-paper-glass` khi mở môi trường. Nếu checkout mới đang ở nhánh mặc định, ở thư mục chứa `package.json` chạy:
+
+```sh
+git fetch origin refs/heads/codex/keyv-r4-paper-glass:refs/remotes/origin/codex/keyv-r4-paper-glass
+git switch --track origin/codex/keyv-r4-paper-glass
+```
+
+Với Node 24 trên Cloud có thư viện Chromium hệ thống:
+
+```sh
+npm ci --cache .npm-cache
+export PLAYWRIGHT_BROWSERS_PATH="$PWD/.npm-cache/playwright"
+npm exec -- playwright install chromium
+env -u KEYV_BROWSER_EXECUTABLE npm run test:browser:check
+npm test
+npm run build
+```
+
+Nếu thiếu thư viện hệ thống hoặc bị chặn tải Chromium, dùng hướng dẫn trong [BROWSER_TESTING.md](review/BROWSER_TESTING.md). Giữ cùng giá trị `PLAYWRIGHT_BROWSERS_PATH` khi chạy test trình duyệt. Bản HTML mới nằm ở `dist/KeyV-preview.html`. Mở bằng Chromium để kiểm tra ngoại tuyến. Bản HTTP kiểm tra bằng `npm run preview -- --host 127.0.0.1 --port 5173`. Tệp HTML R4 ở gốc kho thuộc mốc ban đầu.
+
+## Cập nhật khi kết thúc một mốc
+
+- Sửa mục tiến độ và việc mở trong tệp này. Ghi commit mã, phạm vi đã làm, lệnh và kết quả thực tế, thiết bị đã dùng, phần chưa kiểm chứng và việc cụ thể để phiên sau bắt đầu.
+- Ghi thêm quyết định hoặc diễn biến cần giữ trong [KEYV_PROJECT_MEMORY.md](KEYV_PROJECT_MEMORY.md). Liên kết bằng chứng bằng đường dẫn trong kho. Đường dẫn `/workspace/scratch` trong ghi chép cũ thuộc phiên đã tạo ra chúng.
+- Commit mã, ghi chú và bằng chứng được phép lưu, rồi push nhánh bàn giao. Xác nhận GitHub có commit mới trước khi đóng phiên. Giữ token, hồ sơ trình duyệt, video riêng và tiến độ đọc cá nhân ngoài Git.
+
+[Lời nhắn mở Cloud mới](CLOUD_PROMPT.md)
