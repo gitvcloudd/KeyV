@@ -96,9 +96,6 @@
     width: 100%;
   }
   .home-trial .lectern-pedestal-stage { min-height: calc(var(--cover) * 1.53); }
-  /* Override the inline desktop depth, not the tray's 44px touch targets. */
-  .home-trial .lectern-resting-cuboid .cuboid-solid-inner,
-  .flight-copy .cuboid-solid-inner { --sp-w: clamp(22px, 7vw, 34px) !important; }
   .home-trial .home-genre,
   .home-trial .home-author span,
   .home-trial .rail-caption,

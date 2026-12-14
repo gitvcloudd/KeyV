@@ -29,50 +29,39 @@ export const BookObject25D: React.FC<{
   );
 };
 
-/**
- * BookCuboid3D — Hardware-Anti-Aliased Symmetric Centered 6-Face 3D Solid (`z in [-Ts/2, +Ts/2]`).
- * - Separates 3D plane transform (`.cub-front` with `outline: 1px solid transparent` hardware AA fringe)
- *   from 2D rounded-corner clipping (`.cub-front-clip`) so Skia/Blink bilinearly smooths all 4 tilted edges!
- * - `.cub-spine` preserves identical `.tray-spine-body` structure for `0.0px` spine-title landing precision.
- */
-export const BookCuboid3D: React.FC<{
-  book: BookRecord;
-  spinePx: number;
-}> = ({ book, spinePx }) => {
+export function BookCuboid3D({ book }: { book: BookRecord }) {
   const p = BOOK_PALETTES[book.pal] || BOOK_PALETTES.fjord;
-  const isPorcelain = !book.autoSpineTheme && book.coverStyle === 'scholar-folio';
-  const spBg = book.autoSpineTheme ? book.autoSpineTheme.bgCss : p.bg;
-  const spFg = book.autoSpineTheme ? book.autoSpineTheme.fg : p.fg;
-
+  const binding = inferDefaultBinding(book);
+  const porcelain = !book.autoSpineTheme && book.coverStyle === 'scholar-folio';
+  // Scaled proportions stay the same on the shelf, in transit and on the stand.
+  const depth = book.kind === 'comic' ? .135 : binding === 'hardcover' ? .194 : .166;
   const vars = {
-    '--sp-w': `${spinePx}px`,
-    '--back-bg': isPorcelain ? '#E3E0D6' : p.bg,
-    '--sp-bg': spBg,
-    '--sp-fg': spFg
+    '--sp-w': `calc(var(--book-height) * ${depth})`,
+    '--back-bg': porcelain ? '#e3e0d6' : p.bg,
+    '--sp-bg': porcelain ? '#e3e0d6' : book.autoSpineTheme?.bgCss ?? p.bg,
+    '--sp-fg': porcelain ? '#252422' : book.autoSpineTheme?.fg ?? p.fg
   } as React.CSSProperties;
 
   return (
-    <div className={`cuboid-solid-inner binding-${inferDefaultBinding(book)}`} style={vars}>
-      <div className="cub-front">
-        <div className="cub-front-clip">
+    <span className={`cuboid-solid-inner binding-${binding}`} style={vars}>
+      <span className="cub-front">
+        <span className="cub-front-clip">
           <SmartBookCover book={book} />
           <span className="book-french-groove" aria-hidden="true" />
           <span className="cub-hover-sheen" aria-hidden="true" />
-        </div>
-      </div>
-
-      <div className="cub-back" aria-hidden="true" />
-
-      <div className="cub-spine">
-        <span className={`tray-spine-body binding-${inferDefaultBinding(book)} ${isPorcelain ? 'style-porcelain' : ''}`}>
-          <span className="ts-title">{getShortSpineTitle(book)}</span>
-          <span className="ts-ornament-dot" />
         </span>
-      </div>
-
-      <div className="cub-pages-right" aria-hidden="true" />
-      <div className="cub-pages-top" aria-hidden="true" />
-      <div className="cub-pages-bottom" aria-hidden="true" />
-    </div>
+      </span>
+      <span className="cub-back" aria-hidden="true" />
+      <span className="cub-spine" aria-hidden="true">
+        <span className={`tray-spine-body binding-${binding} ${porcelain ? 'style-porcelain' : ''}`}>
+          <span className="spine-art"><SmartBookCover book={book} /></span>
+          <span className="ts-title">{getShortSpineTitle(book)}</span>
+          <span className="spine-imprint">{book.vol ? book.vol : book.author.trim().split(/\s+/).slice(-1)[0]}</span>
+        </span>
+      </span>
+      <span className="cub-pages-right" aria-hidden="true" />
+      <span className="cub-pages-top" aria-hidden="true" />
+      <span className="cub-pages-bottom" aria-hidden="true" />
+    </span>
   );
-};
+}

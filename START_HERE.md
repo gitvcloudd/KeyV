@@ -1,5 +1,9 @@
 # KeyV · Tiếp tục công việc trên Cloud
 
+## 15/12/2026 · Bản thử hình khối kệ sách
+
+Nhánh `codex/keyv-physical-shelf` tách tại `4406641` để thử riêng kệ trang chủ. Sách trên kệ và trên giá dùng cùng mô hình sáu mặt, với độ dày theo kiểu đóng bìa và một mẩu ảnh bìa trên gáy. Chọn sách rút ra rồi mới xoay. Trên điện thoại, vuốt ngang để duyệt kệ. Khi đã chọn, cất sách về đúng vị trí ban đầu. Xem [biên bản](review/cloud/KEYV_R4_PHYSICAL_SHELF.md).
+
 ## 15/12/2026 · Đầu trang và điều hướng cuộn dọc
 
 Đầu trang một trang căn phải cụm tên chương và số trang. Cụm này giữ nguyên vị trí khi bật công cụ. Nút mục lục có thể che số trang trong lúc hiện. Trong Cuộn dọc, nút quyển sách dưới nút thoát dẫn từ nội dung về giới thiệu, về bìa rồi mở lại giới thiệu. Trở lại thân sách giữ đúng mốc chữ. Cuộn vẫn nằm trong chương. Xem [biên bản](review/cloud/KEYV_R4_LAZIBOOK_FOLLOWUP.md#phản-hồi-trên-android).

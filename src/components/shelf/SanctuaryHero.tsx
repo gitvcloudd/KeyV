@@ -4,7 +4,7 @@ import { classifyBookLandscape, getAutoLightingByClock, LIGHTING_PRESETS } from 
 import { useLibrary } from '../../store/LibraryContext';
 import { useReader } from '../../reader/ReaderContext';
 import { LandscapeId, LightingPresetId } from '../../types/keyv';
-import { getShortSpineTitle, inferDefaultBinding, traySpineHeightDesktop, traySpineHeightMobile, traySpineHeightPortraitPc } from '../../utils/bookFormatting';
+import { traySpineHeightDesktop, traySpineHeightMobile, traySpineHeightPortraitPc } from '../../utils/bookFormatting';
 import { getPersonaBookPool,  } from '../../utils/seriesGrouping';
 import { BookCuboid3D } from '../books/BookObjects';
 import { EditorialDraftingMotif } from './EditorialDraftingMotif';
@@ -14,6 +14,7 @@ import { HeroWayfindingBridge } from './HeroWayfindingBridge';
 import { useHomeBooks } from './useHomeBooks';
 import '../../styles/home.css';
 import '../../styles/atelier.css';
+import '../../styles/physical-shelf.css';
 import {useBookFlight} from './useBookFlight';
 
 export const SanctuaryHero: React.FC<{ backgroundMotion: boolean; children?: React.ReactNode }> = ({ backgroundMotion, children }) => {
@@ -24,15 +25,8 @@ export const SanctuaryHero: React.FC<{ backgroundMotion: boolean; children?: Rea
     openDossier
   } = useLibrary();
 
-  const [vw, setVw] = useState<number>(() => (typeof window !== 'undefined' ? window.innerWidth : 1440));
   const [autoLightTick, setAutoLightTick] = useState<LightingPresetId>(getAutoLightingByClock);
 
-
-  useEffect(() => {
-    const resize = () => setVw(window.innerWidth);
-    window.addEventListener('resize',resize);
-    return () => window.removeEventListener('resize',resize);
-  }, []);
   const railRef = useRef<HTMLDivElement>(null);
   const [slots,setSlots] = useState(6);
   useLayoutEffect(() => {
@@ -44,7 +38,7 @@ export const SanctuaryHero: React.FC<{ backgroundMotion: boolean; children?: Rea
       const pitch = spine + parseFloat(style.columnGap);
       // Two 8px bookends, outer margins, end gaps and a glass lip on each side.
       const reserve = 30;
-      setSlots(Math.max(1, Math.floor((rail.clientWidth - reserve) / pitch)));
+      setSlots(Math.max(11, Math.floor((rail.clientWidth - reserve) / pitch)));
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -70,7 +64,6 @@ export const SanctuaryHero: React.FC<{ backgroundMotion: boolean; children?: Rea
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, []);
 
-  const restingSpinePx = vw < 360 ? 40 : vw <= 640 ? 41 : vw <= 1080 ? 38 : Math.min(44, Math.max(36, Math.round(vw * 0.0285)));
   const activeAuraColor = editorialBook ? (BOOK_PALETTES[editorialBook.pal] || BOOK_PALETTES.fjord).bg : '#1D3557';
 
   const effectiveLighting: LightingPresetId = prefs.lightingAuto ? autoLightTick : (prefs.lighting || 'sunset');
@@ -123,7 +116,7 @@ export const SanctuaryHero: React.FC<{ backgroundMotion: boolean; children?: Rea
                   onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleOpenLecternDossier(resolvedPlacedBook.id); } }}
                   title="Chạm để xem Hồ sơ chi tiết ấn bản"
                 >
-                  <BookCuboid3D book={resolvedPlacedBook} spinePx={restingSpinePx} />
+                  <BookCuboid3D book={resolvedPlacedBook} />
                 </div>
               )}
             </div>
@@ -140,22 +133,19 @@ export const SanctuaryHero: React.FC<{ backgroundMotion: boolean; children?: Rea
           <div className="rail-caption">Khay đọc nhanh · {trayBooks.length}</div>
           <div className="crystal-shelf-unit">
             <div className="rail-spines-stage" ref={railRef} role="group" aria-label="Khay đọc nhanh">
+              <div className="shelf-track">
               <span className="crystal-bookend left" aria-hidden="true" />
               {trayBooks.map((b) => {
-                const p = BOOK_PALETTES[b.pal] || BOOK_PALETTES.fjord;
                 const selected = resolvedPlacedBook?.id === b.id;
-                const isPorcelain = !b.autoSpineTheme && b.coverStyle === 'scholar-folio';
                 const styleVars = {
                   '--th': `${traySpineHeightDesktop(b)}px`,
                   '--thp': `${traySpineHeightPortraitPc(b)}px`,
-                  '--thm': `${traySpineHeightMobile(b)}px`,
-                  '--sp-bg': b.autoSpineTheme ? b.autoSpineTheme.bgCss : p.bg,
-                  '--sp-fg': b.autoSpineTheme ? b.autoSpineTheme.fg : p.fg
+                  '--thm': `${traySpineHeightMobile(b)}px`
                 } as React.CSSProperties;
 
                 return (
                   <button
-                    key={b.id}
+                    key={b.id} data-book-id={b.id}
                     aria-pressed={selected} aria-label={b.title}
                     type="button"
                     className={`tray-spine-btn ${selected ? 'is-selected' : ''}`}
@@ -163,15 +153,15 @@ export const SanctuaryHero: React.FC<{ backgroundMotion: boolean; children?: Rea
                     onClick={() => select(selected ? null : b.id)}
                     title={selected?'Cất về kệ · '+b.title:b.title}
                   >
-                    <span className={`tray-spine-body binding-${inferDefaultBinding(b)} ${isPorcelain ? 'style-porcelain' : ''}`}>
-                      <span className="ts-title">{getShortSpineTitle(b)}</span>
-                      <span className="ts-ornament-dot" />
+                    <span className="shelf-book-anchor" aria-hidden="true">
+                      <span className="shelf-book-pose"><BookCuboid3D book={b} /></span>
                     </span>
                   {selected && <span className="return-mark" aria-hidden="true">↩</span>}
                   </button>
                 );
               })}
               <span className="crystal-bookend right" aria-hidden="true" />
+              </div>
             </div>
             <div className="crystal-glass-ledge" />
           </div>

@@ -22,7 +22,10 @@ test('mobile home: the selected cover stays proportional across browser-height c
   const measurements = [];
   for (const [width, height] of sizes) {
     await page.setViewportSize({ width, height });
-    await expect(page.locator('.tray-spine-btn')).toHaveCount(width === 320 ? 5 : width === 430 ? 7 : 6);
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    await expect(page.locator('.tray-spine-btn')).toHaveCount(11);
+    const railScrolls = await page.locator('.rail-spines-stage').evaluate(el => el.scrollWidth > el.clientWidth);
+    expect(railScrolls).toBe(true);
     await expect(book).toHaveAttribute('aria-pressed', 'true');
     const metrics = await page.evaluate(() => {
       const rect = selector => document.querySelector(selector).getBoundingClientRect();
@@ -74,7 +77,8 @@ test('mobile home: the selected cover stays proportional across browser-height c
   for (const width of [390, 430]) {
     const samples = measurements.filter(m => m.width === width);
     for (const key of ['cover', 'tray', 'ledgeY']) {
-      expect(Math.max(...samples.map(m => m[key])) - Math.min(...samples.map(m => m[key]))).toBeLessThan(1);
+      expect(Math.max(...samples.map(m => m[key])) - Math.min(...samples.map(m => m[key])),
+        `${width}px ${key}: ${samples.map(m => m[key]).join(', ')}`).toBeLessThan(1);
     }
   }
   await testInfo.attach('shelf-measurements', { body: JSON.stringify(measurements), contentType: 'application/json' });

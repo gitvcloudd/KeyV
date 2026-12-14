@@ -1,0 +1,97 @@
+.home-trial .lectern-book-anchor { --book-height: calc(var(--cover) * 1.4); }
+.home-trial .rail-spines-stage {
+  display: block;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
+}
+.shelf-track {
+  overflow: clip;
+  min-width: 100%;
+  width: max-content;
+  min-height: var(--rail);
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 4px;
+  padding: 20px 10px 0;
+}
+.home-trial .shelf-track .tray-spine-btn {
+  --book-height: min(var(--rail), max(calc(var(--rail) * .82), calc(var(--rail) + var(--th) - 286px)));
+  height: var(--book-height);
+  isolation: isolate;
+  transform: none;
+}
+.shelf-book-anchor, .shelf-book-pose, .cuboid-solid-inner, .cub-front-clip { display: block; }
+.shelf-book-anchor {
+  position: absolute;
+  height: 100%;
+  aspect-ratio: 1 / 1.4;
+  bottom: 0;
+  left: 50%;
+  translate: -50% 0;
+  pointer-events: none;
+}
+.shelf-book-pose {
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: perspective(1400px) rotateX(-4deg) rotateY(85deg);
+  transition: transform 180ms ease-out;
+}
+.home-trial .tray-spine-btn.is-selected .shelf-book-anchor { visibility: hidden; }
+.shelf-track .tray-spine-btn:focus-visible { z-index: 4; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .shelf-track .tray-spine-btn:not(.is-selected):hover { z-index: 3; }
+  .shelf-track .tray-spine-btn:not(.is-selected):hover .shelf-book-pose {
+    transform: translateY(-8px) perspective(1400px) translateZ(25px) rotateX(-6deg) rotateY(81deg);
+  }
+}
+.shelf-track .tray-spine-btn:not(.is-selected)::before {
+  content: '';
+  position: absolute;
+  inset: auto 3px 0;
+  height: 5px;
+  background: #1a120db0;
+  border-radius: 50%;
+  filter: blur(2px);
+}
+.cuboid-solid-inner .tray-spine-body {
+  padding: 6px 3px 9px;
+  border-radius: 2px 2px 1px 1px;
+  border-top: 0;
+  gap: 5px;
+  box-shadow: inset 0 0 0 1px #16151744, inset 0 1px 0 #ffffff4d;
+  background:
+    repeating-linear-gradient(93deg, #fff0 0 2px, #fff0 3px, #ffffff0c 4px),
+    linear-gradient(var(--spine-grad-dir, 90deg), #fff2, #fff0 32%, #17110d36 90%, #17110d50),
+    var(--sp-bg);
+}
+.spine-art {
+  display: block;
+  overflow: hidden;
+  width: 78%;
+  aspect-ratio: 1;
+  flex: none;
+  border: 1px solid #17110d40;
+  background: var(--sp-bg);
+}
+.spine-art :is(img, svg) { display: block; width: 100%; height: 100%; object-fit: cover; }
+.spine-imprint {
+  font: 600 8px/1 var(--sans);
+  text-transform: uppercase;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cuboid-solid-inner.binding-paperback .spine-art { border-width: 0; }
+.flight-copy { display: block; transform-origin: center; }
+.flight-copy .cuboid-solid-inner { --sp-w: var(--flight-depth) !important; }
+@media (max-width: 640px) {
+  .shelf-track { height: var(--rail); padding-top: 9px; }
+  .home-trial .shelf-track .tray-spine-btn {
+    --book-height: min(calc(var(--rail) - 9px), max(calc(var(--rail) * .82), calc(var(--rail) + var(--thm) - 148px)));
+  }
+}
