@@ -1,50 +1,112 @@
-/* Fine board, a sewn crease and cut paper, rather than a framed card. */
+/* The cross-section is painted behind the ink. Only the physical frame
+   receives the shadow of the binding and the shape of the page edges. */
+.reader-portal[data-paper][data-frame=physical] .reader-book-shell {
+  --paper-slope: #252321;
+  --fore-edge: clamp(15px, 2vw, 34px);
+  --edge-read-width: 0px;
+  --edge-unread-width: clamp(4px, 1.55vw, 7px);
+  --board-lip: 3px;
+  --paper-surface: linear-gradient(90deg,
+    #25232117, #2523213b 4px, #2523216e 6px, #25232130 8px,
+    #25232111 13px, transparent 22px,
+    transparent calc(100% - var(--fore-edge)), #2523211a);
+}
+.reader-portal[data-paper][data-frame=physical] .reader-book-shell[data-columns="2"] {
+  --stack: clamp(10px, calc(var(--paper-width) * .021), 34px);
+  --edge-read-width: calc(var(--stack) * var(--turned));
+  --edge-unread-width: calc(var(--stack) * (1 - var(--turned)));
+  --gutter-radius: clamp(20px, 2.1vw, 38px);
+  --gutter-shade: linear-gradient(90deg, transparent,
+    #2523210a 18%, #2523211c 32%, #25232138 42%, #25232157 47%,
+    #19171587 50%, #2523214d 53%, #25232121 60%, #2523210c 73%, transparent 94%);
+  --paper-surface: linear-gradient(90deg, #2523211f,
+    transparent var(--fore-edge), transparent calc(100% - var(--fore-edge)), #25232129);
+}
+.reader-portal[data-paper][data-frame=physical].binding-paperback .reader-book-shell {
+  --board-lip: 1px;
+}
+.reader-portal[data-dark-paper=true][data-frame=physical] .reader-book-shell {
+  --paper-slope: #080808;
+  --paper-surface: linear-gradient(90deg, #0003, #000a 6px, #0004 10px, transparent 22px,
+    transparent calc(100% - var(--fore-edge)), #0006);
+}
+.reader-portal[data-dark-paper=true][data-frame=physical] .reader-book-shell[data-columns="2"] {
+  --paper-surface: linear-gradient(90deg, #0006, transparent var(--fore-edge),
+    transparent calc(100% - var(--fore-edge)), #0007);
+  --gutter-shade: linear-gradient(90deg, transparent, #0002 26%, #0006 42%, #000c 49%,
+    #000d 50%, #0008 55%, #0002 73%, transparent 94%);
+}
+
 .reader-portal[data-keyv-reader][data-paper][data-frame=physical] .reader-stage .reader-book-shell .reader-case {
   inset: -1px -2px; border-width: 1px 2px; border-radius: 2px;
-  background: color-mix(in srgb,var(--reader-case) 40%,var(--reader-paper));
-  box-shadow: 0 2px 5px #27221c22,0 16px 29px #27221c26;
+  background: color-mix(in srgb, var(--reader-case) 40%, var(--reader-paper));
+  box-shadow: 0 2px 5px #27221c22, 0 16px 29px #27221c26;
+}
+.reader-portal[data-keyv-reader][data-paper][data-frame=physical]:is([data-phase=title],[data-phase=content])
+  .reader-stage .reader-book-shell .reader-case {
+  box-shadow: none;
 }
 .reader-portal[data-frame=physical].binding-paperback .reader-stage .reader-book-shell .reader-case {
   inset: 0 -1px; border-width: 0 1px; background: var(--reader-paper);
 }
+.reader-portal[data-keyv-reader][data-paper] .reader-stage .reader-book-shell .reader-case::after { display: none; }
+
+/* Throw one shadow from the whole stack, including the exposed edges. */
+.reader-portal[data-keyv-reader][data-paper][data-frame=physical]:is([data-phase=title],[data-phase=content])
+  .reader-stage .reader-book-shell .reader-case::after {
+  content: '';
+  display: block;
+  position: absolute;
+  inset: 3px calc(1px - var(--edge-unread-width)) calc(-1 * var(--board-lip)) calc(1px - var(--edge-read-width));
+  width: auto;
+  border-radius: 2px 3px 3px 2px;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--reader-paper) 66%, var(--paper-slope));
+  box-shadow: 0 2px 3px #18161466, 0 8px 14px -3px #211e195e, 0 22px 34px -10px #2b272550;
+}
+
 .reader-portal[data-keyv-reader][data-paper][data-frame=physical] .reader-right-page {
   border-radius: 1px;
   box-shadow: inset -1px 0 #30251820;
 }
-.reader-portal[data-keyv-reader][data-paper][data-frame=physical] .reader-right-page::before {
-  background: linear-gradient(90deg,#352e2129 0,#352e2112 4px,transparent 21px,
-    transparent calc(100% - 9px),#352e210c);
+.reader-portal[data-paper][data-frame=physical] :is(.reader-right-page,.reader-turn-face) {
+  background-image: var(--paper-surface), var(--paper-grain);
 }
-.reader-portal[data-keyv-reader][data-paper][data-frame=physical] .reader-book-shell.is-open[data-columns="2"] {
-  --stack: clamp(10px, calc(var(--paper-width) * .021), 34px);
-  --gutter-radius: clamp(12px,1.35vw,24px);
-  --gutter-shade: linear-gradient(90deg,transparent,#30291c0a 21%,#30291c38 46%,#211b1559 49%,#fff9 52%,#30291c18 62%,transparent);
+.reader-portal[data-paper][data-frame=physical] [data-columns="2"][data-page-view=title] .reader-right-page {
+  background-size: 200% 100%, auto;
+  background-position: right, center;
 }
+.reader-portal[data-paper][data-frame=physical] [data-columns="2"][data-page-view=title] .reader-endpaper {
+  background-size: 200% 100%, auto;
+  background-position: left, center;
+}
+.reader-portal[data-frame=physical] .reader-book-shell.is-open[data-columns="2"] .reader-spine-fold {
+  opacity: 1;
+}
+
 .reader-book-shell > .paper-edge {
   position: absolute;
   inset-block: 1px;
   z-index: 1;
   pointer-events: none;
-  --edge-shadow: color-mix(in srgb, var(--reader-paper) 67%, #403932);
-  --edge-light: color-mix(in srgb, var(--reader-paper) 91%, #fff);
+  --edge-shadow: color-mix(in srgb, var(--reader-paper) 70%, var(--paper-slope));
+  --edge-light: color-mix(in srgb, var(--reader-paper) 94%, #fff);
   background:
-    linear-gradient(90deg, #29231d32, transparent 21%, #fff2 48%, #29231d35),
-    repeating-linear-gradient(90deg, var(--edge-shadow) 0 .75px,
-      var(--reader-paper) 1px 2px, var(--edge-light) 2.5px 3.5px,
-      var(--edge-shadow) 4px 4.5px, var(--reader-paper) 5px 6.5px);
-  filter: drop-shadow(1px 3px 3px #211c1836);
+    linear-gradient(90deg, #1b19174d, transparent 23%, #fff1 47%, #1b19173b),
+    repeating-linear-gradient(90deg, var(--edge-shadow) 0 .65px,
+      var(--edge-light) 1px 2.5px, var(--edge-shadow) 3px 3.55px,
+      var(--reader-paper) 4px 5.8px, var(--edge-shadow) 6.3px 7px, var(--edge-light) 7.4px 9px);
+  box-shadow: inset 0 1px 0 #fff5, inset 0 -1px 0 #211f1d40;
+  clip-path: polygon(0 0, 100% 1.5px, 100% calc(100% - 1.5px), 0 100%);
 }
 .paper-edge.edge-read {
   right: 100%;
-  width: calc(var(--stack) * var(--turned));
+  width: var(--edge-read-width);
   transform: scaleX(-1);
 }
 .paper-edge.edge-unread {
   left: 100%;
-  width: calc(var(--stack) * (1 - var(--turned)));
-}
-.reader-book-shell:not([data-columns="2"]) > .paper-edge.edge-unread {
-  width: clamp(4px, 1.55vw, 7px);
+  width: var(--edge-unread-width);
 }
 .reader-portal[data-keyv-reader][data-paper] .reader-leaf-back {
   border-width: 1px 0 1px 1px; border-radius: 2px 0 0 2px;
@@ -68,5 +130,3 @@
     visibility: hidden;
   }
 }
-
-.reader-portal[data-keyv-reader][data-paper] .reader-stage .reader-book-shell .reader-case::after { display: none; }

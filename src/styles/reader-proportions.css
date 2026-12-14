@@ -20,13 +20,6 @@
   border-radius: 1px;
   box-shadow: inset -1px 0 #30251814, 1px 0 var(--reader-paper), 2px 0 #30251826;
 }
-.reader-portal[data-keyv-reader][data-paper][data-frame=physical] .reader-right-page::before {
-  background: linear-gradient(90deg,#30251812,transparent 9px,transparent calc(100% - 6px),#30251809);
-}
-.reader-portal[data-keyv-reader][data-paper][data-frame=physical] .reader-book-shell.is-open[data-columns="2"] {
-  --gutter-radius: clamp(10px,1.2vw,18px);
-  --gutter-shade: linear-gradient(90deg,transparent,#22170805 25%,#241a1120 46%,#130b0638 49%,#fff6 52%,#21170c0e 60%,transparent);
-}
 @media (min-width:761px) and (min-height:521px) {
   .reader-portal[data-keyv-reader][data-paper] .reader-stage .reader-book-shell:not([data-columns="2"]) {
     max-height: min(100%,var(--paper-height));

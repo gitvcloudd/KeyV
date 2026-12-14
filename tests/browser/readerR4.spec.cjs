@@ -6,6 +6,36 @@ async function preview(page){
  await page.locator('[data-phase=title]').waitFor();await page.keyboard.press('ArrowRight');
  await page.locator('[data-phase=content] .reader-pages[data-page-total]').waitFor();
 }
+
+async function printedDepth(page, paper, spread) {
+ const screenshot = await page.screenshot({scale:'css'});
+ return page.evaluate(async ({data, paper, spread})=>{
+  const image = new Image();
+  image.src = 'data:image/png;base64,' + data;
+  await image.decode();
+  const canvas = document.createElement('canvas');
+  canvas.width = image.width;
+  canvas.height = image.height;
+  const context = canvas.getContext('2d');
+  context.drawImage(image, 0, 0);
+  const light = (x,y)=>{
+   const [r,g,b] = context.getImageData(Math.round(x), Math.round(y), 1, 1).data;
+   return .2126*r + .7152*g + .0722*b;
+  };
+  const centre = paper.x + paper.width/2;
+  const y = paper.y + 18;
+  const binding = spread ? centre : paper.x+6;
+  const seam = Math.min(...[-2,-1,0,1,2].map(dx=>light(binding+dx,y)));
+  const shoulder = light(spread ? centre-20 : paper.x+14,y);
+  const clearPaper = light(centre+58,y);
+  const bottom = paper.y + paper.height;
+  const shadowX = centre + paper.width/4;
+  const contactShadow = light(shadowX,bottom+8);
+  const falloff = light(shadowX,bottom+21);
+  return {seam,shoulder,clearPaper,contactShadow,falloff};
+ },{data:screenshot.toString('base64'),paper,spread});
+}
+
 test('R4 original HTML font list and paper-tinted glass',async({page})=>{
  await page.emulateMedia({reducedMotion:'reduce'});await page.addInitScript(()=>localStorage.setItem('keyv.reader.mode','auto'));
  await preview(page);await page.getByRole('button',{name:'Tùy chỉnh đọc',exact:true}).click();
@@ -61,6 +91,14 @@ for(const [width,height,pages] of [[1707,944,30],[390,670,57]]){
     expect(metrics.height).toBeGreaterThan(610);expect(metrics.margin).toBeGreaterThanOrEqual(20);
     expect(edge.x+edge.width).toBeLessThanOrEqual(width);
    }
+   const toolbar=p.locator('.reader-toolbar');
+   if(await toolbar.isVisible()) await p.keyboard.press('F2');
+   await expect(toolbar).toBeHidden();
+   const depth=await printedDepth(p,paper,width>760);
+   expect(depth.clearPaper-depth.seam).toBeGreaterThan(55);
+   expect(depth.shoulder-depth.seam).toBeGreaterThan(30);
+   expect(depth.clearPaper-depth.shoulder).toBeGreaterThan(6);
+   expect(depth.falloff-depth.contactShadow).toBeGreaterThan(18);
   }finally{await c.close()}
  });
 }

@@ -4,7 +4,7 @@
 .reader-portal[data-paper] .reader-book-shell[data-columns="2"] .reader-endpaper:not([hidden]) {
   display:grid;
   cursor:pointer;
-  background:linear-gradient(90deg,#2b1a100c,transparent 7%),var(--paper-grain),var(--reader-paper);
+  background:var(--paper-surface, linear-gradient(90deg,#2b1a100c,transparent 7%)),var(--paper-grain),var(--reader-paper);
 }
 .reader-portal .reader-book-shell:not([data-columns="2"]) :is(.reader-endpaper,.reader-spine-fold) { display:none; }
 .reader-portal .reader-book-shell:not([data-columns="2"]) .reader-right-page { width:100%; }
@@ -57,10 +57,6 @@
 .reader-portal[data-frame=physical][data-paging=true]:is([data-phase=content],[data-phase=title]) .reader-case {
   box-shadow:0 2px 4px #19161126,0 11px 24px #171b2830;
 }
-.reader-portal[data-frame=physical][data-keyv-reader] .reader-book-shell.is-open[data-columns="2"] {
-  --gutter-radius:clamp(14px,1.55vw,26px);
-  --gutter-shade:linear-gradient(90deg,transparent,#2217080a 25%,#241a1135 46%,#130b0659 49%,#fff8 52%,#21170c1a 60%,transparent);
-}
 .reader-portal[data-frame=physical][data-keyv-reader] .reader-book-shell.is-open[data-columns="2"] .reader-spine-fold {
   --fold:var(--gutter-radius);
   background:var(--gutter-shade);
@@ -68,7 +64,7 @@
 .reader-portal[data-frame=physical] [data-columns="2"] .reader-paper-turn[data-motion=flip]
   .reader-turn-face:not([data-face=back])::after,
 .reader-portal[data-frame=physical] [data-columns="2"] .reader-turn-hinge {
-  content:""; right:0; opacity:.72; position:absolute; top:0; bottom:0; width:var(--gutter-radius);
+  content:""; right:0; position:absolute; top:0; bottom:0; width:var(--gutter-radius);
   pointer-events:none; background:var(--gutter-shade) left / 200% 100%;
 }
 .reader-portal[data-frame=physical] [data-columns="2"] .reader-paper-turn[data-motion=flip]

@@ -34,6 +34,13 @@
 - Trắng dịu đổi thành `#FCFCFC`, bàn và kính mặc định dùng xám/trắng trung tính. Kính vẫn nhận sắc của giấy có màu. Khôi phục tên, thứ tự và các phông nhúng theo HTML cũ, dùng cùng bản Fontsource 5.1.0. Giấy, cỡ chữ, độ giãn dòng và lựa chọn phông đã lưu tiếp tục đi qua cấu hình hiện có. HTML độc lập khoảng 5,9 MiB sau khi nhúng thêm phông.
 - Hai ca hồi quy mới tái hiện lỗi trên bản trước và đạt trên bản sửa. Build Cloud `cb519d71096e0b675bf20fb9`, 50 unit test, 19 ca HTML, 27 ca HTTP và 2 ca PWA đạt. Kiểm tra tệp bàn giao khi ngắt mạng, gồm xoay lúc mở bảng cài đặt và nạp Source Serif 4 tiếng Việt. HTML và ảnh đối chiếu ở `/workspace/scratch/keyv-r4-reader-fixes`. Video do người dùng cung cấp ghi trên Android, bản sửa mới được xác minh trên Chromium Cloud mô phỏng. Mốc quay lui là `8cf2b02`.
 
+## Chiều sâu quyển sách · 14/12/2026
+
+- Từ `9129810`. Đối chiếu ảnh LaziBook desktop/mobile do người dùng cung cấp với cùng đoạn Tam Thể trên hai bản KeyV. Rãnh gáy cũ có dải sáng đột ngột sát khe và bóng tiếp xúc đáy nhạt. Bản mới mô phỏng độ cong bằng dải chuyển sáng bất đối xứng quanh gáy, cho mép giấy khuất dưới tờ trên cùng, và đổ một bóng từ toàn bộ chồng giấy ra mặt bàn. Bản một trang có phần gáy trái. Giấy tối dùng vùng bóng riêng, không phủ ánh sáng trắng lên mặt giấy.
+- Ở 1707×944, ảnh Trắng dịu có phần tối trong rãnh giảm từ khoảng 203 xuống 150 trên thang sáng 0–255. Khoảng sáng tăng dần từ vùng sát đáy ra mặt bàn. Tại 390×670, viền gáy hiện rõ phía trái trong khi chiều ngang mặt giấy vẫn khoảng 376 px. Hồi quy lấy mẫu ảnh render, kiểm tra kích thước trang và giữ mốc chữ qua lật, xoay và toàn màn hình.
+- Hiệu ứng dùng CSS ở chế độ sách vật lý. Chế độ Trang phẳng giữ lề cũ và không nhận bóng của cuốn sách. Không có thay đổi dữ liệu hay cách phân trang. Mốc quay lui là `9129810`.
+- Build `6cfac45e41d9bde068f1cdd1`: 50 unit test, 20 ca HTML, 28 ca HTTP và 2 ca PWA đạt. HTML độc lập đã được mở trong Chromium ngắt mạng và dùng chụp các mẫu Trắng dịu, Giấy cũ và Đêm than. HTML và ảnh đối chiếu ở `/workspace/scratch/keyv-r4-book-depth`. Ảnh LaziBook dùng tác phẩm khác và chỉ làm mốc hình khối, ánh sáng. Điện thoại KeyV trong ảnh là mô phỏng, chưa kiểm tra Android thật.
+
 ## Công việc tiếp theo
 
 Tự trải nghiệm R4 và mốc HTML cũ trên desktop/mobile, xem ảnh LaziBook. Xử lý sai lệch cụ thể còn tái hiện được và giao HTML + ảnh trước/sau. Không dừng ở audit kỹ thuật hoặc chỉ ghi nhớ để làm sau. Không tự mở Phiên 5.
