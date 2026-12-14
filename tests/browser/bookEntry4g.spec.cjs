@@ -1,3 +1,4 @@
+const { exitReader } = require('./reader-fixture.cjs');
 const { test, expect } = require('@playwright/test');
 const { setReadingMode, showTools, seed, progress } = require('./reader-fixture.cjs');
 
@@ -72,7 +73,7 @@ test('4G: touch, reverse, cancel and keyboard traverse both book leaves without 
   await phase('title');
   await page.keyboard.press('ArrowLeft');
   await phase('cover');
-  await page.keyboard.press('Escape');
+  await exitReader(page);
   await expect(room).toHaveCount(0);
   expect(await page.evaluate(() => window.progressPuts)).toBe(0);
   expect(await progress(page)).toEqual(before);

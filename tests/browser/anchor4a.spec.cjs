@@ -1,3 +1,4 @@
+const { exitReader } = require('./reader-fixture.cjs');
 const { test, expect } = require('@playwright/test');
 const { showTools, BOOK, seed, progress } = require('./reader-fixture.cjs');
 
@@ -117,7 +118,7 @@ test('4A: same source glyph across rotation, font, fold, reload and end clamp', 
   await expect(reader(page)).toHaveAttribute('data-phase', 'content');
   measures.folded = await measure(page, saved);
   visible(measures.folded, measures.moved.top);
-  await page.keyboard.press('Escape');
+  await exitReader(page);
   await page.reload();
   await entry(page).click();
   await expect(reader(page)).toHaveAttribute('data-phase', 'content');

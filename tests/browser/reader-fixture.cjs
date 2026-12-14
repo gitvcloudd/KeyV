@@ -145,3 +145,11 @@ async function evidence(page, testInfo, name) {
 }
 
 module.exports = { setReadingMode, showTools, BOOK, transport, ready, seed, progress, stored, visibleBlock, resume, evidence };
+
+async function exitReader(page) {
+  const reader = page.locator('[data-keyv-reader]');
+  if (await reader.getAttribute('data-focused') === 'true') await page.keyboard.press('F2');
+  await reader.getByRole('button', { name: 'Thoát phòng đọc', exact: true }).click();
+  await expect(reader).toHaveCount(0);
+}
+module.exports.exitReader = exitReader;

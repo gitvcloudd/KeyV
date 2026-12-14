@@ -176,7 +176,6 @@ export const SEED_CHAPTERS: KvbChapterRecord[] = [
     title: 'Chương 223 — Ngõ Nê Bình Mùa Xuân',
     updatedAt: BASE_TS + 2750,
     blocks: [
-      { type: 'subhead', text: 'Chương 223 · Vấn Kiếm Ngàn Dặm' },
       {
         type: 'verse',
         lines: [

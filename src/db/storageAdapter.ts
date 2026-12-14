@@ -8,7 +8,7 @@ import { INITIAL_BOOKS, SEED_CHAPTERS } from '../data/catalog';
 import { readChapterSlice, readReaderChapter } from './chapterAccess';
 import { readChapterBoundary } from './chapterBoundary';
 import { backfillCatalog, chapterCatalog, putIndexedChapter } from './chapterIndex';
-import { seedEmptyLibrary } from './seedLibrary';
+import { seedEmptyLibrary, repairSampleHeading } from './seedLibrary';
 import { addCatalogBook, bookWithProgress, patchStoredBook, saveStoredProgress } from './bookMutations';
 
 const DB_NAME = 'keyv_library_v2';
@@ -56,6 +56,8 @@ class KeyVStorageAdapter {
 
     if (this.db) {
       await seedEmptyLibrary(this.db, INITIAL_BOOKS, SEED_CHAPTERS);
+      const sample = SEED_CHAPTERS.find(chapter => chapter.key === 'kiem-lai:1');
+      if (sample) await repairSampleHeading(this.db, sample);
       await backfillCatalog(this.db);
     }
     let books = await this.getAllBooks();

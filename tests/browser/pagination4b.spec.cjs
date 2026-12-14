@@ -1,3 +1,4 @@
+const { exitReader } = require('./reader-fixture.cjs');
 const { test, expect } = require('@playwright/test');
 const { setReadingMode, showTools, seed, ready, progress, stored, transport, BOOK } = require('./reader-fixture.cjs');
 const sample = require('../../src/reader/tamTheFixture.json');
@@ -203,7 +204,7 @@ test('4B: mid-run emoji survives reflow and exact out-and-back page navigation',
   await expect(page.locator('[data-keyv-reader]')).toHaveAttribute('data-phase', 'content');
   await check();
   await showTools(page);
-  await page.keyboard.press('Escape');
+  await exitReader(page);
   await page.reload();
   await button(page, 'Đọc tiếp · Kiếm Lai').click();
   await expect(pages(page)).toHaveAttribute('data-columns', '1');

@@ -132,7 +132,7 @@ export const ReaderSurface: React.FC<{
   const sharedControls = !searching;
   const phoneControls = sharedControls && paperSize.compact;
   const tools = useReaderTools(root, { policy: style, active: content, sharedControls, frontMatter: s.phase === "title", locked, searching, chapter: s.chapter,
-    columns: paperSize.columns, api, step, exit: onExit, goBack: () => void finish(false) });
+    columns: paperSize.columns, api, step, goBack: () => void finish(false) });
   const viewCover = content && !locked && !searching ? () => {
     api.current?.cancel();
     coverInside.current = api.current?.coverFace?.();
@@ -223,7 +223,7 @@ export const ReaderSurface: React.FC<{
       </div>;
   return <div ref={root} className={`reader-portal binding-${binding}`} role="dialog" aria-modal="true"
     aria-label={`Phòng đọc · ${s.book.title}`} aria-busy={busy} tabIndex={-1}
-    data-keyv-reader data-focused={tools.focused} data-searching={searching} aria-keyshortcuts={content ? viewCover ? 'F2 Alt+PageUp' : 'F2' : undefined}
+    data-keyv-reader data-focused={tools.focused} data-searching={searching} aria-keyshortcuts={content ? viewCover ? 'Escape F2 Alt+PageUp' : 'Escape F2' : undefined}
     data-paper={paper.id} data-dark-paper={!!paper.dark} data-frame={style.frame}
     data-drop-cap={style.dropCap} data-indent={style.indent}
     data-align={style.align} data-inset={style.inset || undefined} data-head={visible('head')} data-foot={visible('foot')}

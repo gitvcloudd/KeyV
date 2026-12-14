@@ -1,3 +1,4 @@
+import { chapterHeading } from './chapterHeading';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { KvbChapterMeta } from '../types/keyv';
 import { chapterHash } from './chapterLink';
@@ -78,7 +79,7 @@ export function NavigatorTree({ items, select }: {
     const secondary = group ? (expanded ? 'Thu gọn' : 'Mở rộng') :
       item.key === current ? 'Đang đọc' : verify ? 'Kiểm tra' : !item.downloaded ? 'Chưa tải' :
         item.preview ? 'Đọc thử' : !item.revision ? 'Chưa xác nhận' :
-        item.role === 'volume' ? 'Tập' : item.role === 'part' ? 'Phần' : String(item.chapterIndex);
+        item.role === 'volume' ? 'Tập' : item.role === 'part' ? 'Phần' : chapterHeading(item).number ?? String(item.chapterIndex);
     // Keep the plain tap inside this reader. Native open-in-new-tab and
     // copy-link on a real chapter address the local edition, not a server.
     const href = !group && !disabled(rows[index]) && /^https?:$/.test(location.protocol)

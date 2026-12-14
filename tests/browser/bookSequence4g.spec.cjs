@@ -1,3 +1,4 @@
+const { exitReader } = require('./reader-fixture.cjs');
 const { test, expect } = require('@playwright/test');
 const { ready, seed, progress, stored, BOOK, resume } = require('./reader-fixture.cjs');
 const room = page => page.locator('[data-keyv-reader]');
@@ -69,7 +70,7 @@ test('4G.1: switching to scroll uses static cover and explicit navigation throug
     await phase(page,end);
     await expect(page.locator('.reader-cover-layer,.reader-paper-turn')).toHaveCount(0);
   }
-  await key(page,'Escape');
+  await exitReader(page);
   await page.locator('.home-actions button').first().click();
   await phase(page,'cover');
   await expect(room(page)).toHaveAttribute('data-mode','scroll');
@@ -128,7 +129,7 @@ test('4G.2: narrowing an open book never opts the reader into scrolling or chang
   if (await room(page).getAttribute('data-focused') === 'true') await key(page, 'F2');
   await page.locator('.reader-mode').selectOption('single');
   await expect(shell(page)).toHaveAttribute('data-columns', '1');
-  await key(page, 'Escape');
+  await exitReader(page);
   await expect(room(page)).toHaveCount(0);
   await page.locator('.home-actions button').first().click();
   await phase(page, 'cover');

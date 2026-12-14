@@ -1,3 +1,4 @@
+const { exitReader } = require('./reader-fixture.cjs');
 const { test, expect } = require('@playwright/test');
 const { ready, transport, evidence } = require('./reader-fixture.cjs');
 
@@ -146,7 +147,7 @@ test('mobile home: concise actions, complete dossier and accessible return', asy
   await dossier.getByRole('button', { name: 'Đóng', exact: true }).tap();
   await actions.getByRole('button', { name: 'Xem bìa' }).tap();
   await expect(page.locator('[data-keyv-reader]')).toHaveAttribute('data-phase', 'cover');
-  await page.keyboard.press('Escape');
+  await exitReader(page);
   await expect(page.locator('[data-keyv-reader]')).toHaveCount(0);
   await actions.getByRole('button', { name: 'Cất về kệ', exact: true }).tap();
   await expect(home.locator('.tray-spine-btn[aria-pressed=true]')).toHaveCount(0);

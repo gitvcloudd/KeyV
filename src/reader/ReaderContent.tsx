@@ -1,3 +1,4 @@
+import { chapterHeading } from './chapterHeading';
 import { runTexts } from './textAddress';
 import React, { useState } from 'react';
 import type { KvbChapterRecord, KvbSemanticBlock, KvbTextRun } from '../types/keyv';
@@ -6,19 +7,12 @@ import { readerRaster } from './readerRaster';
 
 export function Opening({ chapter, preview }: { chapter: KvbChapterRecord; preview: boolean }) {
   const role = chapter.role ?? 'chapter';
-  const label = role === 'volume' ? 'Quyển' : role === 'part' ? 'Phần' : 'Chương';
-  const title = chapter.title.trim();
+  const { title, kicker } = chapterHeading(chapter);
   const subtitle = chapter.subtitle?.trim();
-  // A volume's reading ordinal is not its volume number. Never derive a
-  // subtitle, author line or parent title from a key or the next paragraph.
-  const heading = /^(Chương|Phần|Quyển)\s+([0-9]+|[ivxlcdm]+)\s*[:.·–—-]\s+(.+)$/iu.exec(title);
-  const numbered = heading?.[1].toLocaleLowerCase('vi') === label.toLocaleLowerCase('vi') ? heading : null;
-  const kicker = numbered ? numbered[1] + ' ' + numbered[2] : title.toLocaleLowerCase('vi').startsWith(label.toLocaleLowerCase('vi') + ' ')
-    ? '' : role === 'chapter' ? label + ' ' + chapter.chapterIndex : label;
   if (!title && !subtitle && !preview) return null;
   return <header className="reader-opening" data-role={role}>
     {kicker && <p className="reader-page-kicker">{kicker}</p>}
-    {title && <h1>{numbered?.[3] || chapter.title}</h1>}
+    {title && <h1>{title}</h1>}
     {title && <span className="reader-title-rule" aria-hidden="true" />}
     {subtitle && <p className="reader-subtitle">{chapter.subtitle}</p>}
   </header>;

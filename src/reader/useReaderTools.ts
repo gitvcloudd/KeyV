@@ -5,9 +5,9 @@ import { hasSelection, useReaderGestures } from './useReaderGestures';
 
 export function useReaderTools(root: RefObject<HTMLElement>, options: {
   policy: TouchPolicy; active: boolean; frontMatter?: boolean; sharedControls?: boolean; locked: boolean; searching: boolean; chapter: unknown; columns: number;
-  api: ReaderPagination['apiRef']; step: (direction: -1 | 1, corner?: number) => void; exit: () => void; goBack: () => void;
+  api: ReaderPagination['apiRef']; step: (direction: -1 | 1, corner?: number) => void; goBack: () => void;
 }) {
-  const { active, locked, chapter, columns, step, exit, searching } = options;
+  const { active, locked, chapter, columns, step, searching } = options;
   const [quiet, setQuiet] = useState(false);
   const [full, setFull] = useState(false);
   const [warning, setWarning] = useState('');
@@ -65,8 +65,8 @@ export function useReaderTools(root: RefObject<HTMLElement>, options: {
     else if (cancelGesture()) return true;
     else if (options.api.current?.busy()) options.api.current.cancel();
     else if (document.fullscreenElement === root.current) void fullscreen();
-    else if (focused) setQuiet(false);
     else if (active && searching) options.goBack();
+    else if (focused) setQuiet(false);
     else return false;
     return true;
   };
@@ -80,7 +80,7 @@ export function useReaderTools(root: RefObject<HTMLElement>, options: {
     if (event.key === 'Escape') {
       event.preventDefault();
       event.stopImmediatePropagation();
-      if (!event.repeat && !closeLayer()) exit();
+      if (!event.repeat && !closeLayer()) toggle();
       return;
     }
     if (dialog || (!active && !frontMatter && !sharedControls) || locked) return;
@@ -96,8 +96,14 @@ export function useReaderTools(root: RefObject<HTMLElement>, options: {
       return;
     }
     if (!active) return;
-    if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey || !el) return;
+    if (event.ctrlKey || event.altKey || event.metaKey || !el) return;
     if (el.closest('[contenteditable],input,select,textarea,pre,.reader-table-scroll,[role=slider]')) return;
+    if (event.key === ' ' && columns && el === text() && !hasSelection()) {
+      event.preventDefault();
+      if (!event.repeat) step(event.shiftKey ? -1 : 1);
+      return;
+    }
+    if (event.shiftKey) return;
     if (hasSelection() || event.repeat && columns) {
       if (['ArrowLeft', 'ArrowRight', 'PageDown', 'PageUp'].includes(event.key)) event.stopPropagation();
       return;

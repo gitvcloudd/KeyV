@@ -1,3 +1,4 @@
+const { exitReader } = require('./reader-fixture.cjs');
 const { test, expect } = require('@playwright/test');
 const { showTools, seed, progress, visibleBlock, resume, evidence } = require('./reader-fixture.cjs');
 
@@ -50,7 +51,7 @@ for (const reduced of [false, true]) {
       await evidence(page, testInfo, '03-reopened-landscape');
       await showTools(page);
     }
-    await page.keyboard.press('Escape');
+    await exitReader(page);
     await expect(page.locator('[data-keyv-reader]')).toHaveCount(0);
     expect((await progress(page)).location.blockId).toBe(saved);
     await page.reload();
@@ -73,9 +74,11 @@ test('quick-exit: flush movement before debounce and exit from static cover', as
     const timing = window.exitTiming = {};
     window.addEventListener('keydown', event => {
       if (event.key === 'PageDown') timing.start = performance.now();
-      if (event.key === 'Escape') {
+    }, true);
+    window.addEventListener('click', event => {
+      if (event.target.closest('[aria-label="Thoát phòng đọc"]')) {
         timing.phase = document.querySelector('[data-keyv-reader]')?.dataset.phase;
-        timing.escapeMs = performance.now() - timing.start;
+        timing.exitMs = performance.now() - timing.start;
       }
     }, true);
     window.addEventListener('keyv:flush-reader', () => {
@@ -84,7 +87,7 @@ test('quick-exit: flush movement before debounce and exit from static cover', as
   });
   await page.locator('.reader-body-scroll').press('PageDown');
   await page.keyboard.press('Alt+PageUp');
-  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Thoát phòng đọc', exact: true }).evaluate(button => button.click());
   const timing = await page.evaluate(() => window.exitTiming);
   await testInfo.attach('exit-timing', { body: JSON.stringify(timing), contentType: 'application/json' });
   expect(timing.phase).toBe('cover');
@@ -108,7 +111,7 @@ test('dossier: chapter entry returns to the same dossier and focused chapter', a
   const chapter = page.locator('[data-chapter-key="kiem-lai:1"]');
   await chapter.click();
   await expect(page.locator('[data-keyv-reader]')).toHaveAttribute('data-phase', 'content');
-  await page.keyboard.press('Escape');
+  await exitReader(page);
   await expect(dossier).toBeVisible();
   await expect(dossier.locator('h2')).toHaveText('Kiếm Lai');
   await expect(chapter).toBeFocused();
@@ -140,7 +143,7 @@ for (const preview of [false, true]) {
     await expect(page.locator('.reader-paper-turn')).toHaveCount(0);
     await page.locator('.reader-body-scroll').press('ArrowRight');
     await expect(page.locator('.reader-paper-turn')).toHaveCount(0);
-    await page.keyboard.press('Escape');
+    await exitReader(page);
     await expect(page.locator('[data-keyv-reader]')).toHaveCount(0);
     if (preview) expect(await progress(page)).toEqual(previous);
     else await expect.poll(async () => (await progress(page))?.status).toBe('reading');

@@ -34,3 +34,24 @@ export function seedEmptyLibrary(db: IDBDatabase, books: BookRecord[], chapters:
     };
   });
 }
+
+
+// Correct only the old, untouched Kiếm Lai sample. The alternate heading
+// was seeded as a body block. Versioned chapters and user edits are kept.
+export function repairSampleHeading(db: IDBDatabase, sample: KvbChapterRecord) {
+  return new Promise<void>((resolve, reject) => {
+    const tx = db.transaction(['chapters', 'assets_settings'], 'readwrite');
+    const store = tx.objectStore('chapters');
+    const read = store.get(sample.key);
+    tx.oncomplete = () => resolve();
+    tx.onabort = () => reject(tx.error || new Error('Sample heading repair aborted'));
+    read.onsuccess = () => {
+      const old = read.result as KvbChapterRecord | undefined;
+      const obsolete = { type: 'subhead', text: 'Chương 223 · Vấn Kiếm Ngàn Dặm' };
+      const original = { ...sample, blocks: [obsolete, ...sample.blocks] };
+      if (JSON.stringify(old) !== JSON.stringify(original)) return;
+      store.put(sample);
+      indexChapter(tx, sample);
+    };
+  });
+}

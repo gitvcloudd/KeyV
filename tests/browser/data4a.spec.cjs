@@ -1,3 +1,4 @@
+const { exitReader } = require('./reader-fixture.cjs');
 const { test, expect } = require('@playwright/test');
 const { BOOK, ready, seed, progress, stored, resume, transport } = require('./reader-fixture.cjs');
 
@@ -153,7 +154,7 @@ test('4A: rereading keeps completion until movement, remembers it once, and cann
   expect(reread).toMatchObject({ status: 'reading', pctKnown: false, pct: 0 });
   expect(reread.completionHistory).toHaveLength(1);
   expect(reread.completionHistory[0]).toMatchObject({ recordedAt: original.updatedAt, location: original.location, pct: 100 });
-  await page.keyboard.press('Escape');
+  await exitReader(page);
   await page.reload();
   await expect(page.locator('.home-note')).toContainText('Chương 1');
   await expect(page.locator('.home-note')).not.toContainText('%');

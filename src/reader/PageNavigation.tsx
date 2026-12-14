@@ -1,3 +1,4 @@
+import { chapterHeading } from './chapterHeading';
 import React from 'react';
 import type { KvbChapterRecord } from '../types/keyv';
 import type { PageState } from './paginationTypes';
@@ -36,7 +37,7 @@ export function PageNavigation({ step, chapter, paged, page, busy, loading, warn
       {warning ? <span className="reader-full-warning" title={warning}>
         Toàn màn hình<br/>bị chặn
       </span> : <>
-        <span>{chapter.role === 'volume' ? 'Quyển' : chapter.role === 'part' ? 'Phần' : 'Chương ' + chapter.chapterIndex}</span>
+        <span>{chapterHeading(chapter).label}</span>
         {paged && <span aria-label={range ? 'Trang trong chương ' + range : undefined}>{range || (loading ? 'Đang mở…' : '…')}</span>}
       </>}
     </span>
