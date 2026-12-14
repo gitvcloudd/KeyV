@@ -54,8 +54,8 @@
   background:linear-gradient(90deg,transparent,#231d1710 55%,#211b1630);
 }
 .reader-turn-curl {
-  width:17%;
-  background:linear-gradient(90deg,#251a111b,#261e1708 21%,#fff2 67%,transparent);
+  width:25%;
+  background:linear-gradient(90deg,#251a1130,#261e170b 28%,#fff3 63%,transparent);
 }
 .reader-paper-turn[data-direction="-1"] .reader-turn-cast::before,
 .reader-paper-turn[data-direction="-1"] .reader-turn-curl {
@@ -70,11 +70,11 @@
   width: clamp(74px, 13vw, 152px);
   margin-left: clamp(-76px, -6.5vw, -37px);
   background: linear-gradient(90deg, transparent, #1d150e17 22%, #25191336 37%,
-    #58433226 42%, #fff6 48%, #fff9 49.5%, #25160859 50%, #281b0d28 62%, transparent);
+    #58433226 42%, #fff2 48%, #fff4 49.5%, #25160845 50%, #281b0d22 62%, transparent);
   pointer-events: none;
 }
 .reader-portal[data-dark-paper="true"] .reader-turn-shade {
-  background: linear-gradient(90deg, transparent, #000a 34%, #fff3 49.5%, #000b 50%, transparent);
+  background: linear-gradient(90deg, transparent, #0007 34%, #fff2 49.5%, #0008 50%, transparent);
 }
 .reader-content-page > .reader-turn-measure {
   position: absolute;

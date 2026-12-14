@@ -1,5 +1,14 @@
 # KeyV · Tiếp tục công việc trên Cloud
 
+## 15/12/2026 · Nếp lật, kính và giao diện hệ thống
+
+Build `63ad673413a29511538596ab`. Vùng lật rộng 23% mỗi mép, giới hạn 100 px CSS. Ở phần giữa, thao tác đọc và bật/thu công cụ không bị biến thành lần lật. Đối chiếu video LaziBook cho thấy góc gần tay nhấc trước và mép tự do cong khi qua gáy. KeyV dùng vị trí chạm để thay đổi góc gấp, làm cong mép lá và làm dịu đường bóng. Các chiều và vị trí kéo có hình khác nhau. Nhịp lật trọn vẫn 620 ms. [Ba hướng kéo trên mobile mô phỏng](review/cloud/images/paged-corner-fold.jpg)
+
+Nút dùng icon SVG hoặc chữ Aa căn giữa, nền kính có viền sáng, bóng nhẹ và lọc nền nếu được hỗ trợ. Tự động theo giao diện hệ thống khi đang mở hoặc quay lại thẻ, ghi nhớ riêng màu giấy sáng/tối. Lựa chọn Sáng/Tối rõ ràng vẫn được giữ. Khi hệ điều hành đổi tối vì tiết kiệm pin, KeyV nhận qua tùy chọn màu hệ thống mà trình duyệt báo. [Ảnh kính trước và sau](review/cloud/images/paged-glass-light-dark.jpg)
+
+10 ca HTML và 10 ca HTTP chọn lọc đạt trên Chromium Linux. Chưa đo độ mượt hoặc xác minh Tiết kiệm pin trên Android thật. Bước đầu phiên sau là thử góc trên và dưới, lật đi/lùi, kính và chuyển sáng/tối trên thiết bị của chủ dự án. Mốc quay lui là `e230b2e`.
+
+
 ## 15/12/2026 · Tinh chỉnh thao tác chạm và lật
 
 Build `2811ed2185169c86269850e4`. Giữ màu nền nút mở rộng trên bìa cả khi trình duyệt giữ trạng thái hover sau chạm. Khung bảng Aa và hàng tab đứng yên trong khi phần tùy chọn cuộn riêng. Số trang trên lớp lật dùng cùng chiều cao và lề như trang thật. Vùng chạm và kéo lật nằm ở mép, tối đa 56 px CSS và 15% bề ngang mỗi bên. Tăng thời gian lật trọn một trang từ 460 lên 620 ms. Xem [ảnh đối chiếu trước và sau](review/cloud/images/paged-touch-polish.jpg).

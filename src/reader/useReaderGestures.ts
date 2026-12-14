@@ -20,7 +20,7 @@ export function hasSelection() {
 // Observe the paper, not a transparent hit layer. Keep native scrolling,
 // selection handles, pinch zoom, inline controls and nested tables intact.
 export function useReaderGestures(ref: RefObject<HTMLElement>, enabled: boolean, chapter: unknown,
-  columns: number, toggle: () => void, step: (direction: -1 | 1) => void, api: ReaderPagination['apiRef']) {
+  columns: number, toggle: () => void, step: (direction: -1 | 1, corner?: number) => void, api: ReaderPagination['apiRef']) {
   const actions = useRef({ toggle, step });
   actions.current = { toggle, step };
   const interrupt = useRef<() => boolean>();
@@ -109,7 +109,7 @@ export function useReaderGestures(ref: RefObject<HTMLElement>, enabled: boolean,
       const tap = () => {
         if (!same() || api.current?.busy()) return;
         if (!edge) actions.current.toggle();
-        else if (columns) actions.current.step(edge);
+        else if (columns) actions.current.step(edge, (g.y - g.rect.top) / g.rect.height);
       };
       // A mouse double-click is word selection, not two turns.
       if (e.pointerType === 'mouse' && hit?.closest('[data-reader-block],.reader-opening')) {

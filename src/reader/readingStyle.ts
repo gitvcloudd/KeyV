@@ -178,12 +178,14 @@ export function loadPaperChoices() {
   const previous = priorPaper();
   const available = previous ? [...papers, previous] : papers;
   const selected = available.find(p => p.id === value('paper')) ?? previous;
-  function forTone(tone: 'light' | 'dark') {
-    if (selected && toneOf(selected) === tone) return selected;
-    const id = read(prefix + tone + 'Paper');
-    return available.find(p => p.id === id && toneOf(p) === tone) ?? papers.find(p => toneOf(p) === tone)!;
-  }
   const mode: PaperMode = read(prefix + 'paperMode') === 'auto' || !selected ? 'auto' : toneOf(selected);
+  function forTone(tone: 'light' | 'dark') {
+    const id = read(prefix + tone + 'Paper');
+    const remembered = available.find(p => p.id === id && toneOf(p) === tone);
+    const prior = selected && toneOf(selected) === tone ? selected : undefined;
+    return (mode === 'auto' ? remembered ?? prior : prior ?? remembered)
+      ?? papers.find(p => toneOf(p) === tone)!;
+  }
   return { previous, mode, light: forTone('light'), dark: forTone('dark') };
 }
 
@@ -191,11 +193,9 @@ export function savePaperChoice(mode: PaperMode, paper: Paper, opposite: Paper) 
   try {
     // Remember a pre-4G choice before switching groups for the first time.
     const key = prefix + toneOf(opposite) + 'Paper';
-    if (mode !== 'auto') {
-      if (!read(key)) localStorage.setItem(key, opposite.id);
-      localStorage.setItem(prefix + mode + 'Paper', paper.id);
-      saveStyleChoice('paper', paper.id);
-    }
+    if (!read(key)) localStorage.setItem(key, opposite.id);
+    localStorage.setItem(prefix + toneOf(paper) + 'Paper', paper.id);
+    if (mode !== 'auto') saveStyleChoice('paper', paper.id);
     localStorage.setItem(prefix + 'paperMode', mode);
   } catch { /* Session-only. */ }
 }

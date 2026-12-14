@@ -1,6 +1,6 @@
 // A drag samples a single pose. An automatic turn gives those same transforms
 // to the browser in advance, leaving the UI thread free during the sweep.
-type Frame = { transform?: string; opacity?: number };
+type Frame = { transform?: string; opacity?: number; clipPath?: string };
 export type Pose = (t: number, corner: number) => [HTMLElement, Frame][];
 
 export function animatePaper(pose: Pose, from: number, to: number, corner: number, duration: number) {

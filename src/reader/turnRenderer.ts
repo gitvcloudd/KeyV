@@ -1,5 +1,5 @@
 import { animatePaper, type Pose } from './paperMotion';
-import { foldAt, turnSlots } from './pageFold';
+import { foldAt, freeEdge, turnSlots } from './pageFold';
 import { putInk, type Spread } from './pageFaces';
 import type { TurnDirection } from './paginationTypes';
 import '../styles/reader-turn.css';
@@ -131,15 +131,19 @@ export function turnRenderer(root: HTMLElement, columns: 1 | 2, direction: TurnD
     pose = (t, corner) => {
       const { x, angle, lift } = foldAt(width, height, direction, corner, t);
       const verso = 'rotate(' + angle + 'rad) translateX(' + (x - width) + 'px)';
+      // Shallow perspective compression is strongest after lifting the
+      // corner and vanishes before the printed page is handed back.
+      const breadth = 1 - .19 * lift * (1 - t);
+      const curled = verso + ' scaleX(' + breadth + ')';
       return [
         [mask, { transform: 'translateX(' + x + 'px) rotate(' + angle + 'rad)' }],
         [front, { transform: 'rotate(' + -angle + 'rad) translateX(' + -x + 'px)' }],
-        [back, { transform: verso }],
-        [cast, { transform: verso, opacity: lift * .84 }],
+        [back, { transform: curled, clipPath: freeEdge(direction, corner, lift) }],
+        [cast, { transform: curled, opacity: lift * .68 }],
         [curl, { opacity: lift }],
         [hinge, { opacity: Math.max(0, (t - .76) / .24) ** 2 * .72 }],
         [shade, { opacity: .88 * lift, transform: 'translateX(' + x + 'px) rotate(' + angle +
-          'rad) scaleX(' + (direction * (.43 + .74 * lift)) + ')' }]
+          'rad) scaleX(' + (direction * (.34 + .5 * lift)) + ')' }]
       ];
     };
   }

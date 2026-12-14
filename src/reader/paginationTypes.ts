@@ -12,7 +12,7 @@ export type NeighborView = {
   spread?: Spread; chapter?: KvbChapterRecord; blocked?: string; dispose?: () => void;
 };
 export type ReaderPaginationApi = {
-  step: (direction: TurnDirection) => void;
+  step: (direction: TurnDirection, corner?: number) => void;
   drag: (direction: TurnDirection, progress: number, corner?: number) => void;
   release: (commit: boolean) => void;
   cancel: () => void;

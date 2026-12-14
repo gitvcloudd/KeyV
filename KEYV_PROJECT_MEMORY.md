@@ -1,5 +1,13 @@
 # KeyV · ghi nhớ hiện hành · 14/12/2026
 
+## Lật theo góc, kính và tối hệ thống · 15/12/2026
+
+- Vùng lật tăng từ 15%/56 px lên 23%/100 px. Mép tự do cong theo góc và giấy yên khi vuốt ở giữa. Chuyển động thuận/ngược dựng riêng theo cạnh đang lật. Giữ nhịp 620 ms và tùy chọn giảm chuyển động.
+- Kính của nút và popup dùng viền phản sáng, lọc nền cục bộ và nền dự phòng. Khi giảm độ trong theo hệ thống, giữ nền đặc rõ. Icon dùng hộp cố định.
+- Tự động lưu biến thể sáng/tối riêng và theo màu hệ thống. Chọn mẫu giấy trong Tự động vẫn ở Tự động. Giữ nguyên lựa chọn rõ Sáng/Tối và cấu trúc dữ liệu.
+- Build và ảnh có ở đầu START_HERE.md. Chưa xác nhận cảm giác lật, hiệu năng lọc kính và Tiết kiệm pin trên Android thật.
+
+
 ## Tinh chỉnh sau video Android 02:08 · 15/12/2026
 
 - Trạng thái hover lưu sau chạm làm nút mở rộng lẫn vào bìa. Nút này dùng nền kính trung tính rõ màu; khung Aa giữ nguyên khi đổi tab.

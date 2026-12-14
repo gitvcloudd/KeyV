@@ -11,6 +11,7 @@ import {
   LandscapeMode, LightingPresetId, PersonaMode, ShelfFilter, SortMode, StorageDiagnostics,
   UserPreferencesRecord, ViewMode, WeatherPresetId
 } from '../types/keyv';
+import { useSystemDark } from '../utils/useSystemDark';
 import { selectCrystalShelfBooks } from '../utils/seriesGrouping';
 import {
   BatchIngestSummaryItem, parseAndMergeBackupFile, processPickedFilesToIndexedDB,
@@ -21,13 +22,14 @@ import { useReaderProgressSync } from './useReaderProgressSync';
 
 const LibraryContext = createContext<LibraryContextValue | null>(null);
 
-function syncHtmlAtmosphereDom(lighting: LightingPresetId) {
+function syncHtmlAtmosphereDom(lighting: LightingPresetId, systemDark = matchMedia('(prefers-color-scheme: dark)').matches) {
   if (typeof document === 'undefined') return;
   document.documentElement.setAttribute('data-lighting', lighting);
-  document.documentElement.setAttribute('data-theme', lighting === 'night' ? 'night' : 'day');
+  document.documentElement.setAttribute('data-theme', systemDark || lighting === 'night' ? 'night' : 'day');
 }
 
 export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const systemDark = useSystemDark();
   const [ready, setReady] = useState(false);
   const [books, setBooks] = useState<BookRecord[]>(INITIAL_BOOKS);
   useReaderProgressSync(setBooks);
@@ -94,11 +96,11 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   useEffect(() => {
     const eff = prefs.lightingAuto ? getAutoLightingByClock() : (prefs.lighting || 'sunset');
-    syncHtmlAtmosphereDom(eff);
+    syncHtmlAtmosphereDom(eff, systemDark);
     if (!prefs.lightingAuto) return;
-    const id = window.setInterval(() => syncHtmlAtmosphereDom(getAutoLightingByClock()), 60000);
+    const id = window.setInterval(() => syncHtmlAtmosphereDom(getAutoLightingByClock(), systemDark), 60000);
     return () => window.clearInterval(id);
-  }, [prefs.lighting, prefs.lightingAuto]);
+  }, [prefs.lighting, prefs.lightingAuto, systemDark]);
 
   const updatePrefs = useCallback((patch: Partial<UserPreferencesRecord>) => {
     setPrefs((prev) => {
@@ -312,7 +314,7 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
       if (res.preferences) {
         const eff = res.preferences.lightingAuto ? getAutoLightingByClock() : (res.preferences.lighting || 'sunset');
         setPrefs(res.preferences);
-        syncHtmlAtmosphereDom(eff);
+        syncHtmlAtmosphereDom(eff, systemDark);
       }
       await refreshDiagnostics();
       showToast(`Timestamp Merge hoàn tất: cập nhật ${res.mergedCount} ấn bản, bảo toàn 100% sách cũ`);

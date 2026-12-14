@@ -4,7 +4,7 @@ import { hasSelection, useReaderGestures } from './useReaderGestures';
 
 export function useReaderTools(root: RefObject<HTMLElement>, options: {
   active: boolean; frontMatter?: boolean; sharedControls?: boolean; locked: boolean; searching: boolean; chapter: unknown; columns: number;
-  api: ReaderPagination['apiRef']; step: (direction: -1 | 1) => void; exit: () => void; goBack: () => void;
+  api: ReaderPagination['apiRef']; step: (direction: -1 | 1, corner?: number) => void; exit: () => void; goBack: () => void;
 }) {
   const { active, locked, chapter, columns, step, exit, searching } = options;
   const [quiet, setQuiet] = useState(false);

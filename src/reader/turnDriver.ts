@@ -78,13 +78,13 @@ export function turnDriver(root: HTMLElement, columns: 1 | 2, model: () => Model
     };
     turn.frame = requestAnimationFrame(tick);
   };
-  const begin = (direction: TurnDirection): Turn | undefined => {
+  const begin = (direction: TurnDirection, corner?: number): Turn | undefined => {
     const state = model();
     if (!state || !state.valid()) return;
     const { current, prefs } = state;
     const to = current.first + direction * columns;
     const turn: Turn = {
-      direction, model: state, to, corner: .86, position: 0, frame: 0, controller: new AbortController()
+      direction, model: state, to, corner: clampTurn(corner ?? (direction === 1 ? .91 : .14)), position: 0, frame: 0, controller: new AbortController()
     };
     active = turn;
     const motion = prefs.motion;
@@ -130,8 +130,8 @@ export function turnDriver(root: HTMLElement, columns: 1 | 2, model: () => Model
   const api: ReaderPaginationApi = {
     busy: () => !!active,
     cancel, release,
-    step(direction) {
-      if (!active && begin(direction)) release(true);
+    step(direction, corner) {
+      if (!active && begin(direction, corner)) release(true);
     },
     drag(direction, progress, corner = .86) {
       if (active?.settling !== undefined) return;

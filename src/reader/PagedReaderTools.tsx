@@ -27,7 +27,7 @@ export function PagedReaderTools({ visible, disabled, onExit, onToggle, onConten
         <button type="button" className="reader-tool reader-fullscreen" aria-label={fullLabel}
           disabled={disabled || !canFull} onClick={onFull}><ToolsIcon kind={full ? 'restore' : 'full'} /></button>
         <button type="button" className="reader-tool reading-open" aria-label="Tùy chỉnh đọc" aria-haspopup="dialog"
-          aria-expanded={panel === 'settings'} disabled={disabled} onClick={onSettings}>Aa</button>
+          aria-expanded={panel === 'settings'} disabled={disabled} onClick={onSettings}><span aria-hidden="true" className="page-tools-type">Aa</span></button>
         <button type="button" className="reader-tool" aria-label="Mở tìm kiếm" aria-haspopup="dialog"
           disabled={disabled} onClick={onSearch}><ToolsIcon kind="find" /></button>
         <button type="button" className="reader-tool" aria-label="Thu công cụ" aria-keyshortcuts="F2"
@@ -35,7 +35,7 @@ export function PagedReaderTools({ visible, disabled, onExit, onToggle, onConten
       </>}
       <button type="button" className="reader-tool page-tools-expand" aria-label={expanded ? 'Đóng công cụ mở rộng' : 'Mở công cụ'}
         aria-expanded={expanded} onClick={() => setExpanded(open => !open)}>
-        {expanded ? <ToolsIcon kind="close" /> : <span aria-hidden="true">+</span>}
+        {expanded ? <ToolsIcon kind="close" /> : <ToolsIcon kind="plus" />}
       </button>
     </div>
     <div className="page-tools-position">{expanded && children}{warning && <p role="status">{warning}</p>}</div>

@@ -1,3 +1,4 @@
+import { ToolsIcon } from './ReaderTools';
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import type { BindingMode } from '../types/keyv';
 import type { ReadingMode } from './usePaperSize';
@@ -57,7 +58,7 @@ function PaperSettings({ style, paper, previous, choose, paperMode, selectPaper 
         {(expanded ? choices : visible).map(p =>
           <button key={p.id} aria-label={p.name} data-paper-id={p.id} aria-pressed={p.id === paper.id}
             style={paperInk(p) as React.CSSProperties}
-            onClick={() => selectPaper(toneOf(p), p)}>
+            onClick={() => selectPaper(paperMode, p)}>
             <span>Aa</span>{p.name}
             {paper.id === p.id && <i aria-hidden="true">✓</i>}
           </button>)}
@@ -67,7 +68,7 @@ function PaperSettings({ style, paper, previous, choose, paperMode, selectPaper 
       </button>
       {previous && toneOf(previous) === toneOf(paper) &&
         <button className="reading-prior" aria-pressed={previous.id === paper.id}
-          onClick={() => selectPaper(toneOf(previous), previous)}>Giấy đã dùng · {previous.name}</button>}
+          onClick={() => selectPaper(paperMode, previous)}>Giấy đã dùng · {previous.name}</button>}
     </section>
   </div>;
 }
@@ -261,7 +262,7 @@ export function ReadingPanel({ options, layout, dismiss }: {
           if (e.currentTarget.hasPointerCapture(e.pointerId) && e.clientY - start.current > 58) dismiss();
         }}>
           <h2>Chủ đề &amp; Trình bày</h2>
-          <button className="reading-close" aria-label="Đóng tùy chỉnh" onClick={dismiss}>×</button>
+          <button className="reading-close" aria-label="Đóng tùy chỉnh" onClick={dismiss}><ToolsIcon kind="close" /></button>
         </div>
         <div className="reading-segments" role="group" aria-label="Tùy chỉnh">
           <button aria-pressed={!pages} onClick={() => setPages(false)}>Giao diện</button>

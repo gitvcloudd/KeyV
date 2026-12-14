@@ -1,3 +1,4 @@
+import { useSystemDark } from '../utils/useSystemDark';
 import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { hasRunningPreference, loadPaperChoices, loadReadingStyle, savePaperChoice, saveStyleChoice, typefaces, weightsOf, paperInk, originalReadingFace, readingFaceStack } from './readingStyle';
@@ -46,14 +47,7 @@ function useFace(face: Face, weight: number) {
 
 export function usePaperTone() {
   const [choices, setChoices] = useState(loadPaperChoices);
-  const [media] = useState(() => matchMedia('(prefers-color-scheme: dark)'));
-  const [systemDark, setSystemDark] = useState(media.matches);
-  useEffect(() => {
-    const update = () => setSystemDark(media.matches);
-    update();
-    media.addEventListener('change', update);
-    return () => media.removeEventListener('change', update);
-  }, [media]);
+  const systemDark = useSystemDark();
   const { mode: paperMode, previous } = choices;
   const systemTone = systemDark ? 'dark' : 'light';
   const paper = choices[paperMode === 'auto' ? systemTone : paperMode];

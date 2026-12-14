@@ -15,16 +15,11 @@ export function turnSlots(first: number, target: number, columns: 1 | 2, directi
  * glyphs are upright (not mirror writing) at the end of the turn. */
 export function foldAt(width: number, height: number, direction: TurnDirection, corner: number, progress: number) {
   const t = clampTurn(progress), lift = Math.sin(Math.PI * t);
-  // For the first fraction of a pull the far corner stays on the desk.
-  // Release it smoothly into a full-width crease. A central pull stays flat.
-  const side = clampTurn(corner) - .5;
-  // A rolled corner gradually unwinds. Keep the far edge pinned through
-  // the initial pull without reversing the moving corner mid-gesture.
-  const pull = Math.max(-1, Math.min(1, side * 3));
-  const release = Math.max(0, t - .09);
-  const bend = t / (1 + 22 * release * release);
-  const landing = 1 - clampTurn((t - .56) / .44);
-  const tilt = pull * Math.min(.78, 2 * width / height * bend) * landing * (2 - landing);
+  // Hold the opposite corner near the desk early in the turn. Keep a
+  // diagonal crease through the middle, then straighten it at landing.
+  const bias = (clampTurn(corner) - .5) * 2;
+  const reach = width * Math.min(.24, t * .97, (1 - t) * .95);
+  const tilt = 2 * reach * bias / height;
   const x = width * (direction > 0 ? 1 - t : t);
   const top = x + direction * tilt * height / 2, bottom = 2 * x - top;
   const theta = Math.atan(tilt);
@@ -35,4 +30,19 @@ export function foldAt(width: number, height: number, direction: TurnDirection, 
     matrix: [2 * nx * nx - 1, 2 * nx * ny, -2 * nx * ny, 1 - 2 * ny * ny,
       width - distance * nx, -distance * ny]
   };
+}
+
+/** Bow the free edge of the lifting sheet. Points stay in the same order
+ * through the turn so both the compositor and live drag can use the path. */
+export function freeEdge(direction: TurnDirection, corner: number, lift: number) {
+  const foldingLeft = direction === 1;
+  const fixedEdge = foldingLeft ? 100 : 0;
+  const points = Array.from({ length: 11 }, (_, i) => {
+    const y = i / 10;
+    const bend = 7 * lift * Math.sin(Math.PI * y) * (1 + (corner - .5) * (y - .5));
+    const x = foldingLeft ? bend : 100 - bend;
+    return x.toFixed(2) + '% ' + (i * 10) + '%';
+  });
+  points.push(fixedEdge + '% 100%', fixedEdge + '% 0%');
+  return 'polygon(' + points.join(',') + ')';
 }

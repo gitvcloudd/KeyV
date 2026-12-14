@@ -98,9 +98,9 @@ export const ReaderSurface: React.FC<{
       if (!expected) setLoading(false);
     }
   }, [onBoundary, onPhase, s.preview, s.chapter, searching]);
-  const step = (direction: -1 | 1) => {
+  const step = (direction: -1 | 1, corner?: number) => {
     if (locked || inFlight.current) return;
-    api.current?.step(direction);
+    api.current?.step(direction, corner);
   };
   const updatePage = useCallback((next: PageState) => {
     setPage(old => old && old.first === next.first && old.last === next.last &&
