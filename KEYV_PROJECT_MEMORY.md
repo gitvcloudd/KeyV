@@ -1,5 +1,9 @@
 # KeyV · ghi nhớ hiện hành · 14/12/2026
 
+## Mốc phiên 4 trên main
+
+Nguồn tiếp tục là `main` tại mốc mã `edbdb80`. Xem [ghi chép phiên 4](KEYV_R4_MAIN.md) để biết phạm vi, kết quả kiểm thử và việc còn mở. Các ghi chép bên dưới mô tả từng mốc lịch sử.
+
 ## Bìa kệ sách, Trượt và mục lục · 15/12/2026
 
 Đã tái hiện lỗi trong video 20340 khi giữ ngón tay giữa cú vuốt ở chế độ desktop dọc. Khung cắt phải đứng yên, chỉ dịch chuyển dải chứa hai trang. Kiểm tra cả lúc đang kéo, vì khi thả tay ảnh cuối có thể đúng dù lúc kéo bị lặp trang giới thiệu. Kiểm thử ở tests/browser/slideGlass.spec.cjs.
@@ -42,7 +46,7 @@ Dùng một cụm điều khiển xuyên suốt cho bìa, trang giới thiệu v
 
 ## Nguồn và trạng thái
 
-- Nhánh tiếp tục là `codex/keyv-r4-paper-glass`. Nguồn `src/` nối tiếp bản R4 đầu vào tại `89d40cc` trên `codex/keyv-r4-cloud-handoff-20261214`. Xem [START_HERE.md](START_HERE.md) để lấy mốc mã, kết quả hiện hành và việc mở.
+- Nhánh bàn giao trước khi cập nhật main là `codex/keyv-r4-paper-glass`. Nguồn `src/` nối tiếp bản R4 đầu vào tại `89d40cc` trên `codex/keyv-r4-cloud-handoff-20261214`. Xem [START_HERE.md](START_HERE.md) để lấy mốc mã, kết quả hiện hành và việc mở.
 - main tại aaa7bb7 là mốc trước bàn giao; nhánh Dot 4B/4F và tài liệu cũ không phải nguồn tiếp tục.
 - Bản R4 đầu vào build `28e9203708c148770d00335f` qua 50 đơn vị, 113 Edge file, 113 Chrome HTTP và 2 PWA trên Windows. UI chưa được duyệt. Chưa kiểm tra bản hiện hành trên Android thật, chưa deploy.
 - Bàn giao đầy đủ ở CLOUD_HANDOFF.md. Lịch sử nguyên văn trước dọn ở review/history/LOCAL_MEMORY_PRE_CLOUD.md.

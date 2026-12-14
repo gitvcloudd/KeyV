@@ -1,5 +1,9 @@
 # KeyV · Tiếp tục công việc trên Cloud
 
+## Mốc phiên 4 trên main
+
+Nguồn tiếp tục là `main` tại mốc mã `edbdb80`. Xem [ghi chép phiên 4](KEYV_R4_MAIN.md) để biết phạm vi, kết quả kiểm thử và việc còn mở. Các ghi chép bên dưới mô tả từng mốc lịch sử.
+
 ## 15/12/2026 · Bìa, trượt ngang và mục lục
 
 Build `b225e6626b22fb1645638fc8`. [Trước và sau ở cùng vị trí kéo 60%](review/cloud/images/title-slide-comparison.jpg) · [Kệ và mục lục tối](review/cloud/images/shelf-index.jpg). Đã xem ảnh 20338 và video 20340. Tách khung cắt cố định khỏi dải trang đang dịch chuyển, thu rãnh sát gáy, đưa nhãn bộ xuống ngoài bìa, bỏ lặp số tập và chỉnh minh họa thủy mặc. Đồng bộ mặt kính, nút đóng, tab, ô lọc và chương hiện hành. Với bàn phím ngang chỉ còn 176 px, thu lề và giữ dòng kết quả, thông báo số lượng vẫn đọc được bằng trình đọc màn hình.
@@ -79,12 +83,7 @@ Bản dựng `6cfac45e41d9bde068f1cdd1` trên Cloud Linux đạt 50 kiểm thử
 
 ## Dựng trên Cloud mới
 
-Chọn nhánh `codex/keyv-r4-paper-glass` khi mở môi trường. Nếu checkout mới đang ở nhánh mặc định, ở thư mục chứa `package.json` chạy:
-
-```sh
-git fetch origin refs/heads/codex/keyv-r4-paper-glass:refs/remotes/origin/codex/keyv-r4-paper-glass
-git switch --track origin/codex/keyv-r4-paper-glass
-```
+Dùng bản mới nhất của `main` và làm việc ở thư mục chứa `package.json`. Tạo nhánh làm việc từ mốc này cho thay đổi mới.
 
 Với Node 24 trên Cloud có thư viện Chromium hệ thống:
 
