@@ -1,5 +1,9 @@
 # KeyV · Tiếp tục công việc trên Cloud
 
+## Vòng đối chiếu LaziBook cần tiếp tục
+
+Đọc [bàn giao đối chiếu KeyV và LaziBook](review/cloud/KEYV_R4_LAZIBOOK_HANDOFF.md) trước khi triển khai. Audit chạy với bản hiện hành trên main. Hai vấn đề có cách tái hiện rõ nhất là Esc thoát phòng đọc và nhãn chương ở hai vị trí hiển thị khác nhau. Vòng audit chưa thay đổi mã.
+
 ## Mốc phiên 4 trên main
 
 Nguồn tiếp tục là `main` tại mốc mã `edbdb80`. Xem [ghi chép phiên 4](KEYV_R4_MAIN.md) để biết phạm vi, kết quả kiểm thử và việc còn mở. Các ghi chép bên dưới mô tả từng mốc lịch sử.
@@ -77,9 +81,9 @@ Bản dựng `6cfac45e41d9bde068f1cdd1` trên Cloud Linux đạt 50 kiểm thử
 
 ## Việc mở đầu tiên
 
-1. Dựng bản hiện hành theo lệnh bên dưới. Mở chương mẫu Tam Thể, so gáy, mép giấy và bóng trên desktop và điện thoại với [ảnh trước/sau mới nhất](review/cloud/images/keyv-r4-depth-comparison.jpg). [Bộ ảnh tham chiếu ban đầu](review/cloud/COMPARE.html) và [HTML KeyV cũ](references/KeyV-legacy-3.html) giúp đối chiếu thao tác và danh sách phông.
-2. Khi có Chrome Android thật, kiểm tra xoay ngang ở chế độ trang web cho máy tính khi đang mở thanh công cụ hoặc bảng Trình bày. Kiểm tra chữ qua bìa → giới thiệu → nội dung rồi lật ngược. Ghi thiết bị, kích thước cửa sổ CSS, chế độ hiển thị và lỗi còn tái hiện. Video Android trước đó ghi bản trước các sửa đổi.
-3. Xử lý vấn đề còn tái hiện trong phạm vi người dùng giao. Nếu có sửa giao diện, ghi lại ảnh và kết quả trên cả desktop/mobile, giữ vị trí câu đang đọc qua lật, xoay và đổi trình bày. Phiên 5, merge và deploy cần chỉ đạo riêng.
+1. Dựng từ main theo lệnh bên dưới. Tái hiện hai lỗi ưu tiên trong [bàn giao đối chiếu KeyV và LaziBook](review/cloud/KEYV_R4_LAZIBOOK_HANDOFF.md) trước khi chỉnh.
+2. Đối chiếu bìa, giới thiệu và chương bằng EPUB có đủ cấu trúc. Kiểm tra cuộn, phím và mục lục trong các chế độ viewport đã nêu. Android thật vẫn cần xác minh.
+3. Cập nhật ghi chú kiểm thử và dự án sau khi thực thi trong nhánh làm việc. Phiên 5, merge mới và deploy cần chỉ đạo riêng.
 
 ## Dựng trên Cloud mới
 

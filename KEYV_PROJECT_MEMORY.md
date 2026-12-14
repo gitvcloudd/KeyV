@@ -1,5 +1,9 @@
 # KeyV · ghi nhớ hiện hành · 14/12/2026
 
+## Đối chiếu LaziBook sau khi đưa R4 lên main
+
+[bàn giao đối chiếu KeyV và LaziBook](review/cloud/KEYV_R4_LAZIBOOK_HANDOFF.md) lưu trạng thái và bước tái hiện. Ưu tiên Esc và nhãn chương. Giữ mặc định phân trang/lật giấy, thao tác chuyển chương có chủ đích trong cuộn và bố cục công cụ desktop đã chốt. So luồng mở sách bằng EPUB có cấu trúc tương đương. Các phát hiện về Android thật vẫn chờ kiểm tra.
+
 ## Mốc phiên 4 trên main
 
 Nguồn tiếp tục là `main` tại mốc mã `edbdb80`. Xem [ghi chép phiên 4](KEYV_R4_MAIN.md) để biết phạm vi, kết quả kiểm thử và việc còn mở. Các ghi chép bên dưới mô tả từng mốc lịch sử.

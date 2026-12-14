@@ -1,5 +1,9 @@
 # KeyV · Bàn giao R4 cho Cloud · 14/12/2026
 
+## Đọc trước khi tiếp tục
+
+Nguồn hiện hành là `main`. Đọc [bàn giao đối chiếu KeyV và LaziBook](review/cloud/KEYV_R4_LAZIBOOK_HANDOFF.md) để lấy cách tái hiện, mức ưu tiên và tiêu chí kiểm tra. Các phần dưới đây mô tả mốc bàn giao ban đầu ngày 14/12/2026.
+
 Tài liệu này ghi lại mốc R4 đầu vào `89d40cc`. Xem [START_HERE.md](START_HERE.md) để chọn nhánh, dựng bản hiện hành và tiếp tục công việc.
 
 ## Nguồn chuẩn và trạng thái thật
