@@ -68,7 +68,6 @@
     padding-inline: var(--text-gutter);
     padding-block: 0;
   }
-  .reader-portal[data-paper] .reader-title-page { padding-block: 85px 64px; }
   .reader-portal[data-paper] :is(.reader-toolbar,.reader-footer,.reader-status) {
     position: relative;
     z-index: 10;

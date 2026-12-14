@@ -1,4 +1,4 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -21,8 +21,13 @@ for (const [,url] of [...css.matchAll(/url\(["']?(\/assets\/[^"')]+\.woff2?)["']
   const font = await readFile(localAsset(url));
   css = css.replaceAll(url, 'data:font/'+path.extname(url).slice(1)+';base64,'+font.toString('base64'));
 }
-for (const name of ['literata','plus-jakarta-sans','noto-serif','lora']) {
+const { dependencies } = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
+const fontLicenses = path.join(dist, 'font-licenses');
+await mkdir(fontLicenses, { recursive: true });
+for (const dependency of Object.keys(dependencies).filter(name => name.startsWith('@fontsource/'))) {
+  const name = dependency.split('/')[1];
   const license = await readFile(path.join(root,'node_modules','@fontsource',name,'LICENSE'),'utf8');
+  await writeFile(path.join(fontLicenses, name + '-OFL.txt'), license, 'utf8');
   html = html.replace('</head>', () => '<!-- '+name+'\n'+license+' -->\n</head>');
 }
 // Keep deployment index.html intact; this artifact has no local module fetch.

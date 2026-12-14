@@ -1,20 +1,20 @@
 html .reader-portal[data-paper] {
-  --ui-base: color-mix(in oklab, #fbfaf8 72%, var(--reader-paper));
+  --ui-base: color-mix(in oklab, #fbfbfb 72%, var(--reader-paper));
   --ui-surface: var(--ui-base);
   --ui-fill: 73%;
   --ui-tool-fill: 68%;
-  --ui-text: #272522;
-  --ui-muted: #57534e;
-  --ui-accent: #504b45;
+  --ui-text: #272727;
+  --ui-muted: #555;
+  --ui-accent: #4c4c4c;
   --ui-on-accent: #fff;
-  --ui-line: #433b302b;
-  --ui-tray: #433b300e;
+  --ui-line: #3333;
+  --ui-tray: #3331;
   --ui-card: color-mix(in srgb, var(--ui-base) 59%, #fff);
   --ui-selected: #fffc;
   --ui-rim: #ffffffe0;
   --ui-shadow: inset 0 1px 0 #fff9, inset 0 -1px 0 #52483819,
     0 18px 44px #25211b35, 0 3px 9px #25211b1b;
-  --ui-scrim: #25211b15;
+  --ui-scrim: #22222215;
 }
 html .reader-portal[data-dark-paper=true] {
   --ui-base: color-mix(in oklab, #292826 66%, var(--reader-paper));

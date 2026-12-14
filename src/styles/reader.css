@@ -53,6 +53,7 @@ html[data-theme="night"] .reader-status { color: #e3e9f2; }
 .reader-spine-fold { position: absolute; top: 0; bottom: 0; left: calc(50% - 24px); width: 48px; background: linear-gradient(90deg, transparent, #1b2e4215 44%, #1a2b4338 50%, #fff8 53%, #1b2e4209 66%, transparent); pointer-events: none; }
 .reader-title-page { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: safe center; text-align: center; padding: clamp(24px, 4vw, 64px); font-family: var(--serif, Georgia, serif); overflow-y: auto; }
 .reader-title-page > * { flex-shrink: 0; }
+.reader-title-page { scrollbar-width: thin; scrollbar-gutter: stable both-edges; overflow-anchor: none; }
 .reader-title-page[hidden], .reader-content-page[hidden] { display: none; }
 .reader-page-kicker { color: var(--reader-accent); text-transform: uppercase; letter-spacing: .15em; line-height: 1.6; font: 600 11px var(--sans, sans-serif); margin: 0 0 24px; }
 .reader-title-page h1 { font-size: clamp(24px, 3vw, 48px); line-height: 1.3; font-weight: 600; margin: 0; overflow-wrap: anywhere; text-wrap: balance; }

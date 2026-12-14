@@ -19,7 +19,7 @@ function storage(t, entries) {
 test('4C: 15 distinct papers, two full 3 × 5 groups; explicit default for a new reader', t => {
   const values = storage(t, {});
   assert.equal(new Set(papers.map(p => p.id)).size, 15);
-  assert.equal(papers.find(p => p.id === 'crisp').bg, '#FCFCFB');
+  assert.equal(papers.find(p => p.id === 'crisp').bg, '#FCFCFC');
   assert.deepEqual(faceGroups.map(g => g.length), [15, 15]);
   assert.deepEqual(loadReadingStyle(), { paper: 'crisp', font: 'literata', size: 19, weight: 400,
     dropCap: true, indent: true, paragraphGap: .25, leading: 1.6, inset: 0, align: 'justify', frame: 'physical', motion: 'flip', running: 'head', folio: 'head' });

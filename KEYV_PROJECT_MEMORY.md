@@ -14,7 +14,7 @@
 - Lần đầu từ bìa, đọc tiếp vào đúng mốc hợp lệ kể cả 0%. Preview không ghi tiến độ thật. Dữ liệu v2 và mốc ký tự phải an toàn qua reflow, đổi hướng, đóng/mở, tìm kiếm.
 - Cùng canvas bìa–giới thiệu–nội dung, chuyển động nhẹ; cứng quay cánh, mềm cong. Không thêm nút bỏ qua để né lỗi.
 - Điều khiển Liquid Glass có nền trung tính, nhận nhẹ sắc của giấy hiện tại. Chế độ giảm độ trong dùng nền rõ, không lọc cảnh phía sau.
-- Sáu serif trong picker, ba họ được đóng gói; legacy font registry chỉ tương thích lựa chọn đã lưu. Không mở lại danh sách 30 phông.
+- Bảng Trình bày dùng danh sách 15 phông của `references/KeyV-legacy-3.html`, tiếp sau là Georgia và Times New Roman từ R4. 14 họ có bản nhúng Latin và tiếng Việt. Palatino dùng phông máy hoặc Georgia/serif dự phòng.
 - Mặc định R4 giãn dòng 1,60, cách đoạn .25 em, cỡ 19 px; giá trị đã lưu thắng mặc định.
 - Local-first, đủ dùng miễn phí; tài khoản/sync kho người dùng chưa được xây. Không thêm backend trả phí.
 - Notebook để sau, bỏ audio/TTS, KeyV Editor và SPEDIT là công việc/chat tương lai.
@@ -26,6 +26,13 @@
 - Đối chiếu cùng chương Biên giới Khoa học, chữ Literata 19 px, trên Chromium Cloud. Bản HTML và ảnh trước/sau ở `/workspace/scratch/keyv-r4-paper-glass`. Màn hình điện thoại là mô phỏng. Chờ duyệt giao diện và kiểm tra trên thiết bị thật.
 - Build Cloud `981a51bdc922e8abd9ad9ddb`, 50 unit test, 11 ca hồi quy HTML và 2 ca PWA đạt. Bộ HTTP đạt 112/114 trong lượt ba worker. Hai ca chạm thời hạn 30 giây về WebGL trang chủ và đọc tiếp sau xoay đều đạt khi chạy riêng, với thời gian 15,7 và 14,8 giây. Đã mở chính tệp bàn giao trong phiên Chromium ngắt mạng, qua bìa, trang giới thiệu và nội dung, thử toàn màn hình, đổi giấy và đóng cài đặt trả tiêu điểm về Aa.
 - Thay đổi màu và hình học hiển thị dùng cấu hình hiện có, không cần chuyển đổi dữ liệu. Mốc quay lui là `89d40cc` trên nhánh bàn giao R4.
+
+## Sửa bốn điểm sau video Chrome Android · 14/12/2026
+
+- Từ `8cf2b02` trên nhánh `codex/keyv-r4-paper-glass`. Ở Chromium mô phỏng touch desktop 980×390, tâm dock ngang từ x=230 thành x=490. Bảng Trình bày tận dụng hai cột khi đủ rộng và giữ vùng cuộn trong popup, kể cả khi xoay lúc đang mở.
+- Đo cùng tựa Tam Thể tại 390×670. Trước sửa, tiêu đề và tóm tắt dịch 10,5 px dọc giữa khung mở bìa và khung mở xong. Bản sửa đặt chung lề trang giới thiệu cho mặt thật và mặt lật, giữ vị trí qua cả hai hướng. Nạp trước ký tự Literata của trang tên và giữ độ cuộn của trang giới thiệu khi dựng bản sao.
+- Trắng dịu đổi thành `#FCFCFC`, bàn và kính mặc định dùng xám/trắng trung tính. Kính vẫn nhận sắc của giấy có màu. Khôi phục tên, thứ tự và các phông nhúng theo HTML cũ, dùng cùng bản Fontsource 5.1.0. Giấy, cỡ chữ, độ giãn dòng và lựa chọn phông đã lưu tiếp tục đi qua cấu hình hiện có. HTML độc lập khoảng 5,9 MiB sau khi nhúng thêm phông.
+- Hai ca hồi quy mới tái hiện lỗi trên bản trước và đạt trên bản sửa. Build Cloud `cb519d71096e0b675bf20fb9`, 50 unit test, 19 ca HTML, 27 ca HTTP và 2 ca PWA đạt. Kiểm tra tệp bàn giao khi ngắt mạng, gồm xoay lúc mở bảng cài đặt và nạp Source Serif 4 tiếng Việt. HTML và ảnh đối chiếu ở `/workspace/scratch/keyv-r4-reader-fixes`. Video do người dùng cung cấp ghi trên Android, bản sửa mới được xác minh trên Chromium Cloud mô phỏng. Mốc quay lui là `8cf2b02`.
 
 ## Công việc tiếp theo
 

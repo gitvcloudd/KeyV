@@ -1,0 +1,98 @@
+/* The original HTML’s named web fonts. Ship Latin and Vietnamese for offline reading. */
+
+@import "@fontsource/newsreader/latin-400.css";
+@import "@fontsource/newsreader/latin-600.css";
+@import "@fontsource/newsreader/latin-700.css";
+@import "@fontsource/newsreader/latin-400-italic.css";
+@import "@fontsource/newsreader/vietnamese-400.css";
+@import "@fontsource/newsreader/vietnamese-600.css";
+@import "@fontsource/newsreader/vietnamese-700.css";
+@import "@fontsource/newsreader/vietnamese-400-italic.css";
+
+@import "@fontsource/source-serif-4/latin-400.css";
+@import "@fontsource/source-serif-4/latin-600.css";
+@import "@fontsource/source-serif-4/latin-700.css";
+@import "@fontsource/source-serif-4/latin-400-italic.css";
+@import "@fontsource/source-serif-4/vietnamese-400.css";
+@import "@fontsource/source-serif-4/vietnamese-600.css";
+@import "@fontsource/source-serif-4/vietnamese-700.css";
+@import "@fontsource/source-serif-4/vietnamese-400-italic.css";
+
+@import "@fontsource/eb-garamond/latin-400.css";
+@import "@fontsource/eb-garamond/latin-600.css";
+@import "@fontsource/eb-garamond/latin-700.css";
+@import "@fontsource/eb-garamond/latin-400-italic.css";
+@import "@fontsource/eb-garamond/vietnamese-400.css";
+@import "@fontsource/eb-garamond/vietnamese-600.css";
+@import "@fontsource/eb-garamond/vietnamese-700.css";
+@import "@fontsource/eb-garamond/vietnamese-400-italic.css";
+
+@import "@fontsource/crimson-pro/latin-400.css";
+@import "@fontsource/crimson-pro/latin-600.css";
+@import "@fontsource/crimson-pro/latin-700.css";
+@import "@fontsource/crimson-pro/latin-400-italic.css";
+@import "@fontsource/crimson-pro/vietnamese-400.css";
+@import "@fontsource/crimson-pro/vietnamese-600.css";
+@import "@fontsource/crimson-pro/vietnamese-700.css";
+@import "@fontsource/crimson-pro/vietnamese-400-italic.css";
+
+@import "@fontsource/alegreya/latin-400.css";
+@import "@fontsource/alegreya/latin-600.css";
+@import "@fontsource/alegreya/latin-700.css";
+@import "@fontsource/alegreya/latin-400-italic.css";
+@import "@fontsource/alegreya/vietnamese-400.css";
+@import "@fontsource/alegreya/vietnamese-600.css";
+@import "@fontsource/alegreya/vietnamese-700.css";
+@import "@fontsource/alegreya/vietnamese-400-italic.css";
+
+@import "@fontsource/bitter/latin-400.css";
+@import "@fontsource/bitter/latin-600.css";
+@import "@fontsource/bitter/latin-700.css";
+@import "@fontsource/bitter/latin-400-italic.css";
+@import "@fontsource/bitter/vietnamese-400.css";
+@import "@fontsource/bitter/vietnamese-600.css";
+@import "@fontsource/bitter/vietnamese-700.css";
+@import "@fontsource/bitter/vietnamese-400-italic.css";
+
+@import "@fontsource/vollkorn/latin-400.css";
+@import "@fontsource/vollkorn/latin-600.css";
+@import "@fontsource/vollkorn/latin-700.css";
+@import "@fontsource/vollkorn/latin-400-italic.css";
+@import "@fontsource/vollkorn/vietnamese-400.css";
+@import "@fontsource/vollkorn/vietnamese-600.css";
+@import "@fontsource/vollkorn/vietnamese-700.css";
+@import "@fontsource/vollkorn/vietnamese-400-italic.css";
+
+@import "@fontsource/be-vietnam-pro/latin-400.css";
+@import "@fontsource/be-vietnam-pro/latin-600.css";
+@import "@fontsource/be-vietnam-pro/latin-700.css";
+@import "@fontsource/be-vietnam-pro/latin-400-italic.css";
+@import "@fontsource/be-vietnam-pro/vietnamese-400.css";
+@import "@fontsource/be-vietnam-pro/vietnamese-600.css";
+@import "@fontsource/be-vietnam-pro/vietnamese-700.css";
+@import "@fontsource/be-vietnam-pro/vietnamese-400-italic.css";
+
+@import "@fontsource/signika-negative/latin-400.css";
+@import "@fontsource/signika-negative/latin-600.css";
+@import "@fontsource/signika-negative/latin-700.css";
+@import "@fontsource/signika-negative/vietnamese-400.css";
+@import "@fontsource/signika-negative/vietnamese-600.css";
+@import "@fontsource/signika-negative/vietnamese-700.css";
+
+@import "@fontsource/ibm-plex-mono/latin-400.css";
+@import "@fontsource/ibm-plex-mono/latin-600.css";
+@import "@fontsource/ibm-plex-mono/latin-700.css";
+@import "@fontsource/ibm-plex-mono/latin-400-italic.css";
+@import "@fontsource/ibm-plex-mono/vietnamese-400.css";
+@import "@fontsource/ibm-plex-mono/vietnamese-600.css";
+@import "@fontsource/ibm-plex-mono/vietnamese-700.css";
+@import "@fontsource/ibm-plex-mono/vietnamese-400-italic.css";
+
+@import "@fontsource/jetbrains-mono/latin-400.css";
+@import "@fontsource/jetbrains-mono/latin-600.css";
+@import "@fontsource/jetbrains-mono/latin-700.css";
+@import "@fontsource/jetbrains-mono/latin-400-italic.css";
+@import "@fontsource/jetbrains-mono/vietnamese-400.css";
+@import "@fontsource/jetbrains-mono/vietnamese-600.css";
+@import "@fontsource/jetbrains-mono/vietnamese-700.css";
+@import "@fontsource/jetbrains-mono/vietnamese-400-italic.css";

@@ -18,12 +18,12 @@ test('4G.1: Aa shows full named samples, preserves both tones and stays operable
   await expect(title).toBeVisible();
   await expect(button(panel, 'Sáng')).toHaveAttribute('aria-pressed', 'true');
   await expect(selected).toContainText('AaGiấy cũ');
-  await expect(panel.locator('[data-font-id]')).toHaveCount(6);
+  await expect(panel.locator('[data-font-id]')).toHaveCount(17);
   expect((await panel.boundingBox()).width).toBeGreaterThanOrEqual(880);
   const sample = await selected.boundingBox();
   expect(sample.width).toBeGreaterThanOrEqual(115);
   expect(sample.height).toBeGreaterThanOrEqual(72);
-  expect((await button(panel, 'Literata').boundingBox()).x).toBeGreaterThan(sample.x + sample.width);
+  expect((await button(panel, 'Gốc · Literata').boundingBox()).x).toBeGreaterThan(sample.x + sample.width);
   expect(await list.evaluate(e => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(1);
   await button(panel, 'Tối').click();
   await button(panel, 'Đêm OLED').click();
@@ -62,7 +62,7 @@ test('4G.1: Aa shows full named samples, preserves both tones and stays operable
     if (width === 390) {
       expect(rect.width).toBeGreaterThanOrEqual(100);
       expect(rect.height).toBeGreaterThanOrEqual(64);
-      await expect(button(panel, 'Literata')).toBeInViewport({ ratio: 1 });
+      await expect(button(panel, 'Gốc · Literata')).toBeInViewport({ ratio: 1 });
     }
     await list.evaluate(e => { e.scrollTop = e.scrollHeight; });
     await expect(panel.getByRole('slider', { name: 'Lề chữ', exact: true })).toBeInViewport({ ratio: 1 });

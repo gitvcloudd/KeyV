@@ -26,7 +26,7 @@ export function paperInk(paper: Paper) {
 }
 
 export const papers: Paper[] = [
-  { id: 'crisp', name: 'Trắng dịu', bg: '#FCFCFB', ink: '#1F2732', accent: '#A43929' },
+  { id: 'crisp', name: 'Trắng dịu', bg: '#FCFCFC', ink: '#1F2732', accent: '#A43929' },
   { id: 'quiet', name: 'Yên tĩnh', bg: '#E4E9EF', ink: '#182433' },
   { id: 'paper', name: 'Giấy in', bg: '#F3F2EE', ink: '#1E2229' },
   { id: 'bold', name: 'Đậm nét', bg: '#FFFFFF', ink: '#070B12' },
@@ -53,15 +53,15 @@ const legacyPapers: Paper[] = [
   { id: 'dark', name: 'Đêm', bg: '#202930', ink: '#EEE5D4', dark: true },
 ];
 
-export type Face = { id: string; name: string; embedded?: boolean };
+export type Face = { id: string; name: string; label?: string; embedded?: boolean };
 export const faceGroups: Face[][] = [
   [
-    { id: 'literata', name: 'Literata', embedded: true },
+    { id: 'literata', name: 'Literata', label: 'Gốc', embedded: true },
     { id: 'jakarta', name: 'Plus Jakarta Sans', embedded: true },
     { id: 'georgia', name: 'Georgia' },
     { id: 'cambria', name: 'Cambria' },
     { id: 'times', name: 'Times New Roman' },
-    { id: 'palatino', name: 'Palatino Linotype' },
+    { id: 'palatino', name: 'Palatino Linotype', label: 'Palatino' },
     { id: 'arial', name: 'Arial' },
     { id: 'segoe', name: 'Segoe UI' },
     { id: 'roboto', name: 'Roboto' },
@@ -73,27 +73,44 @@ export const faceGroups: Face[][] = [
     { id: 'consolas', name: 'Consolas' },
   ],
   [
-    { id: 'newsreader', name: 'Newsreader' },
-    { id: 'sourceserif', name: 'Source Serif 4' },
+    { id: 'newsreader', name: 'Newsreader', embedded: true },
+    { id: 'sourceserif', name: 'Source Serif 4', label: 'Source Serif', embedded: true },
     { id: 'lora', name: 'Lora', embedded: true },
-    { id: 'ebgaramond', name: 'EB Garamond' },
-    { id: 'crimson', name: 'Crimson Pro' },
-    { id: 'alegreya', name: 'Alegreya' },
-    { id: 'bitter', name: 'Bitter' },
-    { id: 'vollkorn', name: 'Vollkorn' },
+    { id: 'ebgaramond', name: 'EB Garamond', embedded: true },
+    { id: 'crimson', name: 'Crimson Pro', embedded: true },
+    { id: 'alegreya', name: 'Alegreya', embedded: true },
+    { id: 'bitter', name: 'Bitter', embedded: true },
+    { id: 'vollkorn', name: 'Vollkorn', embedded: true },
     { id: 'merriweather', name: 'Merriweather' },
-    { id: 'bevietnam', name: 'Be Vietnam Pro' },
-    { id: 'signika', name: 'Signika Negative' },
-    { id: 'plexmono', name: 'IBM Plex Mono' },
-    { id: 'jetmono', name: 'JetBrains Mono' },
+    { id: 'bevietnam', name: 'Be Vietnam Pro', embedded: true },
+    { id: 'signika', name: 'Signika Negative', label: 'Signika', embedded: true },
+    { id: 'plexmono', name: 'IBM Plex Mono', embedded: true },
+    { id: 'jetmono', name: 'JetBrains Mono', embedded: true },
     { id: 'inter', name: 'Inter' },
     { id: 'lato', name: 'Lato' },
   ],
 ];
 export const typefaces = faceGroups.flat();
-// The legacy registry remains readable; the picker contains six book faces.
-export const readingFaces = ['literata','notoserif','lora','georgia','times','palatino']
+// Keep the original HTML's order, followed by R4's system choices.
+export const readingFaces = ['literata', 'newsreader', 'sourceserif', 'lora', 'ebgaramond',
+  'crimson', 'alegreya', 'bitter', 'notoserif', 'vollkorn', 'palatino', 'bevietnam', 'signika',
+  'plexmono', 'jetmono', 'georgia', 'times']
   .map(id => typefaces.find(face => face.id === id)!);
+
+export const originalReadingFace = '"Literata", Cambria, Georgia, serif';
+const faceFallbacks: Record<string, string> = {
+  literata: 'Cambria, Georgia, serif',
+  ebgaramond: 'Garamond, Georgia, serif',
+  palatino: '"Book Antiqua", Georgia, serif',
+  bevietnam: 'system-ui, sans-serif',
+  signika: 'system-ui, sans-serif',
+  plexmono: 'monospace',
+  jetmono: 'monospace',
+};
+
+export function readingFaceStack(face: Face) {
+  return '"' + face.name + '", ' + (faceFallbacks[face.id] ?? 'Georgia, serif');
+}
 
 export type Placement = 'off' | 'head' | 'foot';
 export type ReadingStyle = {
@@ -125,7 +142,8 @@ export function priorPaper(): Paper | undefined {
 
 export function loadReadingStyle(): ReadingStyle {
   const oldSize = 15 + 2 * whole(read('keyv.reader.size'), 0, 6, 2);
-  const paper = value('paper'), font = value('font'), weight = Number(value('weight'));
+  const paper = value('paper'), savedFont = value('font'), weight = Number(value('weight'));
+  const font = savedFont === 'origin' ? 'literata' : savedFont === 'classic' ? 'palatino' : savedFont;
   const leading = Number(value('leading')), motion = value('motion');
   const gap = value('paragraphGap');
   return {

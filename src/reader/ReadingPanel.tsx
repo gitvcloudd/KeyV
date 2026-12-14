@@ -3,7 +3,7 @@ import type { BindingMode } from '../types/keyv';
 import type { ReadingMode } from './usePaperSize';
 import type { useReadingStyle } from './useReadingStyle';
 import type { Placement } from './readingStyle';
-import { readingFaces, papers, toneOf, paperInk } from './readingStyle';
+import { readingFaces, readingFaceStack, papers, toneOf, paperInk } from './readingStyle';
 
 type Options = ReturnType<typeof useReadingStyle>;
 type PageOptions = {
@@ -86,11 +86,11 @@ function FontSettings({ style, choose, face, weights, message, missing }: Option
       </div>
       <div className="reading-fonts">
         {readingFaces.map(f => <button key={f.id} data-font-id={f.id}
-          aria-label={f.name} aria-description={f.embedded ? 'Có sẵn trong KeyV' :
+          aria-label={f.label ? f.label + (f.id === 'literata' ? ' · Literata' : '') : f.name} aria-description={f.embedded ? 'Có sẵn trong KeyV' :
             f === face && missing ? message : 'Phông trên máy · kiểm tra khi chọn'} aria-pressed={f.id === face.id} onClick={() => choose('font', f.id)}
           title={f.embedded ? 'Có sẵn trong KeyV' : 'Phông trên máy · kiểm tra khi chọn'}
-          style={{ fontFamily: '"' + f.name + '", Literata, serif' }}>
-          {f.name}{f.embedded && <i aria-hidden="true">●</i>}
+          style={{ fontFamily: readingFaceStack(f) }}>
+          {f.label ?? f.name}{f.embedded && <i aria-hidden="true">●</i>}
           {f === face && missing && <small>Không có · {style.weight}</small>}
         </button>)}
       </div>

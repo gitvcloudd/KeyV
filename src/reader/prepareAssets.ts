@@ -18,7 +18,15 @@ export async function prepareReaderAssets(book: BookRecord): Promise<{ coverFail
     image.onerror = () => reject(new Error('Cover unavailable'));
     image.src = book.customCoverUrl!;
   });
-  const [fontsReady, coverReady] = await Promise.all([withinDeadline(document.fonts.ready), withinDeadline(cover)]);
+  // Opening can expose the title before it receives focus or is visible to
+  // the font loader. Request the actual Vietnamese glyphs while on the cover.
+  const fonts = document.fonts;
+  const introduction = [book.author, book.translator, book.edition, book.summary].filter(Boolean).join(' ');
+  const titleFonts = Promise.all([fonts.ready,
+    fonts.load?.('600 24px Literata', book.title),
+    fonts.load?.('400 16px Literata', introduction || 'Thư phòng cá nhân'),
+  ]);
+  const [fontsReady, coverReady] = await Promise.all([withinDeadline(titleFonts), withinDeadline(cover)]);
   if (image) { image.onload = null; image.onerror = null; if (!coverReady) image.removeAttribute('src'); }
   const notice = [!fontsReady && 'Phông chữ chưa sẵn sàng. Đang dùng phông dự phòng.',
     !coverReady && 'Ảnh bìa không tải được. Đang dùng bìa chữ thay thế.'].filter(Boolean).join(' ');

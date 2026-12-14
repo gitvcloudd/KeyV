@@ -267,7 +267,8 @@ export const ReaderSurface: React.FC<{
         </aside>
         <div className="reader-right-page" aria-hidden={busy || closed || undefined}
           ref={node => { if (node) node.inert = busy || closed; }}>
-          <div className="reader-title-page" hidden={s.pageView === 'content'} tabIndex={0} aria-label="Trang tên sách" aria-keyshortcuts="ArrowLeft ArrowRight" {...entry.gestures}>
+          <div className="reader-title-page" hidden={s.pageView === 'content'} tabIndex={0} aria-label="Trang tên sách" aria-keyshortcuts="ArrowLeft ArrowRight"
+            onScroll={({ currentTarget }) => { currentTarget.dataset.scrollOffset = String(currentTarget.scrollTop); }} {...entry.gestures}>
             <p className="reader-page-kicker">{s.book.genre}</p>
             <h1>{s.book.title}</h1>
             <span className="reader-title-rule" aria-hidden="true">◆</span>

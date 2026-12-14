@@ -49,7 +49,9 @@ export function turnRenderer(root: HTMLElement, columns: 1 | 2, direction: TurnD
         copy.removeAttribute('aria-keyshortcuts');
         if (left) face.classList.add('inside-board');
         face.append(copy);
-        const offset = source.scrollTop;
+        // A hidden title reports zero even when the browser will restore
+        // its previous offset when the live sheet becomes visible again.
+        const offset = Number(source.dataset.scrollOffset ?? source.scrollTop);
         if (offset) restoreTables.push(() => { copy.scrollTop = offset; });
       }
       return face;

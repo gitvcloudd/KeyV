@@ -38,10 +38,15 @@
   }
 }
 @media (max-width:760px), (max-height:520px) {
-  .reader-portal[data-keyv-reader][data-phase=title] .reader-title-page {
+  .reader-portal[data-keyv-reader] .reader-title-page {
     padding-block: clamp(30px,7dvh,64px);
   }
   .reader-portal[data-keyv-reader][data-phase=cover] :is(.reader-entry-hint,.reader-open-static) {
     display: none;
+  }
+}
+@media (max-height:520px) and (orientation:landscape) {
+  .reader-portal[data-keyv-reader] .reader-title-page {
+    padding-block: clamp(14px, 5dvh, 26px);
   }
 }

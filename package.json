@@ -16,10 +16,21 @@
     "test:browser:check": "node scripts/check-browser.cjs"
   },
   "dependencies": {
+    "@fontsource/alegreya": "5.1.0",
+    "@fontsource/be-vietnam-pro": "5.1.0",
+    "@fontsource/bitter": "5.1.0",
+    "@fontsource/crimson-pro": "5.1.0",
+    "@fontsource/eb-garamond": "5.1.0",
+    "@fontsource/ibm-plex-mono": "5.1.0",
+    "@fontsource/jetbrains-mono": "5.1.0",
     "@fontsource/literata": "5.1.0",
     "@fontsource/lora": "5.1.0",
+    "@fontsource/newsreader": "5.1.0",
     "@fontsource/noto-serif": "5.1.0",
     "@fontsource/plus-jakarta-sans": "5.1.0",
+    "@fontsource/signika-negative": "5.1.0",
+    "@fontsource/source-serif-4": "5.1.0",
+    "@fontsource/vollkorn": "5.1.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0"
   },

@@ -25,7 +25,7 @@ test('4C: switch colour, spacing, weight, running text and folio without changin
   await resume(page);
   const mark = await progress(page);
   await expect(root(page)).toHaveAttribute('data-paper', 'crisp');
-  await expect(page.locator('.reader-right-page')).toHaveCSS('background-color', 'rgb(252, 252, 251)');
+  await expect(page.locator('.reader-right-page')).toHaveCSS('background-color', 'rgb(252, 252, 252)');
   await expect(page.locator('.reader-mode')).toHaveCount(0);
   await open(page);
   await expect(panel(page).locator('[data-paper-id]')).toHaveCount(6);
@@ -99,7 +99,7 @@ test('4C: user-selected fonts only, missing font fallback, delayed selection can
   await seed(page);
   await resume(page);
   await open(page);
-  await expect(panel(page).locator('[data-font-id]')).toHaveCount(6);
+  await expect(panel(page).locator('[data-font-id]')).toHaveCount(17);
   expect(await page.evaluate(() => window.fontCalls)).toHaveLength(0);
   await button(panel(page), 'Georgia').click();
   await expect(panel(page).getByRole('status')).toContainText('Đang dùng Literata');
@@ -107,7 +107,7 @@ test('4C: user-selected fonts only, missing font fallback, delayed selection can
   await expect(page.locator('.reader-status')).not.toContainText('Đang dùng Literata');
   await expect(page.locator('.reading-open')).toHaveAttribute('aria-description', /Đang dùng Literata/);
   await open(page);
-  await button(panel(page), 'Palatino Linotype').click();
+  await button(panel(page), 'Palatino').click();
   await expect(panel(page).getByRole('status')).toContainText('Đang nạp');
   await button(panel(page), 'Noto Serif').click();
   await page.evaluate(() => window.finishFont());

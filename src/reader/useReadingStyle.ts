@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { hasRunningPreference, loadPaperChoices, loadReadingStyle, savePaperChoice, saveStyleChoice, typefaces, weightsOf, paperInk } from './readingStyle';
+import { hasRunningPreference, loadPaperChoices, loadReadingStyle, savePaperChoice, saveStyleChoice, typefaces, weightsOf, paperInk, originalReadingFace, readingFaceStack } from './readingStyle';
 import type { ReadingStyle, Face, PaperMode } from './readingStyle';
 
-const fallback = '"Literata", serif';
 type FontStatus = { key: string; alias?: string };
 
 // The catalogue is text, not a local font probe. Only load the exact selected
@@ -21,6 +20,7 @@ function useFace(face: Face, weight: number) {
     const sources = ['local("' + full + '")'];
     if (!suffix) sources.push('local("' + face.name + ' Regular")');
     else sources.push('local("' + face.name.replace(/ /g, '') + '-' + suffix.trim() + '")');
+    if (face.id === 'palatino') sources.push('local("Book Antiqua' + suffix + '")');
     let local: FontFace | undefined;
     const failed = () => { if (active) setLoaded({ key }); };
     try {
@@ -33,16 +33,14 @@ function useFace(face: Face, weight: number) {
     } catch { failed(); }
     return () => { active = false; if (local) document.fonts?.delete(local); };
   }, [face, key, weight]);
-  if (face.embedded) return {
-    family: face.id === "literata" ? fallback : '"' + face.name + '", ' + fallback,
-    message: '',
-  };
-  if (loaded?.key !== key) return { family: fallback, message: 'Đang nạp ' + face.name + '… Tạm dùng Literata.' };
+  if (face.embedded) return { family: readingFaceStack(face), message: '' };
+  const fallback = face.id === 'palatino' ? 'Georgia, serif' : originalReadingFace;
+  const fallbackLabel = face.id === 'palatino' ? 'Georgia hoặc serif hệ thống' : 'Literata';
+  if (loaded?.key !== key) return { family: fallback, message: 'Đang nạp ' + face.name + '… Tạm dùng ' + fallbackLabel + '.' };
   if (!loaded.alias) return {
     family: fallback, missing: true,
-    message: 'Không nạp được ' + face.name + ' ' + weight + ' trên máy này. Đang dùng Literata.',
+    message: 'Không nạp được ' + face.name + ' ' + weight + ' trên máy này. Đang dùng ' + fallbackLabel + '.',
   };
-  // The embedded fallback also covers Vietnamese glyphs absent in a local face.
   return { family: '"' + loaded.alias + '", ' + fallback, message: '' };
 }
 
