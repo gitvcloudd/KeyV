@@ -17,11 +17,17 @@ test('single flat running head aligns chapter and page number to the right', asy
   const head = room.locator('.reader-content-page .reader-furniture[data-position=head] > div');
   await expect(head.locator('span')).toHaveText('Mốc kiểm tra 2.3.9');
   await expect(head.locator('b')).toBeVisible();
+  const headPosition = () => head.evaluate(row => [...row.children].map(item => {
+    const r = item.getBoundingClientRect();
+    return [r.left, r.right, r.top, r.bottom];
+  }));
   const toc = room.getByRole('button', { name: 'Mục lục', exact: true });
-  expect(await head.locator('b').evaluate(b => b.getBoundingClientRect().right))
-    .toBeLessThan((await toc.boundingBox()).x);
+  await expect(toc).toBeVisible();
+  const shown = await headPosition();
   await page.keyboard.press('Escape');
   await expect(room).toHaveAttribute('data-focused', 'true');
+  await expect(toc).toBeHidden();
+  expect(await headPosition()).toEqual(shown);
   const rightGap = await head.evaluate(row => {
     const bounds = row.getBoundingClientRect();
     const number = row.querySelector('b').getBoundingClientRect();

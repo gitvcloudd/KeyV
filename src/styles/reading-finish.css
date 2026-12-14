@@ -70,11 +70,6 @@
   .reading-panel .reading-fonts button { padding-inline: 7px; }
   .reading-panel .reading-type-preview { padding: 11px 15px; }
   .reader-furniture > div { padding-inline: var(--text-gutter); }
-  .reader-portal:has(.reader-page-tools[data-visible=true])
-    .reader-book-shell:is([data-columns="0"],[data-columns="1"])
-    .reader-furniture[data-position=head] > div {
-    padding-inline-end: max(var(--text-gutter), 66px);
-  }
   .reader-portal[data-paper] .reader-body-scroll:not(.reader-pages) { scrollbar-gutter: auto; }
   .reader-portal[data-paper] .reader-content-page:has(.reader-furniture) { padding-block: 8px; }
 }

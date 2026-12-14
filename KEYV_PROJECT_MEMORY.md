@@ -2,7 +2,7 @@
 
 ## 15/12/2026 · Đầu trang và điều hướng cuộn dọc
 
-Đầu trang một trang căn phải cụm tên chương và số trang. Khi hiện công cụ trên điện thoại, chừa khoảng cho mục lục. Trong Cuộn dọc, nút quyển sách dưới nút thoát dẫn từ nội dung về giới thiệu, về bìa rồi mở lại giới thiệu. Trở lại thân sách giữ đúng mốc chữ. Cuộn vẫn nằm trong chương. Xem [biên bản](review/cloud/KEYV_R4_LAZIBOOK_FOLLOWUP.md#phản-hồi-trên-android).
+Đầu trang một trang căn phải cụm tên chương và số trang. Cụm này giữ nguyên vị trí khi bật công cụ. Nút mục lục có thể che số trang trong lúc hiện. Trong Cuộn dọc, nút quyển sách dưới nút thoát dẫn từ nội dung về giới thiệu, về bìa rồi mở lại giới thiệu. Trở lại thân sách giữ đúng mốc chữ. Cuộn vẫn nằm trong chương. Xem [biên bản](review/cloud/KEYV_R4_LAZIBOOK_FOLLOWUP.md#phản-hồi-trên-android).
 
 ## Tiếp nối đối chiếu LaziBook · 15/12/2026
 
