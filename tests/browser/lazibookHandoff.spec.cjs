@@ -17,6 +17,10 @@ async function openBook(page, title) {
   await expect(pages(page)).toHaveAttribute('data-page-first', '1');
 }
 test.use({ reducedMotion: 'reduce' });
+test.beforeEach(async ({ page }) => {
+  page.on('pageerror', error => { throw error; });
+  await page.addInitScript(() => localStorage.setItem('keyv.animate', 'no'));
+});
 
 test('Esc toggles tools on the same Tam Thể spread', async ({ page }, info) => {
   await page.setViewportSize({ width: 1363, height: 936 });
@@ -145,7 +149,10 @@ test('local structured edition keeps heading text, order and reading position', 
   const bookId = 'kiem-lai';
   const volume = { bookId, key: bookId + ':1', chapterIndex: 1, role: 'volume',
     title: 'Quyển IV: Ngoài thềm', subtitle: 'Trang mở quyển', updatedAt: 100, revision: 'fixture-1',
-    preview: false, blocks: [{ id: 'v0', type: 'p', text: 'Mở đầu quyển thứ tư.' }] };
+    preview: false, blocks: [
+      { id: 'v0', type: 'p', text: 'Mở đầu quyển thứ tư.' },
+      { id: 'table', type: 'table', rows: [['Mục', 'Giá trị'], ['Số quyển', 'IV']] },
+    ] };
   const chapter = { ...volume, key: bookId + ':2', chapterIndex: 2, role: 'chapter',
     parentKey: volume.key, subtitle: undefined, title: 'Chương 203: Mưa đêm',
     blocks: Array.from({ length: 45 }, (_, i) => ({ id: 'p' + i, type: 'p',
@@ -156,6 +163,12 @@ test('local structured edition keeps heading text, order and reading position', 
   if (transport === 'file') await page.context().setOffline(true);
   await expect(page.locator('.reader-opening h1').first()).toHaveText('Ngoài thềm');
   await expect(page.locator('.reader-folio > span').first()).toHaveText('Quyển IV');
+  const table = page.getByRole('region', { name: 'Bảng dữ liệu' });
+  await table.press('Space');
+  await expect(table).toBeFocused();
+  await table.press('Shift+Space');
+  await expect(page.locator('.reader-opening h1').first()).toHaveText('Ngoài thềm');
+  await expect(pages(page)).toHaveAttribute('data-page-first', '1');
   await page.locator('.reader-body-scroll').press('ArrowRight');
   await expect(page.locator('.reader-opening h1').first()).toHaveText('Mưa đêm');
   await expect(page.locator('.reader-folio > span').first()).toHaveText('Chương 203');

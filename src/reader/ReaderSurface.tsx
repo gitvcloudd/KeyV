@@ -223,7 +223,7 @@ export const ReaderSurface: React.FC<{
       </div>;
   return <div ref={root} className={`reader-portal binding-${binding}`} role="dialog" aria-modal="true"
     aria-label={`Phòng đọc · ${s.book.title}`} aria-busy={busy} tabIndex={-1}
-    data-keyv-reader data-focused={tools.focused} data-searching={searching} aria-keyshortcuts={content ? viewCover ? 'Escape F2 Alt+PageUp' : 'Escape F2' : undefined}
+    data-keyv-reader data-focused={tools.focused} data-searching={searching} aria-keyshortcuts={content ? ['Escape', 'F2', paperSize.paged && 'Space Shift+Space', viewCover && 'Alt+PageUp'].filter(Boolean).join(' ') : undefined}
     data-paper={paper.id} data-dark-paper={!!paper.dark} data-frame={style.frame}
     data-drop-cap={style.dropCap} data-indent={style.indent}
     data-align={style.align} data-inset={style.inset || undefined} data-head={visible('head')} data-foot={visible('foot')}

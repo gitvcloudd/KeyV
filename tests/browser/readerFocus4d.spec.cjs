@@ -169,12 +169,11 @@ test('4G: denied fullscreen never moves the text or the navigation on a small ph
   const next = button(page, 'Trang sau');
   const box = await next.boundingBox();
   await button(page, 'Toàn màn hình').click();
-  const warning = page.locator('.reader-full-warning');
-  await expect(warning).toBeVisible();
+  const warning = page.locator('.page-tools-position > [role=status]');
+  await expect(warning).toHaveText('Trình duyệt chưa cho phép toàn màn hình.');
   expect(await stable(page)).toEqual(before);
   expect(await next.boundingBox()).toEqual(box);
-  const message = await warning.boundingBox();
-  expect(message.x + message.width).toBeLessThanOrEqual(box.x);
+  await expect(warning).toBeInViewport({ ratio: 1 });
   await expect(warning).toBeHidden();
   expect(await stable(page)).toEqual(before);
   expect(await writes(page)).toBe(0);

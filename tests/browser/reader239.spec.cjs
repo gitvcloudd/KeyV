@@ -1,27 +1,31 @@
 const { exitReader } = require('./reader-fixture.cjs');
 const { test, expect } = require('@playwright/test');
-const { showTools, seed, progress, visibleBlock, resume, evidence } = require('./reader-fixture.cjs');
+const { showTools, seed, progress, resume, evidence, stored, BOOK } = require('./reader-fixture.cjs');
 
-// A cropped line may still own a 24px layout box after rotation. Check
-// the first complete line within the actual reading clip instead.
-async function firstReadableBlock(page) {
-  return page.locator('.reader-body-scroll').evaluate(root => {
-    const box = root.getBoundingClientRect();
-    const [inset = 0] = root.style.clipPath.match(/[.\d]+/g)?.map(Number) || [];
-    const range = document.createRange();
-    for (const block of root.querySelectorAll('[data-reader-block]')) {
-      if (block.getBoundingClientRect().bottom <= box.top) continue;
-      for (const p of block.querySelectorAll('p')) {
-        range.selectNodeContents(p);
-        if ([...range.getClientRects()].some(r => r.width && r.top >= box.top + inset && r.bottom <= box.bottom))
-          return block.dataset.readerBlock;
-      }
+const flow = page => page.locator('.reader-pages');
+const ranges = async page => JSON.parse(await flow(page).getAttribute('data-page-ranges'));
+
+async function positionAt(page, offset) {
+  const chapter = await stored(page, 'chapters', BOOK + ':1');
+  for (const block of chapter.blocks) {
+    if (offset < block.text.length) {
+      return { chapterKey: chapter.key, contentRevision: chapter.revision, blockId: block.id, offset };
     }
-  });
+    offset -= block.text.length;
+  }
+  throw new Error('Page start is outside the chapter');
+}
+
+async function containsPosition(page, offset) {
+  await expect.poll(async () => {
+    const visible = await ranges(page);
+    return visible.some(range => range.from <= offset && offset < range.to);
+  }).toBe(true);
 }
 
 test.beforeEach(async ({ page }) => {
   page.on('pageerror', error => { throw error; });
+  await page.addInitScript(() => localStorage.setItem('keyv.animate', 'no'));
 });
 
 for (const reduced of [false, true]) {
@@ -32,39 +36,44 @@ for (const reduced of [false, true]) {
     await page.setViewportSize({ width: 390, height: 844 });
     await resume(page);
     await expect.poll(async () => (await progress(page)).pct).toBe(0);
+    const from = (await ranges(page))[0].from;
     await page.locator('.reader-body-scroll').press('PageDown');
-    await expect.poll(async () => (await progress(page)).location.blockId).not.toBe('p32');
-    const saved = (await progress(page)).location.blockId;
-    expect(saved).toBe('p35');
-    await evidence(page, testInfo, '01-saved-p35');
+    await expect.poll(async () => (await ranges(page))[0].from).toBeGreaterThan(from);
+    const offset = (await ranges(page))[0].from;
+    const saved = await positionAt(page, offset);
+    await expect.poll(async () => (await progress(page)).location).toEqual(saved);
+    await evidence(page, testInfo, '01-saved-position');
     await page.keyboard.press('Alt+PageUp');
     await expect(page.locator('[data-keyv-reader]')).toHaveAttribute('data-phase', 'cover');
     await page.setViewportSize({ width: 844, height: 390 });
     // Wait through hidden reflow and the 220 ms persistence debounce.
     await page.waitForTimeout(500);
-    expect((await progress(page)).location.blockId).toBe(saved);
+    expect((await progress(page)).location).toEqual(saved);
     await evidence(page, testInfo, '02-folded-landscape');
     if (!reduced) {
       await page.getByRole('button', { name: 'Chạm bìa để mở' }).click();
       await expect(page.locator('[data-keyv-reader]')).toHaveAttribute('data-phase', 'content');
-      await expect.poll(() => firstReadableBlock(page)).toBe(saved);
+      await containsPosition(page, offset);
       await evidence(page, testInfo, '03-reopened-landscape');
       await showTools(page);
     }
     await exitReader(page);
     await expect(page.locator('[data-keyv-reader]')).toHaveCount(0);
-    expect((await progress(page)).location.blockId).toBe(saved);
+    expect((await progress(page)).location).toEqual(saved);
     await page.reload();
     await page.getByRole('button', { name: 'Đọc tiếp · Kiếm Lai', exact: true }).click();
     await expect(page.locator('[data-keyv-reader]')).toHaveAttribute('data-phase', 'content');
-    await expect.poll(() => visibleBlock(page)).toBe(saved);
-    await evidence(page, testInfo, '04-restored-p35');
-    await testInfo.attach('reading-marker', { body: JSON.stringify({ saved, restored: await visibleBlock(page) }),
+    await containsPosition(page, offset);
+    await evidence(page, testInfo, '04-restored-position');
+    await testInfo.attach('reading-marker', { body: JSON.stringify({ saved, restored: (await progress(page)).location }),
       contentType: 'application/json' });
   });
 }
 
-test('quick-exit: flush movement before debounce and exit from static cover', async ({ page }, testInfo) => {
+test('quick-exit: flush a committed movement before debounce and exit from static cover', async ({ page }, testInfo) => {
+  // Folding cancels an in-flight turn. Use an instant committed turn so this
+  // case exercises the debounced write and not the animation cancellation.
+  await page.addInitScript(() => localStorage.setItem('keyv.reader.book.v1.kiem-lai.motion', 'none'));
   await seed(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -74,6 +83,9 @@ test('quick-exit: flush movement before debounce and exit from static cover', as
     const timing = window.exitTiming = {};
     window.addEventListener('keydown', event => {
       if (event.key === 'PageDown') timing.start = performance.now();
+      if (event.altKey && event.key === 'PageUp') {
+        timing.pageRanges = document.querySelector('.reader-pages')?.dataset.pageRanges;
+      }
     }, true);
     window.addEventListener('click', event => {
       if (event.target.closest('[aria-label="Thoát phòng đọc"]')) {
@@ -94,11 +106,14 @@ test('quick-exit: flush movement before debounce and exit from static cover', as
   expect(timing.flushMs).toBeGreaterThanOrEqual(0);
   expect(timing.flushMs).toBeLessThan(220);
   await expect(page.locator('[data-keyv-reader]')).toHaveCount(0);
-  await expect.poll(async () => (await progress(page)).location.blockId).toBe('p35');
+  const offset = JSON.parse(timing.pageRanges)[0].from;
+  const saved = await positionAt(page, offset);
+  expect(saved.blockId).not.toBe('p32');
+  await expect.poll(async () => (await progress(page)).location).toEqual(saved);
   await page.reload();
   await page.getByRole('button', { name: 'Đọc tiếp · Kiếm Lai', exact: true }).click();
   await expect(page.locator('[data-keyv-reader]')).toHaveAttribute('data-phase', 'content');
-  await expect.poll(() => visibleBlock(page)).toBe('p35');
+  await containsPosition(page, offset);
   await evidence(page, testInfo, 'quick-exit-restored');
 });
 
