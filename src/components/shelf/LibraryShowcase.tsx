@@ -268,7 +268,6 @@ export const LibraryShowcase: React.FC = () => {
                     <span className="series-stack-layer2" aria-hidden="true" />
                     <span className="series-stack-layer1" aria-hidden="true" />
                     <BookObject25D book={lead} />
-                    <span className="series-glass-badge tnum">Bộ {count} tập</span>
                   </div>
                   {prefs.persona !== 'first_time' &&
                     it.volumes.every(v => v.pctKnown !== false) && it.avgPct > 0 &&
@@ -280,6 +279,7 @@ export const LibraryShowcase: React.FC = () => {
                   <div>
                     <h3 className="edition-title">{it.seriesName}</h3>
                     <p className="edition-sub">{lead.author}</p>
+                    <span className="series-glass-badge tnum">Bộ {count} tập</span>
                   </div>
                 </article>
               );

@@ -154,7 +154,7 @@ html .reader-portal[data-paper][data-dark-paper=true] {
   --lens-shadow: #0009;
   --lens-light: #ffffff16;
 }
-html .reader-portal[data-paper] :is(.reader-page-tools .reader-tool, .reading-panel .reading-close) {
+html .reader-portal[data-paper] :is(.reader-page-tools .reader-tool, .reading-panel .reading-close, .reader-nav-inner .nav-close) {
   border: 1px solid var(--lens-rim);
   display: grid;
   place-items: center;
@@ -164,7 +164,7 @@ html .reader-portal[data-paper] :is(.reader-page-tools .reader-tool, .reading-pa
   box-shadow: inset 0 1px 1px var(--lens-edge), inset 0 -1px 2px var(--lens-edge),
     0 3px 11px var(--lens-shadow);
 }
-html .reader-portal[data-paper] :is(.reader-page-tools .reader-tool, .reading-panel .reading-close) > svg {
+html .reader-portal[data-paper] :is(.reader-page-tools .reader-tool, .reading-panel .reading-close, .reader-nav-inner .nav-close) > svg {
   display: block;
   margin: 0;
   width: 20px;
@@ -195,4 +195,81 @@ html .reader-portal[data-paper] .reading-panel[data-adjusting] {
   box-shadow: none;
   border-color: transparent;
   backdrop-filter: none;
+}
+
+/* The index, search and bookmarks share the settings sheet material.
+   Keep the virtual chapter row height and keyboard offsets intact. */
+html .reader-portal[data-paper] .reader-nav-inner {
+  --nav-ink: var(--ui-text);
+  --nav-sub: var(--ui-muted);
+  --nav-primary: var(--ui-accent);
+  --nav-chosen: var(--ui-on-accent);
+  --nav-line: var(--ui-line);
+  --nav-tray: var(--ui-tray);
+}
+.reader-navigator .nav-tools {
+  border-radius: 28px;
+  box-shadow: inset 0 0 0 1px var(--ui-line);
+  padding: 2px;
+}
+.reader-navigator .nav-tools button {
+  border-radius: 24px;
+  font-weight: 550;
+  transition: background-color .18s, scale .18s;
+}
+.reader-navigator .nav-tools button[aria-pressed=true],
+.reader-navigator .nav-list .nav-chapter[aria-current] {
+  color: var(--ui-text);
+  background: linear-gradient(155deg,var(--lens-light),transparent 68%),var(--ui-selected);
+  box-shadow: inset 0 0 0 1px var(--lens-rim), inset 0 1px 2px var(--lens-edge),
+    0 2px 7px color-mix(in srgb,var(--lens-shadow) 52%,transparent);
+}
+.reader-navigator .nav-tools button[aria-pressed=true]:focus-visible { outline-color: var(--ui-accent); }
+.reader-navigator .nav-form input {
+  background: linear-gradient(150deg,var(--lens-light),transparent 65%),var(--ui-tray);
+  border-radius: 22px;
+  padding-inline: 16px;
+  box-shadow: inset 0 1px 2px #00000009,0 1px 0 var(--lens-edge);
+}
+.reader-navigator .nav-form button { border-radius: 22px; }
+.reader-navigator .nav-list { padding-inline: 12px; }
+.reader-navigator .nav-chapter[aria-current] small {
+  border-radius: 18px;
+  background: var(--ui-tray);
+  padding: 4px 8px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reader-navigator :is(.nav-tools button,.nav-close):active { scale: .95; }
+  .reader-navigator[open] { animation: index-arrive .22s ease-out; }
+  @keyframes index-arrive { from { opacity: 0; translate: 0 9px; } }
+}
+@media (max-width:760px),(max-height:520px) {
+  html .reader-portal[data-paper] dialog.reader-navigator {
+    width: min(480px,100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right));
+    --nav-gap: clamp(0px,(var(--available-height,100dvh) - 184px) / 2,8px);
+    bottom: calc(var(--keyboard-gap,0px) + max(var(--nav-gap),env(safe-area-inset-bottom)));
+    height: min(720px,88dvh,var(--available-height,100dvh) - max(var(--nav-gap),env(safe-area-inset-top)) - max(var(--nav-gap),env(safe-area-inset-bottom)));
+    padding-bottom: 0;
+  }
+  @container navigator (min-height:416px) {
+    .reader-nav-inner::before {
+      content: "";
+      flex: none;
+      align-self: center;
+      margin-top: 10px;
+      width: 34px;
+      height: 4px;
+      border-radius: 4px;
+      background: color-mix(in srgb,var(--ui-text) 25%,transparent);
+    }
+  }
+}
+@container navigator (max-height:185px) {
+  .reader-navigator .nav-tools { padding: 1px; }
+  .reader-navigator .nav-hint[role=status]:has(+ .nav-list :is([data-toc-key],[data-hit])) {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+  }
 }

@@ -1,5 +1,12 @@
 # KeyV · Tiếp tục công việc trên Cloud
 
+## 15/12/2026 · Bìa, trượt ngang và mục lục
+
+Build `b225e6626b22fb1645638fc8`. [Trước và sau ở cùng vị trí kéo 60%](review/cloud/images/title-slide-comparison.jpg) · [Kệ và mục lục tối](review/cloud/images/shelf-index.jpg). Đã xem ảnh 20338 và video 20340. Tách khung cắt cố định khỏi dải trang đang dịch chuyển, thu rãnh sát gáy, đưa nhãn bộ xuống ngoài bìa, bỏ lặp số tập và chỉnh minh họa thủy mặc. Đồng bộ mặt kính, nút đóng, tab, ô lọc và chương hiện hành. Với bàn phím ngang chỉ còn 176 px, thu lề và giữ dòng kết quả, thông báo số lượng vẫn đọc được bằng trình đọc màn hình.
+
+Đã thử giữ ngón giữa cú vuốt, thả, lùi về trang giới thiệu trên Chromium Linux ở 360 × 740, 980 × 1668 và 1366 × 768. Đã thử lọc không dấu trong 1.000 mục, tìm kiếm và dấu trang sau khi đổi phông. Cập nhật ca kiểm thử cũ để mở cụm + trước Aa và chọn lại tab Dấu trang khi mở mục lục. Tổng kết gồm cả ca này chạy riêng sau khi cập nhật. 23 ca HTML, 7 HTTP, 50 đơn vị và 2 PWA đạt. Android thật và UI vẫn chờ chủ dự án duyệt. Chưa merge hoặc deploy.
+
+
 ## 15/12/2026 · Cụm công cụ và tùy chọn theo sách
 
 Build `81a757021effd3f17dea4378`. UI phiên 4 vẫn chờ duyệt. [Ảnh trước, giữa và sau khi mở](review/cloud/images/reader-launcher.jpg). Khung giữa dừng chuyển động ở 100 ms.

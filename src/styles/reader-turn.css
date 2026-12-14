@@ -1,6 +1,7 @@
 /* The book, desk, text viewport and running controls never move together
    with the turn. Clip to the paper, not the browser's viewport. */
 .reader-content-page { position: relative; }
+.reader-slide-track,
 .reader-paper-turn,
 .reader-turn-face {
   position: absolute;

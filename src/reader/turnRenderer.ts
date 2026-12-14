@@ -97,7 +97,12 @@ export function turnRenderer(root: HTMLElement, columns: 1 | 2, direction: TurnD
       make('front', current, current.first + i, i);
       make('base', destination, destination.first + i, i + direction * columns);
     }
-    pose = t => [[layer, { transform: 'translateX(' + (-direction * t * 100) + '%)' }]];
+    // The shell clips this layer during a title drag. Moving the clip
+    // itself would expose the live title instead of the incoming chapter.
+    const track = div('reader-slide-track');
+    track.append(...Array.from(layer.children));
+    layer.append(track);
+    pose = t => [[track, { transform: 'translateX(' + (-direction * t * 100) + '%)' }]];
   } else {
     const slot = turnSlots(current.first, destination.first, columns, direction);
     if (current.titleSheet && columns === 2) make('still', current, 0, 0);

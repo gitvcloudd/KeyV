@@ -1,5 +1,12 @@
 # KeyV · ghi nhớ hiện hành · 14/12/2026
 
+## Bìa kệ sách, Trượt và mục lục · 15/12/2026
+
+Đã tái hiện lỗi trong video 20340 khi giữ ngón tay giữa cú vuốt ở chế độ desktop dọc. Khung cắt phải đứng yên, chỉ dịch chuyển dải chứa hai trang. Kiểm tra cả lúc đang kéo, vì khi thả tay ảnh cuối có thể đúng dù lúc kéo bị lặp trang giới thiệu. Kiểm thử ở tests/browser/slideGlass.spec.cjs.
+
+Theo ảnh 20338, giới hạn rãnh gáy theo tỷ lệ bìa, tránh đè lên chữ. Nhãn số tập của bộ đặt dưới tên tác giả ngoài bìa. Không lặp số tập trên bìa truyện tranh. Mục lục, tìm kiếm và dấu trang dùng cùng chất liệu với Aa. Giữ thanh chọn, ô nhập và kết quả đầu trong vùng nhìn thấy khi bàn phím mở ngang. Không thay đổi dữ liệu sách, mốc đọc hoặc mặc định theo sách. Phiên 4 chờ chủ dự án duyệt UI.
+
+
 ## Mặc định theo từng sách · 15/12/2026
 
 Mặc định cho sách mới trên cả điện thoại và desktop là phân trang tự động, giả lập sách, Lật giấy. Lưu mode, pageMode, motion, frame theo bookId trong keyv.reader.book.v1 trên cùng nguồn lưu trữ. Màu và phông vẫn dùng chung. Cụm nút điện thoại mở từ dấu cộng, giữ khi lật và đóng Aa, thu lại khi tắt toàn bộ công cụ. Lần hiện tiếp theo bắt đầu gọn. Không đặt hẹn giờ tự đóng. Giữ thanh công cụ trực tiếp trên desktop.

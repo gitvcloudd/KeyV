@@ -51,7 +51,7 @@ const useCoverDrawing = (book: CoverSubject | CloudCatalogItem) => {
 
   // 1. MANGA TANKOBON (Lãng Khách, Slam Dunk, Frieren, Monster)
   if (book.coverStyle === 'manga-tankobon' || book.kind === 'comic') {
-    const lines = wrapCoverLines(book.title.replace(/\s*—\s*Tập\s*\d+.*/i, ''), 15);
+    const lines = wrapCoverLines(book.title.replace(/\s*(?:—\s*Tập\s*\d+|\(Tập\s*\d+\))\s*$/i, ''), 15);
     const vol = book.vol || '01';
     return (
       <svg width="300" height="420" viewBox="0 0 300 420" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -162,7 +162,7 @@ const useCoverDrawing = (book: CoverSubject | CloudCatalogItem) => {
           </linearGradient>
         </defs>
         <rect width="300" height="420" fill={`url(#${gid})`} />
-        <circle cx="222" cy="96" r="34" fill="#C44536" fillOpacity="0.82" />
+        <circle cx="247" cy="182" r="28" fill="#C44536" fillOpacity="0.82" />
         {/* Layered Ink Mountains */}
         <path d="M0 248 Q68 192 132 228 T262 198 L300 218 L300 420 L0 420 Z" fill={p.bg2} fillOpacity="0.36" />
         <path d="M0 284 Q92 226 176 266 T300 236 L300 420 L0 420 Z" fill={`url(#${subGradId})`} />
@@ -175,8 +175,8 @@ const useCoverDrawing = (book: CoverSubject | CloudCatalogItem) => {
             {ln}
           </text>
         ))}
-        <rect x="28" y={108 + lines.length * 28} width="24" height="24" rx="2.5" fill="#A42820" />
-        <text x="40" y={124 + lines.length * 28} textAnchor="middle" fill="#FAF4E8" fontFamily="Literata, Georgia, serif" fontSize="10.5" fontWeight="700">
+        <rect x="28" y={108 + lines.length * 28} width="38" height="24" rx="2.5" fill="#A42820" />
+        <text x="47" y={124 + lines.length * 28} textAnchor="middle" fill="#FAF4E8" fontFamily="Literata, Georgia, serif" fontSize="10.5" fontWeight="700">
           TÀNG
         </text>
 

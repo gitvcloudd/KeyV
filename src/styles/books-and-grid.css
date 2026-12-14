@@ -282,10 +282,8 @@ html[data-theme="night"] .series-stack-layer2 {
 }
 
 .series-glass-badge {
-  position: absolute;
-  right: 11px;
-  bottom: 12px;
-  z-index: 6;
+  display: inline-flex;
+  margin-top: 5px;
   padding: 3px 8.5px;
   border-radius: 999px;
   font-size: 10.5px;

@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { BOOK, seed, stored, progress, resume, evidence } = require('./reader-fixture.cjs');
+const { BOOK, seed, stored, progress, resume, evidence, showTools } = require('./reader-fixture.cjs');
 
 test.use({ reducedMotion: 'reduce' });
 const button = (root, name) => root.getByRole('button', { name, exact: true });
@@ -166,6 +166,7 @@ test('4G.6: keep a highlighted phrase and jump to its exact bookmark after font 
     // A phone offers return/resume instead of Aa during a temporary visit.
     await button(page, 'Về câu cũ').click();
     await expect(page.locator('.reader-prose h1')).toHaveText('Mốc kiểm tra 2.3.9');
+    await showTools(page);
     await button(page, 'Tùy chỉnh đọc').click();
     const panel = page.locator('dialog.reading-panel');
     await expect(panel).toBeVisible();
@@ -185,6 +186,7 @@ test('4G.6: keep a highlighted phrase and jump to its exact bookmark after font 
     await expect(page.locator('.reader-prose h1')).toHaveText(long);
     await expect(page.locator('[data-reader-block="b23"]')).toBeInViewport();
     await open(page);
+    await button(nav(page), 'Dấu trang').click();
     const remove = button(nav(page), 'Xóa dấu trang');
     await remove.click();
     await expect(button(nav(page), 'Giữ lại')).toBeFocused();

@@ -33,14 +33,20 @@
 .book-3d-object.binding-hardcover .book-tucked-pageblock { top: 4px; bottom: 4px; }
 .book-3d-object.binding-hardcover .book-face-front { border-radius: 1px 4px 4px 1px; box-shadow: inset -4px 0 0 #11223538, 0 2px 3px #10203318; }
 .book-3d-object.binding-paperback .book-face-front { border-radius: 1px 7px 7px 1px; }
-.book-3d-object.binding-paperback .book-french-groove { left: 6px; width: 1px; opacity: .35; }
-.book-3d-object.binding-hardcover .book-french-groove { left: 11px; }
+.book-3d-object.binding-paperback .book-french-groove { left: 3%; width: 1px; opacity: .35; }
+/* Leave the printed field clear even on three-column phone shelves. */
+:is(.book-3d-object,.cuboid-solid-inner).binding-hardcover .book-french-groove {
+  inset: 0 auto 0 0;
+  width: 6%;
+  background: linear-gradient(90deg,#ffffff26,transparent 28%,#0003 59%,#ffffff25 78%,transparent);
+  box-shadow: none;
+}
 .book-3d-object.binding-paperback .book-tucked-pageblock { top: 1px; bottom: 1px; transform: translateX(2px); }
 .cuboid-solid-inner.binding-hardcover .cub-front-clip { border-radius: 1px 3px 3px 1px; box-shadow: inset -4px 0 0 #14253566; }
 .cuboid-solid-inner.binding-hardcover .cub-pages-right { top: 4px; height: calc(100% - 8px); }
 .cuboid-solid-inner.binding-hardcover .cub-pages-top, .cuboid-solid-inner.binding-hardcover .cub-pages-bottom { left: 4px; right: 4px; }
 .cuboid-solid-inner.binding-paperback .cub-front-clip { border-radius: 1px 6px 6px 1px; }
-.cuboid-solid-inner.binding-paperback .book-french-groove { left: 6px; width: 1px; opacity: .35; }
+.cuboid-solid-inner.binding-paperback .book-french-groove { left: 3%; width: 1px; opacity: .35; }
 .cuboid-solid-inner.binding-paperback .cub-pages-right { top: 1px; height: calc(100% - 2px); }
 .tray-spine-body.binding-hardcover { box-shadow: inset 5px 0 6px #ffffff24, inset -5px 0 7px #0005; border-radius: 5px 5px 2px 2px; }
 .tray-spine-body.binding-paperback { box-shadow: inset 1px 0 #ffffff3b, inset -1px 0 #0003; border-radius: 1px; }
