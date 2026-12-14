@@ -10,7 +10,7 @@ import { indexChapter, matchesLocation, sameReaderSource } from './textAddress';
 import { isReaderChapter } from './validateContent';
 import { persistReaderPosition } from './persistence';
 
-type Origin = { chapter: KvbChapterRecord; restore?: ReadingLocation; top?: number; notice?: string };
+type Origin = { phase?: 'cover' | 'title'; chapter: KvbChapterRecord; restore?: ReadingLocation; top?: number; notice?: string };
 export type NavigationState = {
   excursion?: { origin: Origin; hit: Hit };
   epoch?: number;
@@ -57,7 +57,8 @@ export function ReaderNavigation({ session, update, children }: {
   const jump = (target: Origin, next?: Session['excursion']) => {
     window.dispatchEvent(new Event('keyv:flush-reader'));
     update(session, {
-      chapter: target.chapter, restore: target.restore, restoreTop: target.top, notice: target.notice,
+      chapter: target.chapter, phase: target.phase ?? 'content',
+      pageView: target.phase ? 'title' : 'content', restore: target.restore, restoreTop: target.top, notice: target.notice,
       intent: { mode: 'chapter', chapterKey: target.chapter.key }, excursion: next,
       epoch: (session.epoch ?? 0) + 1
     }, true);
@@ -83,11 +84,12 @@ export function ReaderNavigation({ session, update, children }: {
       return;
     }
     const position = read.current?.();
-    if (!excursion && !position?.point && !position?.opening) {
+    const front = session.phase === 'cover' || session.phase === 'title' ? session.phase : undefined;
+    if (!excursion && !front && !position?.point && !position?.opening) {
       throw new Error('Trang này chưa có mốc chữ để quay lại. Hãy chuyển đến trang có chữ.');
     }
     const origin = excursion?.origin ?? {
-      chapter, notice: session.notice, top: position?.point?.top,
+      chapter, phase: front, notice: session.notice, top: position?.point?.top,
       restore: position?.point && !position.opening ? sourceLocation(chapter, position.point) : undefined
     };
     jump({ chapter: target, restore: location, notice: 'Đang xem kết quả · Chưa ghi tiến độ.' }, { origin, hit });

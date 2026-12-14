@@ -1,0 +1,71 @@
+.reader-portal .reader-page-tools {
+  --tool-top: max(12px, env(safe-area-inset-top));
+  --tool-bottom: max(12px, env(safe-area-inset-bottom));
+  --tool-left: max(14px, env(safe-area-inset-left));
+  --tool-right: max(14px, env(safe-area-inset-right));
+  position: absolute;
+  inset: 0;
+  z-index: 18;
+  pointer-events: none;
+}
+.reader-portal .reader-page-tools[hidden] { display: none; }
+.reader-page-tools :is(.page-tools-exit,.page-tools-upper,.page-tools-lower,.page-tools-position) { position: absolute; }
+.reader-page-tools .page-tools-exit { top: var(--tool-top); left: var(--tool-left); }
+.reader-page-tools .page-tools-upper { top: var(--tool-top); right: var(--tool-right); }
+.reader-page-tools .page-tools-lower { bottom: var(--tool-bottom); right: var(--tool-right); }
+.reader-page-tools :is(.page-tools-upper,.page-tools-lower) { display: grid; gap: 8px; }
+html .reader-portal[data-paper] .reader-page-tools .reader-tool {
+  position: static;
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border-radius: 14px;
+  color: var(--ui-text);
+  border: 1px solid var(--ui-rim);
+  background: var(--ui-tool-glass, var(--ui-base));
+  box-shadow: 0 2px 9px #10171324;
+  pointer-events: auto;
+}
+html .reader-portal[data-paper] .reader-page-tools .page-tools-exit { position: absolute; }
+.reader-page-tools .reading-open { font: 600 16px/1 var(--reading-face); }
+.reader-page-tools .page-tools-expand { font-size: 25px; }
+.reader-page-tools .page-tools-position {
+  bottom: var(--tool-bottom);
+  left: 50%;
+  transform: translateX(-50%);
+}
+.reader-portal[data-paper] .reader-page-tools .reader-page-navigation {
+  display: flex;
+  align-items: center;
+  padding: 2px 4px;
+  gap: 4px;
+  border-radius: 16px;
+  background: var(--reader-tool-bg, var(--reader-paper));
+}
+.reader-page-tools .reader-control-text { display: none; }
+.reader-page-tools .page-tools-position p { text-align: center; }
+@media (max-height: 460px) {
+  .reader-page-tools :is(.page-tools-upper,.page-tools-lower) { gap: 4px; }
+}
+
+@media (max-height: 520px) and (min-width: 540px) {
+  .reader-page-tools .page-tools-lower { grid-auto-flow: column; }
+  .reader-page-tools .page-tools-position { left: var(--tool-left); transform: none; }
+}
+@media (min-width: 761px) and (min-height: 521px) {
+  .reader-portal[data-keyv-reader][data-paging=true][data-searching=false] .reader-toolbar .reader-binding-control {
+    bottom: 66px;
+  }
+}
+
+@media (prefers-reduced-transparency: no-preference) {
+  html .reader-portal[data-paper] .reader-page-tools .reader-tool {
+    backdrop-filter: blur(10px);
+  }
+}
+.reader-portal:has(.reading-panel[data-adjusting]) .reader-page-tools { visibility: hidden; }

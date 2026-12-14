@@ -18,7 +18,7 @@ export function useSavedPosition(book: BookRecord) {
     ? saved.pct + '% toàn sách · Đã lưu trên thiết bị' : 'Vị trí đọc được lưu trên thiết bị';
 }
 
-export function ToolsIcon({ kind }: { kind: 'contents' | 'book' | 'close' | 'mark' | 'find' | 'full' | 'restore' }) {
+export function ToolsIcon({ kind }: { kind: 'contents' | 'book' | 'close' | 'mark' | 'find' | 'full' | 'restore' | 'hide' }) {
   const d = {
     contents: 'M9 6h11M9 12h11M9 18h11M4 6h.5M4 12h.5M4 18h.5',
     close: 'M5 5l14 14M5 19L19 5',
@@ -26,6 +26,7 @@ export function ToolsIcon({ kind }: { kind: 'contents' | 'book' | 'close' | 'mar
     mark: 'M6 3h12v18l-6-4-6 4V3Z',
     find: 'M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0Zm-2 5L21 21',
     full: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
+    hide: 'M6 9l6 6 6-6',
     restore: 'M4 9h5V4M15 4v5h5M20 15h-5v5M9 20v-5H4',
   }[kind];
   return <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"

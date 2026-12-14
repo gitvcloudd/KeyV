@@ -1,5 +1,12 @@
 # KeyV · ghi nhớ hiện hành · 14/12/2026
 
+## Đồng nhất công cụ phân trang · 15/12/2026
+
+- Video và ảnh của chủ dự án cho thấy các nút đổi hẳn bố cục khi KeyV đi từ bìa vào chương. Nhánh hiện dùng một nhóm công cụ chung cho ba mặt sách trên điện thoại và giữ vị trí các nút chính ở desktop. Nhóm mở rộng giữ trạng thái trong lúc lật. Cuộn dọc giữ cách dùng cũ.
+- Lần đầu phân trang trên điện thoại, hiện nhóm cơ bản và để nhóm mở rộng đóng. Dùng chạm giữa hoặc F2 để ẩn/hiện, mép/vuốt và phím để lật. Chỉ sách có dữ liệu thật hiện nút Dấu trang. Kết quả tìm kiếm từ bìa hoặc giới thiệu vẫn có điểm quay về đúng pha ban đầu.
+- Dữ liệu và mốc vị trí dùng schema v2. Ảnh và kết quả từng nền tảng có trong mục đầu của START_HERE.md. Chưa kiểm tra trên Android thật.
+
+
 ## Nguồn và trạng thái
 
 - Nhánh tiếp tục là `codex/keyv-r4-paper-glass`. Nguồn `src/` nối tiếp bản R4 đầu vào tại `89d40cc` trên `codex/keyv-r4-cloud-handoff-20261214`. Xem [START_HERE.md](START_HERE.md) để lấy mốc mã, kết quả hiện hành và việc mở.

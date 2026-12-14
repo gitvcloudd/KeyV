@@ -9,7 +9,7 @@ type Touch = { id: number; x: number; y: number; peak: number; width: number; ed
 /** Only the front cover and title sheet own these gestures. Scroll and
  * text selection in the chapter remain the responsibility of the reader. */
 export function useBookEntry(phase: ReaderPhase, readable: boolean, change: (phase: ReaderPhase) => void,
-  viewCover?: () => void, pull?: { chapter: KvbChapterRecord; commit: () => void }) {
+  viewCover?: () => void, pull?: { chapter: KvbChapterRecord; commit: () => void }, toggleTools?: () => void) {
   const leaf = useRef<ReturnType<typeof titlePull>>();
   const clearPull = () => {
     leaf.current?.cancel();
@@ -109,6 +109,14 @@ export function useBookEntry(phase: ReaderPhase, readable: boolean, change: (pha
       armedClick.current = false;
       if (e.detail && (!armed || hasSelection())) return;
       const box = e.currentTarget.getBoundingClientRect();
+      const x = (e.clientX - box.left) / box.width;
+      // A touch in the center reveals or hides controls. The outer
+      // margins continue to turn leaves, as they do in the chapter.
+      const pointer = 'pointerType' in e.nativeEvent ? e.nativeEvent.pointerType : undefined;
+      if (toggleTools && e.detail && pointer === 'touch' && x >= .22 && x <= .78) {
+        toggleTools();
+        return;
+      }
       turn(phase === 'cover' || !e.detail || e.clientX >= box.left + .22 * box.width);
     },
   };

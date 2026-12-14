@@ -86,7 +86,18 @@ async function showTools(page) {
   const room = page.locator('[data-keyv-reader]');
   await expect(room).toHaveAttribute('data-phase', 'content');
   if (await room.getAttribute('data-focused') === 'true') await page.keyboard.press('F2');
-  await expect(room.locator('.reader-toolbar')).toBeVisible();
+  const controls = room.locator('.reader-page-tools');
+  if (await controls.isVisible()) {
+    await expandPageTools(room);
+    await expect(controls.getByRole('button', { name: 'Tùy chỉnh đọc', exact: true })).toBeVisible();
+  } else {
+    await expect(room.locator('.reader-toolbar')).toBeVisible();
+  }
+}
+
+async function expandPageTools(room) {
+  const expand = room.locator('.reader-page-tools').getByRole('button', { name: 'Mở công cụ', exact: true });
+  if (await expand.count()) await expand.click();
 }
 
 // Phones have one leaf. Use the same sheet a reader uses to switch modes.
@@ -98,6 +109,7 @@ async function setReadingMode(page, choice) {
   }
   const reader = page.locator('[data-keyv-reader]');
   await expect(reader.locator('.reader-mode,.reader-resize-grip')).toHaveCount(0);
+  await expandPageTools(reader);
   await reader.getByRole('button', { name: 'Tùy chỉnh đọc' }).click();
   const panel = reader.locator('dialog.reading-panel');
   const press = name => panel.getByRole('button', { name, exact: true }).click();

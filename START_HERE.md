@@ -1,5 +1,14 @@
 # KeyV · Tiếp tục công việc trên Cloud
 
+## 15/12/2026 · Công cụ phân trang xuyên suốt
+
+Build `2d8e7239d3057e20e9d1d8a0` từ mã mới trên nhánh này. Trong chế độ phân trang trên điện thoại, bìa, trang giới thiệu và chương dùng chung bộ công cụ nổi. Chạm giữa mặt sách để hiện hoặc thu công cụ, chạm mép hoặc vuốt để lật. Nút + mở nhóm toàn màn hình, Aa, tìm kiếm và ẩn công cụ. Trên desktop Aa, mục lục và tìm kiếm cùng vị trí qua ba mặt. Cuộn dọc giữ luồng trước đó. Có thể xem kết quả tìm kiếm từ bìa rồi quay về bìa mà không ghi mốc.
+
+Ảnh Chromium Cloud [điện thoại dọc](review/cloud/images/paged-tools-mobile.jpg) và [desktop](review/cloud/images/paged-tools-desktop.jpg). Kiểm tra thao tác ngoại tuyến ở 390 × 704, 844 × 390, 1440 × 900 và cuộn dọc 390 × 704 bằng `node review/cloud/check-paged-tools.cjs` sau build. Hai ca PWA và ca tìm kiếm từ bìa đạt. Bản duyệt HTML được gửi riêng, có thể dựng lại bằng `npm run build`.
+
+Bước đầu phiên sau là xác nhận vị trí nút, chạm giữa, vuốt và xoay khi mở Aa trên Chrome Android thật. Hiện mới có Chromium mô phỏng, UI chờ người dùng duyệt. Mốc quay lui của vòng này là `92ae087`. Hướng dẫn về R4 đầu vào nằm bên dưới.
+
+
 **Kho riêng `gitvcloudd/KeyV` · nhánh `codex/keyv-r4-paper-glass` · mốc mã R4 `9f6bb71` · 14/12/2026**
 
 Dùng mã trong `src/` trên nhánh này. Mốc trước các chỉnh sửa Cloud là `89d40cc` trên nhánh `codex/keyv-r4-cloud-handoff-20261214`. [AGENTS.md](AGENTS.md) ghi quy tắc làm việc. [KEYV_PROJECT_MEMORY.md](KEYV_PROJECT_MEMORY.md) lưu quyết định và lịch sử. [CLOUD_HANDOFF.md](CLOUD_HANDOFF.md) ghi bối cảnh của mốc R4 đầu vào.

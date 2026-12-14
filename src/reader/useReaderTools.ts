@@ -3,7 +3,7 @@ import type { ReaderPagination } from './paginationTypes';
 import { hasSelection, useReaderGestures } from './useReaderGestures';
 
 export function useReaderTools(root: RefObject<HTMLElement>, options: {
-  active: boolean; frontMatter?: boolean; locked: boolean; searching: boolean; chapter: unknown; columns: number;
+  active: boolean; frontMatter?: boolean; sharedControls?: boolean; locked: boolean; searching: boolean; chapter: unknown; columns: number;
   api: ReaderPagination['apiRef']; step: (direction: -1 | 1) => void; exit: () => void; goBack: () => void;
 }) {
   const { active, locked, chapter, columns, step, exit, searching } = options;
@@ -12,11 +12,13 @@ export function useReaderTools(root: RefObject<HTMLElement>, options: {
   const [warning, setWarning] = useState('');
   const fullBusy = useRef(false);
   const frontMatter = !!options.frontMatter;
-  const focused = (active || frontMatter) && quiet && !searching;
+  const { sharedControls = false } = options;
+  const automaticQuiet = !sharedControls && (frontMatter || active && matchMedia('(max-width:760px),(max-height:520px)').matches);
+  const focused = (active || frontMatter || sharedControls) && quiet && !searching;
   const canFull = !!document.fullscreenEnabled && !!HTMLElement.prototype.requestFullscreen;
   const text = () => root.current?.querySelector<HTMLElement>('.reader-body-scroll');
   const toggle = () => {
-    if ((!active && !frontMatter) || locked || searching) return;
+    if ((!active && !frontMatter && !sharedControls) || locked || searching) return;
     if (!focused) text()?.focus({ preventScroll: true });
     setQuiet(!focused);
   };
@@ -41,8 +43,8 @@ export function useReaderTools(root: RefObject<HTMLElement>, options: {
     return () => document.removeEventListener('fullscreenchange', change);
   }, [root]);
   useLayoutEffect(() => {
-    setQuiet(frontMatter || active && matchMedia('(max-width:760px),(max-height:520px)').matches);
-  }, [active, frontMatter]);
+    setQuiet(automaticQuiet);
+  }, [automaticQuiet, sharedControls]);
 
   useLayoutEffect(() => {
     if (active && !root.current?.contains(document.activeElement)) text()?.focus({ preventScroll: true });
@@ -80,14 +82,14 @@ export function useReaderTools(root: RefObject<HTMLElement>, options: {
       if (!event.repeat && !closeLayer()) exit();
       return;
     }
-    if (dialog || (!active && !frontMatter) || locked) return;
+    if (dialog || (!active && !frontMatter && !sharedControls) || locked) return;
     if (event.key === 'Tab' && focused) {
       event.preventDefault();
       setQuiet(false);
-      window.requestAnimationFrame(() => root.current?.querySelector<HTMLElement>('.reader-tool')?.focus({ preventScroll: true }));
+      window.requestAnimationFrame(() => root.current?.querySelector<HTMLElement>('.reader-toolbar:not([hidden]) .reader-tool, .reader-page-tools button')?.focus({ preventScroll: true }));
       return;
     }
-    if (frontMatter && event.key === 'F2') {
+    if ((frontMatter || sharedControls) && event.key === 'F2') {
       event.preventDefault();
       if (!event.repeat) toggle();
       return;
@@ -99,7 +101,8 @@ export function useReaderTools(root: RefObject<HTMLElement>, options: {
       if (['ArrowLeft', 'ArrowRight', 'PageDown', 'PageUp'].includes(event.key)) event.stopPropagation();
       return;
     }
-    if (!columns && !el.closest('.reader-note-ref') && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+    const tool = el.closest('.reader-page-tools button, .reader-toolbar button, .reader-footer button');
+    if ((!columns || tool) && !el.closest('.reader-note-ref') && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
       event.preventDefault();
       if (!event.repeat) step(event.key === 'ArrowLeft' ? -1 : 1);
       return;

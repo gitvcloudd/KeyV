@@ -19,6 +19,7 @@ import { ToolsIcon, useWideToolbar, useSavedPosition } from './ReaderTools';
 import { usePaperSize, type ReadingMode } from './usePaperSize';
 import { ReadingPanel } from './ReadingPanel';
 import { ReaderFurniture } from './ReaderFurniture';
+import { PagedReaderTools } from './PagedReaderTools';
 import { ReaderGlass } from './ReaderGlass';
 import { useReadingStyle } from './useReadingStyle';
 import { lastPageMode, rememberPageMode } from './readingStyle';
@@ -127,7 +128,9 @@ export const ReaderSurface: React.FC<{
   const textVisible = s.pageView === 'content' && !closed;
 
   const content = s.phase === 'content' && !!s.chapter;
-  const tools = useReaderTools(root, { active: content, frontMatter: s.phase === "title", locked, searching, chapter: s.chapter,
+  const sharedControls = paperSize.paged && !searching;
+  const phoneControls = sharedControls && paperSize.compact;
+  const tools = useReaderTools(root, { active: content, sharedControls, frontMatter: s.phase === "title", locked, searching, chapter: s.chapter,
     columns: paperSize.columns, api, step, exit: onExit, goBack: () => void finish(false) });
   const viewCover = content && !locked && !searching ? () => {
     api.current?.cancel();
@@ -144,7 +147,7 @@ export const ReaderSurface: React.FC<{
         fromTitle.current = false;
         flushSync(() => onPhase('content'));
       } }
-    : undefined);
+    : undefined, phoneControls && !panel ? tools.toggle : undefined);
   useBookWheel(root, {
     paged: paperSize.paged, locked: busy || locked || !!panel,
     advance: dir => {
@@ -181,11 +184,14 @@ export const ReaderSurface: React.FC<{
       current?.focus({ preventScroll: true });
     });
   };
-  const shortcut = (tool: 'find' | 'marks') => (e: React.MouseEvent<HTMLButtonElement>) => {
+  const shortcut = (tool: 'toc' | 'find' | 'marks') => (e: React.MouseEvent<HTMLButtonElement>) => {
     if (memory.active !== tool) memory.focus = undefined;
     memory.active = tool;
     show('navigator')(e);
   };
+  const readingPhase = content || s.phase === 'title' || s.phase === 'cover';
+  const pageTools = sharedControls && readingPhase;
+  const openContents = phoneControls ? shortcut('toc') : show('navigator');
   const status = s.phase === 'preparing' ? 'Đang chuẩn bị sách…'
     : content ? boundaryMessage || advisory : advisory;
   // A warning remains available in the controls. Do not pin it over a line
@@ -222,29 +228,29 @@ export const ReaderSurface: React.FC<{
     data-align={style.align} data-inset={style.inset || undefined} data-head={visible('head')} data-foot={visible('foot')}
     data-mode={paperSize.mode} data-paging={paperSize.paged} data-resizing={paperSize.locked} style={variables} data-phase={s.phase} data-reader-preview={s.preview}>
     <ReaderGlass />
-    <header onClickCapture={() => api.current?.cancel()} className="reader-toolbar" style={paperSize.style as React.CSSProperties} aria-hidden={tools.focused || undefined}>
+    {phoneControls || <header onClickCapture={() => api.current?.cancel()} className="reader-toolbar" style={paperSize.style as React.CSSProperties} aria-hidden={tools.focused || undefined}>
       <button type="button" className="reader-tool" onClick={onExit} title="Thoát phòng đọc" aria-label="Thoát phòng đọc">{!compact && !searching ? <ToolsIcon kind="close"/> : "←"} <span>Quay lại</span></button>
       {!compact && !searching && (viewCover || s.phase === 'title') &&
         <button type="button" className="reader-tool desk-cover" title="Về bìa sách" aria-label="Về bìa sách"
           onClick={viewCover || (() => entry.turn(false))}><ToolsIcon kind="book"/></button>}
-      {content && !compact && !searching && <>
+      {(content || pageTools) && !compact && !searching && <>
         {!s.preview && <button type="button" className="reader-tool desk-marks" title="Dấu trang"
           aria-label="Mở dấu trang" onClick={shortcut('marks')} disabled={locked}><ToolsIcon kind="mark"/></button>}
         <button type="button" className="reader-tool desk-find" title="Tìm trong sách"
           aria-label="Mở tìm kiếm" onClick={shortcut('find')} disabled={locked}><ToolsIcon kind="find"/></button>
       </>}
-      {content && !compact && <button className="reader-tool reader-nav-open" type="button" disabled={locked}
-        onClick={show('navigator')} aria-label="Mục lục" aria-expanded={panel === 'navigator'} aria-haspopup="dialog"
+      {(content || pageTools) && !compact && <button className="reader-tool reader-nav-open" type="button" disabled={locked}
+        onClick={openContents} aria-label="Mục lục" aria-expanded={panel === 'navigator'} aria-haspopup="dialog"
         title="Mục lục, tìm kiếm và dấu trang"><ToolsIcon kind="contents" /></button>}
       {content && searching ? <ReaderSearchReturn /> : <span className="reader-toolbar-title">{s.book.title}</span>}
-      {displayOptions && !compact && <ReadingModePicker mode={paperSize.mode} select={selectMode} columns={paperSize.columns} canPair={paperSize.canPair} disabled={locked} />}
-      {displayOptions && <button type="button" className="reader-tool reader-fullscreen"
+      {(displayOptions || pageTools) && !compact && <ReadingModePicker mode={paperSize.mode} select={selectMode} columns={paperSize.columns} canPair={paperSize.canPair} disabled={locked} />}
+      {(displayOptions || pageTools) && <button type="button" className="reader-tool reader-fullscreen"
         onClick={tools.fullscreen} disabled={locked || !tools.canFull} aria-label={fullLabel}
         title={fullLabel}>
         <ToolsIcon kind={tools.full ? 'restore' : 'full'} />
       </button>}
       {(!compact || !content) && readingControl}
-    </header>
+    </header>}
 
     <div className="reader-status" role="status" data-preview-note={previewLabel}
       data-saved={status === saved}
@@ -302,7 +308,7 @@ export const ReaderSurface: React.FC<{
       </div>
     </main>
 
-    <footer className="reader-footer" style={paperSize.style as React.CSSProperties} aria-hidden={tools.focused || undefined}>
+    {phoneControls || <footer className="reader-footer" style={paperSize.style as React.CSSProperties} aria-hidden={tools.focused || undefined}>
       {content && <PageNavigation chapter={s.chapter!} step={step} paged={paperSize.paged}
         page={page} busy={paperSize.locked} loading={loading} warning={tools.warning} />}
       {s.phase === 'title' && <nav aria-label="Điều hướng sách" className="reader-page-navigation">
@@ -332,8 +338,18 @@ export const ReaderSurface: React.FC<{
         <button className="reader-tool" disabled={locked} onClick={shortcut('find')}
           aria-label="Mở tìm kiếm" aria-haspopup="dialog"><ToolsIcon kind="find"/><span>Tìm kiếm</span></button>
       </nav>}
-    </footer>
-    {panel === 'navigator' && content && <NavigatorSheet dismiss={dismissPanel} />}
+    </footer>}
+    {paperSize.paged && compact && <PagedReaderTools
+      visible={phoneControls && s.phase !== 'preparing' && s.phase !== 'arriving' && !tools.focused}
+      disabled={busy || locked}
+      onExit={onExit} onToggle={tools.toggle} onContents={openContents} onSettings={show('settings')}
+      onSearch={shortcut('find')} onMarks={s.preview ? undefined : shortcut('marks')}
+      onFull={tools.fullscreen} full={tools.full} fullLabel={fullLabel} canFull={tools.canFull}
+      panel={panel} warning={tools.warning} cancelTurn={() => api.current?.cancel()}>
+      {content && <PageNavigation chapter={s.chapter!} step={step} paged page={page}
+        busy={locked} loading={loading} warning="" />}
+    </PagedReaderTools>}
+    {panel === 'navigator' && (content || pageTools) && <NavigatorSheet dismiss={dismissPanel} />}
     {panel === 'settings' && !busy && <ReadingPanel options={options} dismiss={dismissPanel}
       layout={{ ...paperSize, ...sample, select: selectMode, binding, onBinding, bindingEditable: s.bindingEditable,
         resumeMode: priorMode, hasTitle: !!(s.chapter?.title.trim() || s.book.title.trim()) }}/>}
