@@ -1,5 +1,9 @@
 # KeyV · ghi nhớ hiện hành · 14/12/2026
 
+## 15/12/2026 · Đầu trang và điều hướng cuộn dọc
+
+Đầu trang một trang căn phải cụm tên chương và số trang. Khi hiện công cụ trên điện thoại, chừa khoảng cho mục lục. Trong Cuộn dọc, nút quyển sách dưới nút thoát dẫn từ nội dung về giới thiệu, về bìa rồi mở lại giới thiệu. Trở lại thân sách giữ đúng mốc chữ. Cuộn vẫn nằm trong chương. Xem [biên bản](review/cloud/KEYV_R4_LAZIBOOK_FOLLOWUP.md#phản-hồi-trên-android).
+
 ## Tiếp nối đối chiếu LaziBook · 15/12/2026
 
 Mốc làm việc tại `codex/keyv-r4-lazibook-followup` từ main `fce5d88`. Esc giữ trang và đổi trạng thái công cụ sau khi ưu tiên lớp trên. Nhãn in dùng cùng nguồn ở giấy, thanh trang và mục lục. Space lật khi vùng đọc phân trang có tiêu điểm. Bản ghi thứ tự và nguồn dữ liệu v2 được giữ. Chỉ chỉnh đầu mục thừa của mẫu Kiếm Lai nguyên trạng. Xem [kiểm thử, ảnh và giới hạn](review/cloud/KEYV_R4_LAZIBOOK_FOLLOWUP.md).

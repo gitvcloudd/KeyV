@@ -1,5 +1,9 @@
 # KeyV · Tiếp tục công việc trên Cloud
 
+## 15/12/2026 · Đầu trang và điều hướng cuộn dọc
+
+Đầu trang một trang căn phải cụm tên chương và số trang. Khi hiện công cụ trên điện thoại, chừa khoảng cho mục lục. Trong Cuộn dọc, nút quyển sách dưới nút thoát dẫn từ nội dung về giới thiệu, về bìa rồi mở lại giới thiệu. Trở lại thân sách giữ đúng mốc chữ. Cuộn vẫn nằm trong chương. Xem [biên bản](review/cloud/KEYV_R4_LAZIBOOK_FOLLOWUP.md#phản-hồi-trên-android).
+
 ## 15/12/2026 · Esc, nhãn chương và phím lật trang
 
 Nhánh `codex/keyv-r4-lazibook-followup` tách từ main `fce5d88`. [Biên bản thực thi và kiểm thử](review/cloud/KEYV_R4_LAZIBOOK_FOLLOWUP.md) ghi tái hiện trước sửa, hành vi mới và giới hạn. [PR #4](https://github.com/gitvcloudd/KeyV/pull/4) là bản dành cho rà soát, main vẫn là nguồn chuẩn. Khi tiếp nối, kiểm trạng thái PR trước.

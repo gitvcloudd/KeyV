@@ -35,3 +35,7 @@ Ca xoay và thoát nhanh cần kiểm chương, revision, ID khối và offset t
 Bộ đầy đủ trên [CI của main trước vòng sửa](https://github.com/gitvcloudd/KeyV/actions/runs/49391382051) đã có ca đỏ ở HTML và HTTP. Không suy ra trạng thái xanh toàn bộ từ các ca chọn lọc. Vòng này chưa nghiệm thu thị giác, Android thật, trackpad/phím ảo vật lý hoặc content://.
 
 Mã sản phẩm đã kiểm chứng tại `26a91ec`. Commit tiếp theo trên PR thêm biên bản, ảnh và cập nhật đồng hồ của ca trang tên. Mốc quay lui `fce5d88`. Nhánh bàn giao dành cho rà soát và kiểm thử.
+
+## Phản hồi trên Android
+
+Đầu trang một trang căn phải cụm tên chương và số trang. Khi hiện công cụ trên điện thoại, chừa khoảng cho mục lục. Trong Cuộn dọc, nút quyển sách dưới nút thoát dẫn từ nội dung về giới thiệu, về bìa rồi mở lại giới thiệu. Trở lại thân sách giữ đúng mốc chữ. Cuộn vẫn nằm trong chương. Kiểm tra trên Chromium Linux bằng `tests/browser/scrollFrontMatter.spec.cjs`. Số trang ở đầu tờ đơn căn theo lề phải, không che nhau với mục lục. Ca chuyển bìa xác nhận cùng offset sau khi quay lại. Kiểm nghiệm trên Android tiếp tục với HTML mới.

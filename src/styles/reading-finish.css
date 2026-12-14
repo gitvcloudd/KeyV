@@ -14,6 +14,10 @@
 .reader-portal[data-frame=flat] .reader-furniture > div {
   justify-content: center; flex-direction: row;
 }
+/* Single sheets keep the running head at the right text margin, including during a turn. */
+.reader-portal .reader-book-shell:is([data-columns="0"],[data-columns="1"]) .reader-furniture[data-position=head] > div {
+  justify-content: flex-end;
+}
 .reader-portal[data-frame=flat] .reader-furniture [data-side=left] span + b {
   padding: 0 0 0 10px; margin: 0 0 0 10px; border: 0; border-left: 1px solid var(--reader-border);
 }
@@ -66,6 +70,11 @@
   .reading-panel .reading-fonts button { padding-inline: 7px; }
   .reading-panel .reading-type-preview { padding: 11px 15px; }
   .reader-furniture > div { padding-inline: var(--text-gutter); }
+  .reader-portal:has(.reader-page-tools[data-visible=true])
+    .reader-book-shell:is([data-columns="0"],[data-columns="1"])
+    .reader-furniture[data-position=head] > div {
+    padding-inline-end: max(var(--text-gutter), 66px);
+  }
   .reader-portal[data-paper] .reader-body-scroll:not(.reader-pages) { scrollbar-gutter: auto; }
   .reader-portal[data-paper] .reader-content-page:has(.reader-furniture) { padding-block: 8px; }
 }

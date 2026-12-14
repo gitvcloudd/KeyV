@@ -32,6 +32,12 @@ html .reader-portal[data-paper] .reader-page-tools .reader-tool {
   pointer-events: auto;
 }
 html .reader-portal[data-paper] .reader-page-tools .page-tools-exit { position: absolute; }
+html .reader-portal[data-paper] .reader-page-tools .page-tools-front-back {
+  position: absolute;
+  top: calc(var(--tool-top) + 52px);
+  left: var(--tool-left);
+}
+
 .reader-page-tools .reading-open { font: 600 16px/1 var(--reading-face); }
 .reader-page-tools .page-tools-expand { font-size: 25px; }
 .reader-page-tools .page-tools-position {

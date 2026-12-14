@@ -139,6 +139,13 @@ export const ReaderSurface: React.FC<{
     setPanel(undefined);
     onPhase('closing');
   } : undefined;
+  const scrollFrontAction = paperSize.paged || searching || locked ? undefined
+    : content ? { label: 'Về trang giới thiệu', action: () => {
+        setPanel(undefined);
+        onPhase('title');
+      } }
+      : s.phase === 'title' ? { label: 'Về bìa sách', action: () => onPhase('closing') }
+        : s.phase === 'cover' ? { label: 'Mở trang giới thiệu', action: () => onPhase('title') } : undefined;
   const fromTitle = useRef(false);
   const entry = useBookEntry(s.phase, style, !!s.chapter, next => {
     fromTitle.current = next === 'content' && paperSize.paged;
@@ -232,8 +239,9 @@ export const ReaderSurface: React.FC<{
     {phoneControls || <header onClickCapture={() => api.current?.cancel()} className="reader-toolbar" style={paperSize.style as React.CSSProperties} aria-hidden={tools.focused || undefined}>
       <button type="button" className="reader-tool" onClick={onExit} title="Thoát phòng đọc" aria-label="Thoát phòng đọc">{!compact && !searching ? <ToolsIcon kind="close"/> : "←"} <span>Quay lại</span></button>
       {!compact && !searching && (viewCover || s.phase === 'title') &&
-        <button type="button" className="reader-tool desk-cover" title="Về bìa sách" aria-label="Về bìa sách"
-          onClick={viewCover || (() => entry.turn(false))}><ToolsIcon kind="book"/></button>}
+        <button type="button" className="reader-tool desk-cover" title={scrollFrontAction?.label ?? 'Về bìa sách'}
+          aria-label={scrollFrontAction?.label ?? 'Về bìa sách'}
+          onClick={scrollFrontAction?.action ?? viewCover ?? (() => entry.turn(false))}><ToolsIcon kind="book"/></button>}
       {(content || pageTools) && !compact && !searching && <>
         {!s.preview && <button type="button" className="reader-tool desk-marks" title="Dấu trang"
           aria-label="Mở dấu trang" onClick={shortcut('marks')} disabled={locked}><ToolsIcon kind="mark"/></button>}
@@ -336,12 +344,11 @@ export const ReaderSurface: React.FC<{
     {phoneControls && <PagedReaderTools
       visible={s.phase !== 'preparing' && s.phase !== 'arriving' && !tools.focused}
       disabled={busy || locked}
-      onExit={onExit} onGestures={show('gestures')} onContents={openContents} onSettings={show('settings')}
+      onExit={onExit} frontAction={scrollFrontAction} onGestures={show('gestures')} onContents={openContents} onSettings={show('settings')}
       onSearch={shortcut('find')} onMarks={s.preview ? undefined : shortcut('marks')}
       onFull={tools.fullscreen} full={tools.full} fullLabel={fullLabel} canFull={tools.canFull}
       panel={panel} warning={tools.warning} cancelTurn={() => api.current?.cancel()}>
       {!paperSize.paged && !content && !busy && <nav className="reader-page-navigation" aria-label="Điều hướng sách">
-        {s.phase === 'title' && <button className="reader-tool" aria-label="Về bìa sách" onClick={() => entry.turn(false)}>←</button>}
         <button className="reader-tool" aria-label={closed ? 'Giới thiệu' : 'Bắt đầu đọc'} onClick={() => entry.turn(true)}>→</button>
       </nav>}
       {content && <PageNavigation chapter={s.chapter!} step={step} paged={paperSize.paged} page={page}

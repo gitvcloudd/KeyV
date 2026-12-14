@@ -4,9 +4,10 @@ import '../styles/reader-paged-tools.css';
 
 type Action = MouseEventHandler<HTMLButtonElement>;
 
-export function PagedReaderTools({ visible, disabled, onExit, onGestures, onContents, onSettings, onSearch,
+export function PagedReaderTools({ visible, disabled, onExit, frontAction, onGestures, onContents, onSettings, onSearch,
   onMarks, onFull, full, fullLabel, canFull, panel, warning, cancelTurn, children }: {
-  visible: boolean; disabled: boolean; onExit: Action; onGestures: Action; onContents: Action;
+  visible: boolean; disabled: boolean; onExit: Action;
+  frontAction?: { label: string; action: Action }; onGestures: Action; onContents: Action;
   onSettings: Action; onSearch: Action; onMarks?: Action; onFull: Action;
   full: boolean; fullLabel: string; canFull: boolean; panel?: string; warning: string;
   cancelTurn: () => void; children?: ReactNode;
@@ -22,6 +23,10 @@ export function PagedReaderTools({ visible, disabled, onExit, onGestures, onCont
     <button type="button" className="reader-tool page-tools-exit" aria-label="Thoát phòng đọc" onClick={onExit}>
       <ToolsIcon kind="close" />
     </button>
+    {frontAction && <button type="button" className="reader-tool page-tools-front-back"
+      title={frontAction.label} aria-label={frontAction.label} disabled={disabled} onClick={frontAction.action}>
+      <ToolsIcon kind="book" />
+    </button>}
     <div className="page-tools-upper" role="group" aria-label="Điều hướng sách">
       <button type="button" className="reader-tool reader-nav-open" aria-label="Mục lục" aria-haspopup="dialog"
         aria-expanded={panel === 'navigator'} disabled={disabled} onClick={onContents}><ToolsIcon kind="contents" /></button>
