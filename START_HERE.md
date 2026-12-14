@@ -1,5 +1,9 @@
 # KeyV · Bàn giao phòng đọc
 
+## 14/12/2026 · Kiểm độc lập 4G trên Windows
+
+Nhánh kiểm tra `codex/keyv-4g-windows-review` tiếp nối Dot `b00b0ceb1fa94f57870cb0d7d465aa7d21d28265`. [Biên bản Windows](review/PHIEN_4G_WINDOWS.md). Giữ nguyên nhánh Dot, chưa hợp nhất, chưa triển khai. Chờ kiểm Galaxy A57 ở tab và PWA, cùng quyết định duyệt UI của chủ dự án. Không dùng HTML ngoại tuyến để kết luận cài đặt PWA.
+
 ## Đọc trước: Phiên 4G
 
 Phòng đọc đã chuyển sang các mốc 4G.0–4G.8 theo kế hoạch chủ dự án giao sau audit của Codex Windows. Dùng nhánh riêng `dot/keyv-phien-4b-20261213` và [biên bản 4G](review/PHIEN_4G_VERIFICATION.md). Các chỉ dẫn dừng ở 4F bên dưới là lịch sử. Bản HTML đối chiếu chỉ dùng sách thử, không phải bản cài PWA. Chưa hợp nhất hoặc triển khai; chờ vòng nghiệm thu độc lập trên Windows và Galaxy A57.

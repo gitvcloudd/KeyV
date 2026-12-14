@@ -1,5 +1,9 @@
 # KeyV — Ghi nhớ dự án
 
+## 14/12/2026 · Kiểm độc lập 4G trên Windows
+
+Nhánh kiểm tra `codex/keyv-4g-windows-review` tiếp nối Dot `b00b0ceb1fa94f57870cb0d7d465aa7d21d28265`. [Biên bản Windows](review/PHIEN_4G_WINDOWS.md). Giữ nguyên nhánh Dot, chưa hợp nhất, chưa triển khai. Chờ kiểm Galaxy A57 ở tab và PWA, cùng quyết định duyệt UI của chủ dự án. Không dùng HTML ngoại tuyến để kết luận cài đặt PWA.
+
 ## Trạng thái hiện hành · 13/12/2026
 
 - [Phiên 4G.0–4G.8 theo bộ bàn giao sau audit Windows](review/PHIEN_4G_VERIFICATION.md) là mốc hiện hành trên `dot/keyv-phien-4b-20261213`, đối chiếu từ 4F `a32a0f6`. Giữ cuộn dọc mặc định, dữ liệu v2 và kiến trúc 4F. Không mở Phiên 5 khi chưa được giao.
