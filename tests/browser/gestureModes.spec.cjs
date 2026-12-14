@@ -1,0 +1,98 @@
+const {test,expect}=require('@playwright/test');
+const {ready}=require('./reader-fixture.cjs');
+test.use({viewport:{width:390,height:740},hasTouch:true,isMobile:true});
+async function launch(page,motion){
+  await page.addInitScript(m=>{
+    localStorage.setItem('keyv.animate','no');
+    localStorage.setItem('keyv.reader.mode','auto');
+    localStorage.setItem('keyv.reader.style.v1.motion',m);
+  },motion);
+  await ready(page);
+  await page.locator('.home-actions button').first().tap();
+  const room=page.locator('[data-keyv-reader]');
+  const phase=v=>expect(room).toHaveAttribute('data-phase',v);
+  await phase('cover');
+  const c=await page.context().newCDPSession(page);
+  async function stroke(from,to,dy=0,reverse=false){
+    for(let i=0;i<=6;i++)await c.send('Input.dispatchTouchEvent',{
+      type:i?'touchMove':'touchStart',touchPoints:[{x:from+(to-from)*i/6,y:360+dy*i/6}]});
+    if(reverse)await c.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:from,y:360}]});
+    await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  }
+  const rest=()=>expect(room.locator('.reader-paper-turn')).toHaveCount(0);
+  const at=async n=>{
+    await rest();
+    await expect(room.locator('.reader-content-page > .reader-pages')).toHaveAttribute('data-page-first',String(n));
+  };
+  const tap=name=>room.getByRole('button',{name,exact:true}).tap();
+  return {phase,room,stroke,at,tap,rest};
+}
+for(const motion of ['slide','none','flip']) test('center touch policy '+motion,async({page})=>{
+  const {phase,room,stroke,at,rest}=await launch(page,motion);
+  await stroke(201,69);await phase('title');
+  await stroke(198,51);await phase('content');await at(1);
+  await page.touchscreen.tap(193,360);
+  await expect(room).toHaveAttribute('data-focused','true');
+  await stroke(200,160,111);await at(1);
+  await stroke(200,60,0,true);await at(1);
+  await stroke(201,80,26);await at(2);
+  await expect(room).toHaveAttribute('data-focused','true');
+  await stroke(198,317);await at(1);
+  await stroke(198,317);await rest();await phase('title');
+  await stroke(197,325);await phase('cover');
+});
+test('same controls and physical bounds across scroll and page modes',async({page},info)=>{
+  const {room,tap,stroke,phase,at}=await launch(page,'slide');
+  const snap=name=>page.screenshot({path:info.outputPath(name+'.jpg')});
+  await tap('Mở công cụ');
+  const bounds=()=>room.locator('.page-tools-lower button').evaluateAll(nodes=>nodes.map(b=>[b.ariaLabel,b.offsetLeft,b.getBoundingClientRect().y]));
+  const start=await bounds();
+  await snap('cover');
+  await tap('Cử chỉ');
+  await snap('gestures');
+  await room.getByRole('switch',{name:'Đảo hướng chạm'}).tap();
+  await room.getByRole('switch',{name:'Chạm mép trên và dưới'}).tap();
+  await tap('Đóng cử chỉ');
+  await page.touchscreen.tap(192,78);await phase('title');
+  await stroke(200,54);await phase('content');await at(1);
+  await page.touchscreen.tap(192,70);await at(2);
+  await stroke(188,314);await at(1);
+  await snap('pages');
+  await tap('Tùy chỉnh đọc');await tap('Trang');await tap('Cuộn dọc');
+  await snap('sheet');
+  await tap('Đóng tùy chỉnh');
+  expect(await bounds()).toEqual(start);
+  await snap('scroll');
+  await stroke(185,319);await phase('content');
+  await room.locator(".reader-body-scroll").evaluate(el=>{window.stopped=new Promise(resolve=>el.addEventListener("scrollend",()=>resolve(true),{once:true}))});
+  await stroke(184,182,-200);
+  await page.evaluate(()=>window.stopped);
+  await expect.poll(()=>room.locator('.reader-body-scroll').evaluate(e=>e.scrollTop)).toBeGreaterThan(5);
+  await tap('Trang trước');await phase('title');
+  await tap('Về bìa sách');await phase('cover');
+  expect(await bounds()).toEqual(start);
+  await tap('Tùy chỉnh đọc');await tap('Trang');await tap('Phân trang');await tap('Đóng tùy chỉnh');
+  expect(await bounds()).toEqual(start);
+});
+
+for (const [width,height] of [[1440,900],[844,390],[740,346],[320,568]]) {
+  test('visible tools receive input at '+width+'x'+height,async({page})=>{
+    await page.setViewportSize({width,height});
+    await page.emulateMedia({reducedMotion:'reduce'});
+    const {room,tap,phase}=await launch(page,'flip');
+    if(width < 1000)await tap('Mở công cụ');
+    for (const state of ['cover','title','content','scroll']){
+      if(state==='scroll'){
+        await tap('Tùy chỉnh đọc');await tap('Trang');await tap('Cuộn dọc');await tap('Đóng tùy chỉnh');
+      }else if(state!=='cover'){
+        await page.keyboard.press('ArrowRight');await phase(state);
+      }
+      const missed=await room.locator('button.reader-tool:visible,.reading-open:visible').evaluateAll(buttons=>
+        buttons.filter(b=>{
+          const r=b.getBoundingClientRect();
+          return !b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+        }).map(b=>b.ariaLabel));
+      expect(missed).toEqual([]);
+    }
+  });
+}

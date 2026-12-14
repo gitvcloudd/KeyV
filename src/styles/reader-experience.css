@@ -30,7 +30,7 @@
   backdrop-filter: blur(3px);
 }
 .reader-portal dialog.reading-panel > div {
-  height: 616px;
+  height: 664px;
   max-height: calc(100dvh - max(16px,env(safe-area-inset-top)) - max(16px,env(safe-area-inset-bottom)));
 }
 .reader-portal .reading-panel header { padding: 12px var(--settings-space) 9px; border: 0; }

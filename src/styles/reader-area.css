@@ -127,8 +127,3 @@
   }
 }
 
-@media (375px <= width <= 760px) and (min-height:600px) and (orientation:portrait) {
-  .reader-portal[data-paper][data-frame=physical] .reader-stage {
-    --edge-block: clamp(18px, 4dvh, 34px);
-  }
-}

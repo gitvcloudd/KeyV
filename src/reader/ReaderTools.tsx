@@ -18,9 +18,10 @@ export function useSavedPosition(book: BookRecord) {
     ? saved.pct + '% toàn sách · Đã lưu trên thiết bị' : 'Vị trí đọc được lưu trên thiết bị';
 }
 
-export function ToolsIcon({ kind }: { kind: 'contents' | 'book' | 'close' | 'mark' | 'find' | 'full' | 'restore' | 'hide' | 'plus' }) {
+export function ToolsIcon({ kind }: { kind: 'contents' | 'book' | 'close' | 'mark' | 'find' | 'full' | 'restore' | 'hide' | 'plus' | 'gesture' }) {
   const d = {
     contents: 'M9 6h10M9 12h10M9 18h10M5 6h.5M5 12h.5M5 18h.5',
+    gesture: 'M8 13V6a1.5 1.5 0 0 1 3 0v5-1a1.5 1.5 0 0 1 3 0v1a1.5 1.5 0 0 1 3 0v1a1.5 1.5 0 0 1 3 0v4a6 6 0 0 1-6 6h-2c-2 0-3-.6-4.5-2L4 16a1.6 1.6 0 0 1 2-2.5l2 1.4V13M4 7H2M5 3 4 2M14 4l1-1',
     plus: 'M12 5v14M5 12h14',
     close: 'M5 5l14 14M5 19L19 5',
     book: 'M19 3H7a3 3 0 0 0-3 3v12.5A2.5 2.5 0 0 1 6.5 16H19V3ZM4 18.5A2.5 2.5 0 0 0 6.5 21H19M17 16v5',

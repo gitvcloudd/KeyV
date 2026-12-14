@@ -4,14 +4,14 @@ import '../styles/reader-paged-tools.css';
 
 type Action = MouseEventHandler<HTMLButtonElement>;
 
-export function PagedReaderTools({ visible, disabled, onExit, onToggle, onContents, onSettings, onSearch,
+export function PagedReaderTools({ visible, disabled, onExit, onGestures, onContents, onSettings, onSearch,
   onMarks, onFull, full, fullLabel, canFull, panel, warning, cancelTurn, children }: {
-  visible: boolean; disabled: boolean; onExit: Action; onToggle: Action; onContents: Action;
+  visible: boolean; disabled: boolean; onExit: Action; onGestures: Action; onContents: Action;
   onSettings: Action; onSearch: Action; onMarks?: Action; onFull: Action;
   full: boolean; fullLabel: string; canFull: boolean; panel?: string; warning: string;
   cancelTurn: () => void; children?: ReactNode;
 }) {
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(panel === 'settings' || panel === 'gestures');
   return <div className="reader-page-tools" hidden={!visible} onClickCapture={cancelTurn}>
     <button type="button" className="reader-tool page-tools-exit" aria-label="Thoát phòng đọc" onClick={onExit}>
       <ToolsIcon kind="close" />
@@ -30,8 +30,8 @@ export function PagedReaderTools({ visible, disabled, onExit, onToggle, onConten
           aria-expanded={panel === 'settings'} disabled={disabled} onClick={onSettings}><span aria-hidden="true" className="page-tools-type">Aa</span></button>
         <button type="button" className="reader-tool" aria-label="Mở tìm kiếm" aria-haspopup="dialog"
           disabled={disabled} onClick={onSearch}><ToolsIcon kind="find" /></button>
-        <button type="button" className="reader-tool" aria-label="Thu công cụ" aria-keyshortcuts="F2"
-          disabled={disabled} onClick={onToggle}><ToolsIcon kind="hide" /></button>
+        <button type="button" className="reader-tool" aria-label="Cử chỉ" aria-haspopup="dialog"
+          disabled={disabled} onClick={onGestures}><ToolsIcon kind="gesture" /></button>
       </>}
       <button type="button" className="reader-tool page-tools-expand" aria-label={expanded ? 'Đóng công cụ mở rộng' : 'Mở công cụ'}
         aria-expanded={expanded} onClick={() => setExpanded(open => !open)}>

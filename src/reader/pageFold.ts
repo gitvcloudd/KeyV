@@ -18,8 +18,10 @@ export function foldAt(width: number, height: number, direction: TurnDirection, 
   // Hold the opposite corner near the desk early in the turn. Keep a
   // diagonal crease through the middle, then straighten it at landing.
   const bias = (clampTurn(corner) - .5) * 2;
-  const reach = width * Math.min(.24, t * .97, (1 - t) * .95);
-  const tilt = 2 * reach * bias / height;
+  const start = Math.min(1, t / .24);
+  const pin = Math.max(-1, Math.min(1, bias * 1.25));
+  const reach = width * Math.min(.23, t, (1 - t) * .95);
+  const tilt = 2 * reach * (pin + (bias - pin) * Math.max(0, (start - .5) * 2)) / height;
   const x = width * (direction > 0 ? 1 - t : t);
   const top = x + direction * tilt * height / 2, bottom = 2 * x - top;
   const theta = Math.atan(tilt);

@@ -70,7 +70,6 @@
   .reader-portal[data-paper] .reader-content-page:has(.reader-furniture) { padding-block: 8px; }
 }
 @media (min-width:761px) and (min-height:521px) {
-  .reading-panel > div { height: 616px; }
   .reading-panel header { padding-block: 8px 10px; border: none; }
   .reading-heading { margin-bottom: 5px; }
   .reading-panel .reading-options { padding-block: 5px 18px; row-gap: 10px; }
@@ -160,9 +159,6 @@
   }
   .reader-portal[data-keyv-reader][data-searching=false] .reader-binding-control {
     box-sizing:border-box; display:flex; justify-content:center; align-items:center;
-  }
-  .reader-portal[data-keyv-reader][data-searching=false]:not([data-phase=content]) .reader-binding-control {
-    bottom:16px;
   }
   .reader-portal[data-keyv-reader][data-searching=false] .reader-nav-open {
     margin:0;

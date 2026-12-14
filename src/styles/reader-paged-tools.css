@@ -58,7 +58,7 @@ html .reader-portal[data-paper] .reader-page-tools .page-tools-exit { position: 
   .reader-page-tools .page-tools-position { left: var(--tool-left); transform: none; }
 }
 @media (min-width: 761px) and (min-height: 521px) {
-  .reader-portal[data-keyv-reader][data-paging=true][data-searching=false] .reader-toolbar .reader-binding-control {
+  .reader-portal[data-keyv-reader][data-searching=false] .reader-toolbar .reader-binding-control {
     bottom: 66px;
   }
 }
@@ -75,4 +75,49 @@ html .reader-portal[data-paper] .reader-page-tools .page-tools-exit { position: 
 html .reader-portal[data-paper] .reader-page-tools .page-tools-expand,
 html .reader-portal[data-paper] .reader-page-tools .reader-tool:is(:hover,:active) {
   background: var(--ui-base);
+}
+
+html .reader-portal[data-paper] .reader-page-tools button.reader-tool {
+  border-radius: 50%;
+}
+html .reader-portal[data-paper] dialog.gesture-panel { width: min(440px, calc(100vw - 16px)); }
+html .reader-portal[data-paper] dialog.gesture-panel > div { height: auto; }
+.gesture-panel section { overflow: auto; padding: 0 16px 8px; }
+.gesture-panel p { margin: 14px 4px; }
+.gesture-panel .reading-adjust { padding-inline: 14px; }
+.gesture-panel .reading-heading { margin: 0; }
+.reader-page-tools .reader-page-navigation { pointer-events: auto; }
+@media (max-width:760px),(max-height:520px) {
+  html .reader-portal[data-keyv-reader][data-searching=false] .reader-status[data-preview-note=true] {
+    position: absolute; inset: auto; width: 1px; height: 1px; clip-path: inset(50%); pointer-events: none;
+  }
+}
+html .reader-portal[data-paper] .reader-page-tools .reader-tool { order: 0; }
+html .reader-portal[data-paper] .reader-page-tools .reader-page-navigation {
+  color: var(--ui-text);
+  background: var(--ui-surface);
+  border: 1px solid var(--lens-rim);
+  box-shadow: 0 3px 11px var(--lens-shadow);
+  border-radius: 28px;
+  padding: 0 2px;
+}
+html .reader-portal[data-paper] .page-tools-position .reader-page-navigation .reader-tool {
+  font: 500 21px/1 var(--sans);
+  background: none;
+  box-shadow: none;
+  border: 0;
+  backdrop-filter: none;
+}
+@media (max-height: 365px) and (max-width: 539px) {
+  .reader-page-tools .page-tools-lower { grid-auto-flow: column; }
+  .reader-page-tools .page-tools-position { top: var(--tool-top); bottom: auto; }
+}
+html .reader-portal[data-paper] .reader-page-tools .reader-folio { background: transparent; }
+@media (prefers-reduced-transparency: no-preference) {
+  html .reader-portal[data-paper] .reader-page-tools .reader-page-navigation {
+    backdrop-filter: blur(16px) saturate(1.2);
+  }
+}
+@media (max-height:365px) and (max-width:539px) {
+  .reader-page-tools .page-tools-position { left:50%; transform:translateX(-50%); }
 }

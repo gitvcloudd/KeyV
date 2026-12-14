@@ -30,7 +30,7 @@ export function usePageLayout(ref: RefObject<HTMLDivElement>, active: boolean, s
   useLayoutEffect(() => {
     if (!apiRef) return;
     apiRef.current = {
-      step: direction => action.current?.(direction),
+      step: (...args) => action.current?.(...args),
       drag: (...args) => turn.current?.drag(...args),
       release: commit => turn.current?.release(commit),
       cancel: () => turn.current?.cancel(),

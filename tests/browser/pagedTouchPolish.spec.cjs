@@ -37,7 +37,7 @@ test('the expand button keeps a readable fill and Aa tabs hold their frame', asy
   }
 });
 
-test('center swipes stay on the sheet and the first folio lands at the live position', async ({page}) => {
+test('short center movements stay on the sheet and the first folio lands at the live position', async ({page}) => {
   const reader = await openPreview(page);
   const cdp = await page.context().newCDPSession(page);
   const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', {
@@ -53,12 +53,12 @@ test('center swipes stay on the sheet and the first folio lands at the live posi
     await touch('touchEnd');
   };
   const cover = reader.locator('.cover-hit');
-  await swipe(cover, .72, .2);
+  await swipe(cover, .52, .46);
   await expect(reader).toHaveAttribute('data-phase', 'cover');
   await swipe(cover, .92, .46);
   await expect(reader).toHaveAttribute('data-phase', 'title');
   const title = reader.locator('.reader-title-page');
-  await swipe(title, .72, .18);
+  await swipe(title, .52, .46);
   await expect(reader).toHaveAttribute('data-phase', 'title');
 
   await page.keyboard.press('ArrowRight');
@@ -78,7 +78,7 @@ test('center swipes stay on the sheet and the first folio lands at the live posi
   expect(Math.abs(box.x - paint.x)).toBeLessThan(1);
   expect(Math.abs(box.y - paint.y)).toBeLessThan(1);
   const body = reader.locator('.reader-content-page .reader-pages').first();
-  await swipe(body, .71, .19);
+  await swipe(body, .52, .46);
   await expect(body).toHaveAttribute('data-page-first', '1');
   await expect(layer).toHaveCount(0);
 });

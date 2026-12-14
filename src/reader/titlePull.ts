@@ -6,7 +6,7 @@ import { clampTurn, turnDuration } from './pageFold';
 
 // The chapter is already mounted under the title. Measure it for this pull
 // without activating progress, duplicating the chapter or changing phase.
-export function titlePull(sheet: HTMLElement, chapter: KvbChapterRecord, startY: number) {
+export function titlePull(sheet: HTMLElement, chapter: KvbChapterRecord, startY: number, motion: 'slide' | 'flip' = 'flip') {
   const shell = sheet.closest<HTMLElement>('.reader-book-shell');
   const paper = shell?.querySelector<HTMLElement>('.reader-content-page[hidden]');
   const body = paper?.querySelector<HTMLElement>('.reader-pages');
@@ -21,7 +21,7 @@ export function titlePull(sheet: HTMLElement, chapter: KvbChapterRecord, startY:
   try {
     const map = ProsePaginator(body, article, indexChapter(chapter), columns);
     if (!map) return;
-    layer = turnRenderer(body, columns, 1, 'flip',
+    layer = turnRenderer(body, columns, 1, motion,
       { titleSheet:true, key:'title', title:'', first:0, leaf:()=>undefined },
       { key:chapter.key, title:chapter.title.trim(), first:0, leaf:map.leaf }, shell);
   } finally {

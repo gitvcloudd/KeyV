@@ -1,5 +1,5 @@
 import { RefObject, useLayoutEffect, useRef } from 'react';
-import { turnEdge } from './turnEdge';
+import { turnEdge, startsDrag, completesDrag, type TouchPolicy } from './turnEdge';
 import type { ReaderPagination, ReaderPaginationApi } from './paginationTypes';
 
 type Gesture = {
@@ -20,7 +20,9 @@ export function hasSelection() {
 // Observe the paper, not a transparent hit layer. Keep native scrolling,
 // selection handles, pinch zoom, inline controls and nested tables intact.
 export function useReaderGestures(ref: RefObject<HTMLElement>, enabled: boolean, chapter: unknown,
-  columns: number, toggle: () => void, step: (direction: -1 | 1, corner?: number) => void, api: ReaderPagination['apiRef']) {
+  columns: number, toggle: () => void, step: (direction: -1 | 1, corner?: number) => void, api: ReaderPagination['apiRef'], policy: TouchPolicy) {
+  const preferences = useRef(policy);
+  preferences.current = policy;
   const actions = useRef({ toggle, step });
   actions.current = { toggle, step };
   const interrupt = useRef<() => boolean>();
@@ -59,6 +61,8 @@ export function useReaderGestures(ref: RefObject<HTMLElement>, enabled: boolean,
       active = { pointer: e.pointerId, x: e.clientX, y: e.clientY, time: e.timeStamp, peak: 0,
         rect, paper, first: text.dataset.pageFirst };
     };
+    const nearEdge = (g: Gesture, direction: number) =>
+      (direction > 0 ? g.rect.right - g.x : g.x - g.rect.left) < Math.min(100, g.rect.width * .23);
     const move = (e: PointerEvent) => {
       const g = active;
       if (!g || g.pointer !== e.pointerId) return;
@@ -67,7 +71,7 @@ export function useReaderGestures(ref: RefObject<HTMLElement>, enabled: boolean,
           (g.peak * dx < 0 || Math.abs(g.peak) - Math.abs(dx) > 14))) return cancel();
       if (Math.abs(dx) > Math.abs(g.peak)) g.peak = dx;
       const direction = dx < 0 ? 1 : -1;
-      if (!columns || turnEdge(g.x, g.rect) !== direction || Math.abs(dx) <= 9 || Math.abs(dx) < 2 * dy) return;
+      if (!columns || !startsDrag(dx, dy, preferences.current, nearEdge(g, direction))) return;
       const driver = api.current;
       // If a reflow, source change or reduced-motion change invalidated the
       // drag, never start a second turn from this pointer's remaining events.
@@ -100,12 +104,11 @@ export function useReaderGestures(ref: RefObject<HTMLElement>, enabled: boolean,
       if (g.drag) {
         // Preserve the flick threshold. A slow, deliberate drag can also
         // turn the page; a hand left resting near the edge cannot.
-        const minimum = duration < 1200 ? Math.max(32, Math.min(56, g.rect.width * .095)) : g.rect.width / 4;
-        g.drag.release(Math.abs(dx) >= minimum && Math.abs(dx) >= 2 * dy);
+        g.drag.release(completesDrag(dx, dy, g.rect.width, duration, preferences.current, nearEdge(g, dx < 0 ? 1 : -1)));
         return;
       }
       if (Math.max(Math.abs(g.peak), dy) > 9 || duration > 420) return;
-      const edge = turnEdge(g.x, g.rect);
+      const edge = columns ? turnEdge(g.x, g.y, g.rect, preferences.current) : 0;
       const tap = () => {
         if (!same() || api.current?.busy()) return;
         if (!edge) actions.current.toggle();

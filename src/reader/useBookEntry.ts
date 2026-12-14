@@ -1,15 +1,15 @@
-import { turnEdge } from './turnEdge';
+import { turnEdge, startsDrag, completesDrag, type TouchPolicy } from './turnEdge';
 import { titlePull } from './titlePull';
 import type { KvbChapterRecord } from '../types/keyv';
 import { useLayoutEffect, useRef, type MouseEvent, type PointerEvent } from 'react';
 import { hasSelection } from './useReaderGestures';
 import type { ReaderPhase } from './types';
 
-type Touch = { id: number; x: number; y: number; peak: number; width: number; side: -1 | 0 | 1 };
+type Touch = { id: number; x: number; y: number; peak: number; time: number; box: DOMRect };
 
 /** Only the front cover and title sheet own these gestures. Scroll and
  * text selection in the chapter remain the responsibility of the reader. */
-export function useBookEntry(phase: ReaderPhase, readable: boolean, change: (phase: ReaderPhase) => void,
+export function useBookEntry(phase: ReaderPhase, policy: TouchPolicy, readable: boolean, change: (phase: ReaderPhase) => void,
   viewCover?: () => void, pull?: { chapter: KvbChapterRecord; commit: () => void }, toggleTools?: () => void) {
   const leaf = useRef<ReturnType<typeof titlePull>>();
   const clearPull = () => {
@@ -58,17 +58,19 @@ export function useBookEntry(phase: ReaderPhase, readable: boolean, change: (pha
       {capture:true, signal:events.signal});
     document.addEventListener('visibilitychange', cancel, { signal: events.signal });
     return () => { events.abort(); cancel(); };
-  }, [phase]);
+  }, [phase, policy.motion]);
 
+  const nearEdge = (g: Touch, dx: number) =>
+    (dx < 0 ? g.box.right - g.x : g.x - g.box.left) < Math.min(100, g.box.width * .23);
   const move = (e: PointerEvent<HTMLElement>) => {
     const g = touch.current;
     if (!g || g.id !== e.pointerId) return;
     const dx = e.clientX - g.x;
-    if (hasSelection() || Math.abs(e.clientY - g.y) > Math.max(10, Math.abs(dx) / 2) ||
+    if (hasSelection() || Math.abs(e.clientY - g.y) > Math.max(10, Math.abs(dx) * .6) ||
       (Math.abs(g.peak) > 12 && (dx * g.peak < 0 || Math.abs(g.peak) - Math.abs(dx) > 14))) return cancel();
     if (Math.abs(dx) > Math.abs(g.peak)) g.peak = dx;
-    if (g.side === 1 && pull && dx < -9 && phase === 'title') {
-      leaf.current ??= titlePull(e.currentTarget, pull.chapter, g.y);
+    if (pull && dx < 0 && phase === 'title' && startsDrag(dx, e.clientY - g.y, policy, nearEdge(g, dx))) {
+      leaf.current ??= titlePull(e.currentTarget, pull.chapter, g.y, policy.motion === 'slide' ? 'slide' : 'flip');
       leaf.current?.move(-dx);
     }
   };
@@ -77,10 +79,10 @@ export function useBookEntry(phase: ReaderPhase, readable: boolean, change: (pha
       if (!e.isPrimary || e.button || touch.current) return cancel();
       armedClick.current = false;
       const box = e.currentTarget.getBoundingClientRect();
-      const side = turnEdge(e.clientX, box);
+      const side = turnEdge(e.clientX, e.clientY, box, policy);
       if (pull && side === 1 && e.pointerType === 'mouse') e.preventDefault();
-      touch.current = { side, id: e.pointerId, x: e.clientX, y: e.clientY, peak: 0,
-        width: e.currentTarget.getBoundingClientRect().width };
+      touch.current = { box, id: e.pointerId, x: e.clientX, y: e.clientY, peak: 0,
+        time: e.timeStamp };
       e.currentTarget.setPointerCapture(e.pointerId);
     },
     onPointerMove: move,
@@ -92,17 +94,17 @@ export function useBookEntry(phase: ReaderPhase, readable: boolean, change: (pha
       if (!g || g.id !== e.pointerId) return;
       touch.current = undefined;
       if (Math.abs(g.peak) <= 9) {
-        armedClick.current = true;
+        armedClick.current = e.timeStamp - g.time <= 420 && Math.abs(e.clientY - g.y) <= 9;
         return;
       }
       const dx = e.clientX - g.x;
-      const commit = Math.abs(dx) >= Math.max(32, Math.min(56, g.width * .095));
+      const commit = completesDrag(dx, e.clientY - g.y, g.box.width, e.timeStamp - g.time, policy, nearEdge(g, dx));
       if (leaf.current && pull) {
         leaf.current.settle(commit, () => {
           leaf.current = undefined;
           if (commit) pull.commit();
         });
-      } else if (commit && (!toggleTools || g.side === (dx < 0 ? 1 : -1))) turn(dx < 0);
+      } else if (commit) turn(dx < 0);
     },
     onClick(e: MouseEvent<HTMLElement>) {
       // Keyboard and assistive technology activate via detail=0.
@@ -110,7 +112,7 @@ export function useBookEntry(phase: ReaderPhase, readable: boolean, change: (pha
       armedClick.current = false;
       if (e.detail && (!armed || hasSelection())) return;
       const box = e.currentTarget.getBoundingClientRect();
-      const side = turnEdge(e.clientX, box);
+      const side = turnEdge(e.clientX, e.clientY, box, policy);
       // A touch in the center reveals or hides controls. The outer
       // margins continue to turn leaves, as they do in the chapter.
       const pointer = 'pointerType' in e.nativeEvent ? e.nativeEvent.pointerType : undefined;

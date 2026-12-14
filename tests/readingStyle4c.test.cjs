@@ -22,6 +22,7 @@ test('4C: 15 distinct papers, two full 3 × 5 groups; explicit default for a new
   assert.equal(papers.find(p => p.id === 'crisp').bg, '#FCFCFC');
   assert.deepEqual(faceGroups.map(g => g.length), [15, 15]);
   assert.deepEqual(loadReadingStyle(), { paper: 'crisp', font: 'literata', size: 19, weight: 400,
+    verticalTap: false, wideTap: false, reverseTap: false,
     dropCap: true, indent: true, paragraphGap: .25, leading: 1.6, inset: 0, align: 'justify', frame: 'physical', motion: 'flip', running: 'head', folio: 'head' });
   assert.equal(values.size, 0);
 });
@@ -122,3 +123,4 @@ test('4G: deliberate left alignment and hidden folios survive the refreshed defa
   const { align, running, folio } = loadReadingStyle();
   assert.deepEqual([align, running, folio], ['left', 'off', 'off']);
 });
+

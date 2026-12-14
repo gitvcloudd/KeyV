@@ -116,6 +116,7 @@ export type Placement = 'off' | 'head' | 'foot';
 export type ReadingStyle = {
   paper: string; font: string; size: number; weight: number; leading: number; inset: number;
   align: 'left' | 'justify'; frame: 'physical' | 'flat'; running: Placement; folio: Placement;
+  verticalTap: boolean; wideTap: boolean; reverseTap: boolean;
   motion: PageMotion; dropCap: boolean; indent: boolean; paragraphGap: number;
 };
 
@@ -158,6 +159,8 @@ export function loadReadingStyle(): ReadingStyle {
     running: placement(value('running')), folio: placement(value('folio')),
     dropCap: value('dropCap') !== 'false', indent: value('indent') !== 'false',
     paragraphGap: gap && /^(?:0(?:\.\d{1,2})?|1(?:\.00?)?)$/.test(gap) ? Number(gap) : .25,
+    verticalTap: value('verticalTap') === 'true', wideTap: value('wideTap') === 'true',
+    reverseTap: value('reverseTap') === 'true',
     motion: motion === 'slide' || motion === 'none' ? motion : 'flip',
   };
 }

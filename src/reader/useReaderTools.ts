@@ -1,9 +1,10 @@
 import { RefObject, useCallback, useLayoutEffect, useRef, useState } from 'react';
 import type { ReaderPagination } from './paginationTypes';
+import type { TouchPolicy } from './turnEdge';
 import { hasSelection, useReaderGestures } from './useReaderGestures';
 
 export function useReaderTools(root: RefObject<HTMLElement>, options: {
-  active: boolean; frontMatter?: boolean; sharedControls?: boolean; locked: boolean; searching: boolean; chapter: unknown; columns: number;
+  policy: TouchPolicy; active: boolean; frontMatter?: boolean; sharedControls?: boolean; locked: boolean; searching: boolean; chapter: unknown; columns: number;
   api: ReaderPagination['apiRef']; step: (direction: -1 | 1, corner?: number) => void; exit: () => void; goBack: () => void;
 }) {
   const { active, locked, chapter, columns, step, exit, searching } = options;
@@ -55,7 +56,7 @@ export function useReaderTools(root: RefObject<HTMLElement>, options: {
     return () => clearTimeout(timer);
   }, [warning]);
 
-  const cancelGesture = useReaderGestures(root, active && !locked, chapter, columns, toggle, step, options.api);
+  const cancelGesture = useReaderGestures(root, active && !locked, chapter, columns, toggle, step, options.api, options.policy);
   const closeLayer = () => {
     const dialog = root.current?.querySelector('dialog[open]');
     const keep = dialog?.querySelector<HTMLButtonElement>('[data-keep-bookmark]');

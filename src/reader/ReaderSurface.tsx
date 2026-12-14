@@ -17,6 +17,7 @@ import { NavigatorSheet } from './NavigatorSheet';
 import { ToolsIcon, useWideToolbar, useSavedPosition } from './ReaderTools';
 
 import { usePaperSize, type ReadingMode } from './usePaperSize';
+import { GesturePanel } from './GesturePanel';
 import { ReadingPanel } from './ReadingPanel';
 import { ReaderFurniture } from './ReaderFurniture';
 import { PagedReaderTools } from './PagedReaderTools';
@@ -56,7 +57,7 @@ export const ReaderSurface: React.FC<{
   const wide = useWideToolbar();
   const saved = useSavedPosition(s.book);
   const settings = useReadingStyle();
-  const [panel, setPanel] = useState<'settings' | 'navigator'>();
+  const [panel, setPanel] = useState<'settings' | 'navigator' | 'gestures'>();
   const returnTool = useRef<string | null>(null);
   const paperSize = usePaperSize(shell, settings.style.size, s.pageView === 'content', settings.style.inset);
   // A continuous chapter needs no header until the reader explicitly requests one.
@@ -128,9 +129,9 @@ export const ReaderSurface: React.FC<{
   const textVisible = s.pageView === 'content' && !closed;
 
   const content = s.phase === 'content' && !!s.chapter;
-  const sharedControls = paperSize.paged && !searching;
+  const sharedControls = !searching;
   const phoneControls = sharedControls && paperSize.compact;
-  const tools = useReaderTools(root, { active: content, sharedControls, frontMatter: s.phase === "title", locked, searching, chapter: s.chapter,
+  const tools = useReaderTools(root, { policy: style, active: content, sharedControls, frontMatter: s.phase === "title", locked, searching, chapter: s.chapter,
     columns: paperSize.columns, api, step, exit: onExit, goBack: () => void finish(false) });
   const viewCover = content && !locked && !searching ? () => {
     api.current?.cancel();
@@ -139,10 +140,10 @@ export const ReaderSurface: React.FC<{
     onPhase('closing');
   } : undefined;
   const fromTitle = useRef(false);
-  const entry = useBookEntry(s.phase, !!s.chapter, next => {
+  const entry = useBookEntry(s.phase, style, !!s.chapter, next => {
     fromTitle.current = next === 'content' && paperSize.paged;
     onPhase(next);
-  }, viewCover, s.phase === 'title' && s.chapter && paperSize.paged && style.motion === 'flip' && !panel
+  }, viewCover, s.phase === 'title' && s.chapter && paperSize.paged && style.motion !== 'none' && !panel
     ? { chapter:s.chapter, commit:() => {
         fromTitle.current = false;
         flushSync(() => onPhase('content'));
@@ -167,7 +168,7 @@ export const ReaderSurface: React.FC<{
     : tools.full ? 'Thoát toàn màn hình' : 'Toàn màn hình';
   const sample = { viewCover, title: s.chapter?.title.trim() || s.book.title.trim(), pageNumber: page?.first };
   const displayOptions = content && (!searching || wide);
-  const show = (panel: 'navigator' | 'settings') => (e: React.MouseEvent<HTMLButtonElement>) => {
+  const show = (panel: 'navigator' | 'settings' | 'gestures') => (e: React.MouseEvent<HTMLButtonElement>) => {
     e.currentTarget.focus({ preventScroll: true });
     returnTool.current = e.currentTarget.getAttribute('aria-label');
     setPanel(panel);
@@ -322,13 +323,6 @@ export const ReaderSurface: React.FC<{
       {s.phase === 'cover' && !paperSize.paged && <button type="button" className="reader-open-static"
         onClick={() => onPhase('title')}>Giới thiệu →</button>}
       {s.phase === 'cover' && paperSize.paged && <p className="reader-entry-hint">{compact ? 'Chạm giữa trang khi đọc để hiện công cụ' : 'Chạm hoặc vuốt sang trái để mở sách'}</p>}
-      <div className="reader-collapse-control" onClickCapture={() => api.current?.cancel()}>
-        {content && compact && !searching && <button type="button" className="reader-tool reader-focus-toggle"
-          disabled={locked} aria-label="Thu công cụ" aria-keyshortcuts="F2" onClick={tools.toggle}
-          title="Thu công cụ · Chạm giữa trang hoặc nhấn F2 để hiện lại"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20">
-            <path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="1.6" />
-          </svg></button>}
-      </div>
       {content && compact && <nav className="reader-pocket-tools" aria-label="Công cụ đọc" onClickCapture={() => api.current?.cancel()}>
         <button className="reader-tool reader-nav-open" disabled={locked}
           onClick={show('navigator')} aria-label="Mục lục" aria-expanded={panel === 'navigator'} aria-haspopup="dialog">
@@ -339,17 +333,22 @@ export const ReaderSurface: React.FC<{
           aria-label="Mở tìm kiếm" aria-haspopup="dialog"><ToolsIcon kind="find"/><span>Tìm kiếm</span></button>
       </nav>}
     </footer>}
-    {paperSize.paged && compact && <PagedReaderTools
-      visible={phoneControls && s.phase !== 'preparing' && s.phase !== 'arriving' && !tools.focused}
+    {phoneControls && <PagedReaderTools
+      visible={s.phase !== 'preparing' && s.phase !== 'arriving' && !tools.focused}
       disabled={busy || locked}
-      onExit={onExit} onToggle={tools.toggle} onContents={openContents} onSettings={show('settings')}
+      onExit={onExit} onGestures={show('gestures')} onContents={openContents} onSettings={show('settings')}
       onSearch={shortcut('find')} onMarks={s.preview ? undefined : shortcut('marks')}
       onFull={tools.fullscreen} full={tools.full} fullLabel={fullLabel} canFull={tools.canFull}
       panel={panel} warning={tools.warning} cancelTurn={() => api.current?.cancel()}>
-      {content && <PageNavigation chapter={s.chapter!} step={step} paged page={page}
+      {!paperSize.paged && !content && !busy && <nav className="reader-page-navigation" aria-label="Điều hướng sách">
+        {s.phase === 'title' && <button className="reader-tool" aria-label="Về bìa sách" onClick={() => entry.turn(false)}>←</button>}
+        <button className="reader-tool" aria-label={closed ? 'Giới thiệu' : 'Bắt đầu đọc'} onClick={() => entry.turn(true)}>→</button>
+      </nav>}
+      {content && <PageNavigation chapter={s.chapter!} step={step} paged={paperSize.paged} page={page}
         busy={locked} loading={loading} warning="" />}
     </PagedReaderTools>}
     {panel === 'navigator' && (content || pageTools) && <NavigatorSheet dismiss={dismissPanel} />}
+    {panel === 'gestures' && <GesturePanel options={options} paged={paperSize.paged} dismiss={dismissPanel}/>}
     {panel === 'settings' && !busy && <ReadingPanel options={options} dismiss={dismissPanel}
       layout={{ ...paperSize, ...sample, select: selectMode, binding, onBinding, bindingEditable: s.bindingEditable,
         resumeMode: priorMode, hasTitle: !!(s.chapter?.title.trim() || s.book.title.trim()) }}/>}

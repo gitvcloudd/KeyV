@@ -149,6 +149,7 @@ test('4G.2: first phone visit uses static cover and switching to paged brings ba
   await phase(page, 'cover');
   await expect(room(page)).toHaveAttribute('data-mode', 'scroll');
   await expect(room(page).locator('.reader-static-cover')).toBeVisible();
+  await page.getByRole('button', { name: 'Mở công cụ', exact: true }).click();
   await page.locator('.reading-open').click();
   await page.getByRole('button', { name: 'Trang', exact: true }).click();
   await page.getByRole('button', { name: 'Phân trang', exact: true }).click();

@@ -1,5 +1,19 @@
 # KeyV · Tiếp tục công việc trên Cloud
 
+## 15/12/2026 · Chạm, vuốt và điều khiển cuộn dọc
+
+Build `b9f3e9e0a9df165e849944aa`. UI chờ duyệt. [Bìa, phân trang, cuộn và cử chỉ](review/cloud/images/gesture-modes.jpg) · [Bốn trạng thái desktop](review/cloud/images/gesture-desktop.jpg).
+
+Đã mở trực tiếp [LaziBook](https://book.lazidi.vn/library) với Kiếm Lai trong Chromium 1366 × 768 và 390 × 760 giả lập cảm ứng. Đối chiếu thêm video desktop, video chạm điện thoại, ảnh 20332 và trình xử lý touchend trong HTML (3). LaziBook cho vuốt giữa ở cả Slide lẫn Page curl, giữ các nút khi đổi Scroll và có tùy chỉnh chạm riêng. Đã thử mở bìa, di chuyển bằng con lăn, phím, vuốt, bật tắt công cụ, mở mục lục, tìm “Bình An”, vào kết quả, đổi nền tối và đổi cách đọc. Không đăng nhập hoặc ghi dữ liệu tài khoản.
+
+KeyV áp dụng vùng chạm cho thao tác ngắn đứng yên. Trượt và Tắt nhận vuốt ngang từ giữa. Lật giấy cũng nhận vuốt giữa có chủ đích, cần quãng dài hơn so với kéo từ mép. Bắt đầu kéo ở bìa và trang giới thiệu dùng cùng cách phân biệt hướng. Khi chạm mép trong chương, truyền đúng độ cao ngón tay cho hiệu ứng. Góc đối diện được giữ yên lúc nhấc góc giấy. Trên điện thoại, mở + rồi biểu tượng bàn tay để đổi mép trên/dưới, tăng độ rộng hoặc đảo hướng chạm. Không đổi chiều vuốt. Giữ mục lục phía trên dấu trang khi vào chương. Khắc phục Aa đè tìm kiếm ở desktop và thanh điều hướng che nút thoát ở màn hình ngang thấp.
+
+Giữ quy tắc riêng của KeyV về cuộn trong chương, chuyển chương chủ động bằng nút hoặc phím, mốc chữ và giới hạn đọc thử. Giữ mặc định trước đây khi chưa có lựa chọn trên điện thoại là cuộn dọc, desktop tự chọn phân trang. LaziBook trong lần mở mới trên mobile dùng Slide. KeyV vẫn có lối riêng cho xem trước kết quả, công cụ desktop đặt trực tiếp, không có phát audio hoặc mời tải ứng dụng. Không xác nhận giống hoàn toàn hoặc đã đo trên Android thật.
+
+Đã kiểm tra 50 ca đơn vị. Vòng Chromium trước chỉnh cuối có 28 ca HTTP đạt, HTML đạt 35/36, phát hiện phần chỉnh lề dưới bảng Aa bị khuất 41 px. Sửa chiều cao bảng Aa desktop và giữ nút Aa sẵn sàng nhận lại tiêu điểm khi đổi khổ. Trên bản cuối, chạy lại các ca liên quan, đạt 13/13 HTML, 4/4 HTTP (bao gồm ca Aa trước đó) và 2/2 PWA. Đã kiểm tra tâm nút ở 1440 × 900, 844 × 390, 740 × 346 và 320 × 568. Kiểm tra bằng Chromium Linux, chưa có Android thật.
+
+
+
 ## 15/12/2026 · Nếp lật, kính và giao diện hệ thống
 
 Build `63ad673413a29511538596ab`. Vùng lật rộng 23% mỗi mép, giới hạn 100 px CSS. Ở phần giữa, thao tác đọc và bật/thu công cụ không bị biến thành lần lật. Đối chiếu video LaziBook cho thấy góc gần tay nhấc trước và mép tự do cong khi qua gáy. KeyV dùng vị trí chạm để thay đổi góc gấp, làm cong mép lá và làm dịu đường bóng. Các chiều và vị trí kéo có hình khác nhau. Nhịp lật trọn vẫn 620 ms. [Ba hướng kéo trên mobile mô phỏng](review/cloud/images/paged-corner-fold.jpg)

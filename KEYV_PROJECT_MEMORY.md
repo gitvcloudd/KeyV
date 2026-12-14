@@ -1,5 +1,11 @@
 # KeyV · ghi nhớ hiện hành · 14/12/2026
 
+## Cử chỉ và cuộn dọc · 15/12/2026
+
+Dùng một cụm điều khiển xuyên suốt cho bìa, trang giới thiệu và nội dung, kể cả chế độ Cuộn dọc. Trên điện thoại, mở + rồi bàn tay để thay đổi vùng chạm. Tách chạm theo vùng và vuốt theo hướng. Cho phép vuốt rõ từ giữa ở cả ba kiểu chuyển trang, ưu tiên nhận kéo giấy sát mép. Giữ cuộn trong chương và điều hướng chủ động. Kiểm tra vùng nhận thao tác trên cả màn hình ngang thấp và desktop. Xem bằng chứng và giới hạn ở đầu START_HERE.md.
+
+
+
 ## Lật theo góc, kính và tối hệ thống · 15/12/2026
 
 - Vùng lật tăng từ 15%/56 px lên 23%/100 px. Mép tự do cong theo góc và giấy yên khi vuốt ở giữa. Chuyển động thuận/ngược dựng riêng theo cạnh đang lật. Giữ nhịp 620 ms và tùy chọn giảm chuyển động.
