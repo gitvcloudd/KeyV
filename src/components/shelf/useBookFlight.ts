@@ -64,7 +64,8 @@ export function useBookFlight(rail: RefObject<HTMLDivElement>, id: string | unde
     const dx = a.x + a.width / 2 - b.x - b.width / 2;
     const dy = a.y + a.height / 2 - b.y - b.height / 2;
     const start = a.height / b.height;
-    const direction = dx >= 0 ? 1 : -1;
+    const compact = matchMedia('(max-width: 640px)').matches;
+    const pivot = compact ? 0 : Math.sign(dx) * 22;
     const pose = (x: number, y: number, depth: number, pitch: number, yaw: number, roll: number, scale: number) =>
       `translate3d(${x}px,${y}px,0) perspective(1400px) translateZ(${depth}px) rotateX(${pitch}deg) rotateY(${yaw}deg) rotateZ(${roll}deg) scale(${scale})`;
     const frames = [
@@ -72,13 +73,13 @@ export function useBookFlight(rail: RefObject<HTMLDivElement>, id: string | unde
         ? `translate3d(${dx}px,${dy}px,0) scale(${start}) ${previousPose}`
         : pose(dx, dy, 0, -4, 85, 0, start) },
       // Lift and pull the spine out before the cover swings across the row.
-      { offset: .26, transform: pose(dx, dy - 28, 100, -4, 85, 0, start) },
-      { offset: .66, transform: pose(dx * .40 + direction * 22, dy * .35 - 26, 76, 3, 38, -4, .94) },
+      { offset: .26, transform: pose(dx, dy - (compact ? 20 : 28), compact ? 70 : 100, -4, 85, 0, start) },
+      { offset: .66, transform: pose(dx * .40 + pivot, dy * .35 - 26, 76, 3, 38, -4, .94) },
       { offset: 1, transform: pose(0, 0, 16, 12, 14, -2, 1) },
     ];
     document.body.append(copy);
     if (!returning) cover.style.visibility = 'hidden';
-    const duration = returning ? 480 : 620;
+    const duration = compact ? (returning ? 380 : 470) : (returning ? 480 : 620);
     const animation = copy.animate(frames, {
       duration, direction: returning ? 'reverse' : 'normal',
       easing: 'cubic-bezier(.28,.08,.22,1)', fill: 'both',

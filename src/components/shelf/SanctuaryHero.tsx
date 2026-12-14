@@ -6,7 +6,7 @@ import { useReader } from '../../reader/ReaderContext';
 import { LandscapeId, LightingPresetId } from '../../types/keyv';
 import { traySpineHeightDesktop, traySpineHeightMobile, traySpineHeightPortraitPc } from '../../utils/bookFormatting';
 import { getPersonaBookPool,  } from '../../utils/seriesGrouping';
-import { BookCuboid3D } from '../books/BookObjects';
+import { BookCuboid3D, bookDepthRatio } from '../books/BookObjects';
 import { EditorialDraftingMotif } from './EditorialDraftingMotif';
 import { HeroEditorialCopy } from './HeroEditorialCopy';
 import { HeroWayfindingBridge } from './HeroWayfindingBridge';
@@ -16,6 +16,10 @@ import '../../styles/home.css';
 import '../../styles/atelier.css';
 import '../../styles/physical-shelf.css';
 import {useBookFlight} from './useBookFlight';
+
+function clearShelfPress(event: React.SyntheticEvent<HTMLButtonElement>) {
+  delete event.currentTarget.dataset.touchPressed;
+}
 
 export const SanctuaryHero: React.FC<{ backgroundMotion: boolean; children?: React.ReactNode }> = ({ backgroundMotion, children }) => {
   const { active: reading, openReader } = useReader();
@@ -140,7 +144,8 @@ export const SanctuaryHero: React.FC<{ backgroundMotion: boolean; children?: Rea
                 const styleVars = {
                   '--th': `${traySpineHeightDesktop(b)}px`,
                   '--thp': `${traySpineHeightPortraitPc(b)}px`,
-                  '--thm': `${traySpineHeightMobile(b)}px`
+                  '--thm': `${traySpineHeightMobile(b)}px`,
+                  '--book-depth-ratio': bookDepthRatio(b)
                 } as React.CSSProperties;
 
                 return (
@@ -150,13 +155,22 @@ export const SanctuaryHero: React.FC<{ backgroundMotion: boolean; children?: Rea
                     type="button"
                     className={`tray-spine-btn ${selected ? 'is-selected' : ''}`}
                     style={styleVars}
+                    onPointerDown={event => {
+                      if (event.pointerType === 'touch' && event.isPrimary) {
+                        event.currentTarget.dataset.touchPressed = '';
+                      }
+                    }}
+                    onPointerUp={clearShelfPress}
+                    onPointerCancel={clearShelfPress}
+                    onLostPointerCapture={clearShelfPress}
+                    onContextMenu={clearShelfPress}
                     onClick={() => select(selected ? null : b.id)}
                     title={selected?'Cất về kệ · '+b.title:b.title}
                   >
                     <span className="shelf-book-anchor" aria-hidden="true">
                       <span className="shelf-book-pose"><BookCuboid3D book={b} /></span>
                     </span>
-                  {selected && <span className="return-mark" aria-hidden="true">↩</span>}
+                  {selected && <span className="return-mark" aria-hidden="true">↩︎</span>}
                   </button>
                 );
               })}

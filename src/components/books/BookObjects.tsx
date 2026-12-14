@@ -29,12 +29,18 @@ export const BookObject25D: React.FC<{
   );
 };
 
+// Keep the measuring and rendering code on the same thickness scale.
+export function bookDepthRatio(book: BookRecord) {
+  if (book.kind === 'comic') return .135;
+  return inferDefaultBinding(book) === 'hardcover' ? .194 : .166;
+}
+
 export function BookCuboid3D({ book }: { book: BookRecord }) {
   const p = BOOK_PALETTES[book.pal] || BOOK_PALETTES.fjord;
   const binding = inferDefaultBinding(book);
   const porcelain = !book.autoSpineTheme && book.coverStyle === 'scholar-folio';
   // Scaled proportions stay the same on the shelf, in transit and on the stand.
-  const depth = book.kind === 'comic' ? .135 : binding === 'hardcover' ? .194 : .166;
+  const depth = bookDepthRatio(book);
   const vars = {
     '--sp-w': `calc(var(--book-height) * ${depth})`,
     '--back-bg': porcelain ? '#e3e0d6' : p.bg,

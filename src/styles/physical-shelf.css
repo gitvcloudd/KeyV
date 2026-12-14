@@ -90,8 +90,39 @@
 .flight-copy { display: block; transform-origin: center; }
 .flight-copy .cuboid-solid-inner { --sp-w: var(--flight-depth) !important; }
 @media (max-width: 640px) {
-  .shelf-track { height: var(--rail); padding-top: 9px; }
+  .shelf-track {
+    height: var(--rail);
+    padding: 9px 6px 0;
+    gap: 2px;
+    background: linear-gradient(to top, #261b1c25, transparent 9px);
+  }
   .home-trial .shelf-track .tray-spine-btn {
     --book-height: min(calc(var(--rail) - 9px), max(calc(var(--rail) * .82), calc(var(--rail) + var(--thm) - 148px)));
+    /* Thickness plus the sliver of cover visible at the resting angle. */
+    --slot: max(24px, calc(var(--book-height) * var(--book-depth-ratio) + var(--book-height) * .042));
+    width: var(--slot);
+    flex-basis: var(--slot);
+  }
+  .home-trial .shelf-track .tray-spine-btn.is-selected {
+    background: linear-gradient(to top, #17131868, #17131816 42%, transparent 82%);
+    outline: none;
+    border-radius: 2px 2px 0 0;
+  }
+  .home-trial .shelf-track .tray-spine-btn:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: -2px;
+  }
+  .shelf-track .return-mark { top: auto; bottom: 6px; font-size: 16px; }
+  .shelf-track .cuboid-solid-inner .tray-spine-body {
+    gap: 3px;
+    padding: 5px 2px 7px;
+  }
+  .shelf-track .spine-art { width: 68%; }
+}
+@media (max-width: 640px) and (prefers-reduced-motion: no-preference) {
+  .shelf-track .tray-spine-btn[data-touch-pressed]:not(.is-selected) { z-index: 3; }
+  .shelf-track .tray-spine-btn[data-touch-pressed]:not(.is-selected) .shelf-book-pose {
+    transform: translateY(-8px) perspective(1400px) translateZ(22px) rotateX(-7deg) rotateY(85deg);
+    transition-duration: 95ms;
   }
 }

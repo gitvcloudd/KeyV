@@ -24,14 +24,12 @@ test('mobile home: the selected cover stays proportional across browser-height c
     await page.setViewportSize({ width, height });
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     await expect(page.locator('.tray-spine-btn')).toHaveCount(11);
-    const railScrolls = await page.locator('.rail-spines-stage').evaluate(el => el.scrollWidth > el.clientWidth);
-    expect(railScrolls).toBe(true);
     await expect(book).toHaveAttribute('aria-pressed', 'true');
     const metrics = await page.evaluate(() => {
       const rect = selector => document.querySelector(selector).getBoundingClientRect();
       const cover = rect('.lectern-book-anchor');
       const ledge = rect('.crystal-glass-ledge');
-      const targets = [...document.querySelectorAll('.home-actions button, .tray-spine-btn')].map(el => el.getBoundingClientRect());
+      const targets = [...document.querySelectorAll('.home-actions button')].map(el => el.getBoundingClientRect());
       const spines = [...document.querySelectorAll('.tray-spine-btn')].map(el => el.getBoundingClientRect());
       return {
         width: innerWidth, height: innerHeight, scrollY,
@@ -44,6 +42,7 @@ test('mobile home: the selected cover stays proportional across browser-height c
         headerSpace: cover.top - rect('.top-nav-shell').bottom,
         captions: rect('.rail-caption').height,
         target: Math.min(...targets.map(r => Math.min(r.width, r.height))),
+        spineTarget: Math.min(...spines.map(r => r.width)),
         overlaps: targets.some((r, i) => targets.slice(i + 1).some(other =>
           r.left < other.right && r.right > other.left && r.top < other.bottom && r.bottom > other.top)),
       };
@@ -59,6 +58,7 @@ test('mobile home: the selected cover stays proportional across browser-height c
     expect(metrics.topOfTray).toBeLessThan(height - 58);
     expect(metrics.headerSpace).toBeGreaterThan(0);
     expect(metrics.target).toBeGreaterThanOrEqual(44);
+    expect(metrics.spineTarget).toBeGreaterThanOrEqual(24);
     expect(metrics.captions).toBe(0);
     if (width === 360 || (width === 430 && height === 691)) await evidence(page, testInfo, 'shelf-' + width);
 

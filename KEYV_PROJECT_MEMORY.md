@@ -1,5 +1,9 @@
 # KeyV · ghi nhớ hiện hành · 14/12/2026
 
+## 15/12/2026 · Kệ sách sát gáy trên điện thoại
+
+Vòng hai trên `codex/keyv-physical-shelf` xử lý phản hồi Android về khoảng hở giữa các sách. Bề rộng khe đi theo độ dày từng gáy, với vùng chạm tối thiểu 24 px. Giữ tay nhấc nhẹ gáy, thả tay để chọn. Vuốt ngang vẫn cuộn kệ bằng trình duyệt và hủy trạng thái nhấc. [Bàn giao và kiểm thử](review/cloud/KEYV_R4_PHYSICAL_SHELF.md#vòng-hai-trên-điện-thoại). Chờ chủ dự án thử trên Android thật.
+
 ## 15/12/2026 · Bản thử hình khối kệ sách
 
 Nhánh `codex/keyv-physical-shelf` tách tại `4406641` để thử riêng kệ trang chủ. Sách trên kệ và trên giá dùng cùng mô hình sáu mặt, với độ dày theo kiểu đóng bìa và một mẩu ảnh bìa trên gáy. Chọn sách rút ra rồi mới xoay. Trên điện thoại, vuốt ngang để duyệt kệ. Khi đã chọn, cất sách về đúng vị trí ban đầu. Xem [biên bản](review/cloud/KEYV_R4_PHYSICAL_SHELF.md).
