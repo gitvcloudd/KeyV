@@ -9,6 +9,7 @@ const rail = page => page.getByRole('group', { name: 'Khay đọc nhanh' });
 
 test('desktop shelf uses the same six book faces during selection and return', async ({ page }, info) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.addInitScript(() => localStorage.setItem('keyv.animate', 'no'));
   await ready(page);
   const ids = ['tam-the-1', 'kiem-lai', 'frieren-01'];
   const getDepth = id => pose(page, id).locator('.cub-spine').evaluate(el =>
