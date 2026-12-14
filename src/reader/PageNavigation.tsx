@@ -19,9 +19,9 @@ export function ReadingModePicker({ mode, select, canPair, columns, disabled }: 
   </select>;
 }
 
-export function PageNavigation({ step, chapter, paged, page, busy, loading }: {
+export function PageNavigation({ step, chapter, paged, page, busy, loading, warning }: {
   step: (direction: -1 | 1) => void; chapter: KvbChapterRecord; paged: boolean;
-  page?: PageState; busy: boolean; loading: boolean;
+  page?: PageState; busy: boolean; loading: boolean; warning: string;
 }) {
   const pending = busy || loading || (paged && !page?.ready);
   const visible = !pending && paged && page && page.first > 0 && page.last >= page.first && page.last <= page.total;
@@ -31,8 +31,12 @@ export function PageNavigation({ step, chapter, paged, page, busy, loading }: {
       <span aria-hidden="true">←</span><span className="reader-control-text"> Trước</span>
     </button>
     <span className="reader-folio" aria-live="polite" aria-atomic="true">
-      <span>{chapter.role === 'volume' ? 'Quyển' : chapter.role === 'part' ? 'Phần' : 'Chương ' + chapter.chapterIndex}</span>
-      {paged && <span aria-label={range ? 'Trang trong chương ' + range : undefined}>{range || (loading ? 'Đang mở…' : '…')}</span>}
+      {warning ? <span className="reader-full-warning" title={warning}>
+        Toàn màn hình<br/>bị chặn
+      </span> : <>
+        <span>{chapter.role === 'volume' ? 'Quyển' : chapter.role === 'part' ? 'Phần' : 'Chương ' + chapter.chapterIndex}</span>
+        {paged && <span aria-label={range ? 'Trang trong chương ' + range : undefined}>{range || (loading ? 'Đang mở…' : '…')}</span>}
+      </>}
     </span>
     <button type="button" className="reader-tool" onClick={() => step(1)} disabled={pending} aria-label="Trang sau">
       <span className="reader-control-text">Sau </span><span aria-hidden="true">→</span>

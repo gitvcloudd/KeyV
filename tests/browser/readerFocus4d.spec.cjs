@@ -156,6 +156,28 @@ test('4D: a touch turns only one page; reject vertical, short, reversed, cancell
   await expect(room(page)).toHaveAttribute('data-focused', 'false');
 });
 
+test('4G: denied fullscreen never moves the text or the navigation on a small phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await mode(page).selectOption('single');
+  await expect(area(page)).toHaveAttribute('data-page-first', /\d+/);
+  await room(page).evaluate(el => {
+    el.requestFullscreen = async () => { throw new Error('Denied'); };
+  });
+  const before = await stable(page);
+  const next = button(page, 'Trang sau');
+  const box = await next.boundingBox();
+  await button(page, 'Toàn màn hình').click();
+  const warning = page.locator('.reader-full-warning');
+  await expect(warning).toBeVisible();
+  expect(await stable(page)).toEqual(before);
+  expect(await next.boundingBox()).toEqual(box);
+  const message = await warning.boundingBox();
+  expect(message.x + message.width).toBeLessThanOrEqual(box.x);
+  await expect(warning).toBeHidden();
+  expect(await stable(page)).toEqual(before);
+  expect(await writes(page)).toBe(0);
+});
+
 test('4D: desktop rails, two-page spread, fullscreen request, Escape and refusal', async ({ page }, info) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await mode(page).selectOption('double');
@@ -210,15 +232,16 @@ test('4D: desktop rails, two-page spread, fullscreen request, Escape and refusal
       el.requestFullscreen = async () => { throw new Error('Blocked by host'); };
     });
     await button(page, 'Toàn màn hình').click();
-    await expect(room(page).getByRole('status')).toContainText('chưa cho phép toàn màn hình');
+    await expect(room(page).locator('.reader-full-warning')).toContainText('bị chặn');
     await capture('refused');
+    expect(snapshots.refused.paper).toEqual(snapshots.exited.paper);
+    expect(snapshots.refused.ranges).toEqual(snapshots.exited.ranges);
+    expect(snapshots.refused.glyph).toEqual(snapshots.exited.glyph);
   } else {
     await expect(button(page, 'Trình duyệt không hỗ trợ toàn màn hình')).toBeDisabled();
   }
   expect(await writes(page)).toBe(0);
   await page.locator('.reader-resize-grip[data-side="1"]').focus();
-  // The host refusal notice occupies a row. The auto-sized spread may
-  // now end before the old pointer coordinate. Target the live paper.
   await stable(page);
   const prior = await first(page);
   const target = await page.locator('.reader-right-page').evaluate(el => {

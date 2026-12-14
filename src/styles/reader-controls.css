@@ -93,6 +93,12 @@ html[data-theme="night"] .reader-resize-grip { color: #dde6ef; }
   line-height: 1.42;
 }
 .reader-folio span:nth-child(2) { font-weight: 700; }
+.reader-full-warning {
+  white-space: nowrap;
+  text-align: center;
+  color: var(--reader-ink);
+  font-weight: 600;
+}
 
 @media (max-width: 660px), (max-height: 520px) {
   .reader-portal[data-phase=content] .reader-control-text { display: none; }

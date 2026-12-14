@@ -99,6 +99,10 @@ test('4C: user-selected fonts only, missing font fallback, delayed selection can
   expect(await page.evaluate(() => window.fontCalls)).toHaveLength(0);
   await button(panel(page), 'Georgia').click();
   await expect(panel(page).getByRole('status')).toContainText('Đang dùng Literata');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.reader-status')).not.toContainText('Đang dùng Literata');
+  await expect(page.locator('.reading-open')).toHaveAttribute('aria-description', /Đang dùng Literata/);
+  await open(page);
   await button(panel(page), 'DejaVu Serif').click();
   await expect(panel(page).getByRole('status')).toContainText('Đang nạp');
   await button(panel(page), 'Plus Jakarta Sans').click();

@@ -48,18 +48,30 @@ async function sample(page, ms, expectedPhase) {
 // Compare the actual top pixels against the same frozen frame without the
 // stationary board. The open book must still have a visible rim.
 async function rearIsVisible(page, info, name) {
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
   const shell = await page.locator('.reader-book-shell').boundingBox();
   const clip = { x: Math.floor(shell.x - 8), y: Math.floor(shell.y - 9), width: Math.ceil(shell.width + 16), height: 14 };
   const board = page.locator('.reader-case');
   const before = await page.screenshot({ clip });
+  const control = await page.screenshot({ clip });
+  await info.attach(name, { body: before, contentType: 'image/png' });
+  await info.attach(name + '-control', { body: control, contentType: 'image/png' });
+  expect(control.equals(before), name + ': unstable frozen frame').toBe(true);
   await board.evaluate(el => { el.style.visibility = 'hidden'; });
   const after = await page.screenshot({ clip });
   await board.evaluate(el => el.style.removeProperty('visibility'));
-  await info.attach(name, { body: before, contentType: 'image/png' });
+  await info.attach(name + '-hidden', { body: after, contentType: 'image/png' });
   return !before.equals(after);
 }
 
-test('hardcover: no doubled top rim while lifting or settling, final case intact', async ({ page }, info) => {
+// Concurrent Windows GPU sessions can rasterize identical poses differently.
+// Keep the independent hardware path in scripts/probe-rim4b.cjs.
+const rimTest = process.platform !== 'win32' ? test : test.extend({
+  launchOptions: [async ({ launchOptions }, use) => {
+    await use({ ...launchOptions, args: [...(launchOptions.args || []), '--disable-gpu'] });
+  }, { scope: 'worker' }],
+});
+rimTest('hardcover: no doubled top rim while lifting or settling, final case intact', async ({ page }, info) => {
   await prepare(page, 'Bìa cứng');
   await press(page, 'Chạm bìa để mở');
   await sample(page, 150, 'opening');

@@ -129,7 +129,7 @@ export const ReaderSurface: React.FC<{
     setPanel(panel);
   };
   const status = s.phase === 'preparing' ? 'Đang chuẩn bị sách…'
-    : content ? boundaryMessage || tools.warning || s.notice || options.message || advisory : advisory;
+    : content ? boundaryMessage || advisory : advisory;
   return <div ref={root} className={`reader-portal binding-${binding}`} role="dialog" aria-modal="true"
     aria-label={`Phòng đọc · ${s.book.title}`} aria-busy={busy} tabIndex={-1}
     data-keyv-reader data-focused={tools.focused} data-searching={searching} aria-keyshortcuts={content ? viewCover ? 'F2 Alt+PageUp' : 'F2' : undefined}
@@ -152,7 +152,8 @@ export const ReaderSurface: React.FC<{
       {(displayOptions || s.phase === 'title' || s.phase === 'cover') &&
         <div className="reader-binding-control" role="group" aria-label="Tùy chỉnh trang đọc">
         <button className="reading-open" disabled={locked} onClick={show('settings')}
-          title="Tùy chỉnh đọc" aria-label="Tùy chỉnh đọc" aria-haspopup="dialog" aria-expanded={panel === 'settings'}>
+          title={options.message || 'Tùy chỉnh đọc'} aria-description={options.message || undefined}
+          aria-label="Tùy chỉnh đọc" aria-haspopup="dialog" aria-expanded={panel === 'settings'}>
           <span aria-hidden="true">Aa</span>
           <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none">
             <path d="M2 4l4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
@@ -210,7 +211,7 @@ export const ReaderSurface: React.FC<{
 
     <footer className="reader-footer" aria-hidden={tools.focused || undefined}>
       {content && <PageNavigation chapter={s.chapter!} step={step} paged={paperSize.paged}
-        page={page} busy={paperSize.locked} loading={loading} />}
+        page={page} busy={paperSize.locked} loading={loading} warning={tools.warning} />}
       {s.phase === 'title' && <nav aria-label="Điều hướng sách" className="reader-page-navigation">
         <button type="button" className="reader-tool" aria-label="Trang trước" onClick={() => entry.turn(false)}>
           <span aria-hidden="true">←</span> Trước
