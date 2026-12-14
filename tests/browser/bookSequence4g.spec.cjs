@@ -30,7 +30,7 @@ test('4G.1: stable hinge and real paper in both directions on first desktop open
     await expect(turn).toHaveAttribute('data-direction',direction);
     await expect(turn.locator('.reader-title-page h1')).toHaveCount(1);
     await expect(turn.locator('.reader-turn-ink').first()).toBeVisible();
-    await page.clock.runFor(450);
+    await page.clock.runFor(600);
     await phase(page,end);
     await expect(turn).toHaveCount(0);
     expect(await shell(page).boundingBox()).toEqual(rect);

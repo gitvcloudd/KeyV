@@ -1,5 +1,12 @@
 # KeyV · ghi nhớ hiện hành · 14/12/2026
 
+## Tinh chỉnh sau video Android 02:08 · 15/12/2026
+
+- Trạng thái hover lưu sau chạm làm nút mở rộng lẫn vào bìa. Nút này dùng nền kính trung tính rõ màu; khung Aa giữ nguyên khi đổi tab.
+- Khung tạm của số trang dùng hình học ở trang thật. Vùng lật là dải sát mép, giữa trang vẫn gọi/thu công cụ bằng chạm. Một lượt lật trọn dùng 620 ms, tay kéo trực tiếp vẫn điều khiển tiến độ. Giữ hướng điều khiển và luồng cuộn dọc.
+- Ảnh trước/sau và điều kiện kiểm thử ở đầu START_HERE.md. Chưa kiểm chứng bản sửa trên Android thật.
+
+
 ## Đồng nhất công cụ phân trang · 15/12/2026
 
 - Video và ảnh của chủ dự án cho thấy các nút đổi hẳn bố cục khi KeyV đi từ bìa vào chương. Nhánh hiện dùng một nhóm công cụ chung cho ba mặt sách trên điện thoại và giữ vị trí các nút chính ở desktop. Nhóm mở rộng giữ trạng thái trong lúc lật. Cuộn dọc giữ cách dùng cũ.

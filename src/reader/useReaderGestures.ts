@@ -1,4 +1,5 @@
 import { RefObject, useLayoutEffect, useRef } from 'react';
+import { turnEdge } from './turnEdge';
 import type { ReaderPagination, ReaderPaginationApi } from './paginationTypes';
 
 type Gesture = {
@@ -65,7 +66,8 @@ export function useReaderGestures(ref: RefObject<HTMLElement>, enabled: boolean,
       if ((dy > 10 && dy > Math.abs(dx) * .6) || (Math.abs(g.peak) > 12 &&
           (g.peak * dx < 0 || Math.abs(g.peak) - Math.abs(dx) > 14))) return cancel();
       if (Math.abs(dx) > Math.abs(g.peak)) g.peak = dx;
-      if (!columns || Math.abs(dx) <= 9 || Math.abs(dx) < 2 * dy) return;
+      const direction = dx < 0 ? 1 : -1;
+      if (!columns || turnEdge(g.x, g.rect) !== direction || Math.abs(dx) <= 9 || Math.abs(dx) < 2 * dy) return;
       const driver = api.current;
       // If a reflow, source change or reduced-motion change invalidated the
       // drag, never start a second turn from this pointer's remaining events.
@@ -73,7 +75,7 @@ export function useReaderGestures(ref: RefObject<HTMLElement>, enabled: boolean,
       if (g.drag && (g.drag !== driver || !driver.busy())) return cancel();
       if (!g.drag && driver.busy()) return cancel();
       g.drag = driver;
-      driver.drag(dx < 0 ? 1 : -1, Math.min(1, Math.abs(dx) / g.rect.width), (g.y - g.rect.top) / g.rect.height);
+      driver.drag(direction, Math.min(1, Math.abs(dx) / g.rect.width), (g.y - g.rect.top) / g.rect.height);
     };
     const up = (e: PointerEvent) => {
       move(e);
@@ -103,8 +105,7 @@ export function useReaderGestures(ref: RefObject<HTMLElement>, enabled: boolean,
         return;
       }
       if (Math.max(Math.abs(g.peak), dy) > 9 || duration > 420) return;
-      const x = (g.x - g.rect.left) / g.rect.width;
-      const edge = x < .22 ? -1 : x > .78 ? 1 : 0;
+      const edge = turnEdge(g.x, g.rect);
       const tap = () => {
         if (!same() || api.current?.busy()) return;
         if (!edge) actions.current.toggle();

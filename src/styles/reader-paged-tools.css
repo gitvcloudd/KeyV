@@ -69,3 +69,10 @@ html .reader-portal[data-paper] .reader-page-tools .page-tools-exit { position: 
   }
 }
 .reader-portal:has(.reading-panel[data-adjusting]) .reader-page-tools { visibility: hidden; }
+
+/* Chromium can keep :hover on the button after a touch. Keep the glass
+   legible in that state, including over dark cover art. */
+html .reader-portal[data-paper] .reader-page-tools .page-tools-expand,
+html .reader-portal[data-paper] .reader-page-tools .reader-tool:is(:hover,:active) {
+  background: var(--ui-base);
+}

@@ -1,5 +1,12 @@
 # KeyV · Tiếp tục công việc trên Cloud
 
+## 15/12/2026 · Tinh chỉnh thao tác chạm và lật
+
+Build `2811ed2185169c86269850e4`. Giữ màu nền nút mở rộng trên bìa cả khi trình duyệt giữ trạng thái hover sau chạm. Khung bảng Aa và hàng tab đứng yên trong khi phần tùy chọn cuộn riêng. Số trang trên lớp lật dùng cùng chiều cao và lề như trang thật. Vùng chạm và kéo lật nằm ở mép, tối đa 56 px CSS và 15% bề ngang mỗi bên. Tăng thời gian lật trọn một trang từ 460 lên 620 ms. Xem [ảnh đối chiếu trước và sau](review/cloud/images/paged-touch-polish.jpg).
+
+8 ca Chromium mở HTML đạt. Bộ HTTP chọn 14 ca, 13 đạt lượt đầu. Ca bản lề dùng đồng hồ giả lập vẫn chờ theo tốc độ cũ. Sau khi cập nhật thời gian mô phỏng, ca bản lề đạt riêng ở cả hai cách mở. Ca mới kiểm cả hover, vị trí tab, vùng chạm, số trang 1 và thời gian chuyển động. Chưa kiểm lại trên Android thật. Bước đầu phiên sau là duyệt bốn điểm này trên Android dọc/ngang, dùng HTML mới hoặc dựng bằng `npm run build`. Mốc quay lui là `3d59db9`.
+
+
 ## 15/12/2026 · Công cụ phân trang xuyên suốt
 
 Build `2d8e7239d3057e20e9d1d8a0` từ mã mới trên nhánh này. Trong chế độ phân trang trên điện thoại, bìa, trang giới thiệu và chương dùng chung bộ công cụ nổi. Chạm giữa mặt sách để hiện hoặc thu công cụ, chạm mép hoặc vuốt để lật. Nút + mở nhóm toàn màn hình, Aa, tìm kiếm và ẩn công cụ. Trên desktop Aa, mục lục và tìm kiếm cùng vị trí qua ba mặt. Cuộn dọc giữ luồng trước đó. Có thể xem kết quả tìm kiếm từ bìa rồi quay về bìa mà không ghi mốc.

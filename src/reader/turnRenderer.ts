@@ -29,7 +29,7 @@ export function turnRenderer(root: HTMLElement, columns: 1 | 2, direction: TurnD
     const face = div('reader-turn-face');
     const slice = spread.leaf(page);
     Object.assign(face.dataset, {
-      side: page % columns === 0 ? 'left' : 'right',
+      side: columns === 2 && page % 2 === 0 ? 'left' : 'right',
       face: role, page: slice ? page + 1 : 'blank', chapter: spread.key,
     });
     Object.assign(face.style, {
@@ -62,9 +62,17 @@ export function turnRenderer(root: HTMLElement, columns: 1 | 2, direction: TurnD
     for (const template of furniture) {
       const bar = div('reader-furniture');
       bar.dataset.position = template.dataset.position;
-      bar.style.top = template.getBoundingClientRect().top - rect.top + 'px';
+      const barRect = template.getBoundingClientRect();
+      bar.style.top = barRect.top - rect.top + 'px';
+      bar.style.height = barRect.height + 'px';
       const row = div('');
-      row.dataset.side = columns === 2 && page % 2 === 0 ? 'left' : 'right';
+      row.dataset.side = face.dataset.side;
+      const liveRow = template.querySelector<HTMLElement>('[data-side="' + row.dataset.side + '"]');
+      if (liveRow) {
+        const measured = getComputedStyle(liveRow);
+        row.style.paddingInlineStart = measured.paddingInlineStart;
+        row.style.paddingInlineEnd = measured.paddingInlineEnd;
+      }
       const runningBook = row.dataset.side === 'left' && template.dataset.book;
       if (template.dataset.heading && (runningBook || !slice.titleVisible || bar.dataset.position !== 'head')) {
         const title = document.createElement('span');

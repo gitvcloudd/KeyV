@@ -30,7 +30,7 @@
   backdrop-filter: blur(3px);
 }
 .reader-portal dialog.reading-panel > div {
-  height: auto;
+  height: 616px;
   max-height: calc(100dvh - max(16px,env(safe-area-inset-top)) - max(16px,env(safe-area-inset-bottom)));
 }
 .reader-portal .reading-panel header { padding: 12px var(--settings-space) 9px; border: 0; }
@@ -188,7 +188,7 @@
     border-radius: 25px;
   }
   .reader-portal dialog.reading-panel > div {
-    height: auto;
+    height: min(92dvh, 780px);
     max-height: calc(100dvh - max(12px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)) - 2px);
   }
   .reader-portal .reading-panel header { padding-top: 8px; }
