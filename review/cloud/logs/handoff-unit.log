@@ -1,0 +1,62 @@
+
+> keyv-library-v2@2.3.9 test
+> node --test tests/*.test.cjs
+
+✔ 4A: UTF-16 offsets follow rendered KVB bases, not markup, ruby readings or note labels (2.5002ms)
+✔ 4A: reject stale, non-integer, out-of-range or split graphemes; 2.3.9 restores the block start (1.5894ms)
+✔ 4A: accentless Vietnamese search mapping points back to full original graphemes (2.1119ms)
+✔ 4A: bridge only resumes a matching edition, chapter, revision and safe text boundary (242.8257ms)
+✔ 4A: save queues source positions, never pixels, and a rejected write cannot poison quick reopen (71.9245ms)
+✔ 4C: only bounded inline raster payloads enter the image decoder (38.3231ms)
+✔ 4C: reading metadata stays outside the canonical text, but a stale mounted source cannot overwrite progress (2.7029ms)
+✔ both endpoints are flat, aligned, and fully reversed after opening (3.2393ms)
+✔ mid-turn has real curvature and remains continuous throughout the turn (55.3809ms)
+✔ neighboring curved strips join at the same edge without bright gaps (8.819ms)
+✔ paperback flex extends to the outer edge and does not detach from the spine (0.3593ms)
+✔ 4G: the softer ridge is continuous on desktop and compact, duration stays at 650 ms (0.6332ms)
+✔ 4A: catalog saves only an unread profile and never replaces an existing 5% (576.7759ms)
+✔ 4A: index uses numeric order and a stable key; missing explicit targets never fall back (171.5004ms)
+✔ 4A: complete source lengths include base runs and verse newlines, not groups or ruby labels (154.2053ms)
+✔ 4A: invalid, changed, stale or preview writes preserve both current and completed records (208.3416ms)
+✔ 4D: nested headings, orphan nodes and accentless filters never change linear order (5.5545ms)
+✔ 4D: search original grapheme boundaries, exclude ruby, skip missing/preview and resume by source (18.986ms)
+✔ 4D: equal-length replacement invalidates references without changing revision or overwriting old marks (6.4125ms)
+✔ 4G.6: do not resume a result page across an equal-length chapter replacement (4.1837ms)
+✔ 4E: physical faces are reciprocal, including a blank outside slot (6.9974ms)
+✔ 4E: front, verso and crease intersect exactly from either corner; endpoint has no mirrored ink (3.1308ms)
+✔ 4G: lift the touched corner first, then release the whole crease in either direction (0.5425ms)
+✔ 4B: physical leaves use half-open ranges; a final odd spread never gains a blank page (4.1316ms)
+✔ 4B: far anchor uses logarithmic boundary probes, repeated spread reuses measured cuts (0.7102ms)
+✔ 4B: source offsets skip empty blocks without losing run, NFD, emoji or verse positions (0.9141ms)
+✔ 4B: upgrading a numeric ratio preserves its mode across a switch, reload and local reset (9.146ms)
+✔ 4B: a legacy width in scroll mode follows the first paged choice without forcing a narrow pair (1.4794ms)
+✔ 4B: validate saved ratios independently; unavailable storage does not disable resizing (4.211ms)
+✔ 4B: edits in two open tabs do not overwrite a different mode or revive a reset width (1.0766ms)
+✔ 4G: scroll owns its width without consuming an unclaimed legacy page width (1.5009ms)
+✔ zero-percent progress resumes, while an unread book starts at its cover (480.4285ms)
+✔ malformed KVB stops at a local content error and does not reach rendering (248.6534ms)
+✔ importing an older backup preserves newer progress and reconciles shelf values (162.7008ms)
+✔ metadata patches and progress updates preserve each other in RAM fallback (45.973ms)
+✔ slow fonts retain a successfully loaded custom cover (13.4121ms)
+✔ dossier lists only readable chapters for this book, real Tam The replaces preview (137.6409ms)
+✔ a stale chapter selection never opens a different chapter (44.1424ms)
+✔ only an unfinished, non-preview matching position resumes (44.4283ms)
+✔ 4F: local chapter addresses preserve IDs and reject damaged or ambiguous paths (214.8697ms)
+✔ 4F: an explicit link reads only the requested chapter and restores only that matching local marker (280.4191ms)
+✔ 4F: a queued write blocks close-to-update advice until commit; abort is not a saved transaction (48.9768ms)
+✔ 4C: 15 distinct papers, two full 3 × 5 groups; explicit default for a new reader (8.67ms)
+✔ 4C: legacy paper and text remain exact; selecting one preference does not write other tabs or measures (1.7502ms)
+✔ 4C: invalid stored IDs, numbers or permissions never inject family names or crash the reader (1.77ms)
+✔ 4E: page motion persists separately from layout, frame, binding and browser preferences (0.7132ms)
+✔ 4G.1: switching tones remembers a previous manual paper, including legacy and auto (2.7297ms)
+✔ 4G: deliberate left alignment and hidden folios survive the refreshed defaults (0.8135ms)
+✔ 4F: exiting the reader does not release the last pending write (172.3937ms)
+✔ 4F: later successful writes cannot conceal an earlier failed save (31.3536ms)
+ℹ tests 50
+ℹ suites 0
+ℹ pass 50
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1850.5978

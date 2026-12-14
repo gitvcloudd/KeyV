@@ -9,11 +9,11 @@ module.exports = defineConfig({
   testMatch: '*.spec.cjs',
   outputDir: `test-results/${transport}`,
   fullyParallel: false,
-  workers: 1,
+  workers: process.env.CI ? 2 : 1,
   retries: 0,
   forbidOnly: !!process.env.CI,
   timeout: 30_000,
-  globalTimeout: 180_000,
+  globalTimeout: 600_000,
   expect: { timeout: 6000 },
   reporter: [
     ['list'],

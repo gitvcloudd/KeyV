@@ -1,0 +1,48 @@
+/* Printed content is clipped once, at the page. Keyboard focus belongs
+   to controls and must never paint horizontal rules over the printed ink. */
+.reader-portal[data-keyv-reader] :is(.reader-body-scroll,.reader-title-page):focus-visible {
+  outline: none;
+}
+/* A front cover crosses the left half of a desktop spread. That half is
+   the moving inside board, so no stationary left-page ink may show through. */
+.reader-portal:is([data-phase=opening],[data-phase=closing])
+  .reader-book-shell[data-columns="2"][data-page-view=content] > .reader-right-page {
+  clip-path: inset(0 0 0 50%);
+}
+@media (min-width:761px) and (min-height:521px) {
+  .reader-portal[data-keyv-reader]:not(:fullscreen)[data-searching=false] .reader-stage {
+    padding: clamp(22px,3dvh,42px) 68px clamp(24px,3dvh,44px);
+  }
+  .reader-portal[data-keyv-reader][data-paper]:not(:fullscreen) .reader-stage .reader-book-shell {
+    max-height: min(100%, var(--paper-canvas-height));
+  }
+  .reader-portal[data-keyv-reader]:not(:fullscreen) .reader-content-page {
+    padding-block: clamp(24px,3.4dvh,42px) clamp(28px,3.6dvh,46px);
+  }
+  .reader-portal[data-keyv-reader]:not(:fullscreen) .reader-furniture[data-position=head] {
+    margin-bottom: 12px;
+  }
+  .reader-portal[data-keyv-reader]:not(:fullscreen) .reader-furniture[data-position=foot] {
+    margin-top: 10px;
+  }
+  .reader-portal[data-keyv-reader]:not([data-inset]) .reader-furniture > div {
+    padding-inline: var(--reader-auto-margin);
+  }
+  .reader-portal[data-keyv-reader]:not([data-inset]) .reader-body-scroll:not(.reader-pages) > article.reader-prose {
+    padding-inline: var(--reader-auto-margin);
+  }
+  .reader-portal[data-keyv-reader]:fullscreen[data-searching=false] .reader-stage {
+    padding: 16px 52px 20px;
+  }
+  .reader-portal[data-keyv-reader][data-paper]:fullscreen .reader-stage .reader-book-shell {
+    max-height: min(100%, var(--paper-canvas-height));
+  }
+}
+
+.reader-cover-inside {
+  position: absolute;
+  overflow: clip;
+  pointer-events: none;
+  background: var(--paper-grain),var(--reader-paper);
+}
+.reader-cover-inside > .reader-turn-ink { width: 100%; }

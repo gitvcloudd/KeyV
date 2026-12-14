@@ -1,0 +1,126 @@
+/* Saved progress stays available to assistive technology. */
+.reader-portal .reader-status[data-saved=true] {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  padding: 0;
+}
+.reader-book-shell[data-page-view=content] :is(.reader-endpaper, .reader-spine-fold) { display: none; }
+.reader-book-shell[data-page-view=content][data-columns="2"] .reader-spine-fold { display: block; }
+.reader-book-shell[data-page-view=content] .reader-right-page { width: 100%; }
+.reader-book-shell[data-page-view=content] .reader-body-scroll:not(.reader-pages) > .reader-prose {
+  width: 100%;
+  max-width: none;
+  padding-block: clamp(8px, 2dvh, 28px);
+}
+.reader-portal:not([data-inset]) .reader-body-scroll:not(.reader-pages) > article.reader-prose {
+  padding-inline: clamp(22px, 4vw, 60px);
+}
+@media (min-width: 761px) and (min-height: 521px) {
+  .reader-portal:has(.reader-book-shell[data-page-view=content]) .reader-toolbar {
+    min-height: 56px;
+    padding-block: max(6px, env(safe-area-inset-top)) 6px;
+  }
+  .reader-portal:has(.reader-book-shell[data-page-view=content]) .reader-footer {
+    min-height: 56px;
+    padding-block: 6px max(6px, env(safe-area-inset-bottom));
+  }
+  .reader-portal:has(.reader-book-shell[data-page-view=content]) .reader-stage { padding-block: 8px 12px; }
+}
+/* The phone has one paper rectangle from the title through the chapter.
+   Controls float on demand. Only the closed artwork has a 5:7 ratio. */
+@media (max-width: 760px), (max-height: 520px) {
+  .reader-portal[data-paper] .reader-stage {
+    --edge: clamp(6px, 1.8vw, 9px);
+    position: absolute;
+    inset: 0;
+    padding: max(var(--edge), env(safe-area-inset-top)) max(var(--edge), env(safe-area-inset-right))
+      max(var(--edge), env(safe-area-inset-bottom)) max(var(--edge), env(safe-area-inset-left));
+  }
+  .reader-portal[data-paper][data-frame=flat] .reader-stage { --edge: 0px; }
+  .reader-portal[data-paper] .reader-book-shell {
+    width: 100%;
+    max-height: none;
+    filter: none;
+  }
+  .reader-portal[data-paper] .reader-case {
+    inset: -1px;
+    border-width: 1px;
+    box-shadow: none;
+  }
+  .reader-portal[data-paper] .reader-case::after { display: none; }
+  .reader-portal[data-frame=flat] :is(.reader-case,.reader-spine-fold) { visibility: hidden; }
+  .reader-portal[data-frame=flat] .reader-right-page { border-radius: 0; box-shadow: none; }
+  .reader-portal[data-paper] .reader-content-page {
+    padding-block: clamp(8px, 1.5dvh, 14px);
+    --text-gutter: clamp(14px, 3.65vw, 24px);
+  }
+  .reader-portal[data-frame=flat] .reader-content-page { --text-gutter: clamp(16px, 5.13vw, 32px); }
+  .reader-portal:not([data-inset]) .reader-pages > article.reader-prose { --page-margin: var(--text-gutter); }
+  .reader-portal:not([data-inset]) .reader-body-scroll:not(.reader-pages) > article.reader-prose {
+    padding-inline: var(--text-gutter);
+    padding-block: 0;
+  }
+  .reader-portal[data-paper] .reader-title-page { padding-block: 85px 64px; }
+  .reader-portal[data-paper] :is(.reader-toolbar,.reader-footer,.reader-status) {
+    position: relative;
+    z-index: 10;
+    pointer-events: none;
+    min-height: 0;
+  }
+  .reader-portal[data-paper] :is(.reader-toolbar,.reader-footer) > :is(button,select,div,nav) {
+    pointer-events: auto;
+  }
+  .reader-portal[data-paper] .reader-toolbar { padding-block: max(4px, env(safe-area-inset-top)) 4px; }
+  .reader-portal[data-paper] .reader-footer {
+    margin-top: auto;
+    padding-block: 4px max(4px, env(safe-area-inset-bottom));
+  }
+  .reader-portal[data-paper] .reader-binding-control { padding: 0; height: 44px; }
+  .reader-portal[data-paper] .reader-nav-open { margin: 0; }
+  .reader-portal[data-paper] .reader-status:empty { display: none; }
+  .reader-portal[data-paper] :is(.reader-status,.reader-entry-hint,.reader-folio) {
+    background: var(--reader-tool-bg);
+    align-self: center;
+    border-radius: 14px;
+    line-height: 1.45;
+    padding-block: 2px;
+  }
+  .reader-portal[data-phase=content] .reader-status:not([data-saved=true]) {
+    align-self: stretch;
+    background: var(--reader-paper);
+    border-radius: 0;
+    padding-bottom: 5px;
+  }
+  .reader-portal[data-phase=content][data-focused=true] .reader-status:not([data-saved=true]) {
+    position: absolute;
+    inset: max(4px, env(safe-area-inset-top)) 0 auto;
+  }
+  .reader-portal[data-phase=title] .reader-toolbar { padding-top: max(14px, env(safe-area-inset-top)); }
+  .reader-portal[data-phase=title] .reader-footer { padding-bottom: max(14px, env(safe-area-inset-bottom)); }
+  .reader-portal[data-phase=cover] :is(.reader-status,.reader-entry-hint) { background: transparent; }
+  .reader-portal[data-phase=cover] .reader-status { order: 1; margin-bottom: max(4px, env(safe-area-inset-bottom)); }
+  .reader-portal[data-phase=cover] .reader-footer { padding-block: 2px; }
+  .reader-portal[data-paper] .reader-entry-hint { padding-inline: 10px; text-align: center; }
+  .reader-portal[data-phase=content] :is(.reader-toolbar,.reader-footer) {
+    background: var(--reader-paper);
+    box-shadow: 0 0 12px #10192720;
+  }
+  .reader-portal:is([data-phase=opening],[data-phase=closing]) :is(.reader-toolbar,.reader-status,.reader-footer) {
+    visibility: hidden;
+  }
+  /* The cast shadow belongs to the paper, never to the shorter artwork box. */
+  .reader-portal:is([data-phase=opening],[data-phase=closing]) .reader-cover-layer::before { content: none; }
+  .reader-portal:is([data-phase=opening],[data-phase=closing]) .reader-right-page::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(90deg,#241c1326,transparent 58%);
+    opacity: var(--cast,0);
+  }
+}

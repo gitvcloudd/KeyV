@@ -1,0 +1,27 @@
+.chapter-unavailable {
+  width: min(380px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  color: var(--ink);
+  background: var(--surface);
+  border-radius: 24px;
+  border: 1px solid var(--hairline);
+  padding: clamp(18px, 5vw, 26px);
+  margin: auto;
+  box-shadow: var(--water-rim-shadow);
+  font: 500 15px/1.6 var(--sans);
+}
+.chapter-unavailable::backdrop { background: var(--scrim); backdrop-filter: blur(8px); }
+.chapter-unavailable h2 { margin: 0; font: 600 21px/1.4 var(--serif); }
+.chapter-unavailable p { color: var(--ink-2); margin: 12px 0 20px; }
+.chapter-unavailable button {
+  min-height: 44px;
+  padding: 8px 18px;
+  border-radius: 22px;
+  border: none;
+  color: var(--action-fg);
+  background: var(--action-bg);
+  cursor: pointer;
+  font: 600 14px/1.4 var(--sans);
+}
+.chapter-unavailable button:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }

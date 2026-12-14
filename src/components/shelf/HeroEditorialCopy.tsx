@@ -1,8 +1,10 @@
-import { BookRecord, ReadingProgressRecord } from '../../types/keyv';
+import { BookRecord } from '../../types/keyv';
+import { Icon } from '../common/Icons';
+import type { HomeEntry } from './useHomeBooks';
 
 interface Props {
   book?: BookRecord;
-  entry?: { action:string; note:string; progress?:ReadingProgressRecord };
+  entry?: HomeEntry;
   onRead: () => void;
   onReturn:()=>void;
   onInfo: () => void;
@@ -17,13 +19,29 @@ export function HeroEditorialCopy({book,entry,onRead,onInfo,onReturn,empty}: Pro
     <h1 title={book.title}>{book.title}</h1>
     <div className="home-author">{book.author}{book.translator && <span> · Dịch giả {book.translator}</span>}</div>
     {book.summary?.trim() && <p className="home-summary">{book.summary}</p>}
-    <div className="home-note">{entry?.note || 'Đang kiểm tra nội dung…'}
-      {p && <> · Chương {p.curCh} · {p.pct}%<progress max="100" value={p.pct}/></>}
+    <div className="home-note" data-compact={Boolean(p || entry?.phoneNote)}>
+      <span className="home-full">{entry?.note || 'Đang kiểm tra nội dung…'}{p && ' · '}</span>
+      {entry?.phoneNote && <span className="home-phone">{entry.phoneNote}</span>}
+      {p && <>Chương {p.curCh}
+        {p.pctKnown !== false && <> · {p.pct}%<progress aria-label="Tiến độ đọc" max="100" value={p.pct}/></>}
+      </>}
     </div>
     <div className="home-actions">
-      <button disabled={!entry} onClick={onRead}>{entry?.action || 'Mở sách'} →</button>
+      <button disabled={!entry} onClick={onRead}>
+        <span className="home-read-face">
+          <span className="home-full">{entry?.action || 'Mở sách'} →</span>
+          <span className="home-phone">
+            {entry ? entry.phoneAction || entry.action : 'Đang kiểm tra…'}
+            {p && <span className="home-read-title"> · {book.title}</span>}
+            <span aria-hidden="true"> →</span>
+          </span>
+        </span>
+      </button>
       <button onClick={onInfo}>Hồ sơ</button>
-      <button onClick={onReturn}>Cất về kệ</button>
+      <button onClick={onReturn} aria-label="Cất về kệ" title="Cất về kệ">
+        <span className="home-full">Cất về kệ</span>
+        <span className="home-phone" aria-hidden="true"><Icon name="returnBack" size={17}/></span>
+      </button>
     </div>
   </>;
 }

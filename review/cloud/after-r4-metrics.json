@@ -1,0 +1,68 @@
+[
+  {
+    "width": 1440,
+    "height": 900,
+    "paperWidth": 1304,
+    "paperHeight": 825.3125,
+    "pages": 30,
+    "font": "Literata, serif",
+    "size": "19px",
+    "leading": "30.4px",
+    "margin": "84px"
+  },
+  {
+    "width": 1707,
+    "height": 944,
+    "paperWidth": 1402.015625,
+    "paperHeight": 887.359375,
+    "pages": 25,
+    "font": "Literata, serif",
+    "size": "19px",
+    "leading": "30.4px",
+    "margin": "84px"
+  },
+  {
+    "width": 2560,
+    "height": 1600,
+    "paperWidth": 2120,
+    "paperHeight": 1341.765625,
+    "pages": 11,
+    "font": "Literata, serif",
+    "size": "19px",
+    "leading": "30.4px",
+    "margin": "84px"
+  },
+  {
+    "width": 980,
+    "height": 1680,
+    "paperWidth": 780,
+    "paperHeight": 1092,
+    "pages": 17,
+    "font": "Literata, serif",
+    "size": "19px",
+    "leading": "30.4px",
+    "margin": "70.2px"
+  },
+  {
+    "width": 390,
+    "height": 670,
+    "paperWidth": 375.96875,
+    "paperHeight": 655.96875,
+    "pages": 49,
+    "font": "Literata, serif",
+    "size": "19px",
+    "leading": "30.4px",
+    "margin": "20.28px"
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "paperWidth": 375.96875,
+    "paperHeight": 829.96875,
+    "pages": 38,
+    "font": "Literata, serif",
+    "size": "19px",
+    "leading": "30.4px",
+    "margin": "20.28px"
+  }
+]

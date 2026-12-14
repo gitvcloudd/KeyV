@@ -1,0 +1,127 @@
+
+> keyv-library-v2@2.3.9 build
+> tsc -b && vite build && node scripts/build-preview.mjs && node scripts/build-pwa.mjs
+
+vite v5.4.21 building for production...
+transforming...
+✓ 185 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                       1.40 kB │ gzip:   0.82 kB
+dist/assets/plus-jakarta-sans-vietnamese-600-normal-CC6hLFtX.woff2    4.13 kB
+dist/assets/plus-jakarta-sans-vietnamese-700-normal-M8Q6kGfw.woff2    4.23 kB
+dist/assets/plus-jakarta-sans-vietnamese-500-normal-DV0RQ-PV.woff2    4.24 kB
+dist/assets/literata-cyrillic-ext-400-normal-Cnvai1qE.woff            4.85 kB
+dist/assets/literata-cyrillic-ext-600-normal-Em0LxFwl.woff            4.92 kB
+dist/assets/literata-cyrillic-ext-400-italic-BeAWdvci.woff            4.95 kB
+dist/assets/literata-cyrillic-ext-700-normal-y9S5hTfy.woff            5.05 kB
+dist/assets/literata-vietnamese-400-italic-Bs2MJLnv.woff2             5.11 kB
+dist/assets/literata-vietnamese-400-normal-xEdCzdlV.woff2             5.14 kB
+dist/assets/lora-vietnamese-700-normal-Cl8hIqB7.woff2                 5.17 kB
+dist/assets/lora-vietnamese-400-normal-vaWCr7o2.woff2                 5.20 kB
+dist/assets/literata-vietnamese-600-normal-DrCN0tsn.woff2             5.22 kB
+dist/assets/noto-serif-vietnamese-400-normal-DMszYa8V.woff2           5.30 kB
+dist/assets/literata-vietnamese-700-normal-BXZviI_U.woff2             5.38 kB
+dist/assets/noto-serif-vietnamese-700-normal-CCI1nutj.woff2           5.42 kB
+dist/assets/lora-vietnamese-600-normal-BVdSWJ2U.woff2                 5.48 kB
+dist/assets/lora-vietnamese-400-italic-BDCDsJJX.woff2                 5.55 kB
+dist/assets/plus-jakarta-sans-vietnamese-400-normal-C8e2rZwZ.woff     5.57 kB
+dist/assets/noto-serif-vietnamese-400-italic-nVeHnFEQ.woff2           5.65 kB
+dist/assets/plus-jakarta-sans-vietnamese-600-normal-DeS4BEfh.woff     5.73 kB
+dist/assets/plus-jakarta-sans-vietnamese-700-normal-CZVFApIP.woff     5.75 kB
+dist/assets/plus-jakarta-sans-vietnamese-500-normal-B82lGh9n.woff     5.76 kB
+dist/assets/noto-serif-vietnamese-600-normal-qqEN9ZW1.woff2           5.78 kB
+dist/assets/literata-greek-ext-400-normal-BIc4bqRt.woff2              5.96 kB
+dist/assets/literata-greek-ext-700-normal-DOhjNJwW.woff2              6.01 kB
+dist/assets/literata-greek-ext-600-normal-CHl-f8I7.woff2              6.07 kB
+dist/assets/literata-greek-ext-400-italic-o1GE4r_a.woff2              6.28 kB
+dist/assets/literata-vietnamese-400-italic-yA4CkU1p.woff              6.77 kB
+dist/assets/literata-vietnamese-400-normal-Ca_s8lW0.woff              6.80 kB
+dist/assets/literata-vietnamese-600-normal-Bw4urflR.woff              6.87 kB
+dist/assets/literata-vietnamese-700-normal-CyNEC88Y.woff              7.03 kB
+dist/assets/noto-serif-vietnamese-400-normal-BS58iqB1.woff            7.14 kB
+dist/assets/noto-serif-vietnamese-700-normal-l1Aj8lOE.woff            7.22 kB
+dist/assets/lora-vietnamese-700-normal-DebwixlE.woff                  7.23 kB
+dist/assets/lora-vietnamese-400-normal-DhDIvpTE.woff                  7.38 kB
+dist/assets/noto-serif-vietnamese-600-normal-DVX4dQyV.woff            7.53 kB
+dist/assets/lora-vietnamese-600-normal-BNxtpOks.woff                  7.58 kB
+dist/assets/noto-serif-vietnamese-400-italic-B1g8wdXT.woff            7.62 kB
+dist/assets/lora-vietnamese-400-italic-1iqq3Qzs.woff                  7.64 kB
+dist/assets/literata-greek-ext-400-normal-BbpD3vsL.woff               7.88 kB
+dist/assets/literata-greek-ext-600-normal-4UjmBt8j.woff               7.95 kB
+dist/assets/literata-greek-ext-700-normal-E7oL9XAL.woff               7.98 kB
+dist/assets/literata-greek-400-normal-DUXuhftN.woff2                  8.08 kB
+dist/assets/literata-greek-700-normal-CY7vIRVM.woff2                  8.19 kB
+dist/assets/literata-greek-600-normal-7C8AC5e7.woff2                  8.23 kB
+dist/assets/literata-greek-400-italic-CEYUoctM.woff2                  8.26 kB
+dist/assets/literata-greek-ext-400-italic-DyfaCOgF.woff               8.36 kB
+dist/assets/literata-greek-400-normal-CD0iu55A.woff                   9.87 kB
+dist/assets/literata-greek-400-italic-ED1KWX1V.woff                   9.98 kB
+dist/assets/literata-greek-700-normal-4mXynlZM.woff                  10.00 kB
+dist/assets/literata-greek-600-normal-BBct2UWL.woff                  10.06 kB
+dist/assets/plus-jakarta-sans-latin-ext-400-normal-DoLIX7aW.woff2    10.50 kB
+dist/assets/plus-jakarta-sans-latin-ext-500-normal-CPn9LCJy.woff2    10.87 kB
+dist/assets/plus-jakarta-sans-latin-ext-700-normal-DvYoLYTT.woff2    10.89 kB
+dist/assets/literata-cyrillic-400-normal-BCYdZ4uu.woff2              10.92 kB
+dist/assets/plus-jakarta-sans-latin-ext-600-normal-CnFlO-3n.woff2    10.96 kB
+dist/assets/literata-cyrillic-600-normal-BRYjuSHo.woff2              11.52 kB
+dist/assets/literata-cyrillic-700-normal-BYN-ZKmq.woff2              11.56 kB
+dist/assets/literata-cyrillic-400-italic-ClYt3Ozf.woff2              11.72 kB
+dist/assets/plus-jakarta-sans-latin-400-normal-BEreAzRs.woff2        11.88 kB
+dist/assets/plus-jakarta-sans-latin-600-normal-DZHTH_YQ.woff2        12.23 kB
+dist/assets/plus-jakarta-sans-latin-700-normal-ByV-LENh.woff2        12.36 kB
+dist/assets/plus-jakarta-sans-latin-500-normal-QJgU3aHP.woff2        12.38 kB
+dist/assets/literata-cyrillic-400-normal-JS7ncuz3.woff               13.41 kB
+dist/assets/literata-cyrillic-600-normal-C5lvbgn0.woff               14.07 kB
+dist/assets/literata-cyrillic-700-normal-Dwn-B_mY.woff               14.20 kB
+dist/assets/literata-cyrillic-400-italic-DPlGxc6O.woff               14.26 kB
+dist/assets/noto-serif-latin-400-normal-BWmBr9Bw.woff2               14.61 kB
+dist/assets/noto-serif-latin-700-normal-DnoTpr3z.woff2               14.96 kB
+dist/assets/noto-serif-latin-600-normal-CLey4LyT.woff2               15.21 kB
+dist/assets/plus-jakarta-sans-latin-ext-400-normal-BsqZKeor.woff     15.34 kB
+dist/assets/plus-jakarta-sans-latin-ext-600-normal-CB6G-JUj.woff     15.64 kB
+dist/assets/plus-jakarta-sans-latin-ext-700-normal-CKyey7Yb.woff     15.64 kB
+dist/assets/noto-serif-latin-400-italic-FCUi7dXK.woff2               15.64 kB
+dist/assets/plus-jakarta-sans-latin-ext-500-normal-B3NWVrCc.woff     15.64 kB
+dist/assets/plus-jakarta-sans-latin-400-normal-B430qp47.woff         15.88 kB
+dist/assets/plus-jakarta-sans-latin-600-normal-BGO7_dKe.woff         16.23 kB
+dist/assets/plus-jakarta-sans-latin-700-normal-B-Gqp1pw.woff         16.26 kB
+dist/assets/plus-jakarta-sans-latin-500-normal-8oBgpzDE.woff         16.28 kB
+dist/assets/literata-latin-ext-400-italic-C8rlE46g.woff2             17.12 kB
+dist/assets/literata-latin-ext-400-normal-CZeQV5yS.woff2             17.23 kB
+dist/assets/literata-latin-ext-600-normal-BYYl65xq.woff2             17.91 kB
+dist/assets/noto-serif-latin-400-normal-D6NEvHJ2.woff                18.22 kB
+dist/assets/noto-serif-latin-700-normal-s---Dpcw.woff                18.45 kB
+dist/assets/literata-latin-ext-700-normal-DytDtjBK.woff2             18.69 kB
+dist/assets/noto-serif-latin-600-normal-Bfk4MMrI.woff                18.69 kB
+dist/assets/noto-serif-latin-400-italic-BqurAMzi.woff                19.85 kB
+dist/assets/literata-latin-400-normal-pwNTyDBq.woff2                 20.46 kB
+dist/assets/lora-latin-400-normal-CvHVDnm4.woff2                     21.11 kB
+dist/assets/lora-latin-700-normal-Do0HKIoZ.woff2                     21.13 kB
+dist/assets/literata-latin-400-italic-DKtuPHoV.woff2                 21.18 kB
+dist/assets/literata-latin-ext-400-italic-D1LX55po.woff              21.66 kB
+dist/assets/lora-latin-600-normal-DUWh3m6k.woff2                     21.78 kB
+dist/assets/literata-latin-600-normal-YKiTnJxX.woff2                 21.86 kB
+dist/assets/literata-latin-ext-400-normal-BHF4F2oG.woff              21.90 kB
+dist/assets/literata-latin-700-normal-KHf9Yt3I.woff2                 22.05 kB
+dist/assets/literata-latin-ext-600-normal-DnRhK2GP.woff              22.56 kB
+dist/assets/lora-latin-400-italic-CN9hV8dV.woff2                     22.70 kB
+dist/assets/literata-latin-ext-700-normal-DW0QiBej.woff              23.54 kB
+dist/assets/literata-latin-400-normal-B0cgBCHK.woff                  25.16 kB
+dist/assets/literata-latin-400-italic-QXvc06v1.woff                  26.04 kB
+dist/assets/lora-latin-700-normal-CKwfSNX8.woff                      26.07 kB
+dist/assets/lora-latin-400-normal-BGMs03OI.woff                      26.07 kB
+dist/assets/literata-latin-600-normal-BB8y6RCS.woff                  26.58 kB
+dist/assets/literata-latin-700-normal-DibanbIX.woff                  26.79 kB
+dist/assets/lora-latin-600-normal-31JvEFhQ.woff                      26.95 kB
+dist/assets/lora-latin-400-italic-DgJkhEaC.woff                      27.93 kB
+dist/assets/index-DxzbC_RM.css                                      244.70 kB │ gzip:  66.39 kB
+dist/assets/index-C3CuBWEI.js                                       505.79 kB │ gzip: 171.16 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 2.02s
+Created dist/KeyV-preview.html — double-click preview (offline fonts).
+KeyV shell 28e9203708c148770d00335f: 113 verified assets

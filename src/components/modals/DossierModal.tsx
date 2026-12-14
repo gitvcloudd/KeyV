@@ -1,5 +1,5 @@
 import React from 'react';
-import {chaptersForDossier} from '../../reader/contentBridge';
+import { DossierToc } from './DossierToc';
 import { useLibrary } from '../../store/LibraryContext';
 import { BookRecord } from '../../types/keyv';
 import { inferDefaultBinding } from '../../utils/bookFormatting';
@@ -8,7 +8,7 @@ import { BookObject25D } from '../books/BookObjects';
 import { Icon, SeparatedCredits } from '../common/Icons';
 
 export const DossierModal: React.FC<{ book: BookRecord }> = ({ book }) => {
-  const { openReader, returnChapter } = useReader();
+  const { openReader } = useReader();
   const {
     books,
     dossierChapters,
@@ -24,21 +24,6 @@ export const DossierModal: React.FC<{ book: BookRecord }> = ({ book }) => {
   const isLocalBook = books.some((b) => b.id === book.id);
   const activeBinding = inferDefaultBinding(book);
 
-  const chapters = React.useMemo(()=>chaptersForDossier(book.id,dossierChapters),[book.id,dossierChapters]);
-  const [limit,setLimit]=React.useState(12);
-  const restored=React.useRef(false);
-  React.useLayoutEffect(()=>{
-    if(!returnChapter || restored.current)return;
-    const i=chapters.findIndex(c=>c.key===returnChapter);
-    if(i<0)return;
-    if(i>=limit){setLimit(i+1);return;}
-    const button=document.querySelectorAll<HTMLElement>('.toc-chip-btn')[i];
-    if(button){
-      restored.current=true;
-      button.focus({preventScroll:true});
-      button.scrollIntoView({block:'nearest'});
-    }
-  },[returnChapter,chapters,limit]);
   return (
     <div
       className="overlay-backdrop"
@@ -160,23 +145,7 @@ export const DossierModal: React.FC<{ book: BookRecord }> = ({ book }) => {
               )}
             </div>
 
-            <div className="kvb-preview-box">
-              <div className="kvb-preview-head">
-                <strong>Mục lục</strong>
-                <span>{chapters.length ? chapters.length+' chương trên thiết bị' : 'Chưa có chương trên thiết bị'}</span>
-              </div>
-              <div className="toc-mini-grid">
-                {chapters.slice(0,limit).map(ch=>(
-                  <button key={ch.key} type="button" data-chapter-key={ch.key}
-                    className="toc-chip-btn" title={ch.title}
-                    onClick={()=>openReader(book.id,{mode:'chapter',chapterKey:ch.key})}>
-                    <span className="toc-chip-txt">{ch.title || 'Chương '+ch.chapterIndex}</span>
-                    <span>{ch.preview===false?'→':'Đọc thử'}</span>
-                  </button>
-                ))}
-              </div>
-              {chapters.length>limit && <button className="btn-quiet-pill" onClick={()=>setLimit(n=>n+24)}>Xem thêm chương</button>}
-            </div>
+            <DossierToc key={book.id} bookId={book.id} catalog={dossierChapters} />
           </div>
         </div>
       </div>

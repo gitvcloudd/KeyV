@@ -1,0 +1,1089 @@
+{
+  "buildId": "28e9203708c148770d00335f",
+  "files": [
+    {
+      "path": "src/App.tsx",
+      "sha256": "9d084ccd87f89eb9b9a37e56104df07f76aa507e40ddcbcca3eb67852ecbedb2",
+      "gitLfSha256": "9d084ccd87f89eb9b9a37e56104df07f76aa507e40ddcbcca3eb67852ecbedb2"
+    },
+    {
+      "path": "src/components/books/BookObjects.tsx",
+      "sha256": "6e0430f8993935f65eb7adbf81d96842eb87a9402711a1464e70c4b19fa99384",
+      "gitLfSha256": "6e0430f8993935f65eb7adbf81d96842eb87a9402711a1464e70c4b19fa99384"
+    },
+    {
+      "path": "src/components/books/SmartBookCover.tsx",
+      "sha256": "5822061e6ace03db512a9b9ad03d3d439dddd60163d4b5cb22205fee0deb97e9",
+      "gitLfSha256": "5822061e6ace03db512a9b9ad03d3d439dddd60163d4b5cb22205fee0deb97e9"
+    },
+    {
+      "path": "src/components/common/Icons.tsx",
+      "sha256": "c67659cf9ac4623f7e65ab0fe5b49a03965ef5fca8d4efd71cadcdc0fcaf7f76",
+      "gitLfSha256": "c67659cf9ac4623f7e65ab0fe5b49a03965ef5fca8d4efd71cadcdc0fcaf7f76"
+    },
+    {
+      "path": "src/components/layout/NavigationShell.tsx",
+      "sha256": "c6ed7809ab4cfe5d4dafd254d65fe05efee9b2746bc155a9420f083026429296",
+      "gitLfSha256": "c6ed7809ab4cfe5d4dafd254d65fe05efee9b2746bc155a9420f083026429296"
+    },
+    {
+      "path": "src/components/modals/DossierModal.tsx",
+      "sha256": "aae54f5283de8b9c7de51355ad0a11b261705d7b59dd51e610bb444f10ed269e",
+      "gitLfSha256": "aae54f5283de8b9c7de51355ad0a11b261705d7b59dd51e610bb444f10ed269e"
+    },
+    {
+      "path": "src/components/modals/DossierToc.tsx",
+      "sha256": "290c0551b9120179068c52457f744696b002e5641d7e9f12f875edf08e1da571",
+      "gitLfSha256": "290c0551b9120179068c52457f744696b002e5641d7e9f12f875edf08e1da571"
+    },
+    {
+      "path": "src/components/modals/OverlayPortals.tsx",
+      "sha256": "5fddfbeec51a54c16f0f6fd3930eac591b98ec70a2a471417820163c03850cd0",
+      "gitLfSha256": "5fddfbeec51a54c16f0f6fd3930eac591b98ec70a2a471417820163c03850cd0"
+    },
+    {
+      "path": "src/components/modals/WaterBezelDialog.tsx",
+      "sha256": "ec2708e6af3131e25b39ab455d82bcdda6523ca1fdbe52a7b0eb5665a770c4fd",
+      "gitLfSha256": "ec2708e6af3131e25b39ab455d82bcdda6523ca1fdbe52a7b0eb5665a770c4fd"
+    },
+    {
+      "path": "src/components/pages/BatchImportHub.tsx",
+      "sha256": "8f821e3b67fd2b7f8560379d853606acef04aa356247d34ab04be7673b0477a1",
+      "gitLfSha256": "8f821e3b67fd2b7f8560379d853606acef04aa356247d34ab04be7673b0477a1"
+    },
+    {
+      "path": "src/components/pages/DiscoverPage.tsx",
+      "sha256": "7e462236206eedc4bdccacd5518b8391879b2b07b693ae6287a721366c76971a",
+      "gitLfSha256": "7e462236206eedc4bdccacd5518b8391879b2b07b693ae6287a721366c76971a"
+    },
+    {
+      "path": "src/components/pages/SourcesHubPage.tsx",
+      "sha256": "d02c622d434155f1a1b417f29cf164cec429c3749b18a4ab51d13e04aabfd82b",
+      "gitLfSha256": "d02c622d434155f1a1b417f29cf164cec429c3749b18a4ab51d13e04aabfd82b"
+    },
+    {
+      "path": "src/components/shelf/EditorialDraftingMotif.tsx",
+      "sha256": "a2649bb2997d10e7a212ecb780053f272e8b5dc6c37cd01c4fae3dc793fa5d1b",
+      "gitLfSha256": "a2649bb2997d10e7a212ecb780053f272e8b5dc6c37cd01c4fae3dc793fa5d1b"
+    },
+    {
+      "path": "src/components/shelf/HeroEditorialCopy.tsx",
+      "sha256": "39d6d34ad2a027c6517e22a00277b98149b5e59e5283755a92441ac1b8331f31",
+      "gitLfSha256": "39d6d34ad2a027c6517e22a00277b98149b5e59e5283755a92441ac1b8331f31"
+    },
+    {
+      "path": "src/components/shelf/HeroWayfindingBridge.tsx",
+      "sha256": "71f6d1421a203c1efeb3e33be59aa1cec34a3dfbbac45a4f7d716da527f7b479",
+      "gitLfSha256": "71f6d1421a203c1efeb3e33be59aa1cec34a3dfbbac45a4f7d716da527f7b479"
+    },
+    {
+      "path": "src/components/shelf/LibraryShowcase.tsx",
+      "sha256": "f005a36ab102fe55f8c3364fc1358e5ae6e994331e863432915942344e54553b",
+      "gitLfSha256": "f005a36ab102fe55f8c3364fc1358e5ae6e994331e863432915942344e54553b"
+    },
+    {
+      "path": "src/components/shelf/SanctuaryHero.tsx",
+      "sha256": "064da526fbfc0a54315b553e72f4d6e74618a560eb2ad9552ba260224573febf",
+      "gitLfSha256": "064da526fbfc0a54315b553e72f4d6e74618a560eb2ad9552ba260224573febf"
+    },
+    {
+      "path": "src/components/shelf/useBookFlight.ts",
+      "sha256": "485bbb4b835f8c9a9711d95c8204bf5feb634a067e1e5d552b8a2403b8642c73",
+      "gitLfSha256": "485bbb4b835f8c9a9711d95c8204bf5feb634a067e1e5d552b8a2403b8642c73"
+    },
+    {
+      "path": "src/components/shelf/useHomeBooks.ts",
+      "sha256": "d3b310f36a6a9b057ad3f9627026087f882c9c23b7fd9b92d7fa674142994812",
+      "gitLfSha256": "d3b310f36a6a9b057ad3f9627026087f882c9c23b7fd9b92d7fa674142994812"
+    },
+    {
+      "path": "src/data/catalog.ts",
+      "sha256": "1bb0fa8520f3390cfb2393f1f87753d24a1beadc82392f6121124267522c93bf",
+      "gitLfSha256": "1bb0fa8520f3390cfb2393f1f87753d24a1beadc82392f6121124267522c93bf"
+    },
+    {
+      "path": "src/db/bookMutations.ts",
+      "sha256": "7c372e97c9dc37a2ba031e45b0033cbae27ad0fbd7f4aa0dff651c7d2e920da4",
+      "gitLfSha256": "7c372e97c9dc37a2ba031e45b0033cbae27ad0fbd7f4aa0dff651c7d2e920da4"
+    },
+    {
+      "path": "src/db/chapterAccess.ts",
+      "sha256": "11237947b4ba6344769ae8568e59025cf8d3ef176ecf4671ceb6af5feb8f87d5",
+      "gitLfSha256": "11237947b4ba6344769ae8568e59025cf8d3ef176ecf4671ceb6af5feb8f87d5"
+    },
+    {
+      "path": "src/db/chapterBoundary.ts",
+      "sha256": "c7c6b9bf31502be95f6072482c83aee6ba8e25f74af196a0175aa4ea7253f200",
+      "gitLfSha256": "c7c6b9bf31502be95f6072482c83aee6ba8e25f74af196a0175aa4ea7253f200"
+    },
+    {
+      "path": "src/db/chapterCatalog.ts",
+      "sha256": "7628bd8dfcacd8441f72d2973288aa72744e348228a65f82e1324580f1b3c781",
+      "gitLfSha256": "7628bd8dfcacd8441f72d2973288aa72744e348228a65f82e1324580f1b3c781"
+    },
+    {
+      "path": "src/db/chapterIndex.ts",
+      "sha256": "b8233fee9b737e9f530ae3280aa8665d4afd98fb74941913ada0f66c02a78861",
+      "gitLfSha256": "b8233fee9b737e9f530ae3280aa8665d4afd98fb74941913ada0f66c02a78861"
+    },
+    {
+      "path": "src/db/parseTextBlocks.ts",
+      "sha256": "c61788530cae7a973e94d0ce173eaa10c3bbb7cf7ca3529247b3235c797aea41",
+      "gitLfSha256": "d2ba1a7c8da3ebe4253379e294f53ad832d1aeb3930339f439164f3caea78db8"
+    },
+    {
+      "path": "src/db/readerBookmarks.ts",
+      "sha256": "e96be0fbc2f8dee603d9b612a46ce2752f57cbc630087c2b7798f9bef68ad7d9",
+      "gitLfSha256": "e96be0fbc2f8dee603d9b612a46ce2752f57cbc630087c2b7798f9bef68ad7d9"
+    },
+    {
+      "path": "src/db/seedLibrary.ts",
+      "sha256": "1694ea5e46bad593cf8d3b46dc7cd733bf9a8c06dff039ff12a4f447ec3f1610",
+      "gitLfSha256": "1694ea5e46bad593cf8d3b46dc7cd733bf9a8c06dff039ff12a4f447ec3f1610"
+    },
+    {
+      "path": "src/db/storageAdapter.ts",
+      "sha256": "4eb5a82970238f1a6e256cb8de29244b4dadb097404098a117286aff2b5cba64",
+      "gitLfSha256": "4eb5a82970238f1a6e256cb8de29244b4dadb097404098a117286aff2b5cba64"
+    },
+    {
+      "path": "src/main.tsx",
+      "sha256": "40497d1a6cadfb3e965fc6df5882c1b73629ed05fc94ba109f9264c607c8d281",
+      "gitLfSha256": "40497d1a6cadfb3e965fc6df5882c1b73629ed05fc94ba109f9264c607c8d281"
+    },
+    {
+      "path": "src/physics/lecternFlightController.ts",
+      "sha256": "711a8b1f30c9db33c66bfea7a82a85c8937cbd597434cd20f1a08dbf365c750d",
+      "gitLfSha256": "711a8b1f30c9db33c66bfea7a82a85c8937cbd597434cd20f1a08dbf365c750d"
+    },
+    {
+      "path": "src/pwa/notice.css",
+      "sha256": "54bbaaf6510c856d8639b1764b280dff3e86a329c646710fff8d9bee0ecd34b9",
+      "gitLfSha256": "54bbaaf6510c856d8639b1764b280dff3e86a329c646710fff8d9bee0ecd34b9"
+    },
+    {
+      "path": "src/pwa/readerUpdateGate.ts",
+      "sha256": "f81cf8e1f19cbcea0fe6d13aea42bac5f0f6f6bfa63370b3c64d152e673f30ef",
+      "gitLfSha256": "f81cf8e1f19cbcea0fe6d13aea42bac5f0f6f6bfa63370b3c64d152e673f30ef"
+    },
+    {
+      "path": "src/pwa/usePwaNotice.tsx",
+      "sha256": "2de7e173a8dccba88e119c0273d28ca3609959cbc84d0a4d70c4bc65d497b1db",
+      "gitLfSha256": "2de7e173a8dccba88e119c0273d28ca3609959cbc84d0a4d70c4bc65d497b1db"
+    },
+    {
+      "path": "src/pwa/watchShell.ts",
+      "sha256": "4190ea1ac5c4bf9642073875d4b4a51cbfe7bde86169d2d7fdbd07b3ea65c752",
+      "gitLfSha256": "4190ea1ac5c4bf9642073875d4b4a51cbfe7bde86169d2d7fdbd07b3ea65c752"
+    },
+    {
+      "path": "src/reader/adjacentChapter.ts",
+      "sha256": "2b28d6ae3a3ce8822b445d24c6fc4c9664afc6b0e21df62309147f1d997fed79",
+      "gitLfSha256": "2b28d6ae3a3ce8822b445d24c6fc4c9664afc6b0e21df62309147f1d997fed79"
+    },
+    {
+      "path": "src/reader/chapterLink.ts",
+      "sha256": "a7d776e63ccaa6e428b543393087abebf5e768f5f12d516069491752ec0b4ce8",
+      "gitLfSha256": "a7d776e63ccaa6e428b543393087abebf5e768f5f12d516069491752ec0b4ce8"
+    },
+    {
+      "path": "src/reader/contentBridge.ts",
+      "sha256": "6e5d392f9be1871e3ca50e9c3dcaefab4f56cfd185f0175efa33c22cb9480631",
+      "gitLfSha256": "6e5d392f9be1871e3ca50e9c3dcaefab4f56cfd185f0175efa33c22cb9480631"
+    },
+    {
+      "path": "src/reader/CoverArtwork.tsx",
+      "sha256": "67b91d77cdec7d0a4d62e16a4ca9732e6c88b8eb2a3c42895202545da86ced83",
+      "gitLfSha256": "67b91d77cdec7d0a4d62e16a4ca9732e6c88b8eb2a3c42895202545da86ced83"
+    },
+    {
+      "path": "src/reader/coverGeometry.ts",
+      "sha256": "85d7be00c55b16461b251d40e591fd852ab5533cffbfa734690018366110fa34",
+      "gitLfSha256": "85d7be00c55b16461b251d40e591fd852ab5533cffbfa734690018366110fa34"
+    },
+    {
+      "path": "src/reader/coverInside.ts",
+      "sha256": "d30f4c20d726a12d4e98cf176438b0cd67c75a101936e4448923542dfddc7d73",
+      "gitLfSha256": "d30f4c20d726a12d4e98cf176438b0cd67c75a101936e4448923542dfddc7d73"
+    },
+    {
+      "path": "src/reader/CoverMotion.tsx",
+      "sha256": "faf006df722c063a189a8f7642d31435063d51988eab2ae94dbaba94a38b1083",
+      "gitLfSha256": "faf006df722c063a189a8f7642d31435063d51988eab2ae94dbaba94a38b1083"
+    },
+    {
+      "path": "src/reader/navigationModel.ts",
+      "sha256": "cc1511786bc04cc8941278069ede1c478834723579ecf8f4a790ed94a3e17f63",
+      "gitLfSha256": "cc1511786bc04cc8941278069ede1c478834723579ecf8f4a790ed94a3e17f63"
+    },
+    {
+      "path": "src/reader/NavigatorMarks.tsx",
+      "sha256": "f8034cc985eb1b7b1a4865e2ee651566726e915fe9b260c817362ab320df2ef9",
+      "gitLfSha256": "f8034cc985eb1b7b1a4865e2ee651566726e915fe9b260c817362ab320df2ef9"
+    },
+    {
+      "path": "src/reader/NavigatorSearch.tsx",
+      "sha256": "73b369435a8802a922a585957315d746c7fc51ab1f0248c67ced593694a6c7ed",
+      "gitLfSha256": "73b369435a8802a922a585957315d746c7fc51ab1f0248c67ced593694a6c7ed"
+    },
+    {
+      "path": "src/reader/NavigatorSheet.tsx",
+      "sha256": "508712337d78a3e79572977986a0a4fcc7ded2a1aecb3d8a349a4ecbcc7b5d19",
+      "gitLfSha256": "508712337d78a3e79572977986a0a4fcc7ded2a1aecb3d8a349a4ecbcc7b5d19"
+    },
+    {
+      "path": "src/reader/NavigatorTree.tsx",
+      "sha256": "b1e9fb0921c08237b5b763c588dda10da936a076bddb12b8e77eb012bf957d01",
+      "gitLfSha256": "b1e9fb0921c08237b5b763c588dda10da936a076bddb12b8e77eb012bf957d01"
+    },
+    {
+      "path": "src/reader/pageFaces.ts",
+      "sha256": "fef3d4df50f395c64a343fd28514c76cbe3442a45ff4d6cb04e50c5c515bde58",
+      "gitLfSha256": "fef3d4df50f395c64a343fd28514c76cbe3442a45ff4d6cb04e50c5c515bde58"
+    },
+    {
+      "path": "src/reader/pageFold.ts",
+      "sha256": "3f42c3b044cb93ad927728683d7200b94119ea6e35e3a87636aa066e881b035e",
+      "gitLfSha256": "3f42c3b044cb93ad927728683d7200b94119ea6e35e3a87636aa066e881b035e"
+    },
+    {
+      "path": "src/reader/pageMap.ts",
+      "sha256": "49edd9211a6304556ac63c48dc36adad2ecd00a1022c0ec954b97b08a0c16051",
+      "gitLfSha256": "49edd9211a6304556ac63c48dc36adad2ecd00a1022c0ec954b97b08a0c16051"
+    },
+    {
+      "path": "src/reader/PageNavigation.tsx",
+      "sha256": "c36cbd0a8a89923c1c1345e5e3741e980b8a5ff5388f44615b9cbc1869859759",
+      "gitLfSha256": "c36cbd0a8a89923c1c1345e5e3741e980b8a5ff5388f44615b9cbc1869859759"
+    },
+    {
+      "path": "src/reader/paginationTypes.ts",
+      "sha256": "2e8a04fabf48d508c1efea546f15b1fe554723bc38991943d113758193b40a0d",
+      "gitLfSha256": "2e8a04fabf48d508c1efea546f15b1fe554723bc38991943d113758193b40a0d"
+    },
+    {
+      "path": "src/reader/paperMotion.ts",
+      "sha256": "7d856192bb9c0d552d3cb3536c91d01ace3f90f62b6755144adba4b0924c7e19",
+      "gitLfSha256": "7d856192bb9c0d552d3cb3536c91d01ace3f90f62b6755144adba4b0924c7e19"
+    },
+    {
+      "path": "src/reader/paperPreferences.ts",
+      "sha256": "b437a85ce6bd9caa1972ead6a9c746896ce2cb4d6a467b7e4bb65f50a4aeb8f3",
+      "gitLfSha256": "b437a85ce6bd9caa1972ead6a9c746896ce2cb4d6a467b7e4bb65f50a4aeb8f3"
+    },
+    {
+      "path": "src/reader/persistence.ts",
+      "sha256": "a2ff1431a9b2c45e4389f149de493e7b260dfac61ca7e90e6c9455042a41a137",
+      "gitLfSha256": "a2ff1431a9b2c45e4389f149de493e7b260dfac61ca7e90e6c9455042a41a137"
+    },
+    {
+      "path": "src/reader/prepareAssets.ts",
+      "sha256": "495ab58962aa8f6ce578895194d6ddc67e9b4016bcf181d8f6c488caab0ebd22",
+      "gitLfSha256": "495ab58962aa8f6ce578895194d6ddc67e9b4016bcf181d8f6c488caab0ebd22"
+    },
+    {
+      "path": "src/reader/proseLayout.ts",
+      "sha256": "483e580a7501abd98e45f0e90505a29d60919f17f8909b25715a3b2eaeae2a29",
+      "gitLfSha256": "483e580a7501abd98e45f0e90505a29d60919f17f8909b25715a3b2eaeae2a29"
+    },
+    {
+      "path": "src/reader/ProsePaginator.ts",
+      "sha256": "f14d0145e3dc46ce623d39b467aabc2da0c204125be3f440379da8c6731d51a2",
+      "gitLfSha256": "f14d0145e3dc46ce623d39b467aabc2da0c204125be3f440379da8c6731d51a2"
+    },
+    {
+      "path": "src/reader/ReaderBody.tsx",
+      "sha256": "d15cda72db2cd33128eeb6e866db781a5db54c638bcfc99276c88d1b70be55ec",
+      "gitLfSha256": "d15cda72db2cd33128eeb6e866db781a5db54c638bcfc99276c88d1b70be55ec"
+    },
+    {
+      "path": "src/reader/ReaderContent.tsx",
+      "sha256": "c2863eca242b509c01d910a373df1acb430a532677a6351c36946f50b23557af",
+      "gitLfSha256": "c2863eca242b509c01d910a373df1acb430a532677a6351c36946f50b23557af"
+    },
+    {
+      "path": "src/reader/ReaderContext.tsx",
+      "sha256": "6607b4ec85cb6ba1de35178bc9208f13fba1977925191d53bd2d3c379a376f2d",
+      "gitLfSha256": "6607b4ec85cb6ba1de35178bc9208f13fba1977925191d53bd2d3c379a376f2d"
+    },
+    {
+      "path": "src/reader/ReaderFurniture.tsx",
+      "sha256": "a10fb7321f86f4ce6d8bdb83d88149f2eaf1f49269d71c736795ce47a0bceefa",
+      "gitLfSha256": "a10fb7321f86f4ce6d8bdb83d88149f2eaf1f49269d71c736795ce47a0bceefa"
+    },
+    {
+      "path": "src/reader/ReaderNavigation.tsx",
+      "sha256": "02963aa7eb88886d082b2715321b58814b02bec9eb48bad2b0122635f550946d",
+      "gitLfSha256": "02963aa7eb88886d082b2715321b58814b02bec9eb48bad2b0122635f550946d"
+    },
+    {
+      "path": "src/reader/ReaderNavigator.tsx",
+      "sha256": "21ba1776e2eb0130ca35ded9749579439def043e97d72aab34f2f3384ceae09b",
+      "gitLfSha256": "21ba1776e2eb0130ca35ded9749579439def043e97d72aab34f2f3384ceae09b"
+    },
+    {
+      "path": "src/reader/ReaderNote.tsx",
+      "sha256": "b2732aefd3238fd5e56cbac06215238288569e8252ccd00b690b3ea9e9ee0601",
+      "gitLfSha256": "b2732aefd3238fd5e56cbac06215238288569e8252ccd00b690b3ea9e9ee0601"
+    },
+    {
+      "path": "src/reader/readerRaster.ts",
+      "sha256": "afe472f3003b998e353ea75b6a4f052964df2e9f9c698dc11d25e8f5d8c01c1a",
+      "gitLfSha256": "afe472f3003b998e353ea75b6a4f052964df2e9f9c698dc11d25e8f5d8c01c1a"
+    },
+    {
+      "path": "src/reader/ReaderSearchReturn.tsx",
+      "sha256": "195bcd2de19a5582a1617523cfc7c8909d2d45566ba0a1d977f47b8ff4435d7c",
+      "gitLfSha256": "195bcd2de19a5582a1617523cfc7c8909d2d45566ba0a1d977f47b8ff4435d7c"
+    },
+    {
+      "path": "src/reader/ReaderSurface.tsx",
+      "sha256": "17fd23c67caf76c251d8b6fc07b9a43045b89b19e658766946e07a9a6eae4ec8",
+      "gitLfSha256": "17fd23c67caf76c251d8b6fc07b9a43045b89b19e658766946e07a9a6eae4ec8"
+    },
+    {
+      "path": "src/reader/ReaderTools.tsx",
+      "sha256": "d82f2f84039c369895e8934904b2e824c961697ca4303c920f24e8f3e04b6905",
+      "gitLfSha256": "d82f2f84039c369895e8934904b2e824c961697ca4303c920f24e8f3e04b6905"
+    },
+    {
+      "path": "src/reader/ReadingPanel.tsx",
+      "sha256": "badc9d7378249bf164acfc51fb9519cb88ea5ad11707f0ecf401519fa633d046",
+      "gitLfSha256": "badc9d7378249bf164acfc51fb9519cb88ea5ad11707f0ecf401519fa633d046"
+    },
+    {
+      "path": "src/reader/readingStyle.ts",
+      "sha256": "c7ce00b6438bf2148da0d22ae42b096c88e180d303dfbc97861f9c4cf9539ebd",
+      "gitLfSha256": "c7ce00b6438bf2148da0d22ae42b096c88e180d303dfbc97861f9c4cf9539ebd"
+    },
+    {
+      "path": "src/reader/search.worker.ts",
+      "sha256": "207cb15fe10d852f4f50fc2fc56dacc87ec3c8c3d6bf09d3e01a8ef6114f1f4d",
+      "gitLfSha256": "207cb15fe10d852f4f50fc2fc56dacc87ec3c8c3d6bf09d3e01a8ef6114f1f4d"
+    },
+    {
+      "path": "src/reader/searchBook.ts",
+      "sha256": "68cfa40fb95a961af88d1c732b0774965f79844e6b0bb4e709cf08291205f48d",
+      "gitLfSha256": "68cfa40fb95a961af88d1c732b0774965f79844e6b0bb4e709cf08291205f48d"
+    },
+    {
+      "path": "src/reader/searchModel.ts",
+      "sha256": "aca223f98cd29add29e427d85435aad38f126407b5c25415f1e33e817920dc54",
+      "gitLfSha256": "aca223f98cd29add29e427d85435aad38f126407b5c25415f1e33e817920dc54"
+    },
+    {
+      "path": "src/reader/tamTheFixture.json",
+      "sha256": "abdc409e6ed8283df15a4488df729c06f0c6a3c539e2c72ef41ae921318b8a4e",
+      "gitLfSha256": "a97d453691bf5e4feab78e88d1616e27cf35d1f9acbe0dd0a92d5845c6d92736"
+    },
+    {
+      "path": "src/reader/textAddress.ts",
+      "sha256": "d8b5801e579b1a0d263f7178c88dde12f9683b7166c186cf343a988efdda1e7d",
+      "gitLfSha256": "d8b5801e579b1a0d263f7178c88dde12f9683b7166c186cf343a988efdda1e7d"
+    },
+    {
+      "path": "src/reader/textViewport.ts",
+      "sha256": "4fe8f3970e69f0150ed274062fc50392e57a745eca874529efc2e1b625ea9dec",
+      "gitLfSha256": "4fe8f3970e69f0150ed274062fc50392e57a745eca874529efc2e1b625ea9dec"
+    },
+    {
+      "path": "src/reader/titlePull.ts",
+      "sha256": "9641e067e31c52676579fae4ebd6a1cdfd367726c806636526dca2a9a1740129",
+      "gitLfSha256": "9641e067e31c52676579fae4ebd6a1cdfd367726c806636526dca2a9a1740129"
+    },
+    {
+      "path": "src/reader/turnDriver.ts",
+      "sha256": "b98d27f9e7251502b67d74669f5edb542804b4ecea2bd754ac8fea7034b7ad64",
+      "gitLfSha256": "b98d27f9e7251502b67d74669f5edb542804b4ecea2bd754ac8fea7034b7ad64"
+    },
+    {
+      "path": "src/reader/turnRenderer.ts",
+      "sha256": "422541edc8f802915aa31552857ee96a4d4cf806dc19ed2fe5fa2a5eafd38586",
+      "gitLfSha256": "422541edc8f802915aa31552857ee96a4d4cf806dc19ed2fe5fa2a5eafd38586"
+    },
+    {
+      "path": "src/reader/types.ts",
+      "sha256": "fe380e34c9479872560250d773076745d78dd8db419029d015149f4e271bc95f",
+      "gitLfSha256": "fe380e34c9479872560250d773076745d78dd8db419029d015149f4e271bc95f"
+    },
+    {
+      "path": "src/reader/UnavailableChapter.tsx",
+      "sha256": "a99ff7fa2ed70bac7b6537b20a16653ac9301d36fe43deb0884a59a35ef4c112",
+      "gitLfSha256": "a99ff7fa2ed70bac7b6537b20a16653ac9301d36fe43deb0884a59a35ef4c112"
+    },
+    {
+      "path": "src/reader/useBookEntry.ts",
+      "sha256": "753258c2e2122a69eae3ef790df65105497e274d9bbe0a1606cba8d0084c9491",
+      "gitLfSha256": "753258c2e2122a69eae3ef790df65105497e274d9bbe0a1606cba8d0084c9491"
+    },
+    {
+      "path": "src/reader/useBookWheel.ts",
+      "sha256": "bff90db255551c95c3e70d87052e26253cd9913c52148bb5f15d2c4d47338152",
+      "gitLfSha256": "bff90db255551c95c3e70d87052e26253cd9913c52148bb5f15d2c4d47338152"
+    },
+    {
+      "path": "src/reader/usePageLayout.ts",
+      "sha256": "392350ad0f64ef28e853e2ef8df41bfd817b96e14d3ea6901b0877b69e62a286",
+      "gitLfSha256": "392350ad0f64ef28e853e2ef8df41bfd817b96e14d3ea6901b0877b69e62a286"
+    },
+    {
+      "path": "src/reader/usePaperSize.ts",
+      "sha256": "afdb1ae1e1d7a41cb5705c74b3312f374b3a668bbc0892ae4f1b0ff510ee4c40",
+      "gitLfSha256": "afdb1ae1e1d7a41cb5705c74b3312f374b3a668bbc0892ae4f1b0ff510ee4c40"
+    },
+    {
+      "path": "src/reader/useReaderBack.ts",
+      "sha256": "2ff90986130231cb64f84d0c15f929f6b8d6fe7aa8e818eb318e450045ae8bb8",
+      "gitLfSha256": "2ff90986130231cb64f84d0c15f929f6b8d6fe7aa8e818eb318e450045ae8bb8"
+    },
+    {
+      "path": "src/reader/useReaderGestures.ts",
+      "sha256": "dad6c32c6c7f72e7640bb9f1b3b3eb00bfeaac4dfea0d1a8d86c06e1ab8c1640",
+      "gitLfSha256": "dad6c32c6c7f72e7640bb9f1b3b3eb00bfeaac4dfea0d1a8d86c06e1ab8c1640"
+    },
+    {
+      "path": "src/reader/useReaderLifecycle.ts",
+      "sha256": "5ad8ad0b3b7352ca377973febaeb532702ff9dc6d643657a6a770728e986b4e4",
+      "gitLfSha256": "5ad8ad0b3b7352ca377973febaeb532702ff9dc6d643657a6a770728e986b4e4"
+    },
+    {
+      "path": "src/reader/useReaderTools.ts",
+      "sha256": "9393108e14a35d209d79ae6f2937d4b82467db9f48f96e869df85d85930ea143",
+      "gitLfSha256": "9393108e14a35d209d79ae6f2937d4b82467db9f48f96e869df85d85930ea143"
+    },
+    {
+      "path": "src/reader/useReadingLayout.ts",
+      "sha256": "8a545e4af033c133db098e5d410ea13d8e2cdacc6945e7b31796ebe4c57262b7",
+      "gitLfSha256": "8a545e4af033c133db098e5d410ea13d8e2cdacc6945e7b31796ebe4c57262b7"
+    },
+    {
+      "path": "src/reader/useReadingStyle.ts",
+      "sha256": "cee5e19bbba023ade8b47e46922934a5708791086b091a8ce6ad3b48c6855503",
+      "gitLfSha256": "cee5e19bbba023ade8b47e46922934a5708791086b091a8ce6ad3b48c6855503"
+    },
+    {
+      "path": "src/reader/useSearchHighlight.ts",
+      "sha256": "ad0c52b5c82eb8342d6d252de5efcb0c22dfb0a0d3e3a6837a96813e69972aef",
+      "gitLfSha256": "ad0c52b5c82eb8342d6d252de5efcb0c22dfb0a0d3e3a6837a96813e69972aef"
+    },
+    {
+      "path": "src/reader/useTurnNeighbor.tsx",
+      "sha256": "4b5bf02de1435a0f63c4fa3878b623b579d4770090f4d0025d89fed8f11105c2",
+      "gitLfSha256": "4b5bf02de1435a0f63c4fa3878b623b579d4770090f4d0025d89fed8f11105c2"
+    },
+    {
+      "path": "src/reader/validateContent.ts",
+      "sha256": "822127e849bd353e4a5fa36e1e32cd8095969cbd3f54611342ac2a440539b746",
+      "gitLfSha256": "822127e849bd353e4a5fa36e1e32cd8095969cbd3f54611342ac2a440539b746"
+    },
+    {
+      "path": "src/shaders/atmosphereConfigs.ts",
+      "sha256": "2fa7660d32cfe6c0eafd8a53a1198976d462075fc39d72aa2e79b0a6d1a6f520",
+      "gitLfSha256": "2fa7660d32cfe6c0eafd8a53a1198976d462075fc39d72aa2e79b0a6d1a6f520"
+    },
+    {
+      "path": "src/shaders/landscapeWorldsEast.ts",
+      "sha256": "039934aa7ff2efc345cc17a08fa71f2b0965944a3040b486d8c69905eeb9470f",
+      "gitLfSha256": "039934aa7ff2efc345cc17a08fa71f2b0965944a3040b486d8c69905eeb9470f"
+    },
+    {
+      "path": "src/shaders/landscapeWorldsWest.ts",
+      "sha256": "9a0295d71bdcc4a8afb22710ea7ecfa9822cdf0fe7f6fe8c855fedb051f83140",
+      "gitLfSha256": "9a0295d71bdcc4a8afb22710ea7ecfa9822cdf0fe7f6fe8c855fedb051f83140"
+    },
+    {
+      "path": "src/shaders/microWebglFbo.ts",
+      "sha256": "f5593dc300e990c54e1208d8497ee0eddc05006704793635e5b18266544e2ed1",
+      "gitLfSha256": "f5593dc300e990c54e1208d8497ee0eddc05006704793635e5b18266544e2ed1"
+    },
+    {
+      "path": "src/shaders/weatherAndComposeShader.ts",
+      "sha256": "a0fe4316c6caa22a4ae6fdff6f15fdb6d4e2bd2c393e346b252e256d6d3693d4",
+      "gitLfSha256": "a0fe4316c6caa22a4ae6fdff6f15fdb6d4e2bd2c393e346b252e256d6d3693d4"
+    },
+    {
+      "path": "src/store/fileIngestActions.ts",
+      "sha256": "0d2c2110475956b0bd259ba3842730b333fdbc6f7bf9ed07a79405f1e6e3a981",
+      "gitLfSha256": "0d2c2110475956b0bd259ba3842730b333fdbc6f7bf9ed07a79405f1e6e3a981"
+    },
+    {
+      "path": "src/store/LibraryContext.tsx",
+      "sha256": "c158679756b41a13e99c6b2c643b35c17d939199741c2104ecea86ad355e2255",
+      "gitLfSha256": "c158679756b41a13e99c6b2c643b35c17d939199741c2104ecea86ad355e2255"
+    },
+    {
+      "path": "src/store/libraryStoreTypes.ts",
+      "sha256": "d52eff3bbadc5605e6aab3b542c371607e623991a9ef9f10873902685ed2b746",
+      "gitLfSha256": "d52eff3bbadc5605e6aab3b542c371607e623991a9ef9f10873902685ed2b746"
+    },
+    {
+      "path": "src/store/useReaderProgressSync.ts",
+      "sha256": "fa712a278620ccd89221308aa34aeef543f964d8d9916d4eeaae33df16841882",
+      "gitLfSha256": "fa712a278620ccd89221308aa34aeef543f964d8d9916d4eeaae33df16841882"
+    },
+    {
+      "path": "src/styles/atelier.css",
+      "sha256": "a2fd8243aae0658880043f897b80eff22b3bec3c2c59433867c0a38f9cb21996",
+      "gitLfSha256": "a2fd8243aae0658880043f897b80eff22b3bec3c2c59433867c0a38f9cb21996"
+    },
+    {
+      "path": "src/styles/book-sequence.css",
+      "sha256": "d0e1ee0dac5ea1159ea94e2b7d0fba1c1fbd846de1b1597d7ac9581e7e5d63fa",
+      "gitLfSha256": "d0e1ee0dac5ea1159ea94e2b7d0fba1c1fbd846de1b1597d7ac9581e7e5d63fa"
+    },
+    {
+      "path": "src/styles/books-and-grid.css",
+      "sha256": "3d6b11924679e4c41b40a6a0a5aad1db805b08d2c95cb2c36da75771c661131f",
+      "gitLfSha256": "3d6b11924679e4c41b40a6a0a5aad1db805b08d2c95cb2c36da75771c661131f"
+    },
+    {
+      "path": "src/styles/chapter-link.css",
+      "sha256": "e57f49c2837179bd01a3467540bb4662f599ba9c22ef7979ebdaf90d59cde4da",
+      "gitLfSha256": "e57f49c2837179bd01a3467540bb4662f599ba9c22ef7979ebdaf90d59cde4da"
+    },
+    {
+      "path": "src/styles/cuboid-and-bridge.css",
+      "sha256": "01640749147babe194ea01f5aa7ad60dd8a6246197625f2e6dfde4854ba79aa2",
+      "gitLfSha256": "01640749147babe194ea01f5aa7ad60dd8a6246197625f2e6dfde4854ba79aa2"
+    },
+    {
+      "path": "src/styles/home.css",
+      "sha256": "23f4bdf8d32e9d0da20a555b7000f6966d4b02747ddf4dd51e91e39a532aa24c",
+      "gitLfSha256": "23f4bdf8d32e9d0da20a555b7000f6966d4b02747ddf4dd51e91e39a532aa24c"
+    },
+    {
+      "path": "src/styles/liquid-glass.css",
+      "sha256": "31919b8d2020cdbb27b828009fd574a0a0f1fcb10a5a8864c1fb719f8291d0d2",
+      "gitLfSha256": "31919b8d2020cdbb27b828009fd574a0a0f1fcb10a5a8864c1fb719f8291d0d2"
+    },
+    {
+      "path": "src/styles/modals-and-pages.css",
+      "sha256": "caa9ef584906df283bb04ba2ca9a6da5f725dc1698a64c84f385a0e34f54da75",
+      "gitLfSha256": "caa9ef584906df283bb04ba2ca9a6da5f725dc1698a64c84f385a0e34f54da75"
+    },
+    {
+      "path": "src/styles/reader-area.css",
+      "sha256": "fb93d82635a0f8407e65ea3fb2534e25348962be07802e14fdc350174755575c",
+      "gitLfSha256": "fb93d82635a0f8407e65ea3fb2534e25348962be07802e14fdc350174755575c"
+    },
+    {
+      "path": "src/styles/reader-chrome.css",
+      "sha256": "313696fad08e6b0d205bbf04798c6049ec2daa437d5c7651ea73b023726fbc1d",
+      "gitLfSha256": "313696fad08e6b0d205bbf04798c6049ec2daa437d5c7651ea73b023726fbc1d"
+    },
+    {
+      "path": "src/styles/reader-content.css",
+      "sha256": "4c8245095b416a7ed5e07f5cd2e25b3b25be8ec36f7a666e65ca4de849ab2b9e",
+      "gitLfSha256": "4c8245095b416a7ed5e07f5cd2e25b3b25be8ec36f7a666e65ca4de849ab2b9e"
+    },
+    {
+      "path": "src/styles/reader-controls.css",
+      "sha256": "20099f3dfbee6cd972010913afd119ef37981262ab1a964c5f646fa635ecf2d6",
+      "gitLfSha256": "20099f3dfbee6cd972010913afd119ef37981262ab1a964c5f646fa635ecf2d6"
+    },
+    {
+      "path": "src/styles/reader-covers.css",
+      "sha256": "05a76f99f5b3f0cf8dd8eb23eee7582bd83a8420d21c640a6205d4b86ecb1ef1",
+      "gitLfSha256": "05a76f99f5b3f0cf8dd8eb23eee7582bd83a8420d21c640a6205d4b86ecb1ef1"
+    },
+    {
+      "path": "src/styles/reader-experience.css",
+      "sha256": "0dfd255b9fb6dd293fb5561d507f66733cc4d02e0e2e94956a9f4616d9699362",
+      "gitLfSha256": "ab5d4ec5c3b8b395b461a6a2c4027af4d6170bee06934dffa1e22078e322ae89"
+    },
+    {
+      "path": "src/styles/reader-focus.css",
+      "sha256": "b442b880956a517eae9159badb14b0c2260db0f5d7c0a403db2a853047ff8f44",
+      "gitLfSha256": "b442b880956a517eae9159badb14b0c2260db0f5d7c0a403db2a853047ff8f44"
+    },
+    {
+      "path": "src/styles/reader-glass.css",
+      "sha256": "d8922a2804cdc31949f2d5f4304eeec6dbf0312933b8e507ececbc3dfc0beba9",
+      "gitLfSha256": "d8922a2804cdc31949f2d5f4304eeec6dbf0312933b8e507ececbc3dfc0beba9"
+    },
+    {
+      "path": "src/styles/reader-layout.css",
+      "sha256": "e844e77cbae197b1f890abc2d2a5a344a518cc860a85a4d7d0aa0e4e89cab2d2",
+      "gitLfSha256": "e844e77cbae197b1f890abc2d2a5a344a518cc860a85a4d7d0aa0e4e89cab2d2"
+    },
+    {
+      "path": "src/styles/reader-navigator.css",
+      "sha256": "208604ec89dcdbaeb10fdcafc4e8ceb1e0f1007f515f504b5b3324e0ccaa47fb",
+      "gitLfSha256": "208604ec89dcdbaeb10fdcafc4e8ceb1e0f1007f515f504b5b3324e0ccaa47fb"
+    },
+    {
+      "path": "src/styles/reader-pagination.css",
+      "sha256": "8fbe95ef233bdfac11c11aa54eb1020ddf58397d4a53aca2d904ae6d03e0a5d4",
+      "gitLfSha256": "8fbe95ef233bdfac11c11aa54eb1020ddf58397d4a53aca2d904ae6d03e0a5d4"
+    },
+    {
+      "path": "src/styles/reader-print.css",
+      "sha256": "d7c1b0b43e61d6a1bf307d4ed684ef68c02505460561d7bba0a9e03040756d7a",
+      "gitLfSha256": "d7c1b0b43e61d6a1bf307d4ed684ef68c02505460561d7bba0a9e03040756d7a"
+    },
+    {
+      "path": "src/styles/reader-proportions.css",
+      "sha256": "b44abbba3fd945b8b31593f03511b54b675accf9d325f65d163ff346c339d920",
+      "gitLfSha256": "b44abbba3fd945b8b31593f03511b54b675accf9d325f65d163ff346c339d920"
+    },
+    {
+      "path": "src/styles/reader-turn.css",
+      "sha256": "37d44654c64291ebebb0dc42818ce616c2b5b6fd11e6806bd084db7f37bffddb",
+      "gitLfSha256": "37d44654c64291ebebb0dc42818ce616c2b5b6fd11e6806bd084db7f37bffddb"
+    },
+    {
+      "path": "src/styles/reader.css",
+      "sha256": "6e4d94318a7e4e10bc4593777d60e32f2bbffaa7ff0e50d4372f49c24af77829",
+      "gitLfSha256": "6e4d94318a7e4e10bc4593777d60e32f2bbffaa7ff0e50d4372f49c24af77829"
+    },
+    {
+      "path": "src/styles/reading-ambient.css",
+      "sha256": "0fda749c41f73d3884e9b558f4d787d796d214f8775b0c996d578b7259cb8683",
+      "gitLfSha256": "0fda749c41f73d3884e9b558f4d787d796d214f8775b0c996d578b7259cb8683"
+    },
+    {
+      "path": "src/styles/reading-finish.css",
+      "sha256": "927ae4f9ee6a0a6e85077deffef1f4fe40e03aac0b7e1c2b185937fd1ef44be7",
+      "gitLfSha256": "927ae4f9ee6a0a6e85077deffef1f4fe40e03aac0b7e1c2b185937fd1ef44be7"
+    },
+    {
+      "path": "src/styles/reading-mobile.css",
+      "sha256": "c051c11ad7b0723717abc12566ed72a5f1cd52b3dd0a77c7b6b32d1f665fa06f",
+      "gitLfSha256": "c051c11ad7b0723717abc12566ed72a5f1cd52b3dd0a77c7b6b32d1f665fa06f"
+    },
+    {
+      "path": "src/styles/reading-panel.css",
+      "sha256": "aa2060b747032f2ad2daefeebef54d1bb46cdc5dfcf00c7fe039138e9fe46bc2",
+      "gitLfSha256": "aa2060b747032f2ad2daefeebef54d1bb46cdc5dfcf00c7fe039138e9fe46bc2"
+    },
+    {
+      "path": "src/styles/reading-room.css",
+      "sha256": "7a997e4b62c135d5e8f17dcef22c396aef65e14895b4f43d1d07a0139b73c622",
+      "gitLfSha256": "7a997e4b62c135d5e8f17dcef22c396aef65e14895b4f43d1d07a0139b73c622"
+    },
+    {
+      "path": "src/styles/reading-style.css",
+      "sha256": "3b1677e63c728db17336d4107051b4fc0d56e3ce747ea79601e820a005c16129",
+      "gitLfSha256": "3b1677e63c728db17336d4107051b4fc0d56e3ce747ea79601e820a005c16129"
+    },
+    {
+      "path": "src/styles/responsive-mobile.css",
+      "sha256": "38d43d1a249e4beb0b00197ee17f7749926bb56a54ffde23c6b4eefaea6b7fd0",
+      "gitLfSha256": "38d43d1a249e4beb0b00197ee17f7749926bb56a54ffde23c6b4eefaea6b7fd0"
+    },
+    {
+      "path": "src/styles/sanctuary-hero.css",
+      "sha256": "9152a0ea65355b60dabe7748c27deb469028c9811d4f64b7306452f24a73bc3e",
+      "gitLfSha256": "9152a0ea65355b60dabe7748c27deb469028c9811d4f64b7306452f24a73bc3e"
+    },
+    {
+      "path": "src/styles/tokens.css",
+      "sha256": "e24103ae75518614d4c679ffc2d27c8abc8cc3dc4490f8e0d2ac02175b2d5f39",
+      "gitLfSha256": "e24103ae75518614d4c679ffc2d27c8abc8cc3dc4490f8e0d2ac02175b2d5f39"
+    },
+    {
+      "path": "src/types/keyv.ts",
+      "sha256": "a9044b67cc41c6c6faf59575ea8a3f83d5abd2a888469a786f7da893cc702438",
+      "gitLfSha256": "a9044b67cc41c6c6faf59575ea8a3f83d5abd2a888469a786f7da893cc702438"
+    },
+    {
+      "path": "src/utils/bookFormatting.ts",
+      "sha256": "48f4523a1137a5dcd12d84f6b6cef60b4a81c4b0e9356146df8d9d6bb4e0e974",
+      "gitLfSha256": "48f4523a1137a5dcd12d84f6b6cef60b4a81c4b0e9356146df8d9d6bb4e0e974"
+    },
+    {
+      "path": "src/utils/seriesGrouping.ts",
+      "sha256": "64907153e3dd80619b3a3c0927430817912ca88fff524f3fe38562881ffe41c9",
+      "gitLfSha256": "64907153e3dd80619b3a3c0927430817912ca88fff524f3fe38562881ffe41c9"
+    },
+    {
+      "path": "public/font-licenses/Lora-OFL.txt",
+      "sha256": "bdc4ecb6c5cea41dc6891ad2a5b2441f49531b382cb41900accc852a5539cdc3",
+      "gitLfSha256": "bdc4ecb6c5cea41dc6891ad2a5b2441f49531b382cb41900accc852a5539cdc3"
+    },
+    {
+      "path": "public/font-licenses/Noto-Serif-OFL.txt",
+      "sha256": "9e73c367ca79c54f9bce96d879b7a7f7fa279119ed4b3e61299f061b34f361cb",
+      "gitLfSha256": "9e73c367ca79c54f9bce96d879b7a7f7fa279119ed4b3e61299f061b34f361cb"
+    },
+    {
+      "path": "public/icons/keyv-192.png",
+      "sha256": "37440489f7ac963d5f72bdef4651bd08661f1d696cb884b0a9d915d177a17d90",
+      "gitLfSha256": "a4f2407c5efe89380b40d2870842c6b46d23bd9936759e25ab6574b5cfd5ac35"
+    },
+    {
+      "path": "public/icons/keyv-512.png",
+      "sha256": "c0121ff3e7764584ea53065ba526f624f8c7438c18d9ce90adc71be5d11176e8",
+      "gitLfSha256": "d860d443d6863e8827de0e115d78adfe9bd70ebc0dcee734c458afe2caa2c0eb"
+    },
+    {
+      "path": "public/manifest.webmanifest",
+      "sha256": "b96e913876fc4d44fbd72387cf9d5bcf725e46203fa80574c16feb50ac0b2422",
+      "gitLfSha256": "b96e913876fc4d44fbd72387cf9d5bcf725e46203fa80574c16feb50ac0b2422"
+    },
+    {
+      "path": "scripts/build-preview.mjs",
+      "sha256": "fda54ec96097f38c1d664589f2c7f7887e0fdf2108bab864d892cc2664fdf6ae",
+      "gitLfSha256": "fda54ec96097f38c1d664589f2c7f7887e0fdf2108bab864d892cc2664fdf6ae"
+    },
+    {
+      "path": "scripts/build-pwa.mjs",
+      "sha256": "19894fb5167a470c5842373525f370b2f4483ba75d26601b3b4c5d1c759a8e0a",
+      "gitLfSha256": "19894fb5167a470c5842373525f370b2f4483ba75d26601b3b4c5d1c759a8e0a"
+    },
+    {
+      "path": "scripts/check-browser.cjs",
+      "sha256": "e67198b102d3b6e15b424b7bc14684f37a6f40990da3367ca4cdd940f993dbb7",
+      "gitLfSha256": "e67198b102d3b6e15b424b7bc14684f37a6f40990da3367ca4cdd940f993dbb7"
+    },
+    {
+      "path": "scripts/measure-layout4b.cjs",
+      "sha256": "6b6adb0726a69d062f0bf559bb0278b04735fc666048eb735f7f96c97c359915",
+      "gitLfSha256": "6b6adb0726a69d062f0bf559bb0278b04735fc666048eb735f7f96c97c359915"
+    },
+    {
+      "path": "scripts/measure-progress4a.cjs",
+      "sha256": "b670b123ab557f6eea425438d9d1e8b469cefb47e1c3898e8c19dc80c7680af2",
+      "gitLfSha256": "b670b123ab557f6eea425438d9d1e8b469cefb47e1c3898e8c19dc80c7680af2"
+    },
+    {
+      "path": "scripts/probe-rim4b.cjs",
+      "sha256": "eba5d445ea26affbdd274acc72a2a26d721e901b70bdad5109ff9e356c6635ab",
+      "gitLfSha256": "eba5d445ea26affbdd274acc72a2a26d721e901b70bdad5109ff9e356c6635ab"
+    },
+    {
+      "path": "scripts/service-worker.js",
+      "sha256": "4aac4bb1e6ce5ae995bde008641c053954ba70707adeeb02a6fa295bae1abf70",
+      "gitLfSha256": "4aac4bb1e6ce5ae995bde008641c053954ba70707adeeb02a6fa295bae1abf70"
+    },
+    {
+      "path": "scripts/setup-codex-cloud.sh",
+      "sha256": "94c77437ffb8a0231390a0646cfb66fc1d52afaf14533e9efb6263f36ef0edae",
+      "gitLfSha256": "94c77437ffb8a0231390a0646cfb66fc1d52afaf14533e9efb6263f36ef0edae"
+    },
+    {
+      "path": "scripts/test-browser-http.cjs",
+      "sha256": "719550e911771e27780ef18d0f7fcf2ca81474682376b7a43c2009ce77302347",
+      "gitLfSha256": "719550e911771e27780ef18d0f7fcf2ca81474682376b7a43c2009ce77302347"
+    },
+    {
+      "path": "scripts/verify-phase4.cjs",
+      "sha256": "43c6446e0eaa7e9effe0c23d5d2d15b89fec607e29ab9d335e3432dc690a40d8",
+      "gitLfSha256": "43c6446e0eaa7e9effe0c23d5d2d15b89fec607e29ab9d335e3432dc690a40d8"
+    },
+    {
+      "path": "tests/anchor4a.test.cjs",
+      "sha256": "17b58e64545b05a0b0c07f2070dd38d11edca204fe70a56d027f3059412d1524",
+      "gitLfSha256": "17b58e64545b05a0b0c07f2070dd38d11edca204fe70a56d027f3059412d1524"
+    },
+    {
+      "path": "tests/browser/anchor4a.spec.cjs",
+      "sha256": "d6e180c34b6572a207e6f8711b879c05125a6044f9a05538e4e034cd900df3c7",
+      "gitLfSha256": "d6e180c34b6572a207e6f8711b879c05125a6044f9a05538e4e034cd900df3c7"
+    },
+    {
+      "path": "tests/browser/bookEntry4g.spec.cjs",
+      "sha256": "76d3e200239edcb652fdb5ae4603178c2467d8d30aae3247e8ae5f011a0422b6",
+      "gitLfSha256": "76d3e200239edcb652fdb5ae4603178c2467d8d30aae3247e8ae5f011a0422b6"
+    },
+    {
+      "path": "tests/browser/bookSequence4g.spec.cjs",
+      "sha256": "b1952c2b2d82182d0109220b66dc047cc62b2c06618b6ace682f417e59ffbd7b",
+      "gitLfSha256": "b1952c2b2d82182d0109220b66dc047cc62b2c06618b6ace682f417e59ffbd7b"
+    },
+    {
+      "path": "tests/browser/bookWheel4g.spec.cjs",
+      "sha256": "800da698cf28851281111c2602395af573e83294e51bf0c37049ce05d0dd7f40",
+      "gitLfSha256": "800da698cf28851281111c2602395af573e83294e51bf0c37049ce05d0dd7f40"
+    },
+    {
+      "path": "tests/browser/chapterLinks4f.spec.cjs",
+      "sha256": "5ef3d20f1a1fabbf5ba12c8c23ead3ac97b1279cf9ce2f0107f59567e9fa7aab",
+      "gitLfSha256": "5ef3d20f1a1fabbf5ba12c8c23ead3ac97b1279cf9ce2f0107f59567e9fa7aab"
+    },
+    {
+      "path": "tests/browser/chapterSpreads4b.spec.cjs",
+      "sha256": "ea34f9a51a7cc2770872f9bfbe1170e5d5f034f1bd09b2b59c729003a67b97ff",
+      "gitLfSha256": "ea34f9a51a7cc2770872f9bfbe1170e5d5f034f1bd09b2b59c729003a67b97ff"
+    },
+    {
+      "path": "tests/browser/content4c.spec.cjs",
+      "sha256": "52558b905c098f8fc6ed70be6223330db264657ae2572ae4cee1fb9495937b38",
+      "gitLfSha256": "52558b905c098f8fc6ed70be6223330db264657ae2572ae4cee1fb9495937b38"
+    },
+    {
+      "path": "tests/browser/coverMotion.spec.cjs",
+      "sha256": "19bb1fc739cc6829548c3cce80ae1bdb8e50d346f8ac22e08de4c863657c826e",
+      "gitLfSha256": "19bb1fc739cc6829548c3cce80ae1bdb8e50d346f8ac22e08de4c863657c826e"
+    },
+    {
+      "path": "tests/browser/data4a.spec.cjs",
+      "sha256": "38f806280bf50c847c7269b875d8924738ddd38fad3ba11fdfb34333569286f2",
+      "gitLfSha256": "38f806280bf50c847c7269b875d8924738ddd38fad3ba11fdfb34333569286f2"
+    },
+    {
+      "path": "tests/browser/desktopMotion.spec.cjs",
+      "sha256": "4876e39736fd9586c7cfc97ad2aa473ebef4b15af9b78fe0a2bb7e24ca599434",
+      "gitLfSha256": "4876e39736fd9586c7cfc97ad2aa473ebef4b15af9b78fe0a2bb7e24ca599434"
+    },
+    {
+      "path": "tests/browser/indexFigures4g.spec.cjs",
+      "sha256": "afc254a34151c7a96a8728f2f6e3c7e3930bd7778c06f26b7a888e6c5ed92ee8",
+      "gitLfSha256": "afc254a34151c7a96a8728f2f6e3c7e3930bd7778c06f26b7a888e6c5ed92ee8"
+    },
+    {
+      "path": "tests/browser/mobile-home.spec.cjs",
+      "sha256": "f4e674a28277e5beb2e5ef6cb028d4d156f712ac52fe82db9d48cea801d3c7be",
+      "gitLfSha256": "f4e674a28277e5beb2e5ef6cb028d4d156f712ac52fe82db9d48cea801d3c7be"
+    },
+    {
+      "path": "tests/browser/navigation4d.spec.cjs",
+      "sha256": "9d373585fa305c059c474f20c6b370d509d342b90a653b2a046a72cdfe394c02",
+      "gitLfSha256": "9d373585fa305c059c474f20c6b370d509d342b90a653b2a046a72cdfe394c02"
+    },
+    {
+      "path": "tests/browser/navigator4g.spec.cjs",
+      "sha256": "7b4a08d31b5b0ea3afca4ab244bb8455bb3a25ece48e7c733708b4c47a092e32",
+      "gitLfSha256": "7b4a08d31b5b0ea3afca4ab244bb8455bb3a25ece48e7c733708b4c47a092e32"
+    },
+    {
+      "path": "tests/browser/pageControls4e.spec.cjs",
+      "sha256": "88089cbcee5642abcb9f528d0c3e8ae8a25e3ac6c25bae5c799cdea2cccace44",
+      "gitLfSha256": "88089cbcee5642abcb9f528d0c3e8ae8a25e3ac6c25bae5c799cdea2cccace44"
+    },
+    {
+      "path": "tests/browser/pageFaces4e.spec.cjs",
+      "sha256": "f59e397156eafa7c149839d0188b9819578928fb188f57e43e9ede80666421d8",
+      "gitLfSha256": "f59e397156eafa7c149839d0188b9819578928fb188f57e43e9ede80666421d8"
+    },
+    {
+      "path": "tests/browser/pagination4b.spec.cjs",
+      "sha256": "322f96c34e8776be9329fca1b09d44726730a3604cd012260479707fb387d2a9",
+      "gitLfSha256": "322f96c34e8776be9329fca1b09d44726730a3604cd012260479707fb387d2a9"
+    },
+    {
+      "path": "tests/browser/paperStability4b.spec.cjs",
+      "sha256": "aee3ae90b2e0b3fe29ff332725c95abf4887772d161b4df22eaab37e61c989ec",
+      "gitLfSha256": "aee3ae90b2e0b3fe29ff332725c95abf4887772d161b4df22eaab37e61c989ec"
+    },
+    {
+      "path": "tests/browser/reader-controls.spec.cjs",
+      "sha256": "b73543e4201365bdda54cc14bdef45bc96535fcd46a123a3b2a251704d53ad01",
+      "gitLfSha256": "b73543e4201365bdda54cc14bdef45bc96535fcd46a123a3b2a251704d53ad01"
+    },
+    {
+      "path": "tests/browser/reader-fixture.cjs",
+      "sha256": "94826a9b4ec4845a8f36e1723d169ee29e83214cd9be30066d673dfb3d196420",
+      "gitLfSha256": "94826a9b4ec4845a8f36e1723d169ee29e83214cd9be30066d673dfb3d196420"
+    },
+    {
+      "path": "tests/browser/reader-portrait-margin.spec.cjs",
+      "sha256": "c1cf3b74c9468fbbb90a1be70d9a299a9cb68a78b414d62cdc150f25e88b94f0",
+      "gitLfSha256": "c1cf3b74c9468fbbb90a1be70d9a299a9cb68a78b414d62cdc150f25e88b94f0"
+    },
+    {
+      "path": "tests/browser/reader-viewport.spec.cjs",
+      "sha256": "7686a3893001e7c772320894d7316df95a7676819f5c84221c6512c7b2c45106",
+      "gitLfSha256": "7686a3893001e7c772320894d7316df95a7676819f5c84221c6512c7b2c45106"
+    },
+    {
+      "path": "tests/browser/reader239.spec.cjs",
+      "sha256": "f7d5f3f8ac1bbae2101a0bb09118d90de10fa523de1ca3e736ae16d09503659b",
+      "gitLfSha256": "f7d5f3f8ac1bbae2101a0bb09118d90de10fa523de1ca3e736ae16d09503659b"
+    },
+    {
+      "path": "tests/browser/readerArea4g.spec.cjs",
+      "sha256": "01c0d252a96e029fa1c5e590124d847be5b4592d607de643d3078ab75a61da35",
+      "gitLfSha256": "01c0d252a96e029fa1c5e590124d847be5b4592d607de643d3078ab75a61da35"
+    },
+    {
+      "path": "tests/browser/readerBalance4g.spec.cjs",
+      "sha256": "231504d9b25ddbd26810992d8401b5a02bcd82e30e748726902e879205acd514",
+      "gitLfSha256": "231504d9b25ddbd26810992d8401b5a02bcd82e30e748726902e879205acd514"
+    },
+    {
+      "path": "tests/browser/readerFocus4d.spec.cjs",
+      "sha256": "79a5af8413b214feb6a594c9ba34fddc50554cf4d7fab17b28730f680689fbeb",
+      "gitLfSha256": "79a5af8413b214feb6a594c9ba34fddc50554cf4d7fab17b28730f680689fbeb"
+    },
+    {
+      "path": "tests/browser/readerPocket.spec.cjs",
+      "sha256": "c6434bafb9d4d771d592b4625e5ca5676a29aacaa5eb62f053c259aa774ea894",
+      "gitLfSha256": "c6434bafb9d4d771d592b4625e5ca5676a29aacaa5eb62f053c259aa774ea894"
+    },
+    {
+      "path": "tests/browser/readerPrintRevision.spec.cjs",
+      "sha256": "2098d728283cacf077ea860c3fcb81554da23c87230b6136f3b18840516e04ff",
+      "gitLfSha256": "2098d728283cacf077ea860c3fcb81554da23c87230b6136f3b18840516e04ff"
+    },
+    {
+      "path": "tests/browser/readerProportionsR3.spec.cjs",
+      "sha256": "74207f2cfdc5eb10a834420661f9e74088cf4d1cc55918d3272976084109127e",
+      "gitLfSha256": "74207f2cfdc5eb10a834420661f9e74088cf4d1cc55918d3272976084109127e"
+    },
+    {
+      "path": "tests/browser/readerR4.spec.cjs",
+      "sha256": "6df754294f159fea6ad2e50a05d79148271aa3b4bdab58c36191b220507f5050",
+      "gitLfSha256": "fc256e4a55b1b202ab4b2f48af5b5941811d7b2eeb8eaca35001bf4a10ec89b5"
+    },
+    {
+      "path": "tests/browser/readingLive4g.spec.cjs",
+      "sha256": "9b4c8cbc2d7588198c2df40a9b64ab4d9f9d1ef3f3343b4a045723efc1bf21a4",
+      "gitLfSha256": "9b4c8cbc2d7588198c2df40a9b64ab4d9f9d1ef3f3343b4a045723efc1bf21a4"
+    },
+    {
+      "path": "tests/browser/readingStyle4c.spec.cjs",
+      "sha256": "294e25189a4dd3af70ea50d6886706f3dd3e422b9cce7b73a5faa60529c1da29",
+      "gitLfSha256": "294e25189a4dd3af70ea50d6886706f3dd3e422b9cce7b73a5faa60529c1da29"
+    },
+    {
+      "path": "tests/browser/readingStyle4g.spec.cjs",
+      "sha256": "9b4deb06527a08b3d7628015fed98d7a8f8d6c8e5bf739af4f2e37cbcf7fd101",
+      "gitLfSha256": "9b4deb06527a08b3d7628015fed98d7a8f8d6c8e5bf739af4f2e37cbcf7fd101"
+    },
+    {
+      "path": "tests/browser/stale-chapter4a.spec.cjs",
+      "sha256": "13acb60ab71067633d3caf835c8a06f4e345cf1fa556aa42da585e5b3e8af37d",
+      "gitLfSha256": "13acb60ab71067633d3caf835c8a06f4e345cf1fa556aa42da585e5b3e8af37d"
+    },
+    {
+      "path": "tests/browser/titlePull.spec.cjs",
+      "sha256": "f44b5ef6d18be08cabecc0b90873b57c36f9ff6d4958e83918953c1b503e079d",
+      "gitLfSha256": "f44b5ef6d18be08cabecc0b90873b57c36f9ff6d4958e83918953c1b503e079d"
+    },
+    {
+      "path": "tests/browser/turnContinuity4g.spec.cjs",
+      "sha256": "02826b05ea1512053c88f6d7f58b2e2f398d480ff1d6e3a3839015434ec61b03",
+      "gitLfSha256": "02826b05ea1512053c88f6d7f58b2e2f398d480ff1d6e3a3839015434ec61b03"
+    },
+    {
+      "path": "tests/content4c.test.cjs",
+      "sha256": "f3d0dda5309f78dbe8a471675b8fd9fcd75edab6d5bca9b840572b0e48fcfedb",
+      "gitLfSha256": "f3d0dda5309f78dbe8a471675b8fd9fcd75edab6d5bca9b840572b0e48fcfedb"
+    },
+    {
+      "path": "tests/coverGeometry.test.cjs",
+      "sha256": "89c816c7f4ba2cca46a980528c0d2ae2ebae6391836e6ebbfde0e97ba5992d90",
+      "gitLfSha256": "89c816c7f4ba2cca46a980528c0d2ae2ebae6391836e6ebbfde0e97ba5992d90"
+    },
+    {
+      "path": "tests/data4a.test.cjs",
+      "sha256": "467e341ebbe448af5f524756e29c59904d5f1324773cca9a73a7abbda9f41722",
+      "gitLfSha256": "467e341ebbe448af5f524756e29c59904d5f1324773cca9a73a7abbda9f41722"
+    },
+    {
+      "path": "tests/loadTs.cjs",
+      "sha256": "d24ac73f5990cb8cec123051d3ba028b54f458614c66b594691f3a564a896003",
+      "gitLfSha256": "d24ac73f5990cb8cec123051d3ba028b54f458614c66b594691f3a564a896003"
+    },
+    {
+      "path": "tests/navigation4d.test.cjs",
+      "sha256": "f4f893260f546e57a3b8ff38679bb6703713b0e4cc65f72f936d1a430dbcd719",
+      "gitLfSha256": "f4f893260f546e57a3b8ff38679bb6703713b0e4cc65f72f936d1a430dbcd719"
+    },
+    {
+      "path": "tests/pageFold4e.test.cjs",
+      "sha256": "11542b8e2e75855cf358e2b04e070ff0a47acd995346deae23cbb00697e875b2",
+      "gitLfSha256": "11542b8e2e75855cf358e2b04e070ff0a47acd995346deae23cbb00697e875b2"
+    },
+    {
+      "path": "tests/pagination4b.test.cjs",
+      "sha256": "dfcc3f3a3838e203656a3dcb5e7130c25b7c607146c574b2326bfbdc646fbac2",
+      "gitLfSha256": "dfcc3f3a3838e203656a3dcb5e7130c25b7c607146c574b2326bfbdc646fbac2"
+    },
+    {
+      "path": "tests/paperPreferences4b.test.cjs",
+      "sha256": "a38a989daf4e4c61ebd9e2ad38927226a66f95fb99d087eb69678dfa309b3977",
+      "gitLfSha256": "a38a989daf4e4c61ebd9e2ad38927226a66f95fb99d087eb69678dfa309b3977"
+    },
+    {
+      "path": "tests/pwa4f.browser.cjs",
+      "sha256": "0f6d192812f98c4779414abb7b97054c8ad282968686733bc6112eeb0649c215",
+      "gitLfSha256": "0f6d192812f98c4779414abb7b97054c8ad282968686733bc6112eeb0649c215"
+    },
+    {
+      "path": "tests/readerData.test.cjs",
+      "sha256": "d74e47271cd6dfb4688c6831f03cd97f8e77da091211e4d9bcaa17a2ef5ea2a3",
+      "gitLfSha256": "d74e47271cd6dfb4688c6831f03cd97f8e77da091211e4d9bcaa17a2ef5ea2a3"
+    },
+    {
+      "path": "tests/readerLinks4f.test.cjs",
+      "sha256": "33ef549840cbb7a1f2c4dcdc393e4515ab8f1e153ab2dcbeec9343f033a658f3",
+      "gitLfSha256": "33ef549840cbb7a1f2c4dcdc393e4515ab8f1e153ab2dcbeec9343f033a658f3"
+    },
+    {
+      "path": "tests/readerRotation.browser.cjs",
+      "sha256": "55e6792c7bb7d87a1707ebd8e7bbd35fb5dd06f8cd233f1f2c24c38eb76c4c86",
+      "gitLfSha256": "55e6792c7bb7d87a1707ebd8e7bbd35fb5dd06f8cd233f1f2c24c38eb76c4c86"
+    },
+    {
+      "path": "tests/readingStyle4c.test.cjs",
+      "sha256": "07e7e76c4bc67901dc8f3c4263f9f2c8fb4d03cd51189bee72384bf8a5a3db2b",
+      "gitLfSha256": "07e7e76c4bc67901dc8f3c4263f9f2c8fb4d03cd51189bee72384bf8a5a3db2b"
+    },
+    {
+      "path": "tests/updateGate4f.test.cjs",
+      "sha256": "15e8dc31bdac732a79e71a6e77bcf4898ba9bbc67bbdae3de96ac9539e7d8d21",
+      "gitLfSha256": "15e8dc31bdac732a79e71a6e77bcf4898ba9bbc67bbdae3de96ac9539e7d8d21"
+    },
+    {
+      "path": ".github/workflows/playwright.yml",
+      "sha256": "b231336341a352169924ba6385b145d19e0c93978d467815755851252525879a",
+      "gitLfSha256": "97979ee51f0c3ecf6d22670eb282420182f2a1a5049956da06e8895b56c28dac",
+      "handoffOverride": true
+    },
+    {
+      "path": "licenses/Lora-OFL.txt",
+      "sha256": "bdc4ecb6c5cea41dc6891ad2a5b2441f49531b382cb41900accc852a5539cdc3",
+      "gitLfSha256": "bdc4ecb6c5cea41dc6891ad2a5b2441f49531b382cb41900accc852a5539cdc3"
+    },
+    {
+      "path": "licenses/Noto-Serif-OFL.txt",
+      "sha256": "9e73c367ca79c54f9bce96d879b7a7f7fa279119ed4b3e61299f061b34f361cb",
+      "gitLfSha256": "9e73c367ca79c54f9bce96d879b7a7f7fa279119ed4b3e61299f061b34f361cb"
+    }
+  ],
+  "handoffOverrides": [
+    {
+      "path": ".github/workflows/playwright.yml",
+      "sha256": "97979ee51f0c3ecf6d22670eb282420182f2a1a5049956da06e8895b56c28dac",
+      "reason": "CI worker count / timeout only, no product changes"
+    },
+    {
+      "path": "playwright.config.cjs",
+      "sha256": "dcaf686b803e78633956447caae92133bcb4798999baa203130cfd0c3b730ff5",
+      "reason": "CI worker count / timeout only, no product changes"
+    }
+  ],
+  "gitTextNote": "Git normalizes text line endings to LF via .gitattributes. sha256 records the original Windows snapshot; gitLfSha256 is for the Git/Cloud text checkout.",
+  "runtimeFiles": [
+    {
+      "path": "index.html",
+      "gitLfSha256": "0e0c0ae168d228c516651a3197586ca014257fe16f9e08c0fece2f15cb72a5f6"
+    },
+    {
+      "path": "package.json",
+      "gitLfSha256": "99d972464fd2df762a62f1e7c8fe0f3ca03fcf24a4ea98776ed114581c88311a"
+    },
+    {
+      "path": "package-lock.json",
+      "gitLfSha256": "fbf747e080ac9086620c31d2f50d526f9d59a6db7bf8f03fe5822792bb56d632"
+    },
+    {
+      "path": "tsconfig.json",
+      "gitLfSha256": "83672d2660de080f79e2f9db04811760bc2b1ae475c3c6da33662e6b0de5a94c"
+    },
+    {
+      "path": "vite.config.ts",
+      "gitLfSha256": "6ee3161af11860a94f8d89249fd12d4a92114b92cb2504e13be27fd6b863bd25"
+    },
+    {
+      "path": "vercel.json",
+      "gitLfSha256": "86d7cd4fc8a0d6266fba0e207bc146e6f8249a3ba686d85821cc2bca037ebd92"
+    },
+    {
+      "path": "KeyV-Phien-4-R4.html",
+      "gitLfSha256": "8eadaed435516e78e4da3bf84b4ccd65238f66fdbe8b44bf39d74aa952896a3d"
+    }
+  ]
+}

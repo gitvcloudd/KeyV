@@ -1,3 +1,7 @@
+# R4 · kiểm thử hiện hành
+
+R4 có 50 đơn vị, 113 ca Playwright cho mỗi transport và 2 PWA. Mặc định Cloud dùng Chromium chốt trong lockfile, 2 workers trong CI, global timeout 10 phút mỗi transport; job Actions tối đa 25 phút. Không retry. Đọc CLOUD_HANDOFF.md ở gốc trước phần lịch sử bên dưới. Số 6 ca/điểm bắt đầu 2.3.9 trong tài liệu cũ không còn là trạng thái dự án.
+
 # Kiểm thử trình duyệt KeyV 2.3.9
 
 Cơ chế dùng chung cho Cloud Linux, GitHub Actions Ubuntu và Windows. Chỉ thay hạ tầng kiểm thử; chưa triển khai 4A. Nguồn sản phẩm đối chiếu: commit 6fec9d8350e5fbe937d3c8b940081be4ef9aae9a.
@@ -85,3 +89,10 @@ Chỉ dùng runner Linux tiêu chuẩn và quyền contents:read, không deploy,
 Mốc hiện hành trên `main` sau PR #1 và #2 là [CI Ubuntu 90336e7](https://github.com/gitvcloudd/KeyV/actions/runs/49025628604), đạt 24/24 lượt với kiểm tra thời gian thoát nhanh ở cả hai chế độ. Xem [biên bản](BROWSER_239_VERIFICATION.md).
 
 Mốc trước khi hợp nhất thuộc PR #1. Workflow 49024149977 đạt 12 unit tests và 6 ca browser cho mỗi transport, không retry; artifact ảnh/báo cáo đã được xác nhận. KEYV_PROJECT_MEMORY.md ghi mốc tương ứng. Chưa bắt đầu Phiên 4A.
+
+
+## Bổ sung ở Phiên 4G
+
+Sau build, chạy `npm run test:pwa` riêng với Chromium. Hai ca dùng loopback trên cổng tạm và hồ sơ thử riêng: cập nhật lỗi/cập nhật hợp lệ/khởi động lạnh, và mở chương OLED ngoại tuyến khi hệ điều hành đang sáng. Chạy rồi báo riêng HTML trực tiếp, HTTP và PWA. Nếu nhóm dài hết giới hạn chung khi Cloud chịu tải, chia nhóm và kiểm kê từng ca còn thiếu; để nguyên điều kiện của từng ca. Không diễn giải một lần hết giờ chung thành lỗi sản phẩm hay thay phép đo bìa bằng ngưỡng mềm hơn.
+
+Workflow hiện chạy PWA nếu build thành công và kích hoạt cả khi đổi tệp trong `public/`. Quyền vẫn là `contents: read`; không deploy từ workflow. Thời lượng GitHub Actions của 4G chưa được kiểm bởi Dot. Xem [biên bản 4G](PHIEN_4G_VERIFICATION.md) cho độ bao phủ và các ca trên thiết bị thật còn thiếu.

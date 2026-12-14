@@ -1,19 +1,18 @@
-# KeyV
+# KeyV · hướng dẫn hiện hành từ R4
 
-Làm việc tại gốc kho chứa `package.json`. Đọc [START_HERE.md](START_HERE.md) và phần hiện hành của [KEYV_PROJECT_MEMORY.md](KEYV_PROJECT_MEMORY.md). Với phòng đọc, xem thêm [kế hoạch Phiên 4](review/PHIEN_4_REVIEW.md). Các đường dẫn Windows, bản ZIP và nhật ký cũ chỉ để đối chiếu.
+Làm việc ở gốc có package.json. Đọc START_HERE.md, CLOUD_HANDOFF.md và KEYV_PROJECT_MEMORY.md. R4 trên nhánh bàn giao này là nguồn tiếp tục; các hướng dẫn 2.3.9/4B/Dot cũ trong review chỉ là lịch sử.
 
 ## Phạm vi
 
-- Trong nhiệm vụ đã giao, tự chọn cách làm, kiểm tra kết quả và sửa lỗi. Khi một bước bị chặn, tiếp tục phần độc lập và nêu rõ phần còn thiếu. Hỏi trước khi thay đổi kết quả cần giao hoặc mở rộng phạm vi. Khi được giao Phiên 4, theo [bàn giao Dot](review/PHIEN_4_DOT.md), tiếp tục từ nhánh 4B đến hết 4F. Codex review sau 4F.
-- Giữ local-first, mục tiêu miễn phí, dữ liệu v2 và các quyết định giao diện đã chốt. Giữ luồng bìa 2.3.9 và tinh chỉnh mobile của 4B, đọc lần đầu từ bìa, đọc tiếp tại mốc hợp lệ kể cả 0%. Bản thử không ghi tiến độ thật. Giữ hỗ trợ giảm chuyển động và hủy an toàn.
-- Với TS, TSX và CSS, 350 dòng là ngưỡng xem xét. Khi vượt ngưỡng, giải thích ngắn vì sao giữ chung hoặc tách theo trách nhiệm. Không nén mã cho vừa số dòng.
+- Tự hoàn tất công việc đã giao và sửa lỗi có bằng chứng. Không dừng ở kế hoạch/biên bản khi người dùng yêu cầu thực hiện. Không tự chuyển người dùng sang agent hoặc chat khác để né việc.
+- UI là tiêu chí nghiệm thu chính, kiểm thử phục vụ UI và dữ liệu. Mở HTML cũ và ảnh LaziBook, dùng thực trên desktop/mobile trước khi kết luận. Ảnh mô phỏng không phải Android thật. Chưa có phê duyệt UI cho R4.
+- Giữ vị trí, tương quan và hành vi đã chốt. Visual được sáng tạo trong các ràng buộc của bàn giao. Giữ Liquid Glass ở điều khiển, serif ở nội dung, công cụ nổi không lấy chỗ giấy.
+- Giữ local-first, IndexedDB v2, mốc ký tự; lần đầu từ bìa, đọc tiếp vào nội dung ở mốc hợp lệ kể cả 0%; preview không ghi tiến độ thật. Tôn trọng reduced motion và hủy thao tác.
+- TS/TSX/CSS 350 dòng là ngưỡng xem xét, không phải giới hạn cứng. Tách theo trách nhiệm, không nén mã cho vừa số dòng và không đại tu chỉ vì vượt ngưỡng.
+- Notebook làm sau, không audio/TTS, không SPEDIT/Editor trong nhiệm vụ phòng đọc. Không tự triển khai, public hóa dữ liệu hoặc đổi thanh toán. Push bàn giao đã được cho phép; merge/deploy cần ủy quyền riêng.
 
-## Kiểm chứng và bàn giao
+## Kiểm chứng và tiến độ
 
-Chạy `npm ci`, `npm test` và `npm run build`. Với thay đổi giao diện, trình đọc, lưu trữ hoặc kiểm thử trình duyệt, làm theo [hướng dẫn Playwright](review/BROWSER_TESTING.md) cho cả HTML ngoại tuyến và HTTP. Ghi rõ commit, môi trường, kết quả và giới hạn. Phân biệt thiết bị thật với mô phỏng và nghiệm thu thẩm mỹ với kiểm tra tự động.
+Môi trường mới: npm ci, browser install/check theo review/BROWSER_TESTING.md. Sau sửa mã chạy test/build và hồi quy liên quan; thay UI/dàn trang phải xem ảnh và thao tác desktop/mobile, hỗ trợ cả HTML và HTTP. PWA dùng kiểm tra riêng. Không rebuild xóa dist khi suite đang chạy. Không dùng retry hoặc nới kiểm tra giữ mốc chữ để làm xanh kết quả.
 
-Sau mỗi mốc, cập nhật trạng thái hiện hành và ghi vào nhật ký các thay đổi, bằng chứng, ảnh hưởng dữ liệu, cách quay lui. Giữ nguyên bản ZIP 2.3.9.
-
-## Bảo mật và quyền hạn
-
-Giữ kho, sách mẫu và báo cáo kiểm thử riêng tư. Dùng hồ sơ thử riêng. Tuân thủ phạm vi mạng, quyền cài đặt và quyền đọc của CI trong [hướng dẫn kiểm thử](review/BROWSER_TESTING.md). Không tự triển khai, công khai dữ liệu hay thay đổi thanh toán.
+Sau mỗi mốc cập nhật KEYV_PROJECT_MEMORY.md, ghi ảnh/bằng chứng, kết quả, giới hạn và bước kế tiếp. Phân biệt kết quả Windows, Linux, mô phỏng và máy thật. Không dùng số test để nhận UI được duyệt. Không xóa nguồn ZIP gốc hoặc dữ liệu thật. Khi môi trường bị chặn, hoàn tất phần độc lập và báo đúng lý do.

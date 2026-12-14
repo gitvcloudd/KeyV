@@ -5,7 +5,7 @@ import {
   BookRecord,
   CloudCatalogItem,
   ConnectorType,
-  KvbChapterRecord,
+  KvbChapterMeta,
   LandscapeMode,
   LightingPresetId,
   PersonaMode,
@@ -43,7 +43,7 @@ export interface LibraryContextValue {
   anyModalOpen: boolean;
   dossierBookId: string | null;
   dossierOriginRect: DossierOriginRect | null;
-  dossierChapters: KvbChapterRecord[];
+  dossierChapters: KvbChapterMeta[] | null;
   seriesModalName: string | null;
   profileModalOpen: boolean;
   importModalOpen: boolean;

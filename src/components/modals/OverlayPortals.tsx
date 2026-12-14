@@ -118,7 +118,7 @@ export const OverlayPortals: React.FC = () => {
                 }}
               >
                 <BookObject25D book={v} />
-                {v.pct > 0 && v.pct < 100 && (
+                {v.pctKnown !== false && v.pct > 0 && v.pct < 100 && (
                   <div className="edition-hairline-meter">
                     <i style={{ width: `${v.pct}%` }} />
                   </div>

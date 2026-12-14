@@ -1,0 +1,113 @@
+import { RefObject, useCallback, useLayoutEffect, useRef, useState } from 'react';
+import type { ReaderPagination } from './paginationTypes';
+import { hasSelection, useReaderGestures } from './useReaderGestures';
+
+export function useReaderTools(root: RefObject<HTMLElement>, options: {
+  active: boolean; frontMatter?: boolean; locked: boolean; searching: boolean; chapter: unknown; columns: number;
+  api: ReaderPagination['apiRef']; step: (direction: -1 | 1) => void; exit: () => void; goBack: () => void;
+}) {
+  const { active, locked, chapter, columns, step, exit, searching } = options;
+  const [quiet, setQuiet] = useState(false);
+  const [full, setFull] = useState(false);
+  const [warning, setWarning] = useState('');
+  const fullBusy = useRef(false);
+  const frontMatter = !!options.frontMatter;
+  const focused = (active || frontMatter) && quiet && !searching;
+  const canFull = !!document.fullscreenEnabled && !!HTMLElement.prototype.requestFullscreen;
+  const text = () => root.current?.querySelector<HTMLElement>('.reader-body-scroll');
+  const toggle = () => {
+    if ((!active && !frontMatter) || locked || searching) return;
+    if (!focused) text()?.focus({ preventScroll: true });
+    setQuiet(!focused);
+  };
+  const fullscreen = useCallback(async () => {
+    if (!root.current || fullBusy.current) return;
+    fullBusy.current = true;
+    try {
+      if (document.fullscreenElement === root.current) await document.exitFullscreen();
+      else await root.current.requestFullscreen();
+    } catch {
+      setWarning('Trình duyệt chưa cho phép toàn màn hình.');
+    } finally {
+      fullBusy.current = false;
+    }
+  }, [root]);
+  useLayoutEffect(() => {
+    const change = () => {
+      setFull(document.fullscreenElement === root.current);
+      setWarning('');
+    };
+    document.addEventListener('fullscreenchange', change);
+    return () => document.removeEventListener('fullscreenchange', change);
+  }, [root]);
+  useLayoutEffect(() => {
+    setQuiet(frontMatter || active && matchMedia('(max-width:760px),(max-height:520px)').matches);
+  }, [active, frontMatter]);
+
+  useLayoutEffect(() => {
+    if (active && !root.current?.contains(document.activeElement)) text()?.focus({ preventScroll: true });
+  }, [active, chapter, searching, root]);
+  useLayoutEffect(() => {
+    if (!warning) return;
+    const timer = window.setTimeout(() => setWarning(''), 4000);
+    return () => clearTimeout(timer);
+  }, [warning]);
+
+  const cancelGesture = useReaderGestures(root, active && !locked, chapter, columns, toggle, step, options.api);
+  const closeLayer = () => {
+    const dialog = root.current?.querySelector('dialog[open]');
+    const keep = dialog?.querySelector<HTMLButtonElement>('[data-keep-bookmark]');
+    if (keep) keep.click();
+    else if (dialog) dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
+    else if (cancelGesture()) return true;
+    else if (options.api.current?.busy()) options.api.current.cancel();
+    else if (document.fullscreenElement === root.current) void fullscreen();
+    else if (focused) setQuiet(false);
+    else if (active && searching) options.goBack();
+    else return false;
+    return true;
+  };
+
+  // Reader keyboard commands never apply inside a modal, form, table or
+  // resize grip. The existing layout hooks own navigation inside the text.
+  const key = (event: KeyboardEvent) => {
+    if (event.isComposing || event.defaultPrevented) return;
+    const el = event.target instanceof Element ? event.target : null;
+    const dialog = root.current?.querySelector('dialog[open]');
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (!event.repeat && !closeLayer()) exit();
+      return;
+    }
+    if (dialog || (!active && !frontMatter) || locked) return;
+    if (event.key === 'Tab' && focused) {
+      event.preventDefault();
+      setQuiet(false);
+      window.requestAnimationFrame(() => root.current?.querySelector<HTMLElement>('.reader-tool')?.focus({ preventScroll: true }));
+      return;
+    }
+    if (frontMatter && event.key === 'F2') {
+      event.preventDefault();
+      if (!event.repeat) toggle();
+      return;
+    }
+    if (!active) return;
+    if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey || !el) return;
+    if (el.closest('[contenteditable],input,select,textarea,pre,.reader-table-scroll,[role=slider]')) return;
+    if (hasSelection() || event.repeat && columns) {
+      if (['ArrowLeft', 'ArrowRight', 'PageDown', 'PageUp'].includes(event.key)) event.stopPropagation();
+      return;
+    }
+    if (!columns && !el.closest('.reader-note-ref') && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+      event.preventDefault();
+      if (!event.repeat) step(event.key === 'ArrowLeft' ? -1 : 1);
+      return;
+    }
+    if (event.key === 'F2' || event.key === 'Enter' && el === text()) {
+      event.preventDefault();
+      if (!event.repeat) toggle();
+    }
+  };
+  return { focused, toggle, full, fullscreen, warning, canFull, key, closeLayer };
+}

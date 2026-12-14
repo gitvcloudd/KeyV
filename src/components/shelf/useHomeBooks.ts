@@ -4,17 +4,25 @@ import { loadChapterContent } from '../../reader/contentBridge';
 import { BookRecord, PersonaMode, ReadingProgressRecord } from '../../types/keyv';
 import { getPersonaBookPool, selectCrystalShelfBooks } from '../../utils/seriesGrouping';
 
-type Entry = { action: string; note: string; progress?: ReadingProgressRecord };
-const unavailable = { action: 'Mở sách', note: 'Chưa có nội dung trên thiết bị' };
+export type HomeEntry = {
+  action: string;
+  note: string;
+  phoneAction?: string;
+  phoneNote?: string;
+  progress?: ReadingProgressRecord;
+};
+const unavailable = { action: 'Mở sách', phoneAction: 'Xem bìa', note: 'Chưa có nội dung trên thiết bị' };
 
-async function inspect(id: string, progress?: ReadingProgressRecord): Promise<Entry> {
-  const data = await loadChapterContent(id, {mode:'resume'}, progress);
-  if (!data.chapter?.blocks.length) return data.contentError ? {...unavailable, note:'Cần kiểm tra tệp nguồn'} : unavailable;
-  if (data.preview) return {action:'Đọc thử', note:'Bản trích đọc · Không lưu tiến độ'};
+async function inspect(id: string, progress?: ReadingProgressRecord): Promise<HomeEntry> {
+  const data = await loadChapterContent(id, {mode:'resume'}, progress, 'inspect');
+  if (!data.chapter?.blocks.length) return data.contentError
+    ? {...unavailable, note:'Cần kiểm tra tệp nguồn', phoneNote:'Kiểm tra tệp nguồn'} : unavailable;
+  if (data.preview) return {action:'Đọc thử', note:'Bản trích đọc · Không lưu tiến độ', phoneNote:'Không lưu tiến độ'};
   if (progress?.status === 'completed') return {action:'Đọc lại', note:'Đã đọc xong'};
   if (data.restore && progress?.status === 'reading' && Number.isFinite(progress.updatedAt))
     return {action:'Đọc tiếp', note:'Đang đọc', progress};
-  return {action:'Đọc ngay', note:progress?.location ? 'Mốc đọc cũ không còn khớp' : 'Có trên thiết bị'};
+  if (progress?.location) return {action:'Đọc ngay', note:'Mốc đọc cũ không còn khớp', phoneNote:'Mốc cũ không khớp'};
+  return {action:'Đọc ngay', note:'Có trên thiết bị'};
 }
 
 export function useHomeBooks(books: BookRecord[], persona: PersonaMode, slots: number, reading: boolean) {
@@ -23,7 +31,7 @@ export function useHomeBooks(books: BookRecord[], persona: PersonaMode, slots: n
   const [choice, choose] = useState<string | null>();
   const choiceRef = useRef(choice);
   choiceRef.current = choice;
-  const [entries, setEntries] = useState(new Map<string, Entry>());
+  const [entries, setEntries] = useState(new Map<string, HomeEntry>());
   useEffect(() => { choose(undefined); },[persona]);
   useEffect(() => {
     if (reading) return;
@@ -36,7 +44,7 @@ export function useHomeBooks(books: BookRecord[], persona: PersonaMode, slots: n
       for (const b of pool) if (map.get(b.id)?.location) candidates.add(b.id);
       const retainedId = choiceRef.current;
       if (retainedId && pool.some(b=>b.id===retainedId)) candidates.add(retainedId);
-      const next = new Map<string, Entry>();
+      const next = new Map<string, HomeEntry>();
       await Promise.all([...candidates].map(async id => {
         next.set(id, await inspect(id,map.get(id)).catch(()=>unavailable));
       }));

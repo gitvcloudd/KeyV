@@ -1,0 +1,86 @@
+/* The book, desk, text viewport and running controls never move together
+   with the turn. Clip to the paper, not the browser's viewport. */
+.reader-content-page { position: relative; }
+.reader-paper-turn,
+.reader-turn-face {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+}
+.reader-paper-turn { isolation: isolate; }
+
+.reader-turn-face {
+  right: auto;
+  overflow: hidden;
+  background: var(--paper-grain),var(--reader-paper);
+  transform-origin: 0 0;
+}
+.reader-turn-face > .reader-furniture {
+  position: absolute;
+  width: 100%;
+  height: 24px;
+}
+.reader-turn-ink {
+  position: absolute;
+  width: 100%;
+  overflow: clip;
+  container-type: size;
+}
+.reader-turn-ink > .reader-prose {
+  margin: 0;
+  padding: 0;
+  font-family: var(--reading-face);
+  font-size: var(--text-size);
+  font-weight: var(--reading-weight);
+  line-height: var(--reading-leading);
+  text-align: var(--reading-align);
+}
+.reader-turn-ink .reader-prose h1 { font-size: 1.45em }
+.reader-turn-ink .reader-prose h2 { font-size: 1.18em; line-height: 1.56 }
+.reader-turn-ink .reader-prose figure img { max-height: 70cqh; }
+.reader-turn-ink .reader-prose .reader-table-scroll { max-height: 100cqh; }
+.reader-turn-ink .reader-prose pre { white-space: pre-wrap; overflow-wrap: anywhere; overflow: visible; }
+.reader-paper-turn[data-motion=flip] :is([data-face=back],[data-face=front]) {
+  will-change: transform;
+}
+.reader-turn-mask { position:absolute; overflow:hidden; will-change:transform; }
+.reader-turn-cast, .reader-turn-curl {
+  position:absolute; inset:0 auto 0 0; pointer-events:none;
+  transform-origin:0 0; will-change:transform,opacity;
+}
+.reader-turn-cast::before {
+  content:""; position:absolute; right:100%; top:0; bottom:0; width:8%;
+  background:linear-gradient(90deg,transparent,#231d1710 55%,#211b1630);
+}
+.reader-turn-curl {
+  width:17%;
+  background:linear-gradient(90deg,#251a111b,#261e1708 21%,#fff2 67%,transparent);
+}
+.reader-paper-turn[data-direction="-1"] .reader-turn-cast::before,
+.reader-paper-turn[data-direction="-1"] .reader-turn-curl {
+  transform:scaleX(-1); transform-origin:center;
+}
+.reader-paper-turn[data-direction="-1"] .reader-turn-cast::before { right:auto; left:100% }
+.reader-paper-turn[data-direction="-1"] .reader-turn-curl { left:auto; right:0 }
+.reader-turn-shade {
+  position: absolute;
+  top: -35%;
+  bottom: -35%;
+  width: clamp(74px, 13vw, 152px);
+  margin-left: clamp(-76px, -6.5vw, -37px);
+  background: linear-gradient(90deg, transparent, #1d150e17 22%, #25191336 37%,
+    #58433226 42%, #fff6 48%, #fff9 49.5%, #25160859 50%, #281b0d28 62%, transparent);
+  pointer-events: none;
+}
+.reader-portal[data-dark-paper="true"] .reader-turn-shade {
+  background: linear-gradient(90deg, transparent, #000a 34%, #fff3 49.5%, #000b 50%, transparent);
+}
+.reader-content-page > .reader-turn-measure {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  visibility: hidden;
+  pointer-events: none;
+}

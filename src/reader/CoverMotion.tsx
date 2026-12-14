@@ -3,24 +3,67 @@ import { BookRecord } from '../types/keyv';
 import { inferDefaultBinding } from '../utils/bookFormatting';
 import { ReaderSession } from './types';
 import { useCoverArtwork } from './CoverArtwork';
-import { COVER_DURATION_MS, COVER_STRIPS, coverStripPose } from './coverGeometry';
+import { COVER_DURATION_MS, COVER_STRIPS, coverProjection, coverStripPose } from './coverGeometry';
+
+const paperLight = (value: number) => value > 0 ? `rgb(255 249 225 / ${value})` : `rgb(6 15 31 / ${-value})`;
 
 export const CoverMotion: React.FC<{
   book: BookRecord; phase: ReaderSession['phase']; origin?: ReaderSession['origin'];
-  shell: RefObject<HTMLDivElement>; onDone: () => void;
-}> = ({ book, phase, origin, shell, onDone }) => {
+  inside?: HTMLElement; paged: boolean; animate: boolean; shell: RefObject<HTMLDivElement>; onDone: () => void;
+}> = ({ book, phase, origin, shell, onDone, paged, animate, inside }) => {
   const hard = inferDefaultBinding(book) === 'hardcover';
   const layer = useRef<HTMLDivElement>(null);
-  const { definitions, surface } = useCoverArtwork(book);
+  const { definitions, surface } = useCoverArtwork(book, shell);
 
   useLayoutEffect(() => {
+    if (!paged) {
+      const stage = shell.current;
+      if (stage) {
+        stage.style.scale = '';
+        stage.style.removeProperty('--ink-scale');
+        stage.style.transform = '';
+        const board = stage.querySelector<HTMLElement>('.reader-case');
+        if (board) {
+          board.style.opacity = '';
+          board.style.clipPath = '';
+        }
+      }
+      if (['arriving','opening','closing'].includes(phase)) onDone();
+      return;
+    }
     const host = layer.current;
     if (!host) return;
     const strips = [...host.querySelectorAll<HTMLElement>('.reader-soft-strip')];
     const hardLeaf = host.querySelector<HTMLElement>('.reader-hard-leaf');
     const stage = shell.current;
+    const copies: HTMLElement[] = [];
+    if (inside && stage?.dataset.pageView === 'content' && stage.dataset.columns === '2' &&
+      (phase === 'opening' || phase === 'closing')) {
+      const backs = [...host.querySelectorAll<HTMLElement>('.reader-leaf-back,.reader-strip-back')];
+      backs.forEach((back, index) => {
+        const copy = inside.cloneNode(true) as HTMLElement;
+        const width = inside.offsetWidth || parseFloat(inside.style.width);
+        const height = parseFloat(inside.style.height);
+        copy.style.left = (hard ? (hardLeaf?.clientWidth ?? width) - width
+          : -(width - (index + 1) * width / COVER_STRIPS)) + 'px';
+        copy.style.top = (hard ? ((hardLeaf?.clientHeight ?? height) - height) / 2 : 0) + 'px';
+        back.append(copy);
+        copy.querySelectorAll<HTMLElement>('[data-cover-scroll-left]').forEach(table => {
+          table.scrollLeft = Number(table.dataset.coverScrollLeft);
+          table.scrollTop = Number(table.dataset.coverScrollTop);
+        });
+        copies.push(copy);
+      });
+    }
+    const clearCopies = () => copies.forEach(copy => copy.remove());
     const backBoard = stage?.querySelector<HTMLElement>('.reader-case');
     const compact = matchMedia('(max-width:760px),(max-height:520px)');
+    const measureGap = () => {
+      if (!stage?.parentElement) return;
+      const css = getComputedStyle(stage.parentElement);
+      return Math.min(parseFloat(css.paddingTop), parseFloat(css.paddingBottom));
+    };
+    let chapterGap = measureGap();
     let width = host.clientWidth, height=host.clientHeight;
     let lastProgress = phase === 'title' || phase === 'content' || phase === 'closing' ? 1 : 0;
     // Choose a single painted face even in embedded renderers with unreliable backface culling.
@@ -29,42 +72,57 @@ export const CoverMotion: React.FC<{
     };
     const pose = (progress: number) => {
       lastProgress = progress;
-      // The desk, hinge and inside paper follow the same timeline in both directions.
-      if(stage) {
-        // Fit the closed cover without reflowing the text underneath on a wide phone.
-        const ratio = width * 1.4 / Math.max(1,height);
-        const fit = compact.matches && ratio>0 ? 1-Math.min(1,progress*2) : 0;
-        stage.style.scale = fit ? [1-fit*Math.max(0,1-1/ratio),1-fit*Math.max(0,1-ratio)].join(' ') : '';
+      // Keep the paper behind the moving board until it clears the hinge.
+      // Expanding it sooner exposes an extra horizontal strip above the cover.
+      // The board and paper share one rectangle throughout the sequence.
+      if (stage) {
+        stage.style.scale = "";
+        stage.style.removeProperty("--ink-scale");
       }
-      // Account for the desk scaling separately: the board stays portrait as the page expands.
-      if(compact.matches && height && width){
-        const ratio=width*1.4/height;
-        const fit=1-Math.min(1,progress*2);
-        const x=Math.min(1,1/ratio),y=Math.min(1,ratio);
-        host.style.scale=[x/(1-fit*(1-x)),y/(1-fit*(1-y))].join(' ');
-      } else host.style.scale='';
-      if (backBoard) backBoard.style.opacity = String(Math.min(1, progress * 6));
-      host.style.setProperty('--cast',String(Math.sin(progress*Math.PI)));
-      stage?.style.setProperty('--shift', (25*(progress-1))+'%');
-      const distance=Math.max(2400,width*12,height*10);
+      host.style.scale = "";
+      if (backBoard) {
+        // Occlude the stationary case behind the page block until the hard
+        // front has lifted. Fading the whole case creates a second grey rim.
+        const hide = hard && compact.matches;
+        const x = Math.min(1, Math.max(0, (progress - .5) / .22));
+        const inset = 1 - x*x*(3 - 2*x);
+        backBoard.style.opacity = hide ? (x ? '1' : '0') : String(Math.min(1, progress * 6));
+        backBoard.style.clipPath = hide && inset ? `inset(${inset*6}px ${inset*7}px ${inset*6}px ${inset*6}px round 4px)` : '';
+      }
+      stage?.style.setProperty('--cast',String(Math.sin(progress*Math.PI)));
+      stage?.style.setProperty('--shift', '0%');
+      const { distance, scaleY } = coverProjection(width, height, progress, hard, chapterGap, true);
       host.style.perspective=distance+'px';
-      if (hardLeaf) face(hardLeaf,progress>.5);
+      if (hardLeaf) {
+        face(hardLeaf,progress>.5);
+        hardLeaf.style.visibility = compact.matches && progress > .5 ? 'hidden' : '';
+      }
       if (hardLeaf) hardLeaf.style.transform = `rotateY(${-180 * progress}deg)`;
       strips.forEach((strip, index) => {
-        const p = coverStripPose(index, width, progress);
+        const p = coverStripPose(index, width, progress, compact.matches);
         const theta=p.degrees*Math.PI/180;
         face(strip,(distance-p.z)*Math.cos(theta)-p.x*Math.sin(theta)<0);
-        strip.style.transform = `translate3d(${p.x}px,0,${p.z}px) rotateY(${p.degrees}deg) scaleX(${p.scaleX})`;
+        const contour = ` skewY(${p.shear}rad)`;
+        strip.style.transform = `translate3d(${p.x}px,${p.y*scaleY}px,${p.z}px) rotateY(${p.degrees}deg) scale(${p.scaleX},${scaleY})${contour}`;
         strip.style.setProperty('--strip-shade', String(p.shade));
+        if (compact.matches) {
+          strip.style.setProperty('--light-start', paperLight(p.lightStart));
+          strip.style.setProperty('--light-end', paperLight(p.lightEnd));
+        }
       });
     };
-    const resize = new ResizeObserver(([entry]) => {width=entry.contentRect.width;height=entry.contentRect.height;pose(lastProgress);});
+    const resize = new ResizeObserver(([entry]) => {
+      width = entry.contentRect.width;
+      height = entry.contentRect.height;
+      chapterGap = measureGap();
+      pose(lastProgress);
+    });
     resize.observe(host);
     const opened = phase === 'title' || phase === 'content';
     if (!['opening', 'closing', 'arriving'].includes(phase)) {
       pose(opened ? 1 : 0);
       if (shell.current) shell.current.style.transform = '';
-      return () => resize.disconnect();
+      return () => { clearCopies(); resize.disconnect(); };
     }
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     let frame = 0, ended = false;
@@ -76,7 +134,7 @@ export const CoverMotion: React.FC<{
       if (shell.current) shell.current.style.transform = '';
       onDone();
     };
-    if (mq.matches || (phase==='arriving' && compact.matches)) { finish(); return () => resize.disconnect(); }
+    if (!animate || mq.matches || document.hidden || (phase==='arriving' && compact.matches)) { finish(); return () => resize.disconnect(); }
     let start: number | undefined;
     const initial = phase === 'closing' ? 1 : 0;
     pose(initial);
@@ -100,11 +158,25 @@ export const CoverMotion: React.FC<{
       stage.style.transform = 'translate3d('+tx+'px,'+ty+'px,0) scale('+sx+','+sy+')';
     }
     frame = requestAnimationFrame(tick);
-    const reduce = () => { if (mq.matches) finish(); };
-    mq.addEventListener('change', reduce);
-    return () => { if(stage) stage.style.transform=''; ended = true; resize.disconnect(); cancelAnimationFrame(frame); mq.removeEventListener('change', reduce); };
-  }, [phase, hard, origin, shell, onDone]);
+    // Background tabs can suspend rAF for minutes. This is a committed
+    // cover turn, not a pending page drag: settle on its intended face.
+    const settle = () => { if (mq.matches || document.hidden) finish(); };
+    mq.addEventListener('change', settle);
+    document.addEventListener('visibilitychange', settle);
+    return () => {
+      if (stage) stage.style.transform = '';
+      ended = true;
+      clearCopies();
+      resize.disconnect();
+      cancelAnimationFrame(frame);
+      mq.removeEventListener('change', settle);
+      document.removeEventListener('visibilitychange', settle);
+    };
+  }, [phase, hard, origin, shell, onDone, paged, animate, inside]);
 
+  if (!paged) return <>{definitions}
+    <div className="reader-static-cover" aria-hidden="true">{surface()}</div>
+  </>;
   return <>
     {definitions}
     {!hard && <div className="flat-soft-cover" aria-hidden="true">{surface()}</div>}

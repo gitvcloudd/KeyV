@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "name": "KeyV · Thư viện cá nhân",
+  "short_name": "KeyV",
+  "lang": "vi",
+  "description": "Giữ sách trên thiết bị và đọc tiếp từ câu đang dở, ngay cả khi mất mạng.",
+  "display": "standalone",
+  "background_color": "#F5F7FA",
+  "theme_color": "#141E30",
+  "icons": [
+    { "src": "/icons/keyv-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/keyv-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/keyv-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

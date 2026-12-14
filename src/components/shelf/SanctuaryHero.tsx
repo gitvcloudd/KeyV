@@ -16,7 +16,7 @@ import '../../styles/home.css';
 import '../../styles/atelier.css';
 import {useBookFlight} from './useBookFlight';
 
-export const SanctuaryHero: React.FC = () => {
+export const SanctuaryHero: React.FC<{ backgroundMotion: boolean; children?: React.ReactNode }> = ({ backgroundMotion, children }) => {
   const { active: reading, openReader } = useReader();
   const {
     books, prefs, anyModalOpen, landMenuOpen, setLandMenuOpen, closePopovers,
@@ -54,7 +54,6 @@ export const SanctuaryHero: React.FC = () => {
   }, []);
   const {trayBooks, latest, selected: editorialBook, entry, choose} = useHomeBooks(books,prefs.persona,slots,reading);
   const select=useBookFlight(railRef,editorialBook?.id,choose,anyModalOpen||reading);
-  const [still,setStill]=useState(()=>{try{return localStorage.getItem('keyv.animate')!=='yes'}catch{return true}});
   const resolvedPlacedBook = editorialBook;
   const handleOpenLecternDossier = (id:string) => openDossier(id);
   const totalPoolCount = useMemo(() => getPersonaBookPool(books, prefs.persona).length, [books, prefs.persona]);
@@ -91,16 +90,19 @@ export const SanctuaryHero: React.FC = () => {
       aria-label="Không gian đọc hiện tại"
     >
       <EditorialDraftingMotif
-        still={still}
+        still={!backgroundMotion}
         lighting={effectiveLighting}
         weather={prefs.weather || 'rain'}
         landscape={effectiveLandscape}
         paused={anyModalOpen || reading}
       />
 
+      {children}
       <div className="open-sanctuary-triad">
 
-        <div className="home-resume">{latest && <button onClick={()=>openReader(latest.id,{mode:'resume'})}>Đọc tiếp · {latest.title}</button>}</div>
+        <div className="home-resume" data-current={Boolean(latest && latest.id === resolvedPlacedBook?.id)}>
+          {latest && <button onClick={()=>openReader(latest.id,{mode:'resume'})}>Đọc tiếp · {latest.title}</button>}
+        </div>
         <div className="sanctuary-showcase-field">
           <div className="lectern-pedestal-stage">
             <div className="lectern-floor-shadow" />
@@ -135,15 +137,9 @@ export const SanctuaryHero: React.FC = () => {
           </div>
         </div>
         <div className="sanctuary-rail-field">
-          <div className="rail-tools">
-            <span>Khay đọc nhanh · {trayBooks.length}</span>
-            <button className="scenery" aria-pressed={!still} onClick={()=>{
-              try{localStorage.setItem('keyv.animate',still?'yes':'no')}catch{}
-              setStill(!still)
-            }}>{still?'▷  Bật chuyển động nền':'Ⅱ  Dừng chuyển động nền'}</button>
-          </div>
+          <div className="rail-caption">Khay đọc nhanh · {trayBooks.length}</div>
           <div className="crystal-shelf-unit">
-            <div className="rail-spines-stage" ref={railRef}>
+            <div className="rail-spines-stage" ref={railRef} role="group" aria-label="Khay đọc nhanh">
               <span className="crystal-bookend left" aria-hidden="true" />
               {trayBooks.map((b) => {
                 const p = BOOK_PALETTES[b.pal] || BOOK_PALETTES.fjord;

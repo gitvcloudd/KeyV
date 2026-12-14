@@ -26,7 +26,7 @@ type CoverSubject = Pick<
  * mathematically unique SVG gradient/pattern ID, permanently eliminating
  * duplicate-<defs> hover blanking (Bug 1c) across Hero, Shelf, Series & Dossier!
  */
-export const SmartBookCover: React.FC<{ book: CoverSubject | CloudCatalogItem }> = ({ book }) => {
+const useCoverDrawing = (book: CoverSubject | CloudCatalogItem) => {
   const reactUid = useId().replace(/[^a-zA-Z0-9]/g, '_');
 
   if ('customCoverUrl' in book && book.customCoverUrl) {
@@ -302,4 +302,23 @@ export const SmartBookCover: React.FC<{ book: CoverSubject | CloudCatalogItem }>
       </text>
     </svg>
   );
+};
+
+// Extend the printed background to the reader canvas, preserving the artwork.
+export const SmartBookCover: React.FC<{ book: CoverSubject | CloudCatalogItem; canvasHeight?: number }> = ({ book, canvasHeight }) => {
+  const art = useCoverDrawing(book);
+  if (!canvasHeight || art.type !== "svg") return art;
+  const children = React.Children.toArray(art.props.children);
+  const elements = children.filter((child): child is React.ReactElement<{ fill?: string; height?: string | number; y?: string | number }> => React.isValidElement(child));
+  const background = elements.find(child => child.type === "rect");
+  const frame = elements.find(child => child.type === "rect" && child.props.fill === "none" && Number(child.props.height) >= 360);
+  const scale = Math.min(1, canvasHeight / 420);
+  return <svg width="300" height={canvasHeight} style={{ width: 300, height: canvasHeight }} viewBox={`0 0 300 ${canvasHeight}`}>
+    {elements.filter(child => child.type === "defs")}
+    {background && React.cloneElement(background as React.ReactElement<{height: number}>, { height: canvasHeight })}
+    {frame && React.cloneElement(frame as React.ReactElement<{height: number}>, { height: Math.max(1, canvasHeight - 2 * Number(frame.props.y || 0)) })}
+    <g transform={`translate(${(300 - 300 * scale) / 2} ${(canvasHeight - 420 * scale) / 2}) scale(${scale})`}>
+      {children.filter(child => !React.isValidElement(child) || child.type !== "defs" && child !== background && child !== frame)}
+    </g>
+  </svg>;
 };

@@ -9,17 +9,20 @@ export function isReaderChapter(value: unknown): value is KvbChapterRecord {
   if (!record(value) || typeof value.key !== 'string' || typeof value.bookId !== 'string' ||
     typeof value.title !== 'string' || typeof value.chapterIndex !== 'number' || !Number.isInteger(value.chapterIndex) ||
     value.chapterIndex < 1 || !optionalString(value.revision) || !Array.isArray(value.blocks)) return false;
+  if (!optionalString(value.subtitle) || (value.footnotes !== undefined &&
+    (!record(value.footnotes) || !Object.values(value.footnotes).every(note => typeof note === 'string')))) return false;
   const ids = new Set<string>();
   return value.blocks.every((block, i) => {
     if (!record(block) || typeof block.type !== 'string' || !types.has(block.type) ||
-      !optionalString(block.id) || !optionalString(block.text) || !optionalString(block.caption)) return false;
+      !optionalString(block.id) || !optionalString(block.text) || !optionalString(block.caption) ||
+      !optionalString(block.src) || !optionalString(block.alt)) return false;
     const id = block.id || `${value.key}:block-${i}`;
     if (ids.has(id as string)) return false;
     ids.add(id as string);
     if (block.lines !== undefined && !stringList(block.lines)) return false;
     if (block.rows !== undefined && (!Array.isArray(block.rows) || !block.rows.every(stringList))) return false;
     if (block.runs !== undefined && (!Array.isArray(block.runs) || !block.runs.every(run =>
-      record(run) && typeof run.text === 'string'))) return false;
+      record(run) && typeof run.text === 'string' && optionalString(run.footnote) && optionalString(run.ruby)))) return false;
     return true;
   });
 }

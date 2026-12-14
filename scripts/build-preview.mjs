@@ -21,7 +21,7 @@ for (const [,url] of [...css.matchAll(/url\(["']?(\/assets\/[^"')]+\.woff2?)["']
   const font = await readFile(localAsset(url));
   css = css.replaceAll(url, 'data:font/'+path.extname(url).slice(1)+';base64,'+font.toString('base64'));
 }
-for (const name of ['literata','plus-jakarta-sans']) {
+for (const name of ['literata','plus-jakarta-sans','noto-serif','lora']) {
   const license = await readFile(path.join(root,'node_modules','@fontsource',name,'LICENSE'),'utf8');
   html = html.replace('</head>', () => '<!-- '+name+'\n'+license+' -->\n</head>');
 }

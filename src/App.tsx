@@ -7,9 +7,21 @@ import { LibraryShowcase } from './components/shelf/LibraryShowcase';
 import { SanctuaryHero } from './components/shelf/SanctuaryHero';
 import { LibraryProvider, useLibrary } from './store/LibraryContext';
 import { ReaderProvider, useReader } from './reader/ReaderContext';
+import { usePwaNotice } from './pwa/usePwaNotice';
+
+const motionKey = 'keyv.animate';
+
+function readBackgroundMotion() {
+  try {
+    return localStorage.getItem(motionKey) !== 'no';
+  } catch {
+    return true;
+  }
+}
 
 const QuietGalleryShell: React.FC = () => {
   const { active: reading } = useReader();
+  const notice = usePwaNotice();
   const {
     page,
     toastMessage,
@@ -23,6 +35,24 @@ const QuietGalleryShell: React.FC = () => {
   } = useLibrary();
 
   const [windowDragging, setWindowDragging] = useState(false);
+  const [backgroundMotion, setBackgroundMotion] = useState(readBackgroundMotion);
+
+  function changeBackgroundMotion(enabled: boolean) {
+    setBackgroundMotion(enabled);
+    try {
+      localStorage.setItem(motionKey, enabled ? 'yes' : 'no');
+    } catch {
+      // The setting still applies for this session when storage is unavailable.
+    }
+  }
+
+  useEffect(() => {
+    const syncMotion = (event: StorageEvent) => {
+      if (event.key === motionKey || event.key === null) setBackgroundMotion(readBackgroundMotion());
+    };
+    window.addEventListener('storage', syncMotion);
+    return () => window.removeEventListener('storage', syncMotion);
+  }, []);
 
   useEffect(() => {
     const onPointerMove = (e: PointerEvent) => {
@@ -111,11 +141,11 @@ const QuietGalleryShell: React.FC = () => {
 
   return (
     <div id="library-shell" aria-hidden={reading || undefined}>
-      <TopLiquidNav />
+      <TopLiquidNav backgroundMotion={backgroundMotion} onMotionChange={changeBackgroundMotion} />
 
       {page === 'shelf' && (
         <main className="gallery-container">
-          <SanctuaryHero />
+          <SanctuaryHero backgroundMotion={backgroundMotion}>{notice}</SanctuaryHero>
           <LibraryShowcase />
         </main>
       )}

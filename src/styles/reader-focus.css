@@ -1,0 +1,115 @@
+/* Keep the exact same paper canvas in both states. No hidden controls over
+   the prose, no padding changes and no overlay intercepting text selection. */
+.reader-portal[data-focused=true] :is(.reader-toolbar,.reader-footer,.reader-resize-grip),
+.reader-status[data-quiet=true] {
+  visibility: hidden;
+  pointer-events: none;
+}
+.reader-portal[data-phase=content] .reader-toolbar {
+  flex-wrap: nowrap;
+}
+.reader-portal[data-phase=content] :is(.reader-nav-open,.reader-fullscreen,.reader-focus-toggle) {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+}
+.reader-portal[data-phase=content] .reader-nav-open {
+  margin-block: 3px;
+}
+.reader-portal .reader-fullscreen:disabled { cursor: default; }
+.reader-portal .reader-title-page[hidden] { display: none; }
+/* Apply the horizontal gesture policy to the entire paper, including the
+   empty margin of a short leaf. The table's own overflow:auto is a nearer
+   scroll container and keeps native panning in both directions. */
+.reader-portal[data-phase=content][data-paging=true] .reader-content-page {
+  touch-action: pan-y pinch-zoom;
+}
+
+/* The rail follows the outer paper margin. The 52 px minimum desk on
+   desktop keeps both handles and tool buttons away from the actual page. */
+@media (min-width: 761px) and (min-height: 521px) {
+  .reader-portal[data-phase=content] .reader-toolbar {
+    justify-content: flex-start;
+    --page-width: max(680px, calc((100dvh - 210px) * 1.428571));
+    --side-room: max(3px, calc((100% - var(--paper-width, var(--page-width))) / 2 - 66px));
+  }
+  .reader-portal[data-phase=content] .reader-toolbar-title {
+    flex: 1; text-align: center;
+  }
+  .reader-portal[data-phase=content] .reader-nav-open,
+  .reader-portal[data-phase=content] .reader-binding-control {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+    margin: 0;
+  }
+  .reader-portal[data-phase=content] .reader-nav-open {
+    left: max(env(safe-area-inset-left), var(--side-room));
+  }
+  .reader-portal[data-phase=content] .reader-binding-control {
+    right: max(env(safe-area-inset-right), var(--side-room));
+    flex-direction: column;
+    height: auto; width: 48px; padding: 2px;
+  }
+  .reader-portal[data-phase=content] .reader-binding-control button { padding: 0; }
+  .reader-portal[data-phase=content] .reading-open { order: -1; }
+  .reader-portal[data-phase=content] .reading-open svg { display: none; }
+  .reader-portal[data-searching=true] .reader-mode { margin-left: auto; }
+}
+@media (max-width: 760px), (max-height: 520px) {
+  .reader-portal[data-phase=content] .reader-toolbar { gap: 6px; }
+  .reader-portal[data-phase=content] .reader-toolbar > button:first-child {
+    width: 44px; padding: 0; flex: 0 0 44px; font-size: 19px;
+  }
+  .reader-portal[data-phase=content] .reader-toolbar > button:first-child span { display: none; }
+}
+@media (max-width: 380px) {
+  .reader-portal[data-phase=content] .reader-toolbar { gap: 3px; }
+  .reader-portal[data-phase=content] .reading-open svg { display: none; }
+  .reader-portal[data-phase=content] .reader-footer,
+  .reader-portal[data-phase=content] .reader-footer > div,
+  .reader-portal[data-phase=content] .reader-page-navigation { gap: 2px; }
+  .reader-portal[data-phase=content] .reader-folio {
+    min-width: 0; width: clamp(64px, 100vw - 254px, 86px);
+    text-align: center; font-size: 10px;
+    overflow-wrap: anywhere;
+  }
+}
+
+.reader-navigator {
+  position: fixed;
+  inset: calc(var(--keyboard-top,0px) + max(12px,env(safe-area-inset-top)))
+    auto auto max(16px,env(safe-area-inset-left));
+  margin: 0; padding: 0;
+  width: min(420px, 100vw - 32px);
+  height: min(760px, var(--available-height,100dvh) - max(12px,env(safe-area-inset-top)) - max(12px,env(safe-area-inset-bottom)));
+  max-width: none; max-height: none;
+  border: 1px solid #9aabbd66;
+  border-radius: 24px;
+  background: var(--surface);
+  box-shadow: 0 24px 65px #111a2930, 0 3px 9px #111a2912;
+  overflow: hidden;
+}
+.reader-navigator::backdrop { background: #111d3221; }
+
+@media (max-width: 760px), (max-height: 520px) {
+  .reader-portal :is(.reader-navigator, .reading-panel) {
+    inset: auto env(safe-area-inset-right) 0 env(safe-area-inset-left);
+    width: min(480px, 100vw - env(safe-area-inset-left) - env(safe-area-inset-right));
+    margin-inline: auto;
+    border-radius: 24px 24px 0 0;
+    transform: none;
+  }
+  .reader-portal .reader-navigator {
+    bottom: var(--keyboard-gap, 0px);
+    height: min(720px, 88dvh, var(--available-height,100dvh) - env(safe-area-inset-top));
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .reader-portal .reading-panel > div {
+    max-height: min(88dvh, calc(100dvh - env(safe-area-inset-top) - 2px));
+  }
+}

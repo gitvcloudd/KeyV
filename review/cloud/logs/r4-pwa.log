@@ -1,0 +1,15 @@
+
+> keyv-library-v2@2.3.9 test:pwa
+> node --test tests/pwa4f.browser.cjs
+
+✔ 4F: interrupted update, two live tabs, saved position and cold offline reboot (20684.6306ms)
+ℹ {"buildA":"28e9203708c148770d00335f","buildB":"3de5f52f10e932365574ebf7","bookmark":{"chapterKey":"kiem-lai:1","blockId":"p32","contentRevision":"r","offset":15},"saved":{"chapterKey":"kiem-lai:1","contentRevision":"r","blockId":"p32","offset":15}}
+✔ 4G.3: cold offline chapter, explicit OLED on light OS, reload and unavailable link (12927.7997ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 34929.1263

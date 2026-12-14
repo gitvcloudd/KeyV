@@ -1,0 +1,55 @@
+/* Neutral control glass, independent of the selected paper and binding. */
+html .reader-portal[data-paper] {
+  --ui-text: #222e3c;
+  --ui-muted: #526174;
+  --ui-line: #53678029;
+  --ui-tray: #3a537b0c;
+  --ui-card: #ffffff99;
+  --ui-selected: #ffffffe0;
+  --ui-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 #ffffff40,
+    0 16px 48px #142b4726, 0 2px 8px #142b4712;
+}
+html .reader-portal[data-dark-paper=true] {
+  --ui-accent: #abc9e8;
+  --ui-text: #eef4fc;
+  --ui-muted: #becbdc;
+  --ui-card: #d4e4ff0f;
+  --ui-selected: #c5dbff25;
+  --ui-line: #d9eaff30;
+  --ui-tray: #07142826;
+  --ui-shadow: inset 0 1px 0 #ffffff29, 0 18px 52px #0005;
+}
+@supports (backdrop-filter: blur(1px)) {
+  html .reader-portal[data-paper] { --ui-surface: #eff5fbbd; }
+  html .reader-portal[data-dark-paper=true] { --ui-surface: #182638cf; }
+  html .reader-portal[data-paper] :is(.reading-panel,.reader-navigator,.reader-note) {
+    backdrop-filter: blur(24px) saturate(1.35);
+    -webkit-backdrop-filter: blur(24px) saturate(1.35);
+    border-color: #ffffffa3;
+    background: linear-gradient(135deg,#ffffff4a,transparent 48%),var(--ui-surface);
+  }
+  html .reader-portal[data-dark-paper=true] :is(.reading-panel,.reader-navigator,.reader-note) {
+    border-color: #cce1ff32;
+  }
+}
+html .reader-portal[data-paper] .reader-nav-inner { background: transparent; }
+html .reader-portal[data-paper] :is(.reading-panel,.reader-navigator,.reader-note)::backdrop {
+  background: #12243c1a;
+  backdrop-filter: blur(2px);
+}
+html .reader-portal[data-paper] .reading-panel .reading-papers button[aria-pressed=true] {
+  box-shadow: inset 0 0 0 2px var(--ui-accent);
+}
+html .reader-portal[data-paper] .reading-panel[data-adjusting] {
+  background: transparent; backdrop-filter: none; border-color: transparent; box-shadow: none;
+}
+html .reader-portal[data-paper] .reading-panel[data-adjusting]::backdrop {
+  background: transparent; backdrop-filter: none;
+}
+@media (prefers-reduced-transparency: reduce) {
+  html .reader-portal[data-paper] { --ui-surface: #edf1f6; --ui-card: #fff; }
+  html .reader-portal[data-dark-paper=true] { --ui-surface: #1b293a; --ui-card: #26394e; }
+  html .reader-portal[data-paper] :is(.reading-panel,.reader-navigator,.reader-note) {
+    background: var(--ui-surface); backdrop-filter: none;
+  }
+}

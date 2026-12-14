@@ -82,10 +82,48 @@ async function visibleBlock(page) {
   });
 }
 
+async function showTools(page) {
+  const room = page.locator('[data-keyv-reader]');
+  await expect(room).toHaveAttribute('data-phase', 'content');
+  if (await room.getAttribute('data-focused') === 'true') await page.keyboard.press('F2');
+  await expect(room.locator('.reader-toolbar')).toBeVisible();
+}
+
+// Phones have one leaf. Use the same sheet a reader uses to switch modes.
+async function setReadingMode(page, choice) {
+  const { width, height } = page.viewportSize();
+  if (width > 760 && height > 520) {
+    await page.getByLabel('Chế độ đọc', { exact: true }).selectOption(choice);
+    return;
+  }
+  const reader = page.locator('[data-keyv-reader]');
+  await expect(reader.locator('.reader-mode,.reader-resize-grip')).toHaveCount(0);
+  await reader.getByRole('button', { name: 'Tùy chỉnh đọc' }).click();
+  const panel = reader.locator('dialog.reading-panel');
+  const press = name => panel.getByRole('button', { name, exact: true }).click();
+  await press('Trang');
+  await expect(panel.getByLabel('Khổ sách', { exact: true })).toHaveCount(0);
+  await press(choice === 'scroll' ? 'Cuộn dọc' : 'Phân trang');
+  await expect(panel.getByRole('group', { name: 'Số cột' })).toHaveCount(0);
+  await press('Đóng tùy chỉnh');
+  await expect(reader).toHaveAttribute('data-paging', String(choice !== 'scroll'));
+}
+
 async function resume(page) {
   await page.getByRole('button', { name: 'Đọc tiếp · Kiếm Lai', exact: true }).click();
   await expect(page.locator('[data-keyv-reader]')).toHaveAttribute('data-phase', 'content');
-  await expect.poll(() => visibleBlock(page)).toBe('p32');
+  if (await page.locator('.reader-pages').count()) {
+    // In a spread the restored glyph can sit anywhere on either visible leaf.
+    await expect.poll(() => page.locator('.reader-pages').evaluate(root => {
+      const viewport = root.getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(root.querySelector('[data-reader-block="p32"]'));
+      const r = range.getClientRects()[0];
+      return !!r && r.left >= viewport.left - 1 && r.left < viewport.right &&
+        r.top >= viewport.top - 1 && r.top < viewport.bottom;
+    })).toBe(true);
+  } else await expect.poll(() => visibleBlock(page)).toBe('p32');
+  await showTools(page);
 }
 
 async function evidence(page, testInfo, name) {
@@ -94,4 +132,4 @@ async function evidence(page, testInfo, name) {
   await testInfo.attach(name, { path: file, contentType: 'image/png' });
 }
 
-module.exports = { BOOK, transport, ready, seed, progress, visibleBlock, resume, evidence };
+module.exports = { setReadingMode, showTools, BOOK, transport, ready, seed, progress, stored, visibleBlock, resume, evidence };

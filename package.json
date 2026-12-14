@@ -6,9 +6,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build && node scripts/build-preview.mjs",
+    "build": "tsc -b && vite build && node scripts/build-preview.mjs && node scripts/build-pwa.mjs",
     "preview": "vite preview",
     "test": "node --test tests/*.test.cjs",
+    "test:pwa": "node --test tests/pwa4f.browser.cjs",
     "test:browser": "playwright test --project=chromium",
     "test:browser:http": "node scripts/test-browser-http.cjs",
     "test:browser:install": "playwright install --with-deps chromium",
@@ -16,6 +17,8 @@
   },
   "dependencies": {
     "@fontsource/literata": "5.1.0",
+    "@fontsource/lora": "5.1.0",
+    "@fontsource/noto-serif": "5.1.0",
     "@fontsource/plus-jakarta-sans": "5.1.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0"

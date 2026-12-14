@@ -1,4 +1,10 @@
-# KeyV 2.3.9 · 13/12/2026
+# KeyV · Phiên 4
+
+## 14/12/2026 · Bản bàn giao hiện hành
+
+Mở [KeyV-Phien-4.html](KeyV-Phien-4.html). Đọc [hướng dẫn](00-DOC-TRUOC.md) và [biên bản](review/P4.md) trước các ghi chú cũ. Nguồn 4G.5, mốc cục bộ b474f94. Desktop tự phân trang, ưu tiên thiết lập cũ. Kéo trang tên theo tay bằng cùng bộ dựng giấy với nội dung. Kiểm tra lượt đi, hủy, lật ngược, không ghi tiến độ đọc thử. Thành phần mới nằm trong src/reader/titlePull.ts. Xem các phép đo và nhật ký trong review/P4. Không đổi dữ liệu v2. Quay lui bằng gói 4G.5 ban đầu, giữ nguyên hồ sơ và đường dẫn. Chưa triển khai, chưa có phê duyệt UI.
+
+## Lịch sử bàn giao
 
 Nguồn chính handover_full/src_react_vite. Mở trực tiếp dist/KeyV-preview.html hoặc chạy npm ci, npm test, npm run build. Bản trước tích hợp ở KeyV_pre_integration_231.zip.
 

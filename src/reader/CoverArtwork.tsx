@@ -1,9 +1,26 @@
 import { inferDefaultBinding } from '../utils/bookFormatting';
-import React, { useId } from 'react';
+import React, { useId, useEffect, useState, type RefObject } from 'react';
 import { SmartBookCover } from '../components/books/SmartBookCover';
 import { BookRecord } from '../types/keyv';
 
-export function useCoverArtwork(book: BookRecord) {
+export function useCoverArtwork(book: BookRecord, shell: RefObject<HTMLDivElement>) {
+  const [artHeight, setArtHeight] = useState(420);
+  useEffect(() => {
+    const el = shell.current;
+    if (!el) return;
+    const measure = () => {
+      const rect = el.getBoundingClientRect();
+      const leaf = rect.width / (el.dataset.columns === '2' ? 2 : 1);
+      if (leaf) setArtHeight(300 * rect.height / leaf);
+    };
+    const resize = new ResizeObserver(measure);
+    const columns = new MutationObserver(measure);
+    resize.observe(el);
+    columns.observe(el, { attributes: true, attributeFilter: ['data-columns'] });
+    measure();
+    return () => { resize.disconnect(); columns.disconnect(); };
+  }, [shell]);
+  const artScale = Math.min(1, artHeight / 420);
   const id = `reader-art-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const soft = inferDefaultBinding(book)==='paperback';
   const definitions = <svg className="reader-cover-definitions" aria-hidden="true" width="0" height="0">
@@ -19,12 +36,12 @@ export function useCoverArtwork(book: BookRecord) {
       </linearGradient>}
       <g id={id}>{book.customCoverUrl
       ? <image href={book.customCoverUrl} width="300" height="420" preserveAspectRatio="xMidYMid slice" />
-      : <SmartBookCover book={book} />}
-      {soft && <rect width="300" height="420" fill={'url(#'+id+'-paper)'}/>}
+      : <SmartBookCover book={book} canvasHeight={artHeight} />}
+      {soft && <rect width="300" height={artHeight} fill={'url(#'+id+'-paper)'}/>}
       </g></defs>
   </svg>;
   return { definitions, surface: (index = 0, count = 1) => <svg className="reader-cover-art" aria-hidden="true"
-    viewBox={`${300 * index / count} 0 ${300 / count} 420`} preserveAspectRatio="none">
-    <use href={`#${id}`} />
+    viewBox={`${300 * index / count} 0 ${300 / count} ${artHeight}`} preserveAspectRatio="none">
+    <use href={`#${id}`} transform={book.customCoverUrl ? `translate(${(300 - 300 * artScale) / 2} ${(artHeight - 420 * artScale) / 2}) scale(${artScale})` : undefined} />
   </svg> };
 }

@@ -1,0 +1,165 @@
+const { test, expect } = require('@playwright/test');
+const { ready, seed, progress, stored, BOOK, resume } = require('./reader-fixture.cjs');
+const room = page => page.locator('[data-keyv-reader]');
+const phase = (page, name) => expect(room(page)).toHaveAttribute('data-phase', name);
+const shell = page => room(page).locator('.reader-book-shell');
+const key = (page, value) => page.keyboard.press(value);
+test.beforeEach(async ({ page }) => {
+  page.on('pageerror', error => { throw error; });
+  await page.addInitScript(() => localStorage.setItem('keyv.animate', 'no'));
+});
+
+test('4G.1: stable hinge and real paper in both directions on first desktop open', async ({ page }) => {
+  await page.clock.install();
+  await ready(page);
+  await page.locator('.home-actions button').first().click();
+  await phase(page, 'cover');
+  await expect(shell(page)).toHaveAttribute('data-columns', '2');
+  const rect = await shell(page).boundingBox();
+  const cover = await page.locator('.cover-hit').boundingBox();
+  expect(cover.x).toBeCloseTo(rect.x + rect.width / 2, 0);
+  expect(cover.height).toBeCloseTo(rect.height, 0);
+  await key(page,'ArrowRight');
+  await phase(page,'title');
+  expect(await shell(page).boundingBox()).toEqual(rect);
+  await page.clock.pauseAt(await page.evaluate(() => new Date(Date.now()+800).toISOString()));
+  for (const [arrow, direction, end] of [['ArrowRight','1','content'],['ArrowLeft','-1','title']]) {
+    await key(page,arrow);
+    await page.clock.runFor(140);
+    const turn = page.locator('.reader-paper-turn');
+    await expect(turn).toHaveAttribute('data-direction',direction);
+    await expect(turn.locator('.reader-title-page h1')).toHaveCount(1);
+    await expect(turn.locator('.reader-turn-ink').first()).toBeVisible();
+    await page.clock.runFor(450);
+    await phase(page,end);
+    await expect(turn).toHaveCount(0);
+    expect(await shell(page).boundingBox()).toEqual(rect);
+  }
+  await key(page,'ArrowLeft');
+  await page.clock.runFor(800);
+  await phase(page,'cover');
+});
+
+test('4G.1: switching to scroll uses static cover and explicit navigation through front matter', async ({ page }) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await ready(page);
+  await page.locator('.home-actions button').first().click();
+  await phase(page,'cover');
+  await page.locator('.reading-open').click();
+  await page.getByRole('button',{name:'Trang',exact:true}).click();
+  await page.getByRole('button',{name:'Cuộn dọc',exact:true}).click();
+  await page.getByRole('button',{name:'Đóng tùy chỉnh'}).click();
+  await expect(room(page)).toHaveAttribute('data-mode','scroll');
+  const box = await shell(page).boundingBox();
+  const art = await page.locator('.reader-static-cover').boundingBox();
+  expect(art).toEqual(box);
+  await page.mouse.move(720,400);
+  await page.mouse.wheel(0,1500);
+  await phase(page,'cover');
+  await page.locator('.reader-open-static').click();
+  await phase(page,'title');
+  await page.mouse.wheel(0,1500);
+  await phase(page,'title');
+  await key(page,'ArrowRight');
+  await phase(page,'content');
+  await page.mouse.wheel(0,500);
+  await expect.poll(() => page.locator('.reader-body-scroll').evaluate(e=>e.scrollTop)).toBeGreaterThan(0);
+  for (const end of ['title','cover']) {
+    await key(page,'ArrowLeft');
+    await phase(page,end);
+    await expect(page.locator('.reader-cover-layer,.reader-paper-turn')).toHaveCount(0);
+  }
+  await key(page,'Escape');
+  await page.locator('.home-actions button').first().click();
+  await phase(page,'cover');
+  await expect(room(page)).toHaveAttribute('data-mode','scroll');
+});
+
+test('4G.1: wheel never crosses chapters, arrows and buttons do from mid-text', async ({page})=>{
+  await page.addInitScript(()=>localStorage.setItem('keyv.reader.mode','scroll'));
+  await seed(page);
+  const source=await stored(page,'chapters',BOOK+':1');
+  await page.evaluate(async source=>{
+    const db=await new Promise(resolve=>{const req=indexedDB.open('keyv_library_v2'); req.onsuccess=()=>resolve(req.result)});
+    const tx=db.transaction('chapters','readwrite');
+    tx.objectStore('chapters').put({...source,key:source.bookId+':2',chapterIndex:2,title:'Chương kế tiếp'});
+    await new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onabort=reject});
+    db.close();
+  },source);
+  await page.reload();
+  await expect.poll(() => stored(page,"assets_settings",["keyv:toc:1",BOOK,BOOK+":2"])).toBeTruthy();
+  await resume(page);
+  await key(page,'ArrowRight');
+  await expect.poll(async()=>(await progress(page)).curCh).toBe(2);
+  const body=page.locator('.reader-body-scroll');
+  await body.hover();
+  await page.mouse.wheel(0,-2000);
+  await page.waitForTimeout(300);
+  await phase(page,'content');
+  expect((await progress(page)).curCh).toBe(2);
+  await page.mouse.wheel(0,600);
+  await expect.poll(()=>body.evaluate(e=>e.scrollTop)).toBeGreaterThan(0);
+  await room(page).getByRole('button',{name:'Trang trước'}).click();
+  await expect.poll(async()=>(await progress(page)).curCh).toBe(1);
+  await body.hover();
+  await page.mouse.wheel(0,50000);
+  await page.waitForTimeout(300);
+  expect((await progress(page)).curCh).toBe(1);
+});
+
+test('4G.2: narrowing an open book never opts the reader into scrolling or changes a saved choice', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await ready(page);
+  await page.locator('.home-actions button').first().click();
+  await phase(page, 'cover');
+  await key(page, 'ArrowRight');
+  await phase(page, 'title');
+  const preference = () => page.evaluate(() => localStorage.getItem('keyv.reader.mode'));
+  expect(await preference()).toBeNull();
+  await page.setViewportSize({ width: 560, height: 790 });
+  await expect(shell(page)).toHaveAttribute('data-columns', '1');
+  await expect(room(page)).toHaveAttribute('data-mode', 'auto');
+  await key(page, 'ArrowRight');
+  await phase(page, 'content');
+  await expect(page.locator('.reader-pages')).toHaveAttribute('data-page-first', '1');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(shell(page)).toHaveAttribute('data-columns', '2');
+  expect(await preference()).toBeNull();
+  if (await room(page).getAttribute('data-focused') === 'true') await key(page, 'F2');
+  await page.locator('.reader-mode').selectOption('single');
+  await expect(shell(page)).toHaveAttribute('data-columns', '1');
+  await key(page, 'Escape');
+  await expect(room(page)).toHaveCount(0);
+  await page.locator('.home-actions button').first().click();
+  await phase(page, 'cover');
+  await expect(room(page)).toHaveAttribute('data-mode', 'single');
+  await expect(room(page).locator('.reader-cover-layer')).toHaveCount(1);
+  await key(page, 'ArrowRight');
+  await phase(page, 'title');
+  await key(page, 'ArrowRight');
+  await phase(page, 'content');
+  await expect(shell(page)).toHaveAttribute('data-columns', '1');
+  await expect(room(page).locator('.reader-paper-turn')).toHaveCount(0);
+});
+
+test('4G.2: first phone visit uses static cover and switching to paged brings back physical cover', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await ready(page);
+  await page.locator('.home-actions button').first().click();
+  await phase(page, 'cover');
+  await expect(room(page)).toHaveAttribute('data-mode', 'scroll');
+  await expect(room(page).locator('.reader-static-cover')).toBeVisible();
+  await page.locator('.reading-open').click();
+  await page.getByRole('button', { name: 'Trang', exact: true }).click();
+  await page.getByRole('button', { name: 'Phân trang', exact: true }).click();
+  await page.getByRole('button', { name: 'Đóng tùy chỉnh' }).click();
+  await expect(shell(page)).toHaveAttribute('data-columns','1');
+  await expect(room(page).locator('.reader-static-cover')).toHaveCount(0);
+  await expect(room(page).locator('.reader-cover-layer')).toHaveCount(1);
+  await key(page, 'ArrowRight');
+  await phase(page, 'title');
+  await key(page, 'ArrowRight');
+  await phase(page, 'content');
+  await expect(room(page).locator('.reader-paper-turn')).toHaveCount(0);
+  await expect(room(page).locator('.reader-pages')).toHaveAttribute('data-page-first','1');
+});

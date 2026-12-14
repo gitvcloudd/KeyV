@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - 'src/**'
+      - 'public/**'
       - 'tests/**'
       - 'scripts/**'
       - 'package*.json'
@@ -16,6 +17,7 @@ on:
     branches: [main]
     paths:
       - 'src/**'
+      - 'public/**'
       - 'tests/**'
       - 'scripts/**'
       - 'package*.json'
@@ -33,7 +35,7 @@ concurrency:
 jobs:
   chromium:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 25
     env:
       CI: 'true'
     steps:
@@ -51,7 +53,8 @@ jobs:
         run: npm run test:browser:check
       - name: Unit regression
         run: npm test
-      - name: Build unchanged product
+      - name: Build KeyV
+        id: keyv_build
         run: npm run build
       - name: Offline HTML regression
         id: offline
@@ -59,6 +62,12 @@ jobs:
       - name: HTTP regression
         if: ${{ !cancelled() && steps.offline.outcome != 'skipped' }}
         run: npm run test:browser:http
+      - name: PWA loopback update and offline reopen
+        if: ${{ !cancelled() && steps.keyv_build.outcome == 'success' }}
+        shell: bash
+        run: |
+          mkdir -p test-results
+          npm run test:pwa | tee test-results/pwa.tap
       - name: Save screenshots, traces and reports
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v5
