@@ -1,5 +1,9 @@
 # KeyV · Tiếp tục công việc trên Cloud
 
+## 15/12/2026 · Esc, nhãn chương và phím lật trang
+
+Nhánh `codex/keyv-r4-lazibook-followup` tách từ main `fce5d88`. [Biên bản thực thi và kiểm thử](review/cloud/KEYV_R4_LAZIBOOK_FOLLOWUP.md) ghi tái hiện trước sửa, hành vi mới và giới hạn. [PR #4](https://github.com/gitvcloudd/KeyV/pull/4) là bản dành cho rà soát, main vẫn là nguồn chuẩn. Khi tiếp nối, kiểm trạng thái PR trước.
+
 ## Vòng đối chiếu LaziBook cần tiếp tục
 
 Đọc [bàn giao đối chiếu KeyV và LaziBook](review/cloud/KEYV_R4_LAZIBOOK_HANDOFF.md) trước khi triển khai. Audit chạy với bản hiện hành trên main. Hai vấn đề có cách tái hiện rõ nhất là Esc thoát phòng đọc và nhãn chương ở hai vị trí hiển thị khác nhau. Vòng audit chưa thay đổi mã.

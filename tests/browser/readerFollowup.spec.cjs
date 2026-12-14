@@ -67,14 +67,16 @@ test('front matter typography stays in place through opening and a backward page
   const settled = await ink(title);
   expect(inFlight).toEqual(settled);
   await page.keyboard.press('ArrowRight');
-  await page.clock.runFor(560);
+  // The reveal and the backward turn share the 620 ms animation.
+  await page.clock.runFor(700);
   await expect(room).toHaveAttribute('data-phase', 'content');
+  await expect(room.locator('.reader-paper-turn')).toHaveCount(0);
   await page.keyboard.press('ArrowLeft');
   await page.clock.runFor(150);
   const returnFace = room.locator('.reader-paper-turn [data-face="base"] > .reader-title-page');
   await expect(returnFace).toBeAttached();
   expect(await ink(returnFace)).toEqual(settled);
-  await page.clock.runFor(470);
+  await page.clock.runFor(550);
   await expect(room).toHaveAttribute('data-phase', 'title');
   expect(await ink(title)).toEqual(settled);
 });

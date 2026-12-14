@@ -1,5 +1,9 @@
 # KeyV · ghi nhớ hiện hành · 14/12/2026
 
+## Tiếp nối đối chiếu LaziBook · 15/12/2026
+
+Mốc làm việc tại `codex/keyv-r4-lazibook-followup` từ main `fce5d88`. Esc giữ trang và đổi trạng thái công cụ sau khi ưu tiên lớp trên. Nhãn in dùng cùng nguồn ở giấy, thanh trang và mục lục. Space lật khi vùng đọc phân trang có tiêu điểm. Bản ghi thứ tự và nguồn dữ liệu v2 được giữ. Chỉ chỉnh đầu mục thừa của mẫu Kiếm Lai nguyên trạng. Xem [kiểm thử, ảnh và giới hạn](review/cloud/KEYV_R4_LAZIBOOK_FOLLOWUP.md).
+
 ## Đối chiếu LaziBook sau khi đưa R4 lên main
 
 [bàn giao đối chiếu KeyV và LaziBook](review/cloud/KEYV_R4_LAZIBOOK_HANDOFF.md) lưu trạng thái và bước tái hiện. Ưu tiên Esc và nhãn chương. Giữ mặc định phân trang/lật giấy, thao tác chuyển chương có chủ đích trong cuộn và bố cục công cụ desktop đã chốt. So luồng mở sách bằng EPUB có cấu trúc tương đương. Các phát hiện về Android thật vẫn chờ kiểm tra.
