@@ -69,3 +69,18 @@ Khoảng đo bằng mép trái cuốn kế trừ mép phải cuốn đang chọn
 Trên HTML R4 ngoại tuyến, Chromium Linux 143, cảm ứng mô phỏng 390 × 760, giảm chuyển động, tắt WebGL, tạo dữ liệu thử Kiếm Lai ở 0% với mốc `p32`. Chạm Đọc tiếp, kiểm tra dòng đánh dấu, về giới thiệu, về bìa, mở giới thiệu rồi Bắt đầu đọc. Dòng đánh dấu ở y = 36,296875 px cả trước và sau. Mốc lưu giữ nguyên. Dữ liệu này chỉ tồn tại trong ngữ cảnh kiểm thử tạm.
 
 Phép thử này chỉ kiểm tra một hành trình. Lượt chạy Playwright bổ sung gặp timeout khi đợi khởi tạo dữ liệu và hiển thị nút đọc. Lượt đầu còn lẫn tệp kiểm thử trang chủ của bản thử đã bỏ nên không dùng làm kết quả cho nhánh. Khi kiểm tra lại, lấy cả mã và bộ kiểm thử từ cùng mốc GitHub. Không coi đây là xác nhận toàn bộ hồi quy hoặc kiểm chứng thiết bị thật.
+
+### Kết quả nhóm kiểm tra bổ sung
+
+Sau khi đối chiếu tệp kiểm thử, cấu hình và fixture với `8574715`, chạy bốn tệp `anchor4a`, `mobile-home`, `readerFollowup` và `scrollFrontMatter` bằng Chromium Linux qua HTML. Cấu hình tạm ngoài kho dùng một worker, GPU tắt, 120 giây mỗi ca, 600 giây tổng, giữ nguyên các phép kiểm tra. Hai lượt có thời gian chạy trùng nhau trên Cloud nên không dùng thời lượng để kết luận hiệu năng sản phẩm.
+
+**6 đạt, 3 lỗi, 1 chưa chạy** trong 10 ca. Hết hạn 600 giây cả khi kết thúc bộ thử. Không tính phép thử riêng ở trên thay cho ca chưa chạy.
+
+| Mục còn mở | Điều quan sát được | Cần xác minh khi làm phòng đọc |
+| --- | --- | --- |
+| anchor4a · mốc khi xoay | Hết 6 giây đợi IndexedDB tạo dữ liệu ban đầu, trước bước so ký tự | Chạy riêng với hồ sơ mới, đo thời gian tạo dữ liệu, giữ nguyên phép so ký tự |
+| mobile-home · tỷ lệ bìa | Hết 6 giây đợi nút đọc khả dụng trước khi đo tỷ lệ | Phân biệt khởi động chậm với lỗi bố cục bằng ảnh và nhật ký tải |
+| readerFollowup · màn ngang thấp | Ở 980 × 360, ảnh có cụm nút thu gọn. Phép thử đợi `.reader-footer` 10 giây. [ReaderSurface](../../src/reader/ReaderSurface.tsx) dùng PagedReaderTools thay cho footer khi phoneControls bật | Đối chiếu bố cục mong muốn ở 980 × 360 và 980 × 480 trước khi quyết định sửa giao diện hay cách định vị trong phép thử |
+| scrollFrontMatter · đi qua giới thiệu và bìa | Chưa chạy trọn ca có PageDown do hết thời gian toàn bộ | Chạy riêng, kiểm tra vị trí cuộn và mốc lưu sau khi đọc thêm |
+
+Lần chạy đầu đã dùng lẫn kiểm thử trang chủ cũ, báo 10 lỗi và bị loại khỏi thống kê trên. Không sửa bộ thử hay mã ứng dụng trên nhánh nghiên cứu.
