@@ -1,5 +1,9 @@
 # KeyV · ghi nhớ hiện hành · 16/12/2026
 
+## 16/12/2026 · Chốt phạm vi sau khi xem kế hoạch
+
+Chủ dự án giữ bố cục chức năng hiện có. Khám phá và phần trưng bày sách phía dưới đã đảm nhiệm việc duyệt thư viện. Chỉ nghiên cứu cách làm kệ phía trên hấp dẫn và có bản sắc riêng. Giữ chất lượng trình bày, trải nghiệm đọc theo LaziBook và học cách tương tác trực quan với sách của Khoaverse. [Vòng hai](review/cloud/KEYV_SHELF_STUDY.md) thay cho đề xuất so ba cấu trúc trang. Ý tưởng hé bìa, nhịp xoay, độ sâu và cách dựng hình đều đang ở mức đề xuất.
+
 ## 16/12/2026 · Nghiên cứu trang chủ
 
 Giữ LaziBook làm tham chiếu hành vi phòng đọc. Trang chủ cần nghiên cứu và so sánh luồng sử dụng trước khi quyết định hướng thiết kế. Không sinh tranh AI cho nền hoặc bìa. Tái sử dụng bìa do KeyV dựng khi chưa có bìa người dùng, có thể thử bìa chữ theo thể loại. Giữ Liquid Glass ở điều khiển. Three.js là lựa chọn để đánh giá khi có nhu cầu cụ thể. [Bằng chứng và số đo](review/cloud/KEYV_HOME_RESEARCH.md) · [Kế hoạch và điều kiện so sánh](review/cloud/KEYV_HOME_PLAN.md). Chưa duyệt phương án hay triển khai lại trang chủ.

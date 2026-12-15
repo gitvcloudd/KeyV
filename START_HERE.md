@@ -1,8 +1,12 @@
 # KeyV · Tiếp tục công việc trên Cloud
 
-## 16/12/2026 · Nghiên cứu trang chủ
+## 16/12/2026 · Chỉ nghiên cứu cách trình diễn sách
 
-Đọc [nghiên cứu kèm ảnh](review/cloud/KEYV_HOME_RESEARCH.md) rồi [kế hoạch so sánh ba bố cục](review/cloud/KEYV_HOME_PLAN.md). Nhánh `codex/keyv-home-research` tách tại `8574715`, giữ phòng đọc R4 và kệ vật lý. Chưa chọn hướng, chưa đổi mã sản phẩm. Việc tiếp theo khi được yêu cầu là so phác thảo của ba luồng bằng cùng dữ liệu trên điện thoại và máy tính, trước khi viết mã. Không dùng phiên bản hồ trên núi hoặc sinh tranh AI. `main` vẫn là nguồn chuẩn.
+Đọc [nghiên cứu vòng hai](review/cloud/KEYV_SHELF_STUDY.md) trước khi tiếp tục. Giữ trang Khám phá, tủ phía dưới và tham chiếu phòng đọc LaziBook. Bỏ đề xuất lấy thư viện làm trung tâm, không tiếp tục so ba cấu trúc trang chủ trong kế hoạch cũ. Phạm vi là một hàng sách. Đã thử trực tiếp Khoaverse trên desktop và tính bề ngang khi đổi cuốn. Chưa làm mẫu, chưa chốt hiệu ứng hay công nghệ. A, B, C mới là ba cách trình diễn cùng hàng sách.
+
+## 16/12/2026 · Lịch sử nghiên cứu vòng đầu
+
+Đọc [nghiên cứu kèm ảnh](review/cloud/KEYV_HOME_RESEARCH.md) rồi [kế hoạch so sánh ba bố cục](review/cloud/KEYV_HOME_PLAN.md). Nhánh `codex/keyv-home-research` tách tại `8574715`, giữ phòng đọc R4 và kệ vật lý. Chưa chọn hướng, chưa đổi mã sản phẩm. Không dùng phiên bản hồ trên núi hoặc sinh tranh AI. `main` vẫn là nguồn chuẩn.
 
 ## 15/12/2026 · Kệ sách sát gáy trên điện thoại
 

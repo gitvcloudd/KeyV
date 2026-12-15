@@ -1,5 +1,7 @@
 # KeyV · Nghiên cứu trang chủ trước khi chọn bố cục
 
+> **Cập nhật sau phản hồi.** Các số đo dưới đây là mốc ban đầu. Chủ dự án đã thu phạm vi về kệ trình diễn phía trên. Xem [nghiên cứu vòng hai](KEYV_SHELF_STUDY.md) thay cho kế hoạch so ba cấu trúc trang.
+
 16/12/2026 · `codex/keyv-home-research` · [Kế hoạch so sánh](KEYV_HOME_PLAN.md)
 
 **Kết luận ở mốc nghiên cứu.** Kệ đọc nhanh, cuốn đang chọn và toàn bộ thư viện hiện chiếm ba vùng khác nhau. Dồn hai vùng đầu làm một như bản B tiết kiệm được khoảng 63 px ở điện thoại rộng 390 px, nhưng không đưa tủ lên cao hơn ở hai khổ máy tính đã đo. Đầu tiên cần thử các cách đi từ một cuốn sang cả tủ rồi quay lại. Chưa chọn bố cục, thư viện đồ họa hay phong cách nền mới.

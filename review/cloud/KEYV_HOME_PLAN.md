@@ -1,5 +1,7 @@
 # KeyV · Kế hoạch thử trang chủ
 
+> **Kế hoạch cũ, lưu để đối chiếu.** Sau phản hồi của chủ dự án, ngừng so ba cấu trúc trang. Không làm phương án 2 đưa thư viện lên thay kệ. Giữ Khám phá và tủ phía dưới. Xem [nghiên cứu chuyển động của một hàng sách](KEYV_SHELF_STUDY.md) cho hướng hiện hành.
+
 16/12/2026 · [Số đo, ảnh và tài liệu đối chiếu](KEYV_HOME_RESEARCH.md)
 
 **Trạng thái.** Đã khảo sát bản R4 và B gốc. Chưa chọn thiết kế. Chưa thêm thư viện hay sửa mã sản phẩm. Các mô tả dưới đây là giả thuyết để kiểm tra. Mời chủ dự án xem các luồng và đánh đổi trước khi quyết định làm mẫu nào.
