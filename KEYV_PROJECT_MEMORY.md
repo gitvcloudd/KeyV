@@ -1,5 +1,9 @@
 # KeyV · ghi nhớ hiện hành · 14/12/2026
 
+## 16/12/2026 · Trang chủ Hồ trên núi
+
+Bản thử trên `codex/keyv-lake-gallery` kế thừa `8574715`. Tranh gốc ở `d9dfeb9`, mã giao diện ở `10fa0d5`. [Bàn giao và kiểm thử](review/cloud/KEYV_LAKE_GALLERY.md). Giữ riêng nhánh để chủ dự án thử trên Windows và Android. Chưa duyệt giao diện, chưa hợp nhất hay triển khai.
+
 ## 15/12/2026 · Kệ sách sát gáy trên điện thoại
 
 Vòng hai trên `codex/keyv-physical-shelf` xử lý phản hồi Android về khoảng hở giữa các sách. Bề rộng khe đi theo độ dày từng gáy, với vùng chạm tối thiểu 24 px. Giữ tay nhấc nhẹ gáy, thả tay để chọn. Vuốt ngang vẫn cuộn kệ bằng trình duyệt và hủy trạng thái nhấc. [Bàn giao và kiểm thử](review/cloud/KEYV_R4_PHYSICAL_SHELF.md#vòng-hai-trên-điện-thoại). Chờ chủ dự án thử trên Android thật.
