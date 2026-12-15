@@ -1,8 +1,8 @@
-# KeyV · ghi nhớ hiện hành · 14/12/2026
+# KeyV · ghi nhớ hiện hành · 16/12/2026
 
-## 16/12/2026 · Trang chủ Hồ trên núi
+## 16/12/2026 · Nghiên cứu trang chủ
 
-Bản thử trên `codex/keyv-lake-gallery` kế thừa `8574715`. Tranh gốc ở `d9dfeb9`, mã giao diện ở `10fa0d5`. [Bàn giao và kiểm thử](review/cloud/KEYV_LAKE_GALLERY.md). Giữ riêng nhánh để chủ dự án thử trên Windows và Android. Chưa duyệt giao diện, chưa hợp nhất hay triển khai.
+Giữ LaziBook làm tham chiếu hành vi phòng đọc. Trang chủ cần nghiên cứu và so sánh luồng sử dụng trước khi quyết định hướng thiết kế. Không sinh tranh AI cho nền hoặc bìa. Tái sử dụng bìa do KeyV dựng khi chưa có bìa người dùng, có thể thử bìa chữ theo thể loại. Giữ Liquid Glass ở điều khiển. Three.js là lựa chọn để đánh giá khi có nhu cầu cụ thể. [Bằng chứng và số đo](review/cloud/KEYV_HOME_RESEARCH.md) · [Kế hoạch và điều kiện so sánh](review/cloud/KEYV_HOME_PLAN.md). Chưa duyệt phương án hay triển khai lại trang chủ.
 
 ## 15/12/2026 · Kệ sách sát gáy trên điện thoại
 

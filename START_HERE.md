@@ -1,8 +1,8 @@
 # KeyV · Tiếp tục công việc trên Cloud
 
-## 16/12/2026 · Trang chủ Hồ trên núi
+## 16/12/2026 · Nghiên cứu trang chủ
 
-Bản thử trên `codex/keyv-lake-gallery` kế thừa `8574715`. Tranh gốc ở `d9dfeb9`, mã giao diện ở `10fa0d5`. [Bàn giao và kiểm thử](review/cloud/KEYV_LAKE_GALLERY.md). Giữ riêng nhánh để chủ dự án thử trên Windows và Android. Chưa duyệt giao diện, chưa hợp nhất hay triển khai.
+Đọc [nghiên cứu kèm ảnh](review/cloud/KEYV_HOME_RESEARCH.md) rồi [kế hoạch so sánh ba bố cục](review/cloud/KEYV_HOME_PLAN.md). Nhánh `codex/keyv-home-research` tách tại `8574715`, giữ phòng đọc R4 và kệ vật lý. Chưa chọn hướng, chưa đổi mã sản phẩm. Việc tiếp theo khi được yêu cầu là so phác thảo của ba luồng bằng cùng dữ liệu trên điện thoại và máy tính, trước khi viết mã. Không dùng phiên bản hồ trên núi hoặc sinh tranh AI. `main` vẫn là nguồn chuẩn.
 
 ## 15/12/2026 · Kệ sách sát gáy trên điện thoại
 
