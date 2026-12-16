@@ -1,5 +1,9 @@
 # KeyV · ghi nhớ hiện hành · 16/12/2026
 
+## 16/12/2026 · Mẫu kệ tách riêng để đánh giá
+
+Chủ dự án đã cho phép làm mẫu sau vòng nghiên cứu. [A Hàng thẳng và B Chiều sâu](review/cloud/KEYV_SHELF_AB.md) dùng cùng sách, bìa và nền KeyV. B mở đầu để tiện so sánh, chưa được chọn làm giao diện mặc định. Khi đổi cuốn, dành chỗ cho toàn bộ bề ngang đang xoay, kể cả khi đảo chiều. Giữ thao tác kéo khi trình duyệt chuyển quyền nhận cử chỉ từ nút sang hàng sách. Không đổi trang Khám phá, tủ bên dưới, phòng đọc hoặc quy tắc lưu tiến độ. Không sinh tranh mới.
+
 ## 16/12/2026 · Chốt phạm vi sau khi xem kế hoạch
 
 Chủ dự án giữ bố cục chức năng hiện có. Khám phá và phần trưng bày sách phía dưới đã đảm nhiệm việc duyệt thư viện. Chỉ nghiên cứu cách làm kệ phía trên hấp dẫn và có bản sắc riêng. Giữ chất lượng trình bày, trải nghiệm đọc theo LaziBook và học cách tương tác trực quan với sách của Khoaverse. [Vòng hai](review/cloud/KEYV_SHELF_STUDY.md) thay cho đề xuất so ba cấu trúc trang. Ý tưởng hé bìa, nhịp xoay, độ sâu và cách dựng hình đều đang ở mức đề xuất.

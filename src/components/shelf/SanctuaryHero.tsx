@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import React, { useCallback, useEffect, useMemo, useState, useLayoutEffect, useRef } from 'react';
 import { BOOK_PALETTES } from '../../data/catalog';
 import { classifyBookLandscape, getAutoLightingByClock, LIGHTING_PRESETS } from '../../shaders/atmosphereConfigs';
@@ -17,6 +18,10 @@ import '../../styles/atelier.css';
 import '../../styles/physical-shelf.css';
 import {useBookFlight} from './useBookFlight';
 
+import { ShelfTrial } from './ShelfTrial';
+
+const compareShelves = import.meta.env.MODE === 'shelf';
+
 function clearShelfPress(event: React.SyntheticEvent<HTMLButtonElement>) {
   delete event.currentTarget.dataset.touchPressed;
 }
@@ -32,8 +37,9 @@ export const SanctuaryHero: React.FC<{ backgroundMotion: boolean; children?: Rea
   const [autoLightTick, setAutoLightTick] = useState<LightingPresetId>(getAutoLightingByClock);
 
   const railRef = useRef<HTMLDivElement>(null);
-  const [slots,setSlots] = useState(6);
+  const [slots,setSlots] = useState(compareShelves ? 23 : 6);
   useLayoutEffect(() => {
+    if (compareShelves) return;
     const rail = railRef.current!;
     const measure = () => {
       const style = getComputedStyle(rail);
@@ -78,7 +84,7 @@ export const SanctuaryHero: React.FC<{ backgroundMotion: boolean; children?: Rea
 
   return (
     <section
-      className="open-sanctuary-hero home-trial" data-light={effectiveLighting}
+      className="open-sanctuary-hero home-trial" data-shelf-trial={compareShelves || undefined} data-light={effectiveLighting}
       style={{
         '--book-aura': activeAuraColor,
         '--shadow-dx': `${activeLightSpec.shadowDx}px`,
@@ -95,7 +101,20 @@ export const SanctuaryHero: React.FC<{ backgroundMotion: boolean; children?: Rea
       />
 
       {children}
-      <div className="open-sanctuary-triad">
+      {compareShelves ? (
+        <ShelfTrial books={trayBooks} selected={editorialBook} choose={choose}
+          active={!anyModalOpen && !reading} motion={backgroundMotion}
+          onInfo={openDossier}>
+          <HeroEditorialCopy book={editorialBook} entry={entry} empty={!trayBooks.length}
+            onRead={()=> editorialBook && openReader(editorialBook.id,{mode:entry?.progress?'resume':'start'})}
+            onInfo={()=> editorialBook && openDossier(editorialBook.id)} />
+          {latest && latest.id !== editorialBook?.id && (
+            <button className="kv-resume" onClick={()=>openReader(latest.id,{mode:'resume'})}>
+              Đọc tiếp · {latest.title}
+            </button>
+          )}
+        </ShelfTrial>
+      ) : <div className="open-sanctuary-triad">
 
         <div className="home-resume" data-current={Boolean(latest && latest.id === resolvedPlacedBook?.id)}>
           {latest && <button onClick={()=>openReader(latest.id,{mode:'resume'})}>Đọc tiếp · {latest.title}</button>}
@@ -181,7 +200,7 @@ export const SanctuaryHero: React.FC<{ backgroundMotion: boolean; children?: Rea
           </div>
         </div>
 
-      </div>
+      </div>}
       <HeroWayfindingBridge
         totalBooks={totalPoolCount}
         effectiveLighting={effectiveLighting}

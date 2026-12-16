@@ -9,3 +9,4 @@ playwright-report/
 # Local exports and Cloud transfer packages
 *.zip
 KeyV-Phien-4-R4-So-Sanh*.html
+dist-shelf/

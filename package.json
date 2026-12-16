@@ -7,6 +7,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build && node scripts/build-preview.mjs && node scripts/build-pwa.mjs",
+    "build:shelf": "tsc -b && vite build --mode shelf --outDir dist-shelf && node scripts/build-preview.mjs --shelf",
+    "test:shelf": "node tests/shelf-comparison.cjs",
     "preview": "vite preview",
     "test": "node --test tests/*.test.cjs",
     "test:pwa": "node --test tests/pwa4f.browser.cjs",

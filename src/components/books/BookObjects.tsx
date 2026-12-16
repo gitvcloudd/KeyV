@@ -35,7 +35,7 @@ export function bookDepthRatio(book: BookRecord) {
   return inferDefaultBinding(book) === 'hardcover' ? .194 : .166;
 }
 
-export function BookCuboid3D({ book }: { book: BookRecord }) {
+export function BookCuboid3D({ book, imprint }: { book: BookRecord; imprint?: string }) {
   const p = BOOK_PALETTES[book.pal] || BOOK_PALETTES.fjord;
   const binding = inferDefaultBinding(book);
   const porcelain = !book.autoSpineTheme && book.coverStyle === 'scholar-folio';
@@ -62,7 +62,7 @@ export function BookCuboid3D({ book }: { book: BookRecord }) {
         <span className={`tray-spine-body binding-${binding} ${porcelain ? 'style-porcelain' : ''}`}>
           <span className="spine-art"><SmartBookCover book={book} /></span>
           <span className="ts-title">{getShortSpineTitle(book)}</span>
-          <span className="spine-imprint">{book.vol ? book.vol : book.author.trim().split(/\s+/).slice(-1)[0]}</span>
+          <span className="spine-imprint">{imprint ?? (book.vol || book.author.trim().split(/\s+/).slice(-1)[0])}</span>
         </span>
       </span>
       <span className="cub-pages-right" aria-hidden="true" />

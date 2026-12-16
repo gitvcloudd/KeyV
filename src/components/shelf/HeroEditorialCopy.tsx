@@ -6,7 +6,7 @@ interface Props {
   book?: BookRecord;
   entry?: HomeEntry;
   onRead: () => void;
-  onReturn:()=>void;
+  onReturn?:()=>void;
   onInfo: () => void;
   empty: boolean;
 }
@@ -38,10 +38,10 @@ export function HeroEditorialCopy({book,entry,onRead,onInfo,onReturn,empty}: Pro
         </span>
       </button>
       <button onClick={onInfo}>Hồ sơ</button>
-      <button onClick={onReturn} aria-label="Cất về kệ" title="Cất về kệ">
+      {onReturn && <button onClick={onReturn} aria-label="Cất về kệ" title="Cất về kệ">
         <span className="home-full">Cất về kệ</span>
         <span className="home-phone" aria-hidden="true"><Icon name="returnBack" size={17}/></span>
-      </button>
+      </button>}
     </div>
   </>;
 }

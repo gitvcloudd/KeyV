@@ -1,6 +1,10 @@
 # KeyV · Tiếp tục công việc trên Cloud
 
-## 16/12/2026 · Chỉ nghiên cứu cách trình diễn sách
+## 16/12/2026 · Thử trực tiếp hai cách xếp sách
+
+Trên `codex/keyv-home-research`, đọc [bàn giao kệ A/B](review/cloud/KEYV_SHELF_AB.md). Dùng `npm run build:shelf` để tạo `dist-shelf/KeyV_Ke_Sach_AB.html`. Mở ở B, chuyển sang A ngay trên cuốn đang chọn. Bản dựng thường giữ kệ R4. Chờ đánh giá cảm giác vuốt và độ dễ đọc trên Galaxy A57 thật trước khi chọn hướng. Chưa hợp nhất hoặc triển khai.
+
+## 16/12/2026 · Lịch sử nghiên cứu cách trình diễn sách
 
 Đọc [nghiên cứu vòng hai](review/cloud/KEYV_SHELF_STUDY.md) trước khi tiếp tục. Giữ trang Khám phá, tủ phía dưới và tham chiếu phòng đọc LaziBook. Bỏ đề xuất lấy thư viện làm trung tâm, không tiếp tục so ba cấu trúc trang chủ trong kế hoạch cũ. Phạm vi là một hàng sách. Đã thử trực tiếp Khoaverse trên desktop và tính bề ngang khi đổi cuốn. Chưa làm mẫu, chưa chốt hiệu ứng hay công nghệ. A, B, C mới là ba cách trình diễn cùng hàng sách.
 
