@@ -16,7 +16,7 @@ const DB_VERSION = 2;
 export const DEFAULT_PREFERENCES: UserPreferencesRecord = {
   theme: 'day',
   lighting: 'morning',
-  lightingAuto: false,
+  lightingAuto: true,
   weather: 'rain',
   landscapeMode: 'auto',
   deskBookId: 'tam-the-1',

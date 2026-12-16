@@ -1,5 +1,9 @@
 # KeyV · Tiếp tục công việc trên Cloud
 
+## 16/12/2026 · Trang chủ B và thanh giờ
+
+Trên `codex/keyv-home-research`, dùng `npm run build:home` rồi mở `dist-home/KeyV_Anh_Sang.html`. Xem [bàn giao và ảnh kiểm tra](review/cloud/KEYV_HOME_LIGHT.md). Dùng `npm run test:home` để kiểm tra thanh giờ và vòng đọc. Bản so sánh A/B vẫn có lệnh riêng. Chưa hợp nhất vào main, chưa triển khai.
+
 ## 16/12/2026 · Thử trực tiếp hai cách xếp sách
 
 Trên `codex/keyv-home-research`, đọc [bàn giao kệ A/B](review/cloud/KEYV_SHELF_AB.md). Dùng `npm run build:shelf` để tạo `dist-shelf/KeyV_Ke_Sach_AB.html`. Mở ở B, chuyển sang A ngay trên cuốn đang chọn. Bản dựng thường giữ kệ R4. Chờ đánh giá cảm giác vuốt và độ dễ đọc trên Galaxy A57 thật trước khi chọn hướng. Chưa hợp nhất hoặc triển khai.

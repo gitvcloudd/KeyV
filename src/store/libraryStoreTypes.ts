@@ -28,6 +28,7 @@ export interface DossierOriginRect {
 
 export interface LibraryContextValue {
   ready: boolean;
+  effectiveLighting: LightingPresetId;
   books: BookRecord[];
   prefs: UserPreferencesRecord;
   diagnostics: StorageDiagnostics;

@@ -67,8 +67,8 @@ export function measureHeroUvSafeBoxes(
     out[1] = Math.max(0, Math.min(1, 1 - (r.bottom - hr.top) / hr.height));
     out[3] = Math.max(0, Math.min(1, 1 - (r.top - hr.top) / hr.height));
   };
-  toUvRect('.showcase-editorial-copy', textBox);
-  toUvRect('.crystal-shelf-unit', shelfBox);
+  toUvRect('.kv-info,.showcase-editorial-copy', textBox);
+  toUvRect('.kv-rail,.crystal-shelf-unit', shelfBox);
 }
 
 /**

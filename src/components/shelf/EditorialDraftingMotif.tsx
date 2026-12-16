@@ -166,7 +166,7 @@ export const EditorialDraftingMotif: React.FC<{
     window.addEventListener('resize', onWinResize);
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => {syncSize(false); wake.current();}) : null;
     ro?.observe(hostEl);
-    hostEl.parentElement?.querySelectorAll('.showcase-editorial-copy,.crystal-shelf-unit,.open-sanctuary-triad')
+    hostEl.parentElement?.querySelectorAll('.kv-info,.kv-rail,.showcase-editorial-copy,.crystal-shelf-unit,.open-sanctuary-triad')
       .forEach(el=>ro?.observe(el));
     let inView = true;
     const io = typeof IntersectionObserver !== 'undefined'
@@ -200,7 +200,7 @@ export const EditorialDraftingMotif: React.FC<{
       lastFrameMs = now;
       const lSpec = LIGHTING_PRESETS[tgt.lighting] || LIGHTING_PRESETS.sunset;
       const sunT = canvas.width / Math.max(1, canvas.height) < 1.02 ? lSpec.sunPosMobile : lSpec.sunPosDesktop;
-      const k = isReduced || Math.abs(state.isNight - lSpec.isNight) > 0.5 ? 1.0 : 0.14;
+      const k = isReduced ? 1 : 0.25;
       let moving = false;
       const stepScalar = (cur: number, target: number) => {
         const d = target - cur;
@@ -313,8 +313,11 @@ export const EditorialDraftingMotif: React.FC<{
         <div
           className="frameless-atmosphere-fallback"
           style={{
-            background: `linear-gradient(180deg, ${fb.skyZenithHex} 0%, ${fb.skyMidHex} 40%, ${fb.skyHorizonHex} 72%, ${fb.canvasHex} 100%)`
-          }}
+            '--sky-start':fb.skyZenithHex, '--sky-mid':fb.skyMidHex,
+            '--sky-end':fb.skyHorizonHex, '--paper':fb.canvasHex,
+            '--light-x':fb.sunPosDesktop[0]*100+'%', '--light-y':(1-fb.sunPosDesktop[1])*100+'%',
+            '--light-phone-x':fb.sunPosMobile[0]*100+'%', '--light-phone-y':(1-fb.sunPosMobile[1])*100+'%'
+          } as React.CSSProperties}
         />
       )}
       <div className="hero-bottom-canvas-seam" />

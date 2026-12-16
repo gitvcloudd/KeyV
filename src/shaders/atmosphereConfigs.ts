@@ -50,9 +50,9 @@ export const LIGHTING_PRESETS: Record<LightingPresetId, LightingPresetSpec> = {
     desc: 'Trời lam sớm trong trẻo & nền giấy sương 6500K',
     orbCss: 'linear-gradient(135deg, #84BDF8 0%, #FFF2B8 100%)',
     isNight: 0, duskFactor: 0.08, lightFromRight: false, shadowDx: 22,
-    sunPosDesktop: [0.16, 0.79], sunPosMobile: [0.21, 0.86],
-    skyZenithHex: '#78A6AB', skyMidHex: '#DBE3D7', skyHorizonHex: '#FFE0B0', canvasHex: '#F5F7FA',
-    skyZenith: hexRgb('#78A6AB'), skyMid: hexRgb('#DBE3D7'), skyHorizon: hexRgb('#FFE0B0'),
+    sunPosDesktop: [0.115, 0.74], sunPosMobile: [0.21, 0.86],
+    skyZenithHex: '#76A6BC', skyMidHex: '#D2E3E2', skyHorizonHex: '#FBE3C1', canvasHex: '#F5F7FA',
+    skyZenith: hexRgb('#76A6BC'), skyMid: hexRgb('#D2E3E2'), skyHorizon: hexRgb('#FBE3C1'),
     sunColor: hexRgb('#FFF9DE'), landFar: hexRgb('#99B4A9'), landMid: hexRgb('#537F7E'),
     landNear: hexRgb('#163F48'), mistColor: hexRgb('#F7F5EA'), beaconColor: hexRgb('#FFE69E'),
     canvasColor: hexRgb('#F5F7FA')
@@ -62,9 +62,9 @@ export const LIGHTING_PRESETS: Record<LightingPresetId, LightingPresetSpec> = {
     desc: 'Nắng vàng tươi chiếu cao & nền giấy bảo tàng 5500K',
     orbCss: 'linear-gradient(135deg, #5AB0F2 0%, #FFCF38 85%)',
     isNight: 0, duskFactor: 0.04, lightFromRight: false, shadowDx: 10,
-    sunPosDesktop: [0.24, 0.85], sunPosMobile: [0.28, 0.88],
-    skyZenithHex: '#60A2DC', skyMidHex: '#B9DCFA', skyHorizonHex: '#FFE184', canvasHex: '#F9F8F4',
-    skyZenith: hexRgb('#60A2DC'), skyMid: hexRgb('#B9DCFA'), skyHorizon: hexRgb('#FFE184'),
+    sunPosDesktop: [0.23, 0.86], sunPosMobile: [0.31, 0.842],
+    skyZenithHex: '#60A2DC', skyMidHex: '#B9DCFA', skyHorizonHex: '#F8E9BD', canvasHex: '#F9F8F4',
+    skyZenith: hexRgb('#60A2DC'), skyMid: hexRgb('#B9DCFA'), skyHorizon: hexRgb('#F8E9BD'),
     sunColor: hexRgb('#FFD54F'), landFar: hexRgb('#7FA5C4'), landMid: hexRgb('#4F7596'),
     landNear: hexRgb('#263F5B'), mistColor: hexRgb('#FFF7E0'), beaconColor: hexRgb('#FFE07D'),
     canvasColor: hexRgb('#F9F8F4')
@@ -74,9 +74,9 @@ export const LIGHTING_PRESETS: Record<LightingPresetId, LightingPresetSpec> = {
     desc: 'Ánh chiều mật ong ấm áp & nền thạch cao ấm 4800K',
     orbCss: 'linear-gradient(135deg, #8EA5C4 0%, #FFA538 100%)',
     isNight: 0, duskFactor: 0.56, lightFromRight: true, shadowDx: -18,
-    sunPosDesktop: [0.83, 0.74], sunPosMobile: [0.79, 0.84],
-    skyZenithHex: '#738FB5', skyMidHex: '#DEC2A2', skyHorizonHex: '#FFBC69', canvasHex: '#F8F6F1',
-    skyZenith: hexRgb('#738FB5'), skyMid: hexRgb('#DEC2A2'), skyHorizon: hexRgb('#FFBC69'),
+    sunPosDesktop: [0.883, 0.73], sunPosMobile: [0.81, 0.833],
+    skyZenithHex: '#829EBD', skyMidHex: '#E5D4BE', skyHorizonHex: '#FFBC69', canvasHex: '#F8F6F1',
+    skyZenith: hexRgb('#829EBD'), skyMid: hexRgb('#E5D4BE'), skyHorizon: hexRgb('#FFBC69'),
     sunColor: hexRgb('#FFD175'), landFar: hexRgb('#9A8C9C'), landMid: hexRgb('#6B5A6E'),
     landNear: hexRgb('#382B3E'), mistColor: hexRgb('#FFE6C4'), beaconColor: hexRgb('#FFCA63'),
     canvasColor: hexRgb('#F8F6F1')
@@ -86,9 +86,9 @@ export const LIGHTING_PRESETS: Record<LightingPresetId, LightingPresetSpec> = {
     desc: 'Chân trời da cam rực rỡ tan vào nền cẩm thạch ấm 4500K',
     orbCss: 'linear-gradient(135deg, #56548A 0%, #FF6B2B 68%, #FFC25E 100%)',
     isNight: 0, duskFactor: 0.84, lightFromRight: true, shadowDx: -25,
-    sunPosDesktop: [0.85, 0.54], sunPosMobile: [0.79, 0.74],
-    skyZenithHex: '#8197B0', skyMidHex: '#D8B8AD', skyHorizonHex: '#EDCCA8', canvasHex: '#F7F5F3',
-    skyZenith: hexRgb('#8197B0'), skyMid: hexRgb('#D8B8AD'), skyHorizon: hexRgb('#EDCCA8'),
+    sunPosDesktop: [0.903, 0.56], sunPosMobile: [0.87, 0.813],
+    skyZenithHex: '#696F9D', skyMidHex: '#D7A5AB', skyHorizonHex: '#FFCD9E', canvasHex: '#F7F5F3',
+    skyZenith: hexRgb('#696F9D'), skyMid: hexRgb('#D7A5AB'), skyHorizon: hexRgb('#FFCD9E'),
     sunColor: hexRgb('#FFC96B'), landFar: hexRgb('#938798'), landMid: hexRgb('#675E72'),
     landNear: hexRgb('#363244'), mistColor: hexRgb('#FFD9BF'), beaconColor: hexRgb('#FFD166'),
     canvasColor: hexRgb('#F7F5F3')
@@ -98,9 +98,9 @@ export const LIGHTING_PRESETS: Record<LightingPresetId, LightingPresetSpec> = {
     desc: 'Trời đêm xanh thẫm, ánh trăng bạc & cửa sổ thắp đèn ấm',
     orbCss: 'linear-gradient(135deg, #0B1528 0%, #2C5282 65%, #FFB84D 100%)',
     isNight: 1, duskFactor: 1.0, lightFromRight: true, shadowDx: -14,
-    sunPosDesktop: [0.83, 0.79], sunPosMobile: [0.79, 0.85],
-    skyZenithHex: '#060B16', skyMidHex: '#10203B', skyHorizonHex: '#1F3B63', canvasHex: '#0A0E17',
-    skyZenith: hexRgb('#060B16'), skyMid: hexRgb('#10203B'), skyHorizon: hexRgb('#1F3B63'),
+    sunPosDesktop: [0.875, 0.77], sunPosMobile: [0.79, 0.85],
+    skyZenithHex: '#09142B', skyMidHex: '#203A60', skyHorizonHex: '#476587', canvasHex: '#0A0E17',
+    skyZenith: hexRgb('#09142B'), skyMid: hexRgb('#203A60'), skyHorizon: hexRgb('#476587'),
     sunColor: hexRgb('#DCEBFF'), landFar: hexRgb('#182C4C'), landMid: hexRgb('#101F38'),
     landNear: hexRgb('#081020'), mistColor: hexRgb('#223D63'), beaconColor: hexRgb('#FFB84D'),
     canvasColor: hexRgb('#0A0E17')
@@ -174,11 +174,17 @@ export function classifyBookLandscape(book: BookRecord | null): LandscapeId {
   return 'winter_town';
 }
 
-export function getAutoLightingByClock(): LightingPresetId {
-  const h = new Date().getHours() + new Date().getMinutes() / 60;
-  if (h >= 5.5 && h < 10.2) return 'morning';
-  if (h >= 10.2 && h < 15.0) return 'noon';
-  if (h >= 15.0 && h < 17.2) return 'golden';
-  if (h >= 17.2 && h < 19.2) return 'sunset';
+// Labels and local-time boundaries share one source, including the overnight interval.
+export const LIGHTING_TIMES: Record<LightingPresetId, string> = {
+  morning: '05:30', noon: '10:00', golden: '15:00', sunset: '17:00', night: '19:00'
+};
+
+export function getAutoLightingByClock(date = new Date()): LightingPresetId {
+  const minutes = date.getHours() * 60 + date.getMinutes();
+  for (let i = LIGHTING_ORDER.length - 1; i >= 0; i--) {
+    const id = LIGHTING_ORDER[i];
+    const [hour, minute] = LIGHTING_TIMES[id].split(':').map(Number);
+    if (minutes >= hour * 60 + minute) return id;
+  }
   return 'night';
 }

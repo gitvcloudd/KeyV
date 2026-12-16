@@ -2,28 +2,19 @@ import React, { useEffect, useRef } from 'react';
 import {
   LANDSCAPE_ORDER,
   LANDSCAPE_PRESETS,
-  LIGHTING_ORDER,
-  LIGHTING_PRESETS,
   WEATHER_ORDER,
   WEATHER_PRESETS
 } from '../../shaders/atmosphereConfigs';
 import {
   LandscapeId,
   LandscapeMode,
-  LightingPresetId,
   WeatherPresetId
 } from '../../types/keyv';
 
-/**
- * 3-Axis Atmospheric Theme Studio Colophon Bar (`v6.0`):
- * - Desktop (`> 1080px`): Left (`Ánh sáng` 5 modes + `Giờ thực`), Center (`Tủ sách`), Right (`Thời tiết` + `Phong cảnh ▴`).
- * - Mobile (`<= 640px`): Hidden completely at bottom so the 6-spine `140px` Crystal Shelf breathes cleanly above `.mobile-bottom-dock`
- *   (all 3 axes are accessed via the top-right `[● Hoàng hôn]` capsule button in `TopLiquidNav`!).
- */
+import { LightDial } from '../layout/LightDial';
+
 export const HeroWayfindingBridge: React.FC<{
   totalBooks: number;
-  effectiveLighting: LightingPresetId;
-  lightingAuto: boolean;
   weather: WeatherPresetId;
   landscapeMode: LandscapeMode;
   detectedLandscape: LandscapeId;
@@ -31,15 +22,11 @@ export const HeroWayfindingBridge: React.FC<{
   landMenuOpen: boolean;
   setLandMenuOpen: React.Dispatch<React.SetStateAction<boolean>>;
   closeOtherPopovers: () => void;
-  onSelectLighting: (id: LightingPresetId) => void;
-  onToggleLightingAuto: () => void;
   onSelectWeather: (id: WeatherPresetId) => void;
   onSelectLandscapeMode: (mode: LandscapeMode) => void;
   onScrollToArchive: () => void;
 }> = ({
   totalBooks,
-  effectiveLighting,
-  lightingAuto,
   weather,
   landscapeMode,
   detectedLandscape,
@@ -47,8 +34,6 @@ export const HeroWayfindingBridge: React.FC<{
   landMenuOpen,
   setLandMenuOpen,
   closeOtherPopovers,
-  onSelectLighting,
-  onToggleLightingAuto,
   onSelectWeather,
   onSelectLandscapeMode,
   onScrollToArchive
@@ -76,35 +61,7 @@ export const HeroWayfindingBridge: React.FC<{
       aria-label="Bộ điều khiển 3 trục: Ánh sáng, Thời tiết và Phong cảnh"
     >
       <div className="colophon-side colophon-left">
-        <div className="pure-liquid-glass light-studio-capsule" role="radiogroup" aria-label="Chọn kiểu ánh sáng">
-          {LIGHTING_ORDER.map((lid) => {
-            const spec = LIGHTING_PRESETS[lid];
-            const isAct = !lightingAuto && effectiveLighting === lid;
-            return (
-              <button
-                key={lid}
-                type="button"
-                role="radio"
-                aria-checked={isAct}
-                className={`light-studio-pill light-orb-pill ${isAct ? 'active' : ''}`}
-                onClick={() => onSelectLighting(lid)}
-                title={`${spec.label} — ${spec.desc}`}
-              >
-                <span className="lighting-orb-swatch" style={{ background: spec.orbCss }} aria-hidden="true" />
-                <span>{spec.shortLabel}</span>
-              </button>
-            );
-          })}
-          <span className="studio-capsule-sep" aria-hidden="true" />
-          <button
-            type="button"
-            className={`light-studio-pill ${lightingAuto ? 'active' : ''}`}
-            onClick={onToggleLightingAuto}
-            title="Tự động chuyển sắc độ ánh sáng theo giờ thực trên máy"
-          >
-            Giờ thực
-          </button>
-        </div>
+        <LightDial compact />
       </div>
 
       <button

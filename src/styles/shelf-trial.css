@@ -249,3 +249,59 @@
 @media(prefers-reduced-motion:reduce) {
   .kv-trial * {transition:none!important;animation:none!important}
 }
+
+.kv-trial[data-home] {
+  --height:clamp(260px,min(46svh,32vw),586px);
+  --reflection:.76;
+  --glass:linear-gradient(148deg,#fff9,#f6fbff38 54%,#ffffff75);
+  --rim:inset 1px 1.5px 1px #ffffffec,inset -1px -1px 1.5px #53677445,
+    0 0 0 1px #273d531a,0 1px 3px #162c3b12,0 6px 15px -5px #162c3b33;
+}
+[data-light=night] .kv-trial[data-home] {
+  --rim:inset 1px 1.5px 1px #ffffff75,inset -1px -1px 1px #8cb4e045,0 1px 5px #020a1e55;
+  --glass:linear-gradient(150deg,#aeceff40,#1929416b 65%,#98b7ef30);
+  --detail:#f1f5ff;
+}
+[data-light=night] .kv-trial[data-home] .home-actions button:first-child {
+  color:#102440;background:linear-gradient(160deg,#fff,#d6e8fc);
+  box-shadow:inset 0 2px 2px #fff,0 3px 10px #07173066;
+}
+[data-weather=rain] .kv-trial[data-home] {--reflection:.54}
+[data-light=noon] .kv-trial[data-home] {--warm:#fffdec}
+[data-light=sunset] .kv-trial[data-home] {--warm:#ffb29a}
+[data-home] .kv-display {width:min(100%,calc(var(--height)*2.67));margin-top:clamp(42px,6svh,84px)}
+[data-home] .kv-plinth {
+  height:clamp(9px,1.38svh,17px);bottom:calc(-1 * clamp(9px,1.38svh,17px) + 2px);
+  border-radius:3px 3px 9px 9px;
+  background:
+    radial-gradient(ellipse 30% 110% at var(--sun-x) 12%,#fffc,transparent),
+    linear-gradient(178deg,#fff6,transparent 15% 77%,#fffa),
+    linear-gradient(#f6fcffed,#d5eef699 21%,#6393a28a 51%,#3c697b99 65%,#bddeed77 82%,#f4fbffbf);
+  box-shadow:inset 0 1px 1px white,inset 0 -2px 2px #264e6b4a,
+    calc(var(--shadow-dx)*.18) 9px 13px -6px #16394a73,0 14px 36px -10px #23516d42;
+}
+[data-home] .kv-plinth:before {
+  background:linear-gradient(var(--spine-grad-dir),#fff9,transparent 18% 78%,#a5c9d377),
+    linear-gradient(#cbecff80 0%,#ffffff91 60%,#eff9ffad);
+}
+[data-home] .kv-plinth:after {
+  content:'';position:absolute;inset:0;border-radius:inherit;opacity:var(--reflection);
+  background:linear-gradient(120deg,transparent 5%,#fffe 6%,#fffa 7%,transparent 14% 84%,#fff9 88%,transparent 90%);
+}
+[data-home] .kv-contact {translate:calc(var(--shadow-dx)*.13) 0;transition:translate .32s}
+[data-home] .kv-pose .cub-front-clip:after {
+  background:linear-gradient(90deg,#0b05067d,transparent 1.4%,#ffffff38 2%,#00000032 4%,#fff3 5.1%,transparent 8.5%),
+    linear-gradient(var(--spine-grad-dir),color-mix(in srgb,var(--warm) 19%,transparent),transparent 36%,#040e1912),
+    linear-gradient(175deg,#ffffff12,transparent 22% 75%,#020a1412);
+}
+[data-home] .kv-pose .cub-spine:after {
+  background:linear-gradient(var(--spine-grad-dir),transparent,var(--warm) 11%,transparent 31%);
+}
+@media (min-width:761px) and (max-height:750px) {
+  .kv-trial[data-home] {--height:min(42svh,30vw)}
+  [data-home] .kv-display {margin-top:30px}
+}
+@media(max-width:760px) {
+  .kv-trial[data-home] {--height:clamp(202px,57vw,320px)}
+  [data-home] .kv-display {margin-top:clamp(46px,9svh,88px)}
+}

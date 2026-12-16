@@ -1,10 +1,10 @@
 /// <reference types="vite/client" />
-import React, { useCallback, useEffect, useMemo, useState, useLayoutEffect, useRef } from 'react';
+import React, { useCallback, useMemo, useState, useLayoutEffect, useRef } from 'react';
 import { BOOK_PALETTES } from '../../data/catalog';
-import { classifyBookLandscape, getAutoLightingByClock, LIGHTING_PRESETS } from '../../shaders/atmosphereConfigs';
+import { classifyBookLandscape, LIGHTING_PRESETS } from '../../shaders/atmosphereConfigs';
 import { useLibrary } from '../../store/LibraryContext';
 import { useReader } from '../../reader/ReaderContext';
-import { LandscapeId, LightingPresetId } from '../../types/keyv';
+import { LandscapeId } from '../../types/keyv';
 import { traySpineHeightDesktop, traySpineHeightMobile, traySpineHeightPortraitPc } from '../../utils/bookFormatting';
 import { getPersonaBookPool,  } from '../../utils/seriesGrouping';
 import { BookCuboid3D, bookDepthRatio } from '../books/BookObjects';
@@ -20,7 +20,8 @@ import {useBookFlight} from './useBookFlight';
 
 import { ShelfTrial } from './ShelfTrial';
 
-const compareShelves = import.meta.env.MODE === 'shelf';
+const previewHome = import.meta.env.MODE === 'home';
+const showShelf = previewHome || import.meta.env.MODE === 'shelf';
 
 function clearShelfPress(event: React.SyntheticEvent<HTMLButtonElement>) {
   delete event.currentTarget.dataset.touchPressed;
@@ -30,16 +31,14 @@ export const SanctuaryHero: React.FC<{ backgroundMotion: boolean; children?: Rea
   const { active: reading, openReader } = useReader();
   const {
     books, prefs, anyModalOpen, landMenuOpen, setLandMenuOpen, closePopovers,
-    setLighting, toggleLightingAuto, setWeather, setLandscapeMode,
+    effectiveLighting, setWeather, setLandscapeMode,
     openDossier
   } = useLibrary();
 
-  const [autoLightTick, setAutoLightTick] = useState<LightingPresetId>(getAutoLightingByClock);
-
   const railRef = useRef<HTMLDivElement>(null);
-  const [slots,setSlots] = useState(compareShelves ? 23 : 6);
+  const [slots,setSlots] = useState(previewHome ? 10 : showShelf ? 23 : 6);
   useLayoutEffect(() => {
-    if (compareShelves) return;
+    if (showShelf) return;
     const rail = railRef.current!;
     const measure = () => {
       const style = getComputedStyle(rail);
@@ -62,13 +61,6 @@ export const SanctuaryHero: React.FC<{ backgroundMotion: boolean; children?: Rea
   const handleOpenLecternDossier = (id:string) => openDossier(id);
   const totalPoolCount = useMemo(() => getPersonaBookPool(books, prefs.persona).length, [books, prefs.persona]);
 
-  useEffect(() => {
-    if (!prefs.lightingAuto) return;
-    setAutoLightTick(getAutoLightingByClock());
-    const id = window.setInterval(() => setAutoLightTick(getAutoLightingByClock()), 60000);
-    return () => window.clearInterval(id);
-  }, [prefs.lightingAuto]);
-
   const handleScrollToArchive = useCallback(() => {
     const el = document.getElementById('library-archive-section');
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -76,7 +68,6 @@ export const SanctuaryHero: React.FC<{ backgroundMotion: boolean; children?: Rea
 
   const activeAuraColor = editorialBook ? (BOOK_PALETTES[editorialBook.pal] || BOOK_PALETTES.fjord).bg : '#1D3557';
 
-  const effectiveLighting: LightingPresetId = prefs.lightingAuto ? autoLightTick : (prefs.lighting || 'sunset');
   const activeLightSpec = LIGHTING_PRESETS[effectiveLighting] || LIGHTING_PRESETS.sunset;
   const detectedLandscape: LandscapeId = classifyBookLandscape(editorialBook ?? null);
   const effectiveLandscape: LandscapeId =
@@ -84,9 +75,10 @@ export const SanctuaryHero: React.FC<{ backgroundMotion: boolean; children?: Rea
 
   return (
     <section
-      className="open-sanctuary-hero home-trial" data-shelf-trial={compareShelves || undefined} data-light={effectiveLighting}
+      className="open-sanctuary-hero home-trial" data-shelf-trial={showShelf || undefined} data-light={effectiveLighting} data-weather={prefs.weather}
       style={{
         '--book-aura': activeAuraColor,
+        '--sun-x': (activeLightSpec.sunPosDesktop[0]*100)+'%',
         '--shadow-dx': `${activeLightSpec.shadowDx}px`,
         '--spine-grad-dir': activeLightSpec.lightFromRight ? '-90deg' : '90deg'
       } as React.CSSProperties}
@@ -101,8 +93,8 @@ export const SanctuaryHero: React.FC<{ backgroundMotion: boolean; children?: Rea
       />
 
       {children}
-      {compareShelves ? (
-        <ShelfTrial books={trayBooks} selected={editorialBook} choose={choose}
+      {showShelf ? (
+        <ShelfTrial compare={!previewHome} books={trayBooks} selected={editorialBook} choose={choose}
           active={!anyModalOpen && !reading} motion={backgroundMotion}
           onInfo={openDossier}>
           <HeroEditorialCopy book={editorialBook} entry={entry} empty={!trayBooks.length}
@@ -203,8 +195,6 @@ export const SanctuaryHero: React.FC<{ backgroundMotion: boolean; children?: Rea
       </div>}
       <HeroWayfindingBridge
         totalBooks={totalPoolCount}
-        effectiveLighting={effectiveLighting}
-        lightingAuto={Boolean(prefs.lightingAuto)}
         weather={prefs.weather || 'rain'}
         landscapeMode={prefs.landscapeMode || 'auto'}
         detectedLandscape={detectedLandscape}
@@ -212,8 +202,6 @@ export const SanctuaryHero: React.FC<{ backgroundMotion: boolean; children?: Rea
         landMenuOpen={landMenuOpen}
         setLandMenuOpen={setLandMenuOpen}
         closeOtherPopovers={closePopovers}
-        onSelectLighting={setLighting}
-        onToggleLightingAuto={toggleLightingAuto}
         onSelectWeather={setWeather}
         onSelectLandscapeMode={setLandscapeMode}
         onScrollToArchive={handleScrollToArchive}

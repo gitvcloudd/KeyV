@@ -1,15 +1,14 @@
 import React, { useEffect, useRef } from 'react';
 import {
-  classifyBookLandscape,
-  getAutoLightingByClock,
   LANDSCAPE_ORDER,
   LANDSCAPE_PRESETS,
-  LIGHTING_ORDER,
   LIGHTING_PRESETS,
   WEATHER_ORDER,
   WEATHER_PRESETS
 } from '../../shaders/atmosphereConfigs';
 import { useLibrary } from '../../store/LibraryContext';
+import { LightDial } from './LightDial';
+import { LandscapeMode } from '../../types/keyv';
 import { Icon } from '../common/Icons';
 
 interface TopLiquidNavProps {
@@ -24,29 +23,20 @@ export const TopLiquidNav: React.FC<TopLiquidNavProps> = ({ backgroundMotion, on
     page,
     paletteMenuOpen,
     setPage,
-    setLighting,
-    toggleLightingAuto,
+    effectiveLighting,
     setWeather,
     setLandscapeMode,
     setPaletteMenuOpen,
     closePopovers,
     setImportModalOpen,
     setSpotlightOpen,
-    setProfileModalOpen,
-    findBookById
+    setProfileModalOpen
   } = useLibrary();
 
   const popoverWrapRef = useRef<HTMLDivElement | null>(null);
   const dirtyCount = books.filter((b) => b.dirty).length;
 
-  const activeBook = findBookById(prefs.deskBookId) || null;
-  const detectedLand = classifyBookLandscape(activeBook);
-  const effectiveLighting = prefs.lightingAuto
-    ? getAutoLightingByClock()
-    : (prefs.lighting || 'sunset');
   const activeLightSpec = LIGHTING_PRESETS[effectiveLighting] || LIGHTING_PRESETS.sunset;
-  const activeWeatherSpec = WEATHER_PRESETS[prefs.weather || 'rain'] || WEATHER_PRESETS.rain;
-
   useEffect(() => {
     if (!paletteMenuOpen) return;
     const onDocDown = (e: PointerEvent) => {
@@ -151,9 +141,7 @@ export const TopLiquidNav: React.FC<TopLiquidNavProps> = ({ backgroundMotion, on
               style={{ background: activeLightSpec.orbCss }}
             />
             <span className="mobile-theme-chip-lbl">
-              {page === 'shelf'
-                ? `${activeLightSpec.shortLabel} · ${activeWeatherSpec.shortLabel}`
-                : activeLightSpec.shortLabel}
+              {paletteMenuOpen ? 'Đóng' : 'Không gian'}
             </span>
           </button>
 
@@ -175,70 +163,13 @@ export const TopLiquidNav: React.FC<TopLiquidNavProps> = ({ backgroundMotion, on
         </div>
 
         {paletteMenuOpen && (
-          <div className="water-bezel-popover top-theme-popover" role="dialog" aria-label="Tùy chỉnh Không gian Kính Toàn Cảnh">
+          <div className="water-bezel-popover top-theme-popover" role="dialog" aria-label="Không gian">
             <div className="water-bezel-popover-core">
-              <div className="popover-head-row">
-                <strong>Không Gian Kính Toàn Cảnh</strong>
-                <span>WebGL 2-Pass</span>
-              </div>
-
-              <button
-                type="button"
-                className="background-motion-switch"
-                role="switch"
-                aria-label="Chuyển động nền"
-                aria-checked={backgroundMotion}
-                onClick={() => onMotionChange(!backgroundMotion)}
-              >
-                <span>Chuyển động nền</span>
-                <span className="motion-status" aria-hidden="true">{backgroundMotion ? 'Bật' : 'Tắt'}</span>
-                <span className="motion-track" aria-hidden="true" />
-              </button>
-              {backgroundMotion && (
-                <span className="motion-system-note" role="status">
-                  Nền đang đứng yên theo cài đặt giảm chuyển động của thiết bị.
-                </span>
-              )}
-
-              <div className="popover-sub-label">1. Kiểu ánh sáng &amp; nền bảo tàng</div>
-              <div className="palette-list-stack">
-                {LIGHTING_ORDER.map((lid) => {
-                  const spec = LIGHTING_PRESETS[lid];
-                  const isAct = !prefs.lightingAuto && effectiveLighting === lid;
-                  return (
-                    <button
-                      key={lid}
-                      type="button"
-                      className={`palette-row-btn ${isAct ? 'active' : ''}`}
-                      onClick={() => setLighting(lid)}
-                    >
-                      <div className="palette-row-left">
-                        <span
-                          className="pal-preview-circle"
-                          style={{ background: spec.orbCss }}
-                        />
-                        <div className="palette-row-texts">
-                          <div className="pal-name">{spec.label}</div>
-                          <div className="pal-desc">{spec.desc}</div>
-                        </div>
-                      </div>
-                      {isAct && <span className="pal-check">✓</span>}
-                    </button>
-                  );
-                })}
-              </div>
-              <button
-                type="button"
-                className={`popover-mini-chip ${prefs.lightingAuto ? 'active' : ''}`}
-                onClick={toggleLightingAuto}
-              >
-                {prefs.lightingAuto ? '✓ Đang tự chuyển ánh sáng theo giờ thực' : 'Tự động đổi ánh sáng theo giờ thực'}
-              </button>
-
+              <LightDial />
               {page === 'shelf' && (
                 <>
-                  <div className="popover-sub-label">2. Kiểu thời tiết trên kính</div>
-                  <div className="popover-chip-grid three-cols">
+                  <div className="space-caption">Thời tiết</div>
+                  <div className="popover-chip-grid three-cols" role="group" aria-label="Thời tiết">
                     {WEATHER_ORDER.map((wid) => {
                       const wSpec = WEATHER_PRESETS[wid];
                       const isAct = (prefs.weather || 'rain') === wid;
@@ -246,6 +177,7 @@ export const TopLiquidNav: React.FC<TopLiquidNavProps> = ({ backgroundMotion, on
                         <button
                           key={wid}
                           type="button"
+                          aria-pressed={isAct}
                           className={`popover-mini-chip ${isAct ? 'active' : ''}`}
                           onClick={() => setWeather(wid)}
                         >
@@ -255,35 +187,28 @@ export const TopLiquidNav: React.FC<TopLiquidNavProps> = ({ backgroundMotion, on
                     })}
                   </div>
 
-                  <div className="popover-sub-label">3. Kiểu phong cảnh ngoài vách kính</div>
-                  <button
-                    type="button"
-                    className={`popover-mini-chip ${(!prefs.landscapeMode || prefs.landscapeMode === 'auto') ? 'active' : ''}`}
-                    onClick={() => setLandscapeMode('auto')}
-                  >
-                    {(!prefs.landscapeMode || prefs.landscapeMode === 'auto')
-                      ? `✓ Tự động theo sách (${LANDSCAPE_PRESETS[detectedLand].shortLabel})`
-                      : `Tự động theo sách (${LANDSCAPE_PRESETS[detectedLand].shortLabel})`}
-                  </button>
-                  <div className="popover-chip-grid two-cols">
-                    {LANDSCAPE_ORDER.map((lid) => {
-                      const lSpec = LANDSCAPE_PRESETS[lid];
-                      const isAct = prefs.landscapeMode === lid;
-                      return (
-                        <button
-                          key={lid}
-                          type="button"
-                          className={`popover-mini-chip ${isAct ? 'active' : ''}`}
-                          onClick={() => setLandscapeMode(lid)}
-                          title={lSpec.genreHint}
-                        >
-                          {lSpec.shortLabel}
-                        </button>
-                      );
-                    })}
-                  </div>
+                  <label className="space-landscape">
+                    Phong cảnh
+                    <select value={prefs.landscapeMode || 'auto'}
+                      onChange={e => setLandscapeMode(e.target.value as LandscapeMode)}>
+                      <option value="auto">Theo sách</option>
+                      {LANDSCAPE_ORDER.map(id =>
+                        <option key={id} value={id}>{LANDSCAPE_PRESETS[id].shortLabel}</option>)}
+                    </select>
+                  </label>
                 </>
               )}
+              <button
+                type="button"
+                className="background-motion-switch"
+                role="switch"
+                aria-label="Chuyển động nền"
+                aria-checked={backgroundMotion}
+                onClick={() => onMotionChange(!backgroundMotion)}
+              >
+                <span>Chuyển động nền</span>
+                <span className="motion-track" aria-hidden="true" />
+              </button>
             </div>
           </div>
         )}

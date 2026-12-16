@@ -32,7 +32,8 @@ function bounds(angle:number, tilt:number, thickness:number) {
 export function placeVolumes(items: Volume[], pos:number, height:number, width:number,
   depth:number, lean:number, skim:number, reduced:boolean) {
   const n = items.length;
-  const center = Math.round(pos);
+  // Rotate an even ring only when the furthest volume crosses the back.
+  const center = n % 2 === 0 ? Math.ceil(pos) : Math.round(pos);
   const reach = Math.max(2, (width / height - .64) / .34);
   const gap = Math.max(1.5, height * .006);
   const count = Math.floor(n / 2);

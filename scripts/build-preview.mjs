@@ -3,8 +3,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
+const home = process.argv.includes('--home');
 const trial = process.argv.includes('--shelf');
-const dist = path.join(root, trial ? 'dist-shelf' : 'dist');
+const dist = path.join(root, home ? 'dist-home' : trial ? 'dist-shelf' : 'dist');
 let html = await readFile(path.join(dist, 'index.html'), 'utf8');
 const localAsset = url => {
   const target = path.resolve(dist, url.replace(/^\/+/, ''));
@@ -34,7 +35,7 @@ for (const dependency of Object.keys(dependencies).filter(name => name.startsWit
 // Keep deployment index.html intact; this artifact has no local module fetch.
 html = html.replace(scripts[0][0], '').replace(styles[0][0], () => `<style>${css.replace(/<\/style/gi, '<\\/style')}</style>`);
 html = html.replace('</body>', () => `<script type="module">${js.replace(/<\/script/gi, '<\\/script')}</script>\n</body>`);
-const filename = trial ? 'KeyV_Ke_Sach_AB.html' : 'KeyV-preview.html';
-html = html.replace('</title>', trial ? ' · Kệ sách A/B</title>' : ' · Bản xem trực tiếp</title>');
+const filename = home ? 'KeyV_Anh_Sang.html' : trial ? 'KeyV_Ke_Sach_AB.html' : 'KeyV-preview.html';
+html = html.replace('</title>', home ? ' · Kệ sách</title>' : trial ? ' · Kệ sách A/B</title>' : ' · Bản xem trực tiếp</title>');
 await writeFile(path.join(dist, filename), html, 'utf8');
 console.log('Created '+path.join(dist, filename)+' (offline fonts).');

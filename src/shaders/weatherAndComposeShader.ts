@@ -83,14 +83,14 @@ vec3 evalBaseSky(vec2 uv, float aspect, float mobileMix, float hBase, float t) {
 
   vec2 sunDelta = vec2((uv.x - uSunPos.x) * aspect, uv.y - uSunPos.y);
   float sunDist = length(sunDelta);
-  float discRad = mix(0.042, 0.029, mobileMix);
+  float discRad = mix(0.036, 0.026, mobileMix) * (1.0 - 0.18 * uIsNight);
   float corona = exp(-sunDist * 5.0) * 0.48 + exp(-sunDist * 14.5) * 0.34;
   float clearFactor = clamp(1.0 - uWeatherDim * 0.52, 0.28, 1.0);
   float rayAng = sunDist > 0.0001 ? atan(sunDelta.y, sunDelta.x) : 0.0;
   float godRays = smoothstep(0.25, 0.95, sin(rayAng * 7.0 + 1.2) * 0.5 + sin(rayAng * 13.0 - t * 0.10) * 0.3 + 0.5) *
                   exp(-sunDist * 1.7) * smoothstep(0.1, 0.8, uSunPos.y - uv.y + 0.35);
-  sky += uSunColor * (corona * 0.30 + godRays * 0.16 * clearFactor);
-  sky = mix(sky, mix(uSunColor, vec3(1.0), 0.58), smoothstep(discRad + 0.006, discRad - 0.003, sunDist) * 0.94);
+  sky += uSunColor * (corona * mix(0.34, 0.17, uIsNight) + godRays * 0.13 * clearFactor * (1.0 - uIsNight));
+  sky = mix(sky, mix(uSunColor, vec3(1.0), 0.58), (1.0 - smoothstep(discRad - 0.002, discRad + 0.004, sunDist)) * (0.73 + clearFactor * 0.24));
 
   float cUvY = (uv.y - hBase) / max(1.0 - hBase, 0.28);
   if (cUvY > 0.10) {

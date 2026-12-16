@@ -33,9 +33,14 @@ export function attachShelf(stage:HTMLElement, items:Volume[], selected:number, 
     const poses=placeVolumes(items,pos,height,width,depth,lean,skim,reduced.matches);
     for (const p of poses) {
       const {root,pose,hit,contact} = nodes[p.index];
-      const visible=p.x+p.span>0 && p.x<width;
+      const fade = n === 10 ? clamp(5 - Math.abs(p.order-pos),0,1) : 1;
+      const visible=fade>0 && p.x+p.span>0 && p.x<width;
       if (root.hidden===visible) root.hidden=!visible;
       if (!visible) continue;
+      if (n === 10) {
+        root.style.opacity=String(fade);
+        hit.disabled=fade<.5;
+      }
       const scale=p.size/height;
       const x=p.x+p.origin;
       pose.style.transform='translate3d('+x+'px,'+-p.y+'px,0) scale('+scale+') perspective('+

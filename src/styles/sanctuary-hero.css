@@ -298,3 +298,20 @@ html[data-theme="night"] .tray-spine-btn.is-vacant::before { background: rgba(25
   .tilted-acrylic-easel { width: 220px; height: 294px; }
   .lectern-book-anchor { width: 186px; height: 262px; margin-left: -93px; margin-top: -135px; }
 }
+
+/* The same local light when WebGL is unavailable. */
+.hero-atmosphere-canvas .frameless-atmosphere-fallback {
+  --x:var(--light-x);--y:var(--light-y);
+  opacity:1;
+  background:
+    radial-gradient(circle at var(--x) var(--y),#fffdec 0 3.2svh,#fff4d661 3.6svh,transparent 20svh),
+    linear-gradient(var(--sky-start),var(--sky-mid) 46%,var(--sky-end) 71%,var(--paper) 97%);
+}
+[data-light=night] .frameless-atmosphere-fallback {
+  background:
+    radial-gradient(circle at var(--x) var(--y),#edf6ff 0 2.5svh,#b6dcff40 2.8svh,transparent 15svh),
+    linear-gradient(var(--sky-start),var(--sky-mid) 46%,var(--sky-end) 67%,var(--paper) 96%);
+}
+@media(max-width:760px) {
+  .hero-atmosphere-canvas .frameless-atmosphere-fallback {--x:var(--light-phone-x);--y:var(--light-phone-y)}
+}

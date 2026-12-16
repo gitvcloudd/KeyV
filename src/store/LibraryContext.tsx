@@ -4,14 +4,13 @@ import { catalogProfile } from '../db/bookMutations';
 import { DEFAULT_PREFERENCES, storageAdapter } from '../db/storageAdapter';
 import {
   getAutoLightingByClock, LANDSCAPE_ORDER, LANDSCAPE_PRESETS,
-  LIGHTING_ORDER, LIGHTING_PRESETS, WEATHER_ORDER, WEATHER_PRESETS
+  LIGHTING_ORDER, WEATHER_ORDER, WEATHER_PRESETS
 } from '../shaders/atmosphereConfigs';
 import {
   AppPage, BindingMode, BookRecord, CloudCatalogItem, ConnectorType, KvbChapterMeta,
   LandscapeMode, LightingPresetId, PersonaMode, ShelfFilter, SortMode, StorageDiagnostics,
   UserPreferencesRecord, ViewMode, WeatherPresetId
 } from '../types/keyv';
-import { useSystemDark } from '../utils/useSystemDark';
 import { selectCrystalShelfBooks } from '../utils/seriesGrouping';
 import {
   BatchIngestSummaryItem, parseAndMergeBackupFile, processPickedFilesToIndexedDB,
@@ -20,16 +19,11 @@ import {
 import { DossierOriginRect, LibraryContextValue } from './libraryStoreTypes';
 import { useReaderProgressSync } from './useReaderProgressSync';
 
+import { useLightingClock } from './useLightingClock';
+
 const LibraryContext = createContext<LibraryContextValue | null>(null);
 
-function syncHtmlAtmosphereDom(lighting: LightingPresetId, systemDark = matchMedia('(prefers-color-scheme: dark)').matches) {
-  if (typeof document === 'undefined') return;
-  document.documentElement.setAttribute('data-lighting', lighting);
-  document.documentElement.setAttribute('data-theme', systemDark || lighting === 'night' ? 'night' : 'day');
-}
-
 export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const systemDark = useSystemDark();
   const [ready, setReady] = useState(false);
   const [books, setBooks] = useState<BookRecord[]>(INITIAL_BOOKS);
   useReaderProgressSync(setBooks);
@@ -80,11 +74,9 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
     let mounted = true;
     storageAdapter.init().then(({ books: dbBooks, preferences, diagnostics: diag }) => {
       if (!mounted) return;
-      const effLight = preferences.lightingAuto ? getAutoLightingByClock() : (preferences.lighting || 'sunset');
       setBooks(dbBooks);
       setPrefs(preferences);
       setDiagnostics(diag);
-      syncHtmlAtmosphereDom(effLight);
       setReady(true);
       if (diag.engine.startsWith('Bộ nhớ')) showToast('Kho tạm: thay đổi sẽ mất khi đóng hoặc tải lại thẻ.');
     }).catch(error => {
@@ -94,23 +86,13 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
     return () => { mounted = false; };
   }, [showToast]);
 
-  useEffect(() => {
-    const eff = prefs.lightingAuto ? getAutoLightingByClock() : (prefs.lighting || 'sunset');
-    syncHtmlAtmosphereDom(eff, systemDark);
-    if (!prefs.lightingAuto) return;
-    const id = window.setInterval(() => syncHtmlAtmosphereDom(getAutoLightingByClock(), systemDark), 60000);
-    return () => window.clearInterval(id);
-  }, [prefs.lighting, prefs.lightingAuto, systemDark]);
+  const effectiveLighting = useLightingClock(prefs);
 
   const updatePrefs = useCallback((patch: Partial<UserPreferencesRecord>) => {
-    setPrefs((prev) => {
-      const nextLight = patch.lightingAuto
-        ? getAutoLightingByClock()
-        : (patch.lighting ?? prev.lighting ?? 'sunset');
-      const next: UserPreferencesRecord = {
-        ...prev, ...patch, theme: nextLight === 'night' ? 'night' : 'day', updatedAt: Date.now()
-      };
-      syncHtmlAtmosphereDom(next.lightingAuto ? getAutoLightingByClock() : next.lighting);
+    setPrefs(prev => {
+      const next = { ...prev, ...patch, updatedAt: Date.now() };
+      if (next.lightingAuto) next.lighting = getAutoLightingByClock();
+      next.theme = next.lighting === 'night' ? 'night' : 'day';
       storageAdapter.savePreferences(next);
       return next;
     });
@@ -133,20 +115,15 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const setLighting = useCallback((id: LightingPresetId) => {
     updatePrefs({ lighting: id, lightingAuto: false });
-    showToast(`Ánh sáng: ${LIGHTING_PRESETS[id].label}`);
-  }, [updatePrefs, showToast]);
+  }, [updatePrefs]);
 
   const toggleLightingAuto = useCallback(() => {
-    const nextAuto = !prefs.lightingAuto;
-    const autoId = getAutoLightingByClock();
-    updatePrefs({ lightingAuto: nextAuto, ...(nextAuto ? { lighting: autoId } : {}) });
-    showToast(nextAuto ? `Theo giờ thực: ${LIGHTING_PRESETS[autoId].shortLabel}` : 'Chế độ tự chọn sắc độ ánh sáng');
-  }, [prefs.lightingAuto, updatePrefs, showToast]);
+    updatePrefs({lightingAuto: !prefs.lightingAuto, lighting: effectiveLighting});
+  }, [prefs.lightingAuto, effectiveLighting, updatePrefs]);
 
   const cycleLighting = useCallback(() => {
-    const cur = prefs.lighting || 'sunset';
-    setLighting(LIGHTING_ORDER[(LIGHTING_ORDER.indexOf(cur) + 1) % LIGHTING_ORDER.length]);
-  }, [prefs.lighting, setLighting]);
+    setLighting(LIGHTING_ORDER[(LIGHTING_ORDER.indexOf(effectiveLighting) + 1) % LIGHTING_ORDER.length]);
+  }, [effectiveLighting, setLighting]);
 
   const setWeather = useCallback((id: WeatherPresetId) => {
     updatePrefs({ weather: id });
@@ -311,11 +288,7 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
       const res = await parseAndMergeBackupFile(file);
       if (!res) return showToast('Tệp sao lưu không đúng định dạng .kvbackup.json');
       setBooks(res.books);
-      if (res.preferences) {
-        const eff = res.preferences.lightingAuto ? getAutoLightingByClock() : (res.preferences.lighting || 'sunset');
-        setPrefs(res.preferences);
-        syncHtmlAtmosphereDom(eff, systemDark);
-      }
+      if (res.preferences) setPrefs(res.preferences);
       await refreshDiagnostics();
       showToast(`Timestamp Merge hoàn tất: cập nhật ${res.mergedCount} ấn bản, bảo toàn 100% sách cũ`);
     } catch {
@@ -326,7 +299,7 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
   if (!ready) return toastMessage ? <p role="alert">{toastMessage}</p> : null;
   return (
     <LibraryContext.Provider value={{
-      ready, books, prefs, diagnostics, page, shelfFilter, discoverCat, shuffleSeed,
+      ready, books, prefs, effectiveLighting, diagnostics, page, shelfFilter, discoverCat, shuffleSeed,
       activeConnector, gdriveFolder, paletteMenuOpen, optionsMenuOpen, landMenuOpen, anyModalOpen,
       dossierBookId, dossierOriginRect, dossierChapters, seriesModalName, profileModalOpen,
       importModalOpen, spotlightOpen, spotlightQuery, batchItems, toastMessage, showToast,

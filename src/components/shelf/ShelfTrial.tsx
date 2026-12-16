@@ -6,6 +6,7 @@ import { attachShelf } from './shelfGestures';
 import css from '../../styles/shelf-trial.css?inline';
 
 interface Props {
+  compare: boolean;
   books: BookRecord[];
   selected?: BookRecord;
   choose: (id:string) => void;
@@ -32,7 +33,7 @@ function fitTitle(title:HTMLElement) {
   }
 }
 
-export function ShelfTrial({books, selected, choose, active, motion, onInfo, children}:Props) {
+export function ShelfTrial({compare, books, selected, choose, active, motion, onInfo, children}:Props) {
   const [variant, setVariant] = useState<'A'|'B'>('B');
   const stage = useRef<HTMLDivElement>(null);
   const copy = useRef<HTMLDivElement>(null);
@@ -62,14 +63,14 @@ export function ShelfTrial({books, selected, choose, active, motion, onInfo, chi
     document.fonts.ready.then(refresh);
     return ()=>observer.disconnect();
   }, [selected?.title]);
-  return <div className="kv-trial" data-variant={variant} data-alive={motion && active}>
+  return <div className="kv-trial" data-home={!compare || undefined} data-variant={variant} data-alive={motion && active}>
     <style>{css}</style>
-    <div className="kv-variants" role="group" aria-label="So sánh hai kiểu kệ">
+    {compare && <div className="kv-variants" role="group" aria-label="So sánh hai kiểu kệ">
       {(['A','B'] as const).map(v=>
         <button type="button" key={v} aria-pressed={variant===v} onClick={()=>setVariant(v)}>
           <b>{v}</b>{v==='A'?'Hàng thẳng':'Chiều sâu'}
         </button>)}
-    </div>
+    </div>}
     <div className="kv-display">
       <div className="kv-plinth" aria-hidden="true" />
       <div ref={stage} className="kv-rail" role="group" aria-label="Kệ sách tương tác">
