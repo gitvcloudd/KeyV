@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const {pathToFileURL} = require('node:url');
 const {chromium} = require('@playwright/test');
-const url = process.env.KEYV_TEST_URL || pathToFileURL(path.resolve('dist-home/KeyV_Anh_Sang.html')).href;
+const url = process.env.KEYV_TEST_URL || pathToFileURL(path.resolve(process.argv.includes('--home') ? 'dist-home/KeyV_Anh_Sang.html' : 'dist/KeyV-preview.html')).href;
 const localTime = t => new Date('2026-12-16T'+t+':00+07:00');
 
 async function check(page) {

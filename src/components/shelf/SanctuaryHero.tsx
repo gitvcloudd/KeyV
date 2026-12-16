@@ -20,8 +20,9 @@ import {useBookFlight} from './useBookFlight';
 
 import { ShelfTrial } from './ShelfTrial';
 
-const previewHome = import.meta.env.MODE === 'home';
-const showShelf = previewHome || import.meta.env.MODE === 'shelf';
+// Production, development and the standalone home export all use the approved B shelf.
+const compareShelves = import.meta.env.MODE === 'shelf';
+const showShelf = import.meta.env.MODE !== 'legacy';
 
 function clearShelfPress(event: React.SyntheticEvent<HTMLButtonElement>) {
   delete event.currentTarget.dataset.touchPressed;
@@ -36,7 +37,7 @@ export const SanctuaryHero: React.FC<{ backgroundMotion: boolean; children?: Rea
   } = useLibrary();
 
   const railRef = useRef<HTMLDivElement>(null);
-  const [slots,setSlots] = useState(previewHome ? 10 : showShelf ? 23 : 6);
+  const [slots,setSlots] = useState(compareShelves ? 23 : showShelf ? 10 : 6);
   useLayoutEffect(() => {
     if (showShelf) return;
     const rail = railRef.current!;
@@ -94,7 +95,7 @@ export const SanctuaryHero: React.FC<{ backgroundMotion: boolean; children?: Rea
 
       {children}
       {showShelf ? (
-        <ShelfTrial compare={!previewHome} books={trayBooks} selected={editorialBook} choose={choose}
+        <ShelfTrial compare={compareShelves} books={trayBooks} selected={editorialBook} choose={choose}
           active={!anyModalOpen && !reading} motion={backgroundMotion}
           onInfo={openDossier}>
           <HeroEditorialCopy book={editorialBook} entry={entry} empty={!trayBooks.length}

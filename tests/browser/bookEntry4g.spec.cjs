@@ -21,7 +21,7 @@ test('4G: touch, reverse, cancel and keyboard traverse both book leaves without 
   const room = page.locator('[data-keyv-reader]');
   const phase = v => expect(room).toHaveAttribute('data-phase', v);
   const button = name => room.getByRole('button', { name, exact: true });
-  const spine = page.locator('.tray-spine-btn[aria-label="Kiếm Lai"]');
+  const spine = page.locator('.kv-hit[aria-label="Kiếm Lai"]');
   if (await spine.getAttribute('aria-pressed') !== 'true') await spine.tap();
   await expect(page.locator('.home-trial h1')).toHaveText('Kiếm Lai');
   await page.locator('.home-actions button').first().tap();
@@ -86,7 +86,7 @@ test('4G: one touchscreen tap turns only one leaf across the first-page boundary
     localStorage.setItem('keyv.reader.book.v1.kiem-lai.motion', 'none');
     localStorage.setItem('keyv.reader.book.v1.kiem-lai.frame', 'flat');
   });
-  const spine = page.locator('.tray-spine-btn[aria-label="Kiếm Lai"]');
+  const spine = page.locator('.kv-hit[aria-label="Kiếm Lai"]');
   if (await spine.getAttribute('aria-pressed') !== 'true') await spine.tap();
   await expect(page.locator('.home-trial h1')).toHaveText('Kiếm Lai');
   await page.locator('.home-actions button').first().tap();

@@ -3,9 +3,9 @@ const { ready, evidence } = require('./reader-fixture.cjs');
 
 test.use({ hasTouch: false });
 
-const slot = (page, id) => page.locator(`.tray-spine-btn[data-book-id="${id}"]`);
-const pose = (page, id) => slot(page, id).locator('.shelf-book-pose');
-const rail = page => page.getByRole('group', { name: 'Khay đọc nhanh' });
+const slot = (page, id) => page.locator(`.kv-hit[data-book-id="${id}"]`);
+const pose = (page, id) => slot(page, id).locator('..').locator('.kv-pose');
+const rail = page => page.getByRole('group', { name: 'Kệ sách tương tác' });
 
 test('desktop shelf uses the same six book faces during selection and return', async ({ page }, info) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -13,7 +13,7 @@ test('desktop shelf uses the same six book faces during selection and return', a
   await ready(page);
   const ids = ['tam-the-1', 'kiem-lai', 'frieren-01'];
   const getDepth = id => pose(page, id).locator('.cub-spine').evaluate(el =>
-    parseFloat(getComputedStyle(el).width) / el.getBoundingClientRect().height);
+    parseFloat(getComputedStyle(el).width) / parseFloat(getComputedStyle(el).height));
   for (const id of ids) {
     await expect(pose(page, id).locator('.cuboid-solid-inner > span')).toHaveCount(6);
     await expect(pose(page, id).locator('.spine-art')).toHaveCount(1);
@@ -27,33 +27,24 @@ test('desktop shelf uses the same six book faces during selection and return', a
   const still = await model.evaluate(el => getComputedStyle(el).transform);
   await target.hover();
   await expect.poll(() => model.evaluate(el => getComputedStyle(el).transform)).not.toBe(still);
-  await page.evaluate(() => {
-    window.shelfFlights = [];
-    new MutationObserver(records => {
-      for (const record of records) for (const copy of record.addedNodes) {
-        if (!(copy instanceof HTMLElement) || !copy.matches('.flight-copy')) continue;
-        window.shelfFlights.push({
-          text: copy.textContent,
-          faces: copy.querySelectorAll('.cuboid-solid-inner > span').length,
-          inert: copy.inert,
-        });
-      }
-    }).observe(document.body, { childList: true });
-  });
-  const flew = () => page.evaluate(() => window.shelfFlights.filter(flight =>
-    flight.text.includes('Kiếm Lai') && flight.faces === 6 && flight.inert).length);
+  const initialModel = await model.elementHandle();
   await target.click();
   await expect(target).toHaveAttribute('aria-pressed', 'true');
-  await expect.poll(flew).toBe(1);
-  await expect(page.locator('.flight-copy')).toHaveCount(0);
-  await expect(page.locator('.lectern-resting-cuboid[data-book-id="kiem-lai"]')).toBeVisible();
+  await expect(rail(page)).not.toHaveAttribute('data-moving','');
+  await expect(page.locator('.kv-info h1')).toHaveText('Kiếm Lai');
+  await expect(page.locator('.kv-hit[aria-pressed=true]')).toHaveCount(1);
+  expect(await model.evaluate((el,original)=>el===original,initialModel)).toBe(true);
   await evidence(page, info, 'shelf-selected-kiem-lai');
   await target.click();
+  const dossier = page.getByRole('dialog',{name:'Hồ sơ ấn bản'});
+  await expect(dossier.locator('h2')).toHaveText('Kiếm Lai');
+  await page.keyboard.press('Escape');
+  await expect(dossier).toHaveCount(0);
+  await slot(page,'tam-the-1').click();
   await expect(target).toHaveAttribute('aria-pressed', 'false');
-  await expect.poll(flew).toBe(2);
-  await expect(page.locator('.flight-copy')).toHaveCount(0);
+  await expect(slot(page,'tam-the-1')).toHaveAttribute('aria-pressed','true');
   await expect(model).toBeVisible();
-  await expect(page.locator('.lectern-resting-cuboid')).toHaveCount(0);
+  expect(await model.evaluate((el,original)=>el===original,initialModel)).toBe(true);
 });
 
 test.describe('touch shelf', () => {
@@ -62,8 +53,6 @@ test.describe('touch shelf', () => {
     await ready(page);
     const tray = rail(page);
     await tray.scrollIntoViewIfNeeded();
-    const maxScroll = await tray.evaluate(el => el.scrollWidth - el.clientWidth);
-    expect(maxScroll).toBeGreaterThan(24);
     const before = await tray.locator('[aria-pressed="true"]').getAttribute('data-book-id');
     const box = await tray.boundingBox();
     const session = await page.context().newCDPSession(page);
@@ -75,15 +64,13 @@ test.describe('touch shelf', () => {
     await touch('touchStart', right);
     for (let i = 1; i <= 9; i++) await touch('touchMove', right - i * 27);
     await touch('touchEnd');
-    await expect.poll(() => tray.evaluate(el => el.scrollLeft)).toBeGreaterThan(maxScroll / 2);
-    await expect(tray.locator('[aria-pressed="true"]')).toHaveAttribute('data-book-id', before);
-    const frieren = slot(page, 'frieren-01');
-    await frieren.tap();
-    await expect(frieren).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('.lectern-resting-cuboid[data-book-id="frieren-01"]')).toBeVisible();
-    await expect(page.locator('.flight-copy')).toHaveCount(0);
+    await expect(tray.locator('[aria-pressed="true"]')).not.toHaveAttribute('data-book-id',before);
+    await expect(tray.locator('[aria-pressed="true"]')).toHaveCount(1);
+    await expect(page.locator('[data-keyv-reader],[role=dialog]')).toHaveCount(0);
+    const title = await tray.locator('[aria-pressed="true"]').getAttribute('aria-label');
+    await expect(page.locator('.kv-info h1')).toHaveText(title);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
-    await evidence(page, info, 'shelf-touch-frieren');
+    await evidence(page, info, 'shelf-touch-swipe');
   });
 });
 
@@ -94,14 +81,16 @@ test.describe('compact shelf with motion', () => {
     await ready(page);
     const tray = rail(page);
     await tray.scrollIntoViewIfNeeded();
-    const gaps = await tray.locator('.shelf-book-pose').evaluateAll(books => {
+    const gaps = await tray.locator('.kv-volume:not([hidden]) .kv-pose').evaluateAll(books => {
       const edges = books.map(book => {
         const front = book.querySelector('.cub-front').getBoundingClientRect();
         const spine = book.querySelector('.cub-spine').getBoundingClientRect();
         return { left: Math.min(front.left, spine.left), right: Math.max(front.right, spine.right) };
       });
+      edges.sort((a,b)=>a.left-b.left);
       return edges.slice(1).map((edge, i) => edge.left - edges[i].right);
     });
+    expect(gaps.length).toBeGreaterThanOrEqual(4);
     expect(Math.max(...gaps)).toBeLessThanOrEqual(7);
     expect(Math.min(...gaps)).toBeGreaterThanOrEqual(-4);
     await evidence(page, info, 'shelf-compact-before-press');
@@ -119,14 +108,14 @@ test.describe('compact shelf with motion', () => {
     await expect.poll(() => model.evaluate(el => getComputedStyle(el).transform)).not.toBe(still);
     await expect(target).toHaveAttribute('aria-pressed', 'false');
     await touch('touchCancel');
-    await expect(target).not.toHaveAttribute('data-touch-pressed', '');
+    await expect(tray).not.toHaveAttribute('data-dragging', '');
     await expect(target).toHaveAttribute('aria-pressed', 'false');
 
     await target.tap();
     await expect(target).toHaveAttribute('aria-pressed', 'true');
-    await expect(target).not.toHaveAttribute('data-touch-pressed', '');
+    await expect(tray).not.toHaveAttribute('data-dragging', '');
     await expect(page.locator('.flight-copy')).toHaveCount(0);
-    await expect(page.locator('.lectern-resting-cuboid[data-book-id="kiem-lai"]')).toBeVisible();
+    await expect(page.locator('.kv-info h1')).toHaveText('Kiếm Lai');
     await evidence(page, info, 'shelf-compact-seated');
   });
 });

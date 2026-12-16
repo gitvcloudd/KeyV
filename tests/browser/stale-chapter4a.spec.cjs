@@ -57,7 +57,7 @@ async function setup(page) {
 }
 
 async function openFirst(page, revision) {
-  const spine = page.locator('.tray-spine-btn[aria-label="Kiếm Lai"]');
+  const spine = page.locator('.kv-hit[aria-label="Kiếm Lai"]');
   if (await spine.getAttribute('aria-pressed') !== 'true') await spine.click();
   await expect(page.locator('.home-trial h1')).toHaveText('Kiếm Lai');
   await page.locator('.home-actions').getByRole('button', { name: 'Hồ sơ' }).click();

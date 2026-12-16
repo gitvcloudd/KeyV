@@ -27,7 +27,7 @@ export function HeroEditorialCopy({book,entry,onRead,onInfo,onReturn,empty}: Pro
       </>}
     </div>
     <div className="home-actions">
-      <button disabled={!entry} onClick={onRead}>
+      <button disabled={!entry} onClick={onRead} aria-label={p && !onReturn ? `Đọc tiếp · ${book.title}` : undefined}>
         <span className="home-read-face">
           <span className="home-full">{entry?.action || 'Mở sách'} →</span>
           <span className="home-phone">

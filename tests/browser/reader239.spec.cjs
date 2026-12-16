@@ -140,7 +140,7 @@ for (const preview of [false, true]) {
     await page.addInitScript(() => localStorage.setItem('keyv.animate', 'no'));
     await seed(page, { progress: preview, preview });
     const previous = await progress(page);
-    const button = page.locator('.tray-spine-btn[aria-label="Kiếm Lai"]');
+    const button = page.locator('.kv-hit[aria-label="Kiếm Lai"]');
     await expect(button).toBeVisible();
     if (await button.getAttribute('aria-pressed') !== 'true') await button.click();
     await expect(page.locator('.home-trial h1')).toHaveText('Kiếm Lai');

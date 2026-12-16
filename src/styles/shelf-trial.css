@@ -247,7 +247,7 @@
   .home-trial .kv-info .home-actions {margin-top:9px}
 }
 @media(prefers-reduced-motion:reduce) {
-  .kv-trial * {transition:none!important;animation:none!important}
+  .kv-trial *,.kv-trial .cub-spine:after {transition:none!important;animation:none!important}
 }
 
 .kv-trial[data-home] {
@@ -303,5 +303,5 @@
 }
 @media(max-width:760px) {
   .kv-trial[data-home] {--height:clamp(202px,57vw,320px)}
-  [data-home] .kv-display {margin-top:clamp(46px,9svh,88px)}
+  [data-home] .kv-display {margin-top:clamp(46px,16vw,88px)}
 }

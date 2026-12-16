@@ -17,6 +17,7 @@ async function open(page) {
 
 test('auto paper remembers a swatch per system tone and keeps manual overrides', async ({page}) => {
   await page.emulateMedia({colorScheme: 'light'});
+  await page.clock.setFixedTime(new Date('2026-12-16T12:00:00+07:00'));
   const reader = await open(page);
   await reader.getByRole('button', {name: 'Mở công cụ', exact: true}).tap();
   await reader.getByRole('button', {name: 'Tùy chỉnh đọc'}).tap();
@@ -25,7 +26,8 @@ test('auto paper remembers a swatch per system tone and keeps manual overrides',
   await expect(panel.getByRole('button', {name: 'Tự động', exact: true})).toHaveAttribute('aria-pressed', 'true');
   await expect(reader).toHaveAttribute('data-paper', 'quiet');
   await page.emulateMedia({colorScheme: 'dark'});
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'night');
+  // The shelf uses local time. Only the automatic reader paper follows the OS.
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'day');
   await expect(reader).toHaveAttribute('data-dark-paper', 'true');
   await panel.getByRole('button', {name: 'Đêm ấm', exact: true}).tap();
   await expect(reader).toHaveAttribute('data-paper', 'night-warm');

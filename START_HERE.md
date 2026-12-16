@@ -1,5 +1,9 @@
 # KeyV · Tiếp tục công việc trên Cloud
 
+## 16/12/2026 · Trang chủ chính thức trên main
+
+Chủ dự án đã chọn kệ B và thanh giờ tại mốc `2e1ac86` làm hướng phát triển tiếp theo. Dùng `main` làm gốc. `npm run dev` và `npm run build` mở thẳng B với tối đa 10 cuốn, không có bộ chuyển A/B. Sau build, `npm run test:home` kiểm tra chính `dist/KeyV-preview.html`. Xem [hướng dẫn kiểm tra và phạm vi](review/cloud/KEYV_HOME_LIGHT.md). Những mục bên dưới là lịch sử. Không tự triển khai lên hosting.
+
 ## 16/12/2026 · Trang chủ B và thanh giờ
 
 Trên `codex/keyv-home-research`, dùng `npm run build:home` rồi mở `dist-home/KeyV_Anh_Sang.html`. Xem [bàn giao và ảnh kiểm tra](review/cloud/KEYV_HOME_LIGHT.md). Dùng `npm run test:home` để kiểm tra thanh giờ và vòng đọc. Bản so sánh A/B vẫn có lệnh riêng. Chưa hợp nhất vào main, chưa triển khai.

@@ -164,7 +164,12 @@ export const EditorialDraftingMotif: React.FC<{
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     const onWinResize = () => {syncSize(true); wake.current();};
     window.addEventListener('resize', onWinResize);
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => {syncSize(false); wake.current();}) : null;
+    // A late font or a new title can shift the caption by just a few pixels.
+    // Keep those layout changes separate from browser chrome resize noise.
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(entries => {
+      syncSize(entries.some(entry => entry.target.matches('.kv-info, .kv-rail')));
+      wake.current();
+    }) : null;
     ro?.observe(hostEl);
     hostEl.parentElement?.querySelectorAll('.kv-info,.kv-rail,.showcase-editorial-copy,.crystal-shelf-unit,.open-sanctuary-triad')
       .forEach(el=>ro?.observe(el));
@@ -296,7 +301,7 @@ export const EditorialDraftingMotif: React.FC<{
       canvas.removeEventListener('webglcontextrestored', onContextRestored);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('resize', onWinResize);
-        if (ro) ro.disconnect();
+      ro?.disconnect();
       if (io) io.disconnect();
       if (fbo) gl.deleteFramebuffer(fbo);
       if (fboTex) gl.deleteTexture(fboTex);

@@ -32,12 +32,12 @@ test('book preferences survive reload and do not leak to another title',async({p
   await enter(page);await defaults();
   await tap(page,'Trượt');await tap(page,'Trang phẳng');await tap(page,'Cuộn dọc');
   await tap(page,'Đóng tùy chỉnh');await tap(page,'Thoát phòng đọc');
-  await page.locator('.tray-spine-btn[aria-label="Kiếm Lai"]').tap();
+  await page.locator('.kv-hit[aria-label="Kiếm Lai"]').tap();
   await expect(page.locator('.home-trial h1')).toHaveText('Kiếm Lai');
   await enter(page);await defaults();
   await tap(page,'Không chuyển động');await tap(page,'Đóng tùy chỉnh');await tap(page,'Thoát phòng đọc');
   await page.reload();
-  const firstBook=page.locator('.tray-spine-btn[aria-label^="Tam Thể 1"]').first();
+  const firstBook=page.locator('.kv-hit[aria-label^="Tam Thể 1"]').first();
   if(await firstBook.getAttribute("aria-pressed") !== "true") await firstBook.tap();
   await expect(page.locator('.home-trial h1')).toContainText('Tam Thể 1');
   await enter(page);

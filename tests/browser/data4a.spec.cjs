@@ -34,7 +34,7 @@ async function proof(testInfo, data) {
 }
 
 async function dossier(page) {
-  const button = page.locator('.tray-spine-btn[aria-label="Kiếm Lai"]');
+  const button = page.locator('.kv-hit[aria-label="Kiếm Lai"]');
   if (await button.getAttribute('aria-pressed') !== 'true') await button.click();
   await expect(page.locator('.home-trial h1')).toHaveText('Kiếm Lai');
   await page.locator('.home-actions').getByRole('button', { name: 'Hồ sơ' }).click();

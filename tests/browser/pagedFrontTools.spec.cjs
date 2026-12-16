@@ -10,7 +10,8 @@ test('paged cover search can preview a result and return to the cover without sa
   });
   await seed(page, { progress: false });
   const before = await progress(page);
-  await page.locator('.tray-spine-btn[aria-label="Kiếm Lai"]').click();
+  await page.locator('.kv-hit[aria-label="Kiếm Lai"]').click();
+  await expect(page.locator('.kv-info h1')).toHaveText('Kiếm Lai');
   await page.locator('.home-actions button').first().tap();
 
   const room = page.locator('[data-keyv-reader]');

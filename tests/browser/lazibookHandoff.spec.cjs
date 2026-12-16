@@ -5,7 +5,7 @@ const pages = page => page.locator('.reader-pages[data-page-first]');
 async function openBook(page, title) {
   await ready(page);
   if (title) {
-    await page.locator('.tray-spine-btn').and(page.getByRole('button', { name: title, exact: true })).click();
+    await page.locator('.kv-hit').and(page.getByRole('button', { name: title, exact: true })).click();
     await expect(page.locator('.home-trial h1')).toHaveText(title);
   }
   await page.locator('.home-actions button').first().click();

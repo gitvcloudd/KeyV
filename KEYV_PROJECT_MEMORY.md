@@ -1,5 +1,9 @@
 # KeyV · ghi nhớ hiện hành · 16/12/2026
 
+## 16/12/2026 · Kệ B là mặc định
+
+Chủ dự án đã duyệt hợp nhất hướng B và ánh sáng theo giờ máy vào main. Giữ tối đa 10 cuốn, xoay vòng và căn cuốn chọn vào giữa. Tên một dòng, không quầng sáng, không ruy băng. Hệ bìa và phong cảnh hiện có bằng mã. Lối vào phòng đọc, hồ sơ và mốc lưu không đổi. Bản so sánh A/B chỉ còn dùng để đối chiếu. Không quay lại kệ cũ trong bản dựng thường. Các quy tắc đề cử, xếp theo phút đọc và tự chọn sách vẫn là phần việc sau.
+
 ## 16/12/2026 · Chọn B và đơn giản hóa ánh sáng
 
 Giữ cuộn vòng và đưa cuốn chọn về tâm. Kệ trên bản thử mới tối đa 10 cuốn. Không gắn ruy băng, tiến độ có trong hồ sơ. Dùng một thanh kéo ghi giờ ở từng nấc, mặc định theo đồng hồ thiết bị. Bảo toàn lựa chọn thủ công đã lưu. Giữ nền và bìa bằng mã của KeyV. [Bàn giao](review/cloud/KEYV_HOME_LIGHT.md). Chưa triển khai xếp theo phút đọc, tự chọn thành viên của kệ hoặc cơ chế đề cử ngẫu nhiên.

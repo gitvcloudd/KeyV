@@ -219,7 +219,7 @@ test('4G.0: opening from the shelf does not skip the 4F uncaptioned first plate 
   }, { bookId: BOOK, picture, text });
   await page.reload();
   await expect.poll(() => stored(page, 'assets_settings', indexKey(2))).toBeTruthy();
-  const spine = page.locator('.tray-spine-btn[aria-label="Kiếm Lai"]');
+  const spine = page.locator('.kv-hit[aria-label="Kiếm Lai"]');
   if (await spine.getAttribute('aria-pressed') !== 'true') await spine.click();
   await button(page.locator('.home-actions'), 'Đọc ngay').click();
   const room = page.locator('[data-keyv-reader]');
