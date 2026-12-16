@@ -48,12 +48,12 @@ test('4A: two open tabs add one listing, no download/marker; stale tab cannot er
   if (transport === 'file') await context.setOffline(true);
   const id = 'dai-viet-su-ky';
   for (const tab of [page, other]) {
-    await tab.locator('.nav-pill-tab').filter({ hasText: 'Khám phá' }).click();
-    await expect(tab.locator('.catalog-actions').first()).toContainText('+ Lưu kệ');
+    await tab.locator('.nav-pill-tab').filter({ hasText: 'Kho sách' }).click();
+    await expect(tab.locator('.catalog-actions button').first()).toHaveAccessibleName(/^Lưu vào tủ Đại Việt/);
   }
-  const save = tab => tab.locator('.catalog-actions').first().getByRole('button', { name: '+ Lưu kệ' }).click();
+  const save = tab => tab.locator('.catalog-actions').first().getByRole('button', { name: /^Lưu vào tủ Đại Việt/ }).click();
   await save(page);
-  await expect(page.locator('.catalog-actions').first()).toContainText('Đã lưu');
+  await expect(page.locator('.catalog-actions button').first()).toHaveAccessibleName(/^Đã lưu Đại Việt/);
   const profile = await stored(page, 'books', id);
   expect(profile).toMatchObject({ status: 'unread', pct: 0, curCh: 0, hours: '' });
   expect(await stored(page, 'progress', id)).toBeNull();

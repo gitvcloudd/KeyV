@@ -35,6 +35,8 @@ import './styles/responsive-mobile.css';
 import './styles/reader.css';
 import './styles/reader-covers.css';
 import App from './App';
+import './styles/library-pages.css';
+import './styles/library-controls.css';
 
 const container = document.getElementById('root');
 if (container) {

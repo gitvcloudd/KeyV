@@ -69,7 +69,7 @@ const QuietGalleryShell: React.FC = () => {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (reading) return;
+      if (reading || e.defaultPrevented || document.querySelector('dialog[open]')) return;
       if (e.key === 'Escape') {
         if (paletteMenuOpen || optionsMenuOpen || landMenuOpen) {
           closePopovers();
@@ -78,6 +78,7 @@ const QuietGalleryShell: React.FC = () => {
         }
         return;
       }
+      if (document.querySelector('#overlay-root [aria-modal="true"]')) return;
       const activeEl = document.activeElement as HTMLElement | null;
       const activeTag = activeEl?.tagName;
       if (
@@ -122,6 +123,7 @@ const QuietGalleryShell: React.FC = () => {
       dragDepth = 0;
       setWindowDragging(false);
       if (reading) return;
+      if (e.target instanceof Element && e.target.closest(".drop-hub")) return;
       if (e.dataTransfer?.files?.length) {
         ingestFiles(e.dataTransfer.files);
       }
@@ -159,7 +161,7 @@ const QuietGalleryShell: React.FC = () => {
         <div className="global-drop-veil" aria-hidden="true">
           <div className="global-drop-card">
             <strong>Thả tệp hoặc thư mục sách vào đây</strong>
-            <span>Ghi trực tiếp vào 5 kho IndexedDB v2 · Tự gộp bộ &amp; trích màu gáy</span>
+            <span>Thêm tối đa 16 tệp mỗi lần vào tủ trên thiết bị</span>
           </div>
         </div>
       )}

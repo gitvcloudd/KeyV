@@ -4,11 +4,9 @@ import {
   BindingMode,
   BookRecord,
   CloudCatalogItem,
-  ConnectorType,
   KvbChapterMeta,
   LandscapeMode,
   LightingPresetId,
-  PersonaMode,
   ShelfFilter,
   SortMode,
   StorageDiagnostics,
@@ -34,10 +32,6 @@ export interface LibraryContextValue {
   diagnostics: StorageDiagnostics;
   page: AppPage;
   shelfFilter: ShelfFilter;
-  discoverCat: 'all' | 'history' | 'fantasy' | 'classic' | 'comic';
-  shuffleSeed: number;
-  activeConnector: ConnectorType;
-  gdriveFolder: string;
   paletteMenuOpen: boolean;
   optionsMenuOpen: boolean;
   landMenuOpen: boolean;
@@ -67,10 +61,6 @@ export interface LibraryContextValue {
   setViewMode: (v: ViewMode) => void;
   toggleGroupSeries: () => void;
   setDeskBookId: (id: string | null) => void;
-  setDiscoverCat: (c: 'all' | 'history' | 'fantasy' | 'classic' | 'comic') => void;
-  shuffleCatalog: () => void;
-  setActiveConnector: (c: ConnectorType) => void;
-  setGdriveFolder: (f: string) => void;
   setPaletteMenuOpen: React.Dispatch<React.SetStateAction<boolean>>;
   setOptionsMenuOpen: React.Dispatch<React.SetStateAction<boolean>>;
   setLandMenuOpen: React.Dispatch<React.SetStateAction<boolean>>;
@@ -85,8 +75,6 @@ export interface LibraryContextValue {
   setSpotlightOpen: (v: boolean) => void;
   setSpotlightQuery: (q: string) => void;
   closeAllModals: () => void;
-  toggleProfileAuth: () => void;
-  setPersona: (p: PersonaMode) => void;
   togglePinBook: (bookId: string) => void;
   cleanDirtyBook: (bookId: string) => void;
   saveCatalogBook: (item: CloudCatalogItem) => void;

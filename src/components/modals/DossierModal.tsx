@@ -1,4 +1,5 @@
 import React from 'react';
+import { CLOUD_CATALOG } from '../../data/catalog';
 import { DossierToc } from './DossierToc';
 import { useLibrary } from '../../store/LibraryContext';
 import { BookRecord } from '../../types/keyv';
@@ -14,7 +15,7 @@ export const DossierModal: React.FC<{ book: BookRecord }> = ({ book }) => {
     dossierChapters,
     closeDossier,
     setBookBinding,
-    closeAllModals,
+    saveCatalogBook,
     togglePinBook,
     cleanDirtyBook,
     applyRealCoverImage,
@@ -22,6 +23,8 @@ export const DossierModal: React.FC<{ book: BookRecord }> = ({ book }) => {
   } = useLibrary();
 
   const isLocalBook = books.some((b) => b.id === book.id);
+  const listing = CLOUD_CATALOG.find(b => b.id === book.id);
+  const withoutText = listing && dossierChapters && !dossierChapters.some(c => c.downloaded);
   const activeBinding = inferDefaultBinding(book);
 
   return (
@@ -91,27 +94,32 @@ export const DossierModal: React.FC<{ book: BookRecord }> = ({ book }) => {
 
             {book.dirty && (
               <div className="dirty-warning-banner">
-                <span>Phát hiện 14 mẫu chữ ký web lặp cuối chương.</span>
+                <span>Văn bản cần kiểm tra.</span>
                 <button
                   type="button"
                   className="btn-quiet-pill xs-pill-btn"
                   onClick={() => cleanDirtyBook(book.id)}
                 >
                   <Icon name="spark" size={13} />
-                  <span>Làm sạch 1 chạm</span>
+                  <span>Đánh dấu đã kiểm tra</span>
                 </button>
               </div>
             )}
 
+            {withoutText && <p className="listing-note">Chưa có nội dung trên thiết bị. Lưu vào tủ chỉ thêm hồ sơ sách.</p>}
             <div className="dossier-actions-wrap">
+              {listing && !isLocalBook &&
+                <button type="button" className="btn-solid-pill compact-pill-btn" onClick={() => saveCatalogBook(listing)}>
+                  <Icon name="plus" size={15} /> Lưu vào tủ
+                </button>}
               <button
                 type="button"
-                className="btn-solid-pill compact-pill-btn"
+                className={(listing && !isLocalBook ? "btn-quiet-pill" : "btn-solid-pill") + " compact-pill-btn"}
                 data-reader-entry
                 onClick={() => openReader(book.id)}
               >
                 <span>
-                  Mở sách
+                  {withoutText ? 'Xem bìa' : 'Mở sách'}
                 </span>
                 <Icon name="arrow" size={15} />
               </button>
@@ -127,13 +135,12 @@ export const DossierModal: React.FC<{ book: BookRecord }> = ({ book }) => {
                     <span>{book.pinned ? 'Đang trên khay' : 'Đưa lên khay'}</span>
                   </button>
 
-                  <label className="btn-quiet-pill compact-pill-btn" style={{ cursor: 'pointer' }}>
+                  <label className="btn-quiet-pill compact-pill-btn pick-file">
                     <Icon name="upload" size={14} />
                     <span>Đổi ảnh bìa</span>
                     <input
                       type="file"
                       accept="image/*"
-                      style={{ display: 'none' }}
                       onChange={(e) => {
                         const f = e.target.files?.[0];
                         if (f) applyRealCoverImage(f, book.id);

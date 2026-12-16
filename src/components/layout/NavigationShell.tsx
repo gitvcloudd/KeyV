@@ -54,6 +54,7 @@ export const TopLiquidNav: React.FC<TopLiquidNavProps> = ({ backgroundMotion, on
         <button
           type="button"
           className="pure-liquid-glass brand-mark-btn"
+          aria-current={page === 'shelf' ? 'page' : undefined}
           onClick={() => setPage('shelf')}
           title="KeyV v2 — Không gian ấn bản cá nhân"
         >
@@ -71,6 +72,7 @@ export const TopLiquidNav: React.FC<TopLiquidNavProps> = ({ backgroundMotion, on
         <button
           type="button"
           className={`nav-pill-tab ${page === 'shelf' ? 'active' : ''}`}
+          aria-current={page === 'shelf' ? 'page' : undefined}
           onClick={() => setPage('shelf')}
         >
           <Icon name="shelf" />
@@ -79,19 +81,21 @@ export const TopLiquidNav: React.FC<TopLiquidNavProps> = ({ backgroundMotion, on
         <button
           type="button"
           className={`nav-pill-tab ${page === 'discover' ? 'active' : ''}`}
+          aria-current={page === 'discover' ? 'page' : undefined}
           onClick={() => setPage('discover')}
         >
           <Icon name="compass" />
-          <span>Khám phá</span>
+          <span>Kho sách</span>
         </button>
         <button
           type="button"
           className={`nav-pill-tab ${page === 'sources' ? 'active' : ''}`}
+          aria-current={page === 'sources' ? 'page' : undefined}
           onClick={() => setPage('sources')}
         >
           <Icon name="folder" />
           <span>Nguồn &amp; Tệp</span>
-          {dirtyCount > 0 && <span className="nav-dirty-pip" title={`${dirtyCount} tệp cần lọc rác`} />}
+          {dirtyCount > 0 && <span className="nav-dirty-pip" title={`${dirtyCount} tệp cần kiểm tra`} />}
         </button>
       </nav>
 
@@ -152,13 +156,13 @@ export const TopLiquidNav: React.FC<TopLiquidNavProps> = ({ backgroundMotion, on
               closePopovers();
               setProfileModalOpen(true);
             }}
-            title="Hồ sơ độc giả, IndexedDB v2 & Sao lưu"
+            aria-label="Hồ sơ" title="Hồ sơ và sao lưu"
           >
             <span className="avatar-circle">
-              {prefs.profileSignedIn ? 'KV' : <Icon name="user" size={13} />}
-              <span className="online-pip" />
+              <Icon name="user" size={13} />
+              
             </span>
-            <span className="prof-txt">{prefs.profileSignedIn ? 'Đã nối' : 'Hồ sơ'}</span>
+            <span className="prof-txt">Hồ sơ</span>
           </button>
         </div>
 
@@ -227,6 +231,7 @@ export const MobileLiquidDock: React.FC = () => {
         <button
           type="button"
           className={`dock-item-btn ${page === 'shelf' ? 'active' : ''}`}
+          aria-current={page === 'shelf' ? 'page' : undefined}
           onClick={() => setPage('shelf')}
         >
           <Icon name="shelf" />
@@ -235,14 +240,16 @@ export const MobileLiquidDock: React.FC = () => {
         <button
           type="button"
           className={`dock-item-btn ${page === 'discover' ? 'active' : ''}`}
+          aria-current={page === 'discover' ? 'page' : undefined}
           onClick={() => setPage('discover')}
         >
           <Icon name="compass" />
-          <span>Khám phá</span>
+          <span>Kho sách</span>
         </button>
         <button
           type="button"
           className={`dock-item-btn ${page === 'sources' ? 'active' : ''}`}
+          aria-current={page === 'sources' ? 'page' : undefined}
           onClick={() => setPage('sources')}
         >
           <Icon name="folder" />

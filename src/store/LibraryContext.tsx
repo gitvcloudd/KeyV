@@ -7,11 +7,10 @@ import {
   LIGHTING_ORDER, WEATHER_ORDER, WEATHER_PRESETS
 } from '../shaders/atmosphereConfigs';
 import {
-  AppPage, BindingMode, BookRecord, CloudCatalogItem, ConnectorType, KvbChapterMeta,
-  LandscapeMode, LightingPresetId, PersonaMode, ShelfFilter, SortMode, StorageDiagnostics,
+  AppPage, BindingMode, BookRecord, CloudCatalogItem, KvbChapterMeta,
+  LandscapeMode, LightingPresetId, ShelfFilter, SortMode, StorageDiagnostics,
   UserPreferencesRecord, ViewMode, WeatherPresetId
 } from '../types/keyv';
-import { selectCrystalShelfBooks } from '../utils/seriesGrouping';
 import {
   BatchIngestSummaryItem, parseAndMergeBackupFile, processPickedFilesToIndexedDB,
   readCoverFileAndExtractTheme, triggerBackupJsonDownload
@@ -36,10 +35,6 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const [page, setPageState] = useState<AppPage>('shelf');
   const [shelfFilter, setShelfFilter] = useState<ShelfFilter>('all');
-  const [discoverCat, setDiscoverCat] = useState<'all' | 'history' | 'fantasy' | 'classic' | 'comic'>('all');
-  const [shuffleSeed, setShuffleSeed] = useState(1);
-  const [activeConnector, setActiveConnector] = useState<ConnectorType>('gdrive');
-  const [gdriveFolder, setGdriveFolder] = useState('root');
   const [paletteMenuOpen, setPaletteMenuOpen] = useState(false);
   const [optionsMenuOpen, setOptionsMenuOpen] = useState(false);
   const [landMenuOpen, setLandMenuOpen] = useState(false);
@@ -110,7 +105,7 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const setPage = useCallback((p: AppPage) => {
     setPageState(p);
     closePopovers();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }, [closePopovers]);
 
   const setLighting = useCallback((id: LightingPresetId) => {
@@ -163,11 +158,6 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
   }, [showToast]);
 
   const setDeskBookId = useCallback((deskBookId: string | null) => updatePrefs({ deskBookId }), [updatePrefs]);
-  const shuffleCatalog = useCallback(() => {
-    setShuffleSeed((s) => s + 1);
-    showToast('Đã đảo ngẫu nhiên danh mục sách');
-  }, [showToast]);
-
   const openDossier = useCallback(async (bookId: string, originRect?: DossierOriginRect | null) => {
     closePopovers();
     setSeriesModalName(null);
@@ -192,7 +182,7 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
       await storageAdapter.patchBook(bookId, patch);
       setBooks((prev) => prev.map((item) => (item.id === bookId ? { ...item, ...patch } : item)));
     }
-    showToast(b === 'hardcover' ? 'Đã lưu cho ấn bản: Bìa cứng (xoay bản lề 530ms)' : 'Đã lưu cho ấn bản: Bìa mềm (cuộn trụ 530ms)');
+    showToast(b === 'hardcover' ? 'Đã lưu cho ấn bản: Bìa cứng' : 'Đã lưu cho ấn bản: Bìa mềm');
   }, [books, showToast]);
 
   const openSeriesModal = useCallback((seriesName: string) => {
@@ -206,22 +196,6 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
     closePopovers(); setDossierBookId(null); setDossierOriginRect(null);
     setSeriesModalName(null); setProfileModalOpen(false); setImportModalOpen(false); setSpotlightOpen(false);
   }, [closePopovers]);
-
-  const toggleProfileAuth = useCallback(() => {
-    setPrefs((prev) => {
-      const nextAuth = !prev.profileSignedIn;
-      const next = { ...prev, profileSignedIn: nextAuth, updatedAt: Date.now() };
-      storageAdapter.savePreferences(next);
-      showToast(nextAuth ? 'Đã kết nối đồng bộ Google Drive' : 'Chế độ Lưu trữ Cục bộ');
-      return next;
-    });
-  }, [showToast]);
-
-  const setPersona = useCallback((persona: PersonaMode) => {
-    const nextTray = selectCrystalShelfBooks(books, persona);
-    updatePrefs({ persona, deskBookId: nextTray[0] ? nextTray[0].id : null });
-    setProfileModalOpen(false);
-  }, [books, updatePrefs]);
 
   const togglePinBook = useCallback(async (bookId: string) => {
     const target = books.find((b) => b.id === bookId);
@@ -239,7 +213,7 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
     const patch = { dirty: false, updatedAt: Date.now() };
     await storageAdapter.patchBook(bookId, patch);
     setBooks((prev) => prev.map((b) => (b.id === bookId ? { ...b, ...patch } : b)));
-    showToast('Đã lọc sạch 14 mẫu chữ ký nguồn web lặp cuối chương');
+    showToast('Đã đánh dấu kiểm tra. Nội dung sách được giữ nguyên.');
   }, [books, showToast]);
 
   const saveCatalogBook = useCallback(async (item: CloudCatalogItem) => {
@@ -275,12 +249,12 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
     updatePrefs({ persona: 'returning', deskBookId: createdBooks[0].id });
     setImportModalOpen(false);
     await refreshDiagnostics();
-    showToast(`Đã ghi ${createdBooks.length} ấn bản vào IndexedDB v2`);
+    showToast(`Đã thêm ${createdBooks.length} hồ sơ vào tủ`);
   }, [books.length, refreshDiagnostics, showToast, updatePrefs]);
 
   const exportBackupFile = useCallback(async () => {
     await triggerBackupJsonDownload(prefs);
-    showToast('Đã xuất tệp sao lưu .kvbackup.json từ IndexedDB v2');
+    showToast('Đã xuất bản sao .kvbackup.json');
   }, [prefs, showToast]);
 
   const importMergeBackupFile = useCallback(async (file: File) => {
@@ -290,7 +264,7 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
       setBooks(res.books);
       if (res.preferences) setPrefs(res.preferences);
       await refreshDiagnostics();
-      showToast(`Timestamp Merge hoàn tất: cập nhật ${res.mergedCount} ấn bản, bảo toàn 100% sách cũ`);
+      showToast(`Đã gộp bản sao và cập nhật ${res.mergedCount} ấn bản`);
     } catch {
       showToast('Không thể đọc tệp sao lưu đã chọn');
     }
@@ -299,17 +273,17 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
   if (!ready) return toastMessage ? <p role="alert">{toastMessage}</p> : null;
   return (
     <LibraryContext.Provider value={{
-      ready, books, prefs, effectiveLighting, diagnostics, page, shelfFilter, discoverCat, shuffleSeed,
-      activeConnector, gdriveFolder, paletteMenuOpen, optionsMenuOpen, landMenuOpen, anyModalOpen,
+      ready, books, prefs, effectiveLighting, diagnostics, page, shelfFilter,
+      paletteMenuOpen, optionsMenuOpen, landMenuOpen, anyModalOpen,
       dossierBookId, dossierOriginRect, dossierChapters, seriesModalName, profileModalOpen,
       importModalOpen, spotlightOpen, spotlightQuery, batchItems, toastMessage, showToast,
       setPage, setLighting, toggleLightingAuto, cycleLighting, setWeather, cycleWeather,
       setLandscapeMode, cycleLandscapeMode, setShelfFilter, setSortBy, setViewMode,
-      toggleGroupSeries, setDeskBookId, setDiscoverCat, shuffleCatalog, setActiveConnector,
-      setGdriveFolder, setPaletteMenuOpen, setOptionsMenuOpen, setLandMenuOpen, closePopovers,
+      toggleGroupSeries, setDeskBookId,
+      setPaletteMenuOpen, setOptionsMenuOpen, setLandMenuOpen, closePopovers,
       openDossier, closeDossier, setBookBinding, openSeriesModal, closeSeriesModal,
       setProfileModalOpen, setImportModalOpen, setSpotlightOpen, setSpotlightQuery, closeAllModals,
-      toggleProfileAuth, setPersona, togglePinBook, cleanDirtyBook, saveCatalogBook,
+      togglePinBook, cleanDirtyBook, saveCatalogBook,
       applyRealCoverImage, ingestFiles, exportBackupFile, importMergeBackupFile, findBookById
     }}>
       {children}

@@ -3,7 +3,7 @@ import { useLibrary } from '../../store/LibraryContext';
 import { Icon } from '../common/Icons';
 
 export const BatchImportHub: React.FC = () => {
-  const { batchItems, ingestFiles } = useLibrary();
+  const { ingestFiles } = useLibrary();
   const [dragOver, setDragOver] = useState(false);
 
   const setFolderAttr = (el: HTMLInputElement | null) => {
@@ -29,24 +29,26 @@ export const BatchImportHub: React.FC = () => {
         }
       }}
     >
+      <div className="folder-art" aria-hidden="true">
+        <div/><i/><b><Icon name="key" size={24}/></b>
+      </div>
       <div>
         <strong className="drop-hub-title">
-          Thả nhiều tệp sách hoặc quét trọn thư mục vào IndexedDB v2
+          Thêm từ thiết bị
         </strong>
         <span className="drop-hub-sub">
-          KVB (.kvb.jsonl) · EPUB · PRC/MOBI · TXT (TCVN3/VNI) · CBZ/CBR · PDF — Tự gộp bộ theo thư mục &amp; trích màu gáy
+          <span className="drop-hint">Thả sách vào đây hoặc chọn từ máy. </span>Tối đa 16 tệp mỗi lần.
         </span>
       </div>
 
       <div className="drop-hub-actions">
-        <label className="btn-solid-pill compact-pill-btn">
+        <label className="btn-solid-pill compact-pill-btn pick-file">
           <Icon name="plus" size={14} />
           <span>Chọn tệp sách</span>
           <input
             type="file"
             multiple
             accept=".kvb,.jsonl,.epub,.mobi,.prc,.azw3,.txt,.md,.docx,.html,.pdb,.cbz,.cbr,.zip,.pdf"
-            hidden
             onChange={(e) => {
               if (e.target.files) ingestFiles(e.target.files);
               e.target.value = '';
@@ -54,14 +56,13 @@ export const BatchImportHub: React.FC = () => {
           />
         </label>
 
-        <label className="btn-quiet-pill compact-pill-btn">
+        <label className="btn-quiet-pill compact-pill-btn pick-file">
           <Icon name="folder" size={14} />
           <span>Chọn thư mục</span>
           <input
             ref={setFolderAttr}
             type="file"
             multiple
-            hidden
             onChange={(e) => {
               if (e.target.files) ingestFiles(e.target.files);
               e.target.value = '';
@@ -70,18 +71,7 @@ export const BatchImportHub: React.FC = () => {
         </label>
       </div>
 
-      {batchItems.length > 0 && (
-        <div className="inpage-subpanel tnum" style={{ padding: '10px 12px' }}>
-          {batchItems.map((it, idx) => (
-            <div key={`${it.name}-${idx}`} className="ingested-file-row">
-              <span className="ingested-name">{it.name}</span>
-              <span className="ingested-meta">
-                ✓ {it.size} · {it.blocksCount} khối .kvb
-              </span>
-            </div>
-          ))}
-        </div>
-      )}
+      <p className="file-hint">Tệp văn bản TXT, MD, KVB và JSONL dưới 2,5 MB có thể mở để đọc. Với các tệp khác, KeyV chỉ lưu hồ sơ sách.</p>
     </div>
   );
 };

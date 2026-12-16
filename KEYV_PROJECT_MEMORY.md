@@ -1,5 +1,9 @@
 # KeyV · ghi nhớ hiện hành · 16/12/2026
 
+## 16/12/2026 · Thử nghiệm Kho sách và Nguồn & Tệp
+
+Ở [nhánh thử 4H](review/cloud/KEYV_4H_LIBRARY.md), Kho sách là tên thử cho Khám phá. Tủ sách vẫn dành cho các ấn bản đã lưu. Sáu hồ sơ mẫu cho phép thử tìm, lọc và sắp xếp tại máy. Lưu hồ sơ không tải chương. Không thông báo đã kết nối Drive hoặc đã sao lưu nội dung chương. Giữ kính cho điều khiển và độ tương phản cho bìa, chữ. Đợi phản hồi trước khi chốt tên, bố cục hoặc hợp nhất. Không thay đổi phạm vi các phiên nhập sách, kho trực tuyến và đồng bộ.
+
 ## 16/12/2026 · Kệ B là mặc định
 
 Chủ dự án đã duyệt hợp nhất hướng B và ánh sáng theo giờ máy vào main. Giữ tối đa 10 cuốn, xoay vòng và căn cuốn chọn vào giữa. Tên một dòng, không quầng sáng, không ruy băng. Hệ bìa và phong cảnh hiện có bằng mã. Lối vào phòng đọc, hồ sơ và mốc lưu không đổi. Bản so sánh A/B chỉ còn dùng để đối chiếu. Không quay lại kệ cũ trong bản dựng thường. Các quy tắc đề cử, xếp theo phút đọc và tự chọn sách vẫn là phần việc sau.

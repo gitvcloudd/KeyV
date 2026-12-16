@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { CLOUD_CATALOG } from '../../data/catalog';
 import { useLibrary } from '../../store/LibraryContext';
@@ -7,12 +7,12 @@ import { BookObject25D } from '../books/BookObjects';
 import { Icon, SeparatedCredits } from '../common/Icons';
 import { BatchImportHub } from '../pages/BatchImportHub';
 import { DossierModal } from './DossierModal';
+import { useModalFocus } from './useModalFocus';
 import { WaterBezelDialog } from './WaterBezelDialog';
 
 export const OverlayPortals: React.FC = () => {
   const {
     books,
-    prefs,
     diagnostics,
     anyModalOpen,
     dossierBookId,
@@ -27,30 +27,14 @@ export const OverlayPortals: React.FC = () => {
     setSpotlightOpen,
     setSpotlightQuery,
     openDossier,
-    toggleProfileAuth,
-    setPersona,
     exportBackupFile,
     importMergeBackupFile,
     setPage,
     findBookById
   } = useLibrary();
 
-  const spotlightInputRef = useRef<HTMLInputElement | null>(null);
-
-  useEffect(() => {
-    if (typeof document === 'undefined') return;
-    const prev = document.body.style.overflow;
-    if (anyModalOpen) document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = prev;
-    };
-  }, [anyModalOpen]);
-
-  useEffect(() => {
-    if (spotlightOpen && spotlightInputRef.current) {
-      spotlightInputRef.current.focus();
-    }
-  }, [spotlightOpen]);
+  useModalFocus(anyModalOpen, dossierBookId || seriesModalName ||
+    (spotlightOpen ? 'search' : importModalOpen ? 'import' : 'profile'));
 
   const dossierBook = useMemo(
     () => (dossierBookId ? findBookById(dossierBookId) : undefined),
@@ -108,7 +92,7 @@ export const OverlayPortals: React.FC = () => {
                 key={v.id}
                 role="button"
                 tabIndex={0}
-                className="edition-card"
+                className="edition-card" aria-label={v.title}
                 onClick={() => openDossier(v.id)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
@@ -123,7 +107,8 @@ export const OverlayPortals: React.FC = () => {
                     <i style={{ width: `${v.pct}%` }} />
                   </div>
                 )}
-                <h3 className="edition-title">{v.title}</h3>
+                <h3 className="edition-title" title={v.title}>
+                  {v.seriesOrder ? 'Tập ' + String(v.seriesOrder).padStart(2, '0') : v.title}</h3>
               </article>
             ))}
           </div>
@@ -142,13 +127,13 @@ export const OverlayPortals: React.FC = () => {
           </button>
           <div>
             <div className="editorial-soft-kicker" style={{ marginBottom: 4 }}>
-              Nhập ấn bản nhanh
+              Trên thiết bị
             </div>
-            <h2 className="modal-serif-title">Thêm tệp hoặc thư mục sách</h2>
+            <h2 className="modal-serif-title">Thêm sách</h2>
           </div>
           <BatchImportHub />
           <div className="modal-footer-split">
-            <span>Kết nối Google Drive, OPDS hoặc xem kho IndexedDB?</span>
+            <span>Quản lý tệp và nguồn sách</span>
             <button
               type="button"
               className="btn-quiet-pill xs-pill-btn"
@@ -174,95 +159,27 @@ export const OverlayPortals: React.FC = () => {
             <Icon name="close" />
           </button>
           <div>
-            <div className="editorial-soft-kicker" style={{ marginBottom: 4 }}>
-              Hồ sơ độc giả &amp; Động cơ dữ liệu
-            </div>
-            <h2 className="modal-serif-title">
-              {prefs.profileSignedIn ? 'Đã kết nối Google Drive' : 'Lưu trữ Cục bộ (0đ / tháng)'}
-            </h2>
+            <div className="editorial-soft-kicker">Hồ sơ</div>
+            <h2 className="modal-serif-title">Tủ sách trên thiết bị</h2>
           </div>
-
-          <div className="inpage-subpanel tnum">
-            <div className="db-inspector-head">
-              <span className="db-title-inline">
-                <Icon name="database" size={14} />
-                <strong>{diagnostics.engine}</strong>
-              </span>
-              <span className="db-badge-ok">v{diagnostics.version}.0</span>
-            </div>
-            <div className="db-stores-strip">
-              <div><span>books</span><strong>{diagnostics.booksCount}</strong></div>
-              <div><span>chapters</span><strong>{diagnostics.chaptersCount}</strong></div>
-              <div><span>progress</span><strong>{diagnostics.progressCount}</strong></div>
-              <div><span>bookmarks</span><strong>{diagnostics.bookmarksCount}</strong></div>
-            </div>
+          <div className="storage-summary">
+            <span><strong>{diagnostics.booksCount}</strong> ấn bản</span>
+            <span><strong>{diagnostics.bookmarksCount}</strong> dấu trang</span>
           </div>
-
-          <div className="inpage-subpanel">
-            <div className="db-inspector-head">
-              <div style={{ minWidth: 0 }}>
-                <strong style={{ fontSize: 13 }}>Đồng bộ tiến độ Google Drive</strong>
-                <div className="tile-sub">
-                  {prefs.profileSignedIn
-                    ? 'Tự gộp mốc đọc mới nhất giữa Điện thoại & PC'
-                    : 'Tùy chọn · Không bắt buộc đăng nhập'}
-                </div>
-              </div>
-              <button
-                type="button"
-                className={`${prefs.profileSignedIn ? 'btn-quiet-pill' : 'btn-solid-pill'} compact-pill-btn`}
-                onClick={toggleProfileAuth}
-              >
-                {prefs.profileSignedIn ? 'Ngắt nối' : 'Kết nối'}
-              </button>
-            </div>
-          </div>
-
-          <div className="inpage-subpanel">
-            <strong style={{ fontSize: 12.5 }}>Sao lưu gộp không mất dữ liệu (Timestamp Merge)</strong>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <div className="backup-panel">
+            <strong>Sao lưu và khôi phục</strong>
+            <p>Bản sao gồm danh sách sách, tiến độ đọc, dấu trang và tùy chọn. Hãy giữ tệp sách gốc vì bản sao không chứa nội dung chương.</p>
+            <div className="backup-actions">
               <button type="button" className="btn-solid-pill compact-pill-btn" onClick={exportBackupFile}>
-                Xuất .kvbackup.json
+                Xuất bản sao
               </button>
-              <label className="btn-quiet-pill compact-pill-btn" style={{ cursor: 'pointer' }}>
-                <span>Khôi phục gộp</span>
-                <input
-                  type="file"
-                  accept=".json"
-                  hidden
-                  onChange={(e) => {
-                    if (e.target.files?.[0]) importMergeBackupFile(e.target.files[0]);
-                    e.target.value = '';
-                  }}
-                />
+              <label className="btn-quiet-pill compact-pill-btn pick-file">
+                Gộp bản sao
+                <input type="file" accept=".json" onChange={(e) => {
+                  if (e.target.files?.[0]) importMergeBackupFile(e.target.files[0]);
+                  e.target.value = '';
+                }} />
               </label>
-            </div>
-          </div>
-
-          <div className="inpage-subpanel">
-            <strong style={{ fontSize: 12 }}>Thử trạng thái tủ sách (Demo)</strong>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-              <button
-                type="button"
-                className={`gallery-filter-btn ${prefs.persona === 'returning' ? 'active' : ''}`}
-                onClick={() => setPersona('returning')}
-              >
-                Độc giả quen ({books.length} cuốn)
-              </button>
-              <button
-                type="button"
-                className={`gallery-filter-btn ${prefs.persona === 'first_time' ? 'active' : ''}`}
-                onClick={() => setPersona('first_time')}
-              >
-                Khách mới
-              </button>
-              <button
-                type="button"
-                className={`gallery-filter-btn ${prefs.persona === 'few_books' ? 'active' : ''}`}
-                onClick={() => setPersona('few_books')}
-              >
-                Ít sách (2 cuốn)
-              </button>
             </div>
           </div>
         </WaterBezelDialog>
@@ -279,15 +196,15 @@ export const OverlayPortals: React.FC = () => {
           <div className="spotlight-input-bar">
             <Icon name="search" />
             <input
-              ref={spotlightInputRef}
+              aria-label="Tìm kiếm nhanh"
               type="text"
               value={spotlightQuery}
               onChange={(e) => setSpotlightQuery(e.target.value)}
               placeholder="Tìm tên sách, tác giả, dịch giả, bộ sách..."
               className="spotlight-text-field"
             />
-            <button type="button" className="format-pill-mini" onClick={() => setSpotlightOpen(false)}>
-              ESC
+            <button type="button" className="dismiss-search" aria-label="Đóng" onClick={() => setSpotlightOpen(false)}>
+              <Icon name="close" size={17} />
             </button>
           </div>
 

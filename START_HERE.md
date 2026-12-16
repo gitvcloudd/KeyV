@@ -1,5 +1,9 @@
 # KeyV · Tiếp tục công việc trên Cloud
 
+## 16/12/2026 · Bản thử 4H trên nhánh riêng
+
+Nhánh `codex/keyv-4h-library` tách từ `main` tại `8827d2d`. Đọc [bàn giao 4H và ảnh kiểm tra](review/cloud/KEYV_4H_LIBRARY.md). Chạy `npm run build`, mở `dist/KeyV-preview.html` rồi chọn Kho sách hoặc Nguồn & Tệp. Cần chủ dự án xem bố cục, tên mục Kho sách và thử cảm ứng trên Galaxy A57 thật. Chưa duyệt giao diện, chưa hợp nhất, chưa triển khai. Kệ B vẫn là mặc định.
+
 ## 16/12/2026 · Trang chủ chính thức trên main
 
 Chủ dự án đã chọn kệ B và thanh giờ tại mốc `2e1ac86` làm hướng phát triển tiếp theo. Dùng `main` làm gốc. `npm run dev` và `npm run build` mở thẳng B với tối đa 10 cuốn, không có bộ chuyển A/B. Sau build, `npm run test:home` kiểm tra chính `dist/KeyV-preview.html`. Xem [hướng dẫn kiểm tra và phạm vi](review/cloud/KEYV_HOME_LIGHT.md). Những mục bên dưới là lịch sử. Không tự triển khai lên hosting.

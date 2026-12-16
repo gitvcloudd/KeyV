@@ -1,0 +1,102 @@
+.inventory-item .catalog-actions svg { position:relative }
+.source-layout { display:grid; grid-template-columns:1.14fr 1fr; gap:clamp(46px,7vw,108px); align-items:start }
+.source-layout section { min-width:0 }
+.source-page .drop-hub {
+  padding:44px 20px 30px; text-align:center; align-items:center; border-radius:26px;
+  background:linear-gradient(155deg,var(--signal-soft),transparent 86%),var(--surface-subtle);
+  border:1px dashed color-mix(in srgb,var(--signal) 42%,transparent); gap:18px;
+}
+.source-page .drop-hub.drag-over { background:var(--signal-soft); outline:2px solid var(--signal) }
+.source-page .drop-hub-title { font:600 24px/1.3 var(--serif); margin-bottom:7px }
+.source-page .drop-hub-sub { font-size:13px }
+.source-page .drop-hub-actions { justify-content:center; gap:10px }
+.folder-art {
+  width:94px; height:68px; position:relative; isolation:isolate; margin:0 auto 8px;
+  filter:drop-shadow(0 10px 8px rgba(31,78,122,.15));
+}
+.folder-art div,.folder-art div::before,.folder-art i,.folder-art b { position:absolute; border-radius:8px }
+.folder-art div { inset:8px 0 0; background:linear-gradient(145deg,#4a99cd,#296aaf) }
+.folder-art div::before { content:""; top:-7px; left:0; height:16px; width:40px; background:#4a99cd }
+.folder-art i { inset:7px 9px; background:#fbfdff; transform:rotate(-7deg); box-shadow:3px 3px #d1eaff }
+.folder-art b {
+  inset:16px -2px 0; background:linear-gradient(165deg,#aee2ffe6,#439feaee 78%);
+  box-shadow:inset 0 1px 1px #fff9, inset 0 -2px 4px #225f9929; display:grid; place-items:center;
+  color:#f8fbff; transform:perspective(140px) rotateX(-11deg); transform-origin:bottom;
+  transition:transform .24s var(--ease-spring);
+}
+.drop-hub:is(:hover,.drag-over,:focus-within) .folder-art b { transform:perspective(140px) rotateX(-25deg) }
+.source-list h2 { font:600 21px/1.35 var(--serif); letter-spacing:-.02em; margin:0 0 12px }
+.drop-hub + .source-list, .source-list + .source-list, .source-remote { margin-top:32px }
+.source-line {
+  width:100%; display:flex; gap:13px; text-align:left; align-items:center; min-height:64px; padding:12px 4px;
+  font-weight:600; border-bottom:1px solid var(--hairline); overflow-wrap:anywhere;
+}
+.source-line > span:first-of-type { flex:1 }
+.source-line small, .file-number { display:block; font-weight:400; color:var(--muted); font-size:12px }
+.source-line > svg { color:var(--muted) }
+.source-dot { background:var(--warn); height:8px; width:8px; border-radius:50%; margin:0 7px }
+.file-icon { display:grid; place-items:center; width:38px; height:38px; border-radius:11px; font:600 17px var(--serif); color:#245684; background:#daebfa }
+.file-icon.comic { background:#d8eee3; color:#2e6a5d }
+.file-icon.pdf { background:#f8dfd9; color:#983f39; font:700 11px var(--sans) }
+.storage-details { margin-top:10px; font-size:13px }
+.storage-details summary { cursor:pointer; padding:12px 0; color:var(--signal); font-weight:600 }
+.storage-details summary:focus-visible { outline:2px solid var(--signal) }
+.storage-details p,.source-remote p,.backup-panel p,.file-hint,.listing-note {
+  color:var(--muted); margin:0; line-height:1.65; text-wrap:pretty;
+}
+.file-hint { font-size:12px; max-width:51ch }
+.source-remote p { max-width:50ch }
+button.source-line:hover { color:var(--signal); background:var(--surface-subtle) }
+.source-line, .inventory-item .edition-card { scroll-margin:88px }
+.pick-file { position:relative; cursor:pointer; overflow:hidden }
+.pick-file input { position:absolute; width:1px; height:1px; opacity:0; pointer-events:none }
+.pick-file:focus-within { outline:2px solid var(--signal); outline-offset:2px }
+.overlay-backdrop .water-bezel-shell { padding:2px; border-radius:26px }
+.overlay-backdrop .water-bezel-core { border-radius:24px; gap:18px }
+.overlay-backdrop .close-circle-btn, .dismiss-search {
+  width:38px; height:38px; flex:none; border-radius:50%; display:grid; place-items:center; color:var(--ink);
+  background:var(--surface-subtle); border:0; box-shadow:inset 0 0 0 1px var(--hairline)
+}
+.water-bezel-core .folder-art, .water-bezel-core .drop-hub-title { display:none }
+.water-bezel-core .drop-hub { padding:0; background:none; border:0 }
+.water-bezel-core .drop-hub.drag-over { outline:2px dashed var(--signal) }
+.water-bezel-core .modal-serif-title { padding-right:22px }
+.water-bezel-core .modal-footer-split { padding-top:14px; border-top:1px solid var(--hairline) }
+.storage-summary,.backup-actions { display:flex; align-items:center; flex-wrap:wrap; gap:10px }
+.storage-summary { gap:18px; color:var(--muted); padding-bottom:18px; border-bottom:1px solid var(--hairline) }
+.storage-summary strong { color:var(--ink) }
+.backup-panel p { margin:7px 0 16px }
+.overlay-backdrop .spotlight-results-box { gap:0; padding:0 18px 9px }
+.spotlight-results-box .smart-shelf-tile { border:0; border-radius:0; background:transparent; padding:13px 4px }
+.spotlight-results-box .smart-shelf-tile + .smart-shelf-tile { border-top:1px solid var(--hairline) }
+.spotlight-results-box .smart-shelf-tile:hover { background:var(--surface-subtle) }
+.spotlight-results-box .smart-shelf-tile:focus-visible { outline-offset:-2px }
+.spotlight-input-bar:focus-within { box-shadow:inset 0 -2px var(--signal) }
+.spotlight-input-bar input:focus-visible { outline:none }
+.listing-note { font-size:12.5px }
+.library-page :is(.compact-pill-btn,.xs-pill-btn), .overlay-backdrop :is(.compact-pill-btn,.xs-pill-btn) { min-height:40px }
+@media(max-width:900px) {
+  .source-layout { grid-template-columns:1fr; gap:30px }
+}
+@media(max-width:760px) {
+  .source-page .drop-hub { padding:24px 10px 19px; gap:13px; border-radius:21px }
+  .drop-hint { display:none }
+  .source-page .drop-hub-title { font-size:20px; margin-bottom:4px }
+  .source-page .drop-hub-sub { font-size:12px }
+  .folder-art { zoom:.76 }
+  .source-list h2 { font-size:18px; margin-bottom:5px }
+  .drop-hub + .source-list, .source-list + .source-list, .source-remote { margin-top:24px }
+  .file-hint { font-size:11.8px; padding-inline:3px }
+  .overlay-backdrop :is(.compact-pill-btn,.xs-pill-btn), .library-page .compact-pill-btn {
+    min-height:44px; padding-inline:13px; font-size:12px;
+  }
+  .drop-hub .drop-hub-actions { gap:6px }
+  .drop-hub-actions .pick-file { padding-inline:10px }
+  .overlay-backdrop .close-circle-btn, .dismiss-search { width:44px; height:44px }
+  .water-bezel-core .modal-serif-title { padding-right:30px }
+  .overlay-backdrop .spotlight-text-field { font-size:16px }
+  .mobile-bottom-dock .dock-item-btn { min-height:44px }
+}
+@media(prefers-reduced-motion:reduce) {
+  .inventory-item .book-3d-object, .folder-art b, .overlay-backdrop, .overlay-backdrop .water-bezel-shell { transition:none; animation:none }
+}
