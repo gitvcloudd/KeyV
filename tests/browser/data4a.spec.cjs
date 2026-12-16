@@ -3,7 +3,7 @@ const { test, expect } = require('@playwright/test');
 const { BOOK, ready, seed, progress, stored, resume, transport } = require('./reader-fixture.cjs');
 
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('keyv.reader.mode', 'scroll'));
+  await page.addInitScript(() => localStorage.setItem('keyv.reader.book.v1.kiem-lai.mode', 'scroll'));
   page.on('pageerror', error => { throw error; });
   await page.emulateMedia({ reducedMotion: 'reduce' });
 });
@@ -144,6 +144,7 @@ test('4A: rereading keeps completion until movement, remembers it once, and cann
   await page.locator('[data-chapter-key="kiem-lai:1"]').click();
   await expect(page.locator('[data-keyv-reader]')).toHaveAttribute('data-phase', 'content');
   expect(await progress(page)).toEqual(original);
+  await expect(page.locator('[data-keyv-reader]')).toHaveAttribute('data-mode', 'scroll');
   const root = page.locator('.reader-body-scroll');
   await root.press('PageDown');
   await expect.poll(async () => (await progress(page)).status).toBe('reading');
@@ -177,6 +178,7 @@ test('4A: aborted progress write rolls both stores back, reports failure and all
       return req;
     };
   });
+  await expect(page.locator('[data-keyv-reader]')).toHaveAttribute('data-mode', 'scroll');
   const root = page.locator('.reader-body-scroll');
   await root.press('PageDown');
   await expect(page.locator('.reader-status')).toContainText('Chưa lưu được vị trí đọc');

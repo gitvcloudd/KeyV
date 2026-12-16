@@ -23,6 +23,12 @@ Khi chuyển sang B, đã cập nhật kiểm tra cuốn ở giữa, xoay vòng,
 | --- | --- |
 | ![Thanh giờ cạnh nút Tủ sách](images/home-time-desktop.webp) | ![Chỉnh giờ với bìa sách vẫn hiện](images/home-time-phone.webp) |
 
+## Xác minh sau khi hợp nhất
+
+Đã đưa đủ 15 commit vào main tại `c1ce037`. Bản dựng trên Linux xác minh 282 tài nguyên, SHA-256 của HTML là `b1388240dd9faa0a4efab6962f5867baa1287a2e4ec7993afbacd337f21ff923`. Đạt 54/54 bài đơn vị, 7 độ rộng của `test:home` trên cả HTML và HTTP. Cùng bản dựng đã qua 9/9 bài giao diện kệ trên mỗi cách mở và 2/2 bài PWA.
+
+Kiểm tra bổ sung 9 tệp có sửa thao tác vào phòng đọc trên HTML cho kết quả 36/37. Bài đọc lại trong `data4a.spec.cjs` dùng khóa chung đã bỏ, khiến phím End chạy khi đang phân trang. Đã chuyển thiết lập sang khóa riêng của Kiếm Lai và kiểm tra đúng chế độ cuộn trước khi di chuyển. Chạy lại trọn tệp này đạt 4/4 trên HTML và 4/4 trên HTTP, giữ nguyên mọi kiểm tra mốc lưu. Xem GitHub Actions của commit hiện hành để biết kết quả hồi quy đầy đủ. Chưa xác nhận trên Galaxy A57 thật.
+
 ## Quyết định
 
 - Kệ B dùng tối đa 10 cuốn, xoay vòng, bìa ở tâm. Với đủ 10 cuốn, khi đứng yên có một cuốn khuất ở phía sau. Không nhân đôi bìa ở hai đầu. Vẫn dùng thuật toán chọn sách sẵn có.
