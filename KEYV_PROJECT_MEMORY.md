@@ -1,5 +1,13 @@
 # KeyV · ghi nhớ hiện hành · 17/12/2026
 
+## 17/12/2026 · Những điểm đã rõ sau thảo luận thiết kế
+
+- Điện thoại dọc dùng phương án A. Màn đầu dành trọn cho trình diễn kệ B, điều hướng dưới nhóm thao tác, Tủ sách bắt đầu khi cuộn. Không để điều hướng nhận chạm thay nội dung. Giữ khả năng cuộn khi màn quá thấp hoặc phóng chữ. Desktop có thể hé Tủ sách là đề xuất còn mở.
+- Cần thống nhất nút, thẻ, popup, chữ và phản hồi tương tác xuyên suốt, bao gồm phòng đọc. Chủ dự án tiếp nhận hướng dùng Liquid Glass có điều kiện. Chưa chốt vật liệu từng nơi. Ba hướng để so là Apple Native truyền thống, phong cách xuất bản tối giản, và kết hợp trình bày kiểu xuất bản với điều khiển Apple cùng chuyển động vật lý của sách.
+- Khi đang đọc, công cụ có thể ẩn. Khi người đọc chủ động mở cài đặt, ưu tiên tiện dụng. Giữ các tùy chọn thường dùng dễ thấy, dễ chỉnh liên tiếp và quan sát kết quả. Giảm chi tiết trang trí không được làm tăng số bước hoặc giấu lựa chọn cần thiết.
+- Chủ dự án phản ánh lật trái sang phải và phải sang trái cho cảm giác khác nhau, muốn nhất quán như LaziBook. So độ cong, nhịp, bóng, thao tác ngắt và hoàn tất theo cả hai chiều. Chưa chẩn đoán hoặc sửa. Bảo toàn vị trí đọc, dữ liệu và quyền.
+- Chủ dự án sẽ giao Dot một HTML minh họa riêng. Chưa duyệt thay đổi sản phẩm hay chọn phong cách. Phương án A về bố cục độc lập với ba hướng mỹ thuật I, II, III.
+
 ## 17/12/2026 · Sau khi người dùng thử 4H
 
 Đã nhận sáu ảnh và video, có [đối chiếu và phản biện đầy đủ](review/cloud/KEYV_4H_FEEDBACK.md). Bản thử `11327b7` chưa được duyệt. Chưa sửa sản phẩm sau đánh giá. Tiếp tục trên `codex/keyv-4h-library`. Chỉ bàn phương án khi được yêu cầu. Giữ kệ B, thanh giờ, bìa mặc định bằng mã, phòng đọc và các quyết định dữ liệu, quyền hạn.

@@ -1,5 +1,9 @@
 # KeyV · Tiếp tục công việc trên Cloud
 
+## 17/12/2026 · Sau thảo luận 4H, chờ Dot minh họa
+
+Đọc [bàn giao](CLOUD_HANDOFF.md), [ghi nhớ](KEYV_PROJECT_MEMORY.md) và [nhiệm vụ tạm dành cho Dot](review/cloud/TEMP_DOT_4H_DESIGN.md). Chủ dự án sẽ giao Dot làm một HTML so sánh độc lập. Màn đầu điện thoại đã chốt phương án A. Ba hướng mỹ thuật còn mở. Chưa sửa sản phẩm, chưa nghiệm thu 4H. Các ghi chú chờ thảo luận bên dưới là lịch sử trước mốc này.
+
 ## 17/12/2026 · Tiếp tục từ phản hồi 4H
 
 **Đang chờ thảo luận phương án, chưa duyệt sửa.** Trên GitHub dùng đầu nhánh `codex/keyv-4h-library` chứa tài liệu này. Mã thử đã đánh giá ở `11327b7`, nguồn chuẩn `main` ở `8827d2d` tại thời điểm bàn giao. Kiểm tra thay đổi mới hơn trước khi làm tiếp. Không quay về mốc R4 cũ, không hợp nhất hay triển khai.
