@@ -1,12 +1,18 @@
-# KeyV · Bàn giao R4 cho Cloud · 14/12/2026
+# KeyV · Bàn giao Cloud · 17/12/2026
 
-## Đọc trước khi tiếp tục
+## Đọc trước khi tiếp tục 4H
 
-Nguồn hiện hành là `main`. Đọc [bàn giao đối chiếu KeyV và LaziBook](review/cloud/KEYV_R4_LAZIBOOK_HANDOFF.md) để lấy cách tái hiện, mức ưu tiên và tiêu chí kiểm tra. Các phần dưới đây mô tả mốc bàn giao ban đầu ngày 14/12/2026.
+Dùng [START_HERE.md](START_HERE.md) và [KEYV_PROJECT_MEMORY.md](KEYV_PROJECT_MEMORY.md). Tại thời điểm ghi nhận, `main` ở `8827d2d` là nguồn chuẩn. Công việc chưa hợp nhất nằm trên `codex/keyv-4h-library`. Tiếp nhận đầu nhánh có tài liệu này. Mốc `11327b7` là mã thử đã đo, không phải chỉ dẫn đặt lại nhánh.
 
-Tài liệu này ghi lại mốc R4 đầu vào `89d40cc`. Xem [START_HERE.md](START_HERE.md) để chọn nhánh, dựng bản hiện hành và tiếp tục công việc.
+1. Đọc [bản thử, ảnh và cách kiểm tra](review/cloud/KEYV_4H_LIBRARY.md) cùng [đánh giá ngày 17/12, các mốc video và phạm vi](review/cloud/KEYV_4H_FEEDBACK.md).
+2. Mốc dừng là sau phản hồi của người dùng, trước phê duyệt phương án. Đã xác nhận chạm nhầm trên điện thoại, khác biệt hồ sơ giữa hai loại màn hình, và mất trạng thái khi rời Kho sách. Không cần lặp lại toàn bộ khảo sát.
+3. Khi được yêu cầu, trình bày phương án và đánh đổi trong phạm vi giao diện 4H trước khi viết mã. Không tự chuyển Phiên 5, thay đổi quyền, hợp nhất hay triển khai. Bàn giao lần này chỉ cập nhật Markdown.
 
-## Nguồn chuẩn và trạng thái thật
+## Lịch sử R4 ngày 14/12/2026
+
+[Bàn giao phòng đọc R4 và LaziBook](review/cloud/KEYV_R4_LAZIBOOK_HANDOFF.md) vẫn dùng để đối chiếu phòng đọc. Toàn bộ phần dưới ghi lại mốc đầu vào cũ `89d40cc`. Nhánh và trạng thái nghiệm thu thời điểm đó không thay thế hướng dẫn 4H ở trên.
+
+## Nguồn và trạng thái tại thời điểm R4
 
 Nhánh `codex/keyv-r4-cloud-handoff-20261214` tiếp nối `main` tại `aaa7bb7`, đưa mã R4 cục bộ lên GitHub. `src/` trên nhánh này là nguồn tiếp tục. Không bắt đầu lại từ mã 2.3.9 trên main, nhánh Dot cũ hoặc các ZIP lịch sử.
 

@@ -1,8 +1,16 @@
-# KeyV · Thử nghiệm 4H · 16/12/2026
+# KeyV · Thử nghiệm 4H · cập nhật 17/12/2026
 
 Nhánh `codex/keyv-4h-library` dựa trên `8827d2d`. Bản thử để chủ dự án xem và thao tác. Nguồn chuẩn vẫn là main. Chưa chuyển sang Phiên 5, chưa thay đổi phòng đọc, cơ sở dữ liệu, quyền hay dịch vụ ngoài.
 
-## Nhận xét và cách kiểm tra
+## Mốc tiếp nhận sau phản hồi ngày 17/12
+
+**Đọc tiếp [đánh giá, phản biện, mốc video và ghi chú các phiên sau](KEYV_4H_FEEDBACK.md).** Tài liệu đi kèm phân biệt bản cũ trên main, hành vi của bản 4H tại `11327b7`, nhận xét của người dùng, đề xuất đang bàn và việc ngoài phạm vi. Lần bàn giao này chỉ thêm tài liệu. Chưa duyệt sửa giao diện, hợp nhất hoặc triển khai.
+
+- Lỗi ưu tiên trên Kệ sách. Chạm tâm Hiển thị ở 360 × 635 và 430 × 691 mở Nguồn & Tệp. Ở 360 × 680, Truyện chữ mở Kho sách và Truyện tranh mở Nguồn & Tệp. Các kiểm thử cũ chưa phát hiện trường hợp này.
+- Hồ sơ sách có hai vấn đề khác nhau về căn lề và khoảng cách. Chưa chốt cách dùng thẻ và bìa theo từng tác vụ. Không đưa hành vi cuộn qua đầu danh sách của LaziBook vào KeyV.
+- Kiểm tra chỗ tìm lại bộ lọc khi cuộn sâu. Phân biệt với mất trạng thái khi qua Nguồn. Đã ghi việc này và phần dữ liệu cho phiên sau trong tài liệu đi kèm.
+
+## Nhận xét và cách kiểm tra bản thử ngày 16/12
 
 Trước đây phần giới thiệu và danh mục làm người đọc phải cuộn mới thấy sách trên điện thoại. Nhãn kết nối và trạng thái lưu trữ còn khiến người dùng dễ hiểu nhầm đã có bản sao trên mạng. Tab có thể đi ra sau hộp thoại. Bản thử dành kính cho cụm điều khiển, giữ vùng chữ và bìa đủ đặc, bỏ tác vụ kết nối mô phỏng.
 
@@ -41,4 +49,4 @@ Bản dựng kiểm tra đủ 282 tài nguyên. Mã shell `684a95be0d09246394965
 
 Đạt 54 kiểm thử đơn vị, 2 kịch bản PWA, 19 kịch bản liên quan và 1 kịch bản trở về hồ sơ trên mỗi đường HTML và HTTP. Kiểm tra trang chủ ở 7 chiều rộng từ 360 đến 2560 px cũng đạt. Chỉ thay bộ chọn giao diện của kiểm thử 4A theo nhãn mới, giữ kiểm tra dữ liệu. Đây là hồi quy liên quan đến 4H. Chưa chạy lại toàn bộ phòng đọc.
 
-Trên 360 × 740, 390 × 844 và 430 × 691 mô phỏng, bìa bắt đầu ở 188 px, lưới có hai cột, trang không tràn ngang. Cần xem trên Galaxy A57 thật, nhất là khi bàn phím ảo mở, trình chọn thư mục của máy và thao tác vuốt. Chưa xác minh trình đọc màn hình, Safari hay thư viện quy mô lớn. Chờ phản hồi về tên Kho sách, tỷ lệ bìa và mức độ dễ tìm của hai nút Lọc và Sắp xếp.
+Trên 360 × 740, 390 × 844 và 430 × 691 mô phỏng, bìa bắt đầu ở 188 px, lưới có hai cột, trang không tràn ngang. Cần xem trên Galaxy A57 thật, nhất là khi bàn phím ảo mở, trình chọn thư mục của máy và thao tác vuốt. Chưa xác minh trình đọc màn hình, Safari hay thư viện quy mô lớn. Đã có phản hồi ngày 17/12. Tên Kho sách, tỷ lệ bìa và mức độ dễ tìm của hai nút Lọc và Sắp xếp vẫn cần thảo luận.

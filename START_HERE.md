@@ -1,5 +1,11 @@
 # KeyV · Tiếp tục công việc trên Cloud
 
+## 17/12/2026 · Tiếp tục từ phản hồi 4H
+
+**Đang chờ thảo luận phương án, chưa duyệt sửa.** Trên GitHub dùng đầu nhánh `codex/keyv-4h-library` chứa tài liệu này. Mã thử đã đánh giá ở `11327b7`, nguồn chuẩn `main` ở `8827d2d` tại thời điểm bàn giao. Kiểm tra thay đổi mới hơn trước khi làm tiếp. Không quay về mốc R4 cũ, không hợp nhất hay triển khai.
+
+Đọc [AGENTS](AGENTS.md), [bàn giao Cloud](CLOUD_HANDOFF.md), [ghi nhớ](KEYV_PROJECT_MEMORY.md), [bản thử 4H và cách chạy](review/cloud/KEYV_4H_LIBRARY.md), rồi [phản hồi, số đo, video và việc để sau](review/cloud/KEYV_4H_FEEDBACK.md). Lỗi ưu tiên là thanh điều hướng nhận nhầm thao tác Hiển thị và lọc khi vào Kệ sách. Đối chiếu cả hồ sơ, Kho sách, Nguồn & Tệp, nút và hộp thoại. Chưa qua Phiên 5. Các mốc dưới đây là lịch sử.
+
 ## 16/12/2026 · Bản thử 4H trên nhánh riêng
 
 Nhánh `codex/keyv-4h-library` tách từ `main` tại `8827d2d`. Đọc [bàn giao 4H và ảnh kiểm tra](review/cloud/KEYV_4H_LIBRARY.md). Chạy `npm run build`, mở `dist/KeyV-preview.html` rồi chọn Kho sách hoặc Nguồn & Tệp. Cần chủ dự án xem bố cục, tên mục Kho sách và thử cảm ứng trên Galaxy A57 thật. Chưa duyệt giao diện, chưa hợp nhất, chưa triển khai. Kệ B vẫn là mặc định.

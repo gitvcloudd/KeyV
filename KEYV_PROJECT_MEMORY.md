@@ -1,4 +1,12 @@
-# KeyV · ghi nhớ hiện hành · 16/12/2026
+# KeyV · ghi nhớ hiện hành · 17/12/2026
+
+## 17/12/2026 · Sau khi người dùng thử 4H
+
+Đã nhận sáu ảnh và video, có [đối chiếu và phản biện đầy đủ](review/cloud/KEYV_4H_FEEDBACK.md). Bản thử `11327b7` chưa được duyệt. Chưa sửa sản phẩm sau đánh giá. Tiếp tục trên `codex/keyv-4h-library`. Chỉ bàn phương án khi được yêu cầu. Giữ kệ B, thanh giờ, bìa mặc định bằng mã, phòng đọc và các quyết định dữ liệu, quyền hạn.
+
+- Điện thoại có lỗi chạm nhầm trang ở đầu Tủ sách. Cùng chiều rộng, thay chiều cao có thể chuyển vùng che từ Hiển thị sang hàng lọc. Chưa có lý do thu nhỏ toàn bộ kệ. Hồ sơ lệch cụm tác giả trên điện thoại, lệch khoảng cách dọc trên máy tính.
+- Phân biệt tủ cá nhân, kho để duyệt và nguồn nhập. Tên Kho sách, cách dùng thẻ sáng, bìa rời, hàng ngang và nhu cầu thêm trang vẫn đang bàn. Không tự thêm tab hoặc nhân đôi kệ. Giữ kính cho điều khiển, ưu tiên dễ đọc ở bìa và chữ.
+- Đổi trực tiếp thể loại và đóng hồ sơ đang hoạt động. Qua Nguồn rồi quay lại mất vị trí, từ khóa, lọc và thứ tự. Khả năng tìm thấy nút thuộc đánh giá giao diện. Ghi nhớ trạng thái giữa trang, phân nhóm kho thật và điều hướng danh mục ghi lại cho Phiên 8. Nhập tệp, truyện tranh, PDF, Drive vẫn lần lượt ở Phiên 5, 6, 7, 9.
 
 ## 16/12/2026 · Thử nghiệm Kho sách và Nguồn & Tệp
 
