@@ -1,5 +1,7 @@
 # Nhiệm vụ tạm cho Dot · KeyV 4H · So sánh ba ngôn ngữ thiết kế
 
+> Đã minh họa xong. Lưu làm tài liệu đối chiếu I–III. Định hướng kính trong đề bài cũ đã được rút lại.
+
 Chủ dự án sẽ trực tiếp giao việc. Khi nhận nhiệm vụ, hãy làm **một HTML độc lập có tương tác** để chủ dự án dùng thử trên điện thoại và desktop trước khi chọn hướng. Tên đề xuất là KeyV_4H_So_Sanh_Thiet_Ke.html. Bàn giao tệp mở trực tiếp offline, không cần cài đặt, máy chủ, tài khoản, CDN hay mạng. Đây là mẫu so sánh tách khỏi sản phẩm. Không chỉnh mã chạy thật, thay bản dựng chính, hợp nhất, triển khai hay chuyển Phiên 5. Giữ tệp nhiệm vụ này đến khi chủ dự án quyết định dọn.
 
 ## 1. Điểm xuất phát
