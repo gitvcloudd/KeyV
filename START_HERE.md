@@ -1,8 +1,8 @@
 # KeyV · Tiếp tục công việc trên Cloud
 
-## 17/12/2026 · Tiếp tục thảo luận 4H sau thử nghiệm
+## 17/12/2026 · Chỉ còn macOS Sequoia và Material Design 3
 
-Chủ dự án đã trải nghiệm và dừng hướng Liquid Glass. Quay lại ba hướng I, II, III trong [bàn giao](CLOUD_HANDOFF.md) và [ghi nhớ](KEYV_PROJECT_MEMORY.md). Bản minh họa đã có. Không giao lại nhiệm vụ cũ. Giữ kệ B và phương án A trên điện thoại. Chưa chọn phong cách, chưa nghiệm thu 4H, chưa chuyển Phiên 5. Các ghi chú bên dưới là lịch sử.
+Đọc [đề bài Dot](review/cloud/TEMP_DOT_4H_DESIGN.md), CLOUD_HANDOFF.md và KEYV_PROJECT_MEMORY.md. Ưu tiên sửa lỗi thanh điều hướng đổi cạnh trên điện thoại trong mẫu minh họa. Chờ Dot dựng hai hướng độc lập trong một HTML mới. Chưa duyệt sản phẩm, chưa sang Phiên 5. Các mốc dưới đây là lịch sử.
 
 ## 17/12/2026 · Tiếp tục từ phản hồi 4H
 

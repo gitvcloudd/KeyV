@@ -1,12 +1,10 @@
 # KeyV · Bàn giao Cloud · 17/12/2026
 
-## 17/12/2026 · Quay lại ba hướng giao diện 4H
+## 17/12/2026 · Chỉ còn macOS Sequoia và Material Design 3
 
-Sau khi trải nghiệm, chủ dự án dừng phát triển Liquid Glass. Không tích hợp mẫu IV hoặc tiếp tục thử shader kính. [Đề bài I–III](review/cloud/TEMP_DOT_4H_DESIGN.md) đã hoàn thành phần minh họa, chỉ lưu để đối chiếu. Tiếp tục trao đổi về ba hướng ban đầu, bỏ yêu cầu dùng kính trong hướng kết hợp. Giữ nguyên mã sản phẩm và phong cảnh hiện có. Mốc 11327b7 là mã đã đánh giá, 3ccaa1c là bàn giao bằng chứng. Dùng lại [đối chiếu 4H](review/cloud/KEYV_4H_FEEDBACK.md), không cần nghiên cứu lại từ đầu.
+Chủ dự án loại Editorial Minimalism và hướng kết hợp, giữ quyết định dừng Liquid Glass. [đề bài Dot](review/cloud/TEMP_DOT_4H_DESIGN.md) thay thế nhiệm vụ ba hướng. Nghiên cứu đúng macOS 15 và Google Material 3, giữ cùng nội dung và chức năng, chuyển trực tiếp giữa hai kiểu trong HTML offline. Không ghi đè mẫu cũ. Chưa chọn thiết kế cuối.
 
-Mục tiêu là so sánh cùng thao tác ở kệ B, Kho sách, hồ sơ tác phẩm, phòng đọc, Nguồn & Tệp và các hộp thoại. Giữ màn đầu điện thoại theo phương án A ở cả ba hướng. So Apple Native truyền thống, phong cách xuất bản tối giản và hướng kết hợp. Chưa chọn hướng thắng, chưa duyệt thông số hay lịch chia tiểu phiên. Đánh giá độ thuận tiện của cài đặt qua việc tìm, chỉnh, quan sát và chỉnh tiếp ngay khi bảng còn mở.
-
-Ghi nhận mới từ chủ dự án về nút, popup phòng đọc và cảm giác lật hai chiều khác nhau. Đối chiếu cả hai chiều theo tinh thần LaziBook. Chưa xác định nguyên nhân kỹ thuật. Minh họa chuyển động chỉ phục vụ lựa chọn, việc sửa cơ chế đọc thật cần được duyệt riêng. Giữ các ranh giới Phiên 5 đến 9 trong hồ sơ phản hồi. Chưa merge, deploy hay chuyển phiên.
+Phản hồi trên HTML cũ cho thấy thanh điều hướng nằm dưới ở Kệ sách rồi nhảy lên trên khi vào Khám phá (Kho sách). Dùng chung thanh dưới ở cả ba điểm đến trên điện thoại. Kiểm tra ổn định tọa độ và chạm thật trên bản mới. Phân biệt với lỗi thanh che Hiển thị và bộ lọc ở mã 11327b7 trong [phản hồi 4H](review/cloud/KEYV_4H_FEEDBACK.md). Giữ kệ B, màn đầu A, thao tác Aa thuận tiện và kiểm tra lật hai chiều. Mọi thay đổi sản phẩm vẫn chờ duyệt.
 
 ## Đọc trước khi tiếp tục 4H
 
