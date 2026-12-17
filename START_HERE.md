@@ -1,5 +1,9 @@
 # KeyV · Tiếp tục công việc trên Cloud
 
+## 17/12/2026 · Sau bản IV, chuẩn bị thử kính WebGL2
+
+Đã có mẫu I–III của Dot và IV dùng SVG/CSS. Nhiệm vụ tiếp theo là [thử vật liệu kính trên kệ B](review/cloud/TEMP_DOT_4H_LIQUID_GLASS.md). Chủ dự án giao Dot thực hiện. Các mốc chờ minh họa I–III bên dưới là lịch sử.
+
 ## 17/12/2026 · Sau thảo luận 4H, chờ Dot minh họa
 
 Đọc [bàn giao](CLOUD_HANDOFF.md), [ghi nhớ](KEYV_PROJECT_MEMORY.md) và [nhiệm vụ tạm dành cho Dot](review/cloud/TEMP_DOT_4H_DESIGN.md). Chủ dự án sẽ giao Dot làm một HTML so sánh độc lập. Màn đầu điện thoại đã chốt phương án A. Ba hướng mỹ thuật còn mở. Chưa sửa sản phẩm, chưa nghiệm thu 4H. Các ghi chú chờ thảo luận bên dưới là lịch sử trước mốc này.

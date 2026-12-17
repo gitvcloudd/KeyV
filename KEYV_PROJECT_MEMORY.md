@@ -1,5 +1,9 @@
 # KeyV · ghi nhớ hiện hành · 17/12/2026
 
+## 17/12/2026 · Sau bản IV, chuẩn bị thử kính WebGL2
+
+Chủ dự án thấy IV giống kính mờ. Cần đánh giá khúc xạ trên chính nút, điều hướng, thanh trượt, công tắc và cài đặt đọc, giữ tâm rõ và thao tác thuận tiện. WebGL2 là hướng thử độc lập, chưa chọn làm công nghệ sản phẩm. Không suy ra hiệu năng A57 từ Cloud. Chưa duyệt thiết kế, chưa sửa lật trang hay chuyển phiên.
+
 ## 17/12/2026 · Những điểm đã rõ sau thảo luận thiết kế
 
 - Điện thoại dọc dùng phương án A. Màn đầu dành trọn cho trình diễn kệ B, điều hướng dưới nhóm thao tác, Tủ sách bắt đầu khi cuộn. Không để điều hướng nhận chạm thay nội dung. Giữ khả năng cuộn khi màn quá thấp hoặc phóng chữ. Desktop có thể hé Tủ sách là đề xuất còn mở.

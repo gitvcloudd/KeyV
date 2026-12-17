@@ -1,5 +1,9 @@
 # KeyV · Bàn giao Cloud · 17/12/2026
 
+## 17/12/2026 · Sau bản IV, chuẩn bị thử kính WebGL2
+
+Đọc [kế hoạch thử Liquid Glass WebGL2](review/cloud/TEMP_DOT_4H_LIQUID_GLASS.md). Lượt này chỉ bàn giao kế hoạch. Dot làm một HTML độc lập, kiểm chứng trên điều khiển thật, so với kính mờ cùng cảnh và đo hiệu năng. Không mở rộng sang tích hợp. Giữ bản I–III, IV và các quyết định 4H trước đó.
+
 ## 17/12/2026 · Bước tiếp theo dành cho Dot
 
 Chủ dự án tự giao [nhiệm vụ minh họa ba hướng thiết kế](review/cloud/TEMP_DOT_4H_DESIGN.md) cho Dot trên Cloud. Chỉ chuẩn bị tài liệu ở lượt bàn giao này. Khi nhận việc, Dot lấy đầu nhánh codex/keyv-4h-library mới nhất, giữ cập nhật về sau. Mốc 11327b7 là mã đã đánh giá, 3ccaa1c là bàn giao bằng chứng. Dùng lại [đối chiếu 4H](review/cloud/KEYV_4H_FEEDBACK.md), không cần nghiên cứu lại từ đầu.
