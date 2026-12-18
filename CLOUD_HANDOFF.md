@@ -1,5 +1,9 @@
 # KeyV · Bàn giao Cloud · 18/12/2026
 
+## 18/12/2026 · Bản thử Sequoia trên nhánh riêng
+
+Người dùng đã giao trực tiếp làm demo bằng mã sản phẩm trên `codex/keyv-4h-sequoia`, tách từ `41167f4`. Xem [bản thử và kiểm chứng](review/cloud/KEYV_SEQUOIA_DEMO.md). Mốc nghiên cứu bên dưới là lịch sử. Chờ phản hồi trên thiết bị thật. Chưa nghiệm thu 4H, chưa sang Phiên 5, chưa merge hay deploy.
+
 ## 18/12/2026 · macOS Sequoia 15 là hướng duy nhất
 
 Đọc [Định hướng Sequoia](review/cloud/KEYV_SEQUOIA.md) trước khi bàn mẫu. Chủ dự án thích bố cục gọn của bản Sequoia, phản đối mảng trắng đặc ngắt phong cảnh. Đã đóng đề bài so sánh cũ. Giữ một hướng macOS 15, không chuyển sang Tahoe. Cách xử lý cụ thể trong tài liệu là đề xuất để thảo luận. Chưa giao demo, chưa thay sản phẩm. Tiếp tục từ đầu nhánh codex/keyv-4h-library, không đặt lại về commit cũ.

@@ -142,10 +142,11 @@ const QuietGalleryShell: React.FC = () => {
   }, [ingestFiles, reading]);
 
   return (
-    <div id="library-shell" aria-hidden={reading || undefined}>
+    <div id="library-shell" data-page={page} aria-hidden={reading || undefined}>
       <TopLiquidNav backgroundMotion={backgroundMotion} onMotionChange={changeBackgroundMotion} />
 
-      {page === 'shelf' && (
+      <div id="collection-viewport">
+      {page === 'shelf'  && (
         <main className="gallery-container">
           <SanctuaryHero backgroundMotion={backgroundMotion}>{notice}</SanctuaryHero>
           <LibraryShowcase />
@@ -154,6 +155,7 @@ const QuietGalleryShell: React.FC = () => {
       {page === 'discover' && <DiscoverPage />}
       {page === 'sources' && <SourcesHubPage />}
 
+      </div>
       <MobileLiquidDock />
       <OverlayPortals />
 

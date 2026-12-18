@@ -55,9 +55,9 @@ export const DossierModal: React.FC<{ book: BookRecord }> = ({ book }) => {
             <div className="pedestal-book-slot">
               <BookObject25D book={book} />
             </div>
-            <div className="pedestal-binding-col">
+            {isLocalBook && <div className="pedestal-binding-col">
               <span className="binding-caption">
-                {isLocalBook ? 'Kiểu bìa' : 'Lưu vào Tủ để chọn kiểu gáy'}
+                Kiểu bìa
               </span>
               {isLocalBook && (
                 <div className="seg-two-pill">
@@ -77,7 +77,7 @@ export const DossierModal: React.FC<{ book: BookRecord }> = ({ book }) => {
                   </button>
                 </div>
               )}
-            </div>
+            </div>}
           </div>
 
           <div className="dossier-content">
@@ -106,7 +106,7 @@ export const DossierModal: React.FC<{ book: BookRecord }> = ({ book }) => {
               </div>
             )}
 
-            {withoutText && <p className="listing-note">Chưa có nội dung trên thiết bị. Lưu vào tủ chỉ thêm hồ sơ sách.</p>}
+            {withoutText && <p className="listing-note">{isLocalBook ? 'Đã lưu hồ sơ. Chưa có nội dung trên thiết bị.' : 'Chưa có nội dung trên thiết bị. Lưu vào tủ chỉ thêm hồ sơ sách.'}</p>}
             <div className="dossier-actions-wrap">
               {listing && !isLocalBook &&
                 <button type="button" className="btn-solid-pill compact-pill-btn" onClick={() => saveCatalogBook(listing)}>

@@ -53,6 +53,12 @@ function PaperSettings({ style, paper, previous, choose, paperMode, selectPaper 
           {['Tự động', 'Sáng', 'Tối'][i]}</button>)}
       </div>
     </div>
+    <section className="reading-adjust quick-scales">
+      <Scale label="Cỡ chữ" min={14} max={32} step={1} value={style.size}
+        format={style.size + ' px'} set={value => choose('size', value)} />
+      <Scale label="Giãn dòng" min={1.4} max={2.4} step={.05} value={style.leading}
+        format={style.leading.toFixed(2).replace('.', ',')} set={value => choose('leading', value)} />
+    </section>
     <section role="group" aria-label="Màu giấy">
       <div className="reading-papers">
         {(expanded ? choices : visible).map(p =>
@@ -103,10 +109,6 @@ function FontSettings({ style, choose, face, weights, message, missing }: Option
         {weights.map(w => <button key={w} aria-pressed={style.weight === w}
           style={{ fontWeight: w }} onClick={() => choose('weight', w)}>{w}</button>)}
       </Group>
-      <Scale label="Cỡ chữ" min={14} max={32} step={1} value={style.size}
-        format={style.size + ' px'} set={value => choose('size', value)} />
-      <Scale label="Giãn dòng" min={1.4} max={2.4} step={.05} value={style.leading}
-        format={style.leading.toFixed(2).replace('.', ',')} set={value => choose('leading', value)} />
       <ParagraphGap style={style} choose={choose} />
       <Scale label="Lề chữ" min={11} max={84} step={1} value={style.inset || 11}
         format={style.inset ? style.inset + ' px' : 'Tự động'} set={value => choose('inset', value === 11 ? 0 : value)} />

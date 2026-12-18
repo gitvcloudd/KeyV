@@ -37,6 +37,9 @@ import './styles/reader-covers.css';
 import App from './App';
 import './styles/library-pages.css';
 import './styles/library-controls.css';
+import './styles/sequoia.css';
+import './styles/sequoia-library.css';
+import './styles/sequoia-reader.css';
 
 const container = document.getElementById('root');
 if (container) {

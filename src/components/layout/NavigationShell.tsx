@@ -34,6 +34,21 @@ export const TopLiquidNav: React.FC<TopLiquidNavProps> = ({ backgroundMotion, on
   } = useLibrary();
 
   const popoverWrapRef = useRef<HTMLDivElement | null>(null);
+  const header = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const viewport = document.getElementById('collection-viewport');
+    const update = () => {
+      const offset = Math.max(window.scrollY, viewport?.scrollTop ?? 0);
+      header.current?.toggleAttribute('data-scrolled', offset > 8);
+    };
+    update();
+    window.addEventListener('scroll', update, {passive: true});
+    viewport?.addEventListener('scroll', update, {passive: true});
+    return () => {
+      window.removeEventListener('scroll', update);
+      viewport?.removeEventListener('scroll', update);
+    };
+  }, [page]);
   const dirtyCount = books.filter((b) => b.dirty).length;
 
   const activeLightSpec = LIGHTING_PRESETS[effectiveLighting] || LIGHTING_PRESETS.sunset;
@@ -49,17 +64,20 @@ export const TopLiquidNav: React.FC<TopLiquidNavProps> = ({ backgroundMotion, on
   }, [paletteMenuOpen, setPaletteMenuOpen]);
 
   return (
-    <header className="top-nav-shell">
+    <header className="top-nav-shell" ref={header}>
       <div className="brand-cluster">
         <button
           type="button"
           className="pure-liquid-glass brand-mark-btn"
           aria-current={page === 'shelf' ? 'page' : undefined}
           onClick={() => setPage('shelf')}
-          title="KeyV v2 — Không gian ấn bản cá nhân"
+          title="KeyV · Kệ sách"
         >
           <span className="brand-dot-emblem">
-            <Icon name="key" size={13} />
+            <svg width="27" height="25" viewBox="0 0 28 24" fill="currentColor" aria-hidden="true">
+              <path d="M1 3Q7 2 13 6V22Q7 18 1 19Z M27 3Q21 2 15 6V22Q21 18 27 19Z"/>
+              <path d="M15 4Q18 1 23 0L22 2Q18 3 15 5Z"/>
+            </svg>
           </span>
           <span className="brand-serif-name">KeyV</span>
         </button>

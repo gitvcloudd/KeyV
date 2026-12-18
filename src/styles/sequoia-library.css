@@ -1,0 +1,121 @@
+/* The library window keeps its own background independent of the paper. */
+#library-shell:not([data-page=shelf]) {
+  background:var(--sq-window);
+  min-height:100svh;
+}
+#library-shell .gallery-container.library-page {
+  padding-top:clamp(88px,11vh,130px);
+  max-width: min(1380px,96vw);
+}
+#library-shell .inventory-head {margin-bottom:20px;gap:12px}
+.inventory-head h1, .archive-soft-summary,
+.source-page .drop-hub-title, .source-page .source-list h2 {
+  font-family:var(--sans);
+  font-weight:700;
+  letter-spacing:-.035em;
+}
+#library-shell .inventory-head h1 {font-size:clamp(25px,2.45vw,36px)}
+#library-shell :is(.inventory-search,.inventory-actions,.options-trigger-btn,.gallery-filter-btn,.inventory-chips button) {
+  border-radius:8px;
+}
+#library-shell .inventory-search {background:var(--sq-tray);height:38px}
+#library-shell .inventory-tools {margin-bottom:26px}
+#library-shell .inventory-actions {
+  background:var(--sq-active);
+  box-shadow:var(--sq-shadow);
+}
+#library-shell .inventory-actions button {
+  min-height:36px;
+  height:auto;
+  border-radius:7px;
+}
+#library-shell .options-trigger-btn {
+  background:var(--sq-active);
+  border:0;
+  box-shadow:var(--sq-shadow);
+}
+#library-shell .centered-filter-capsule {padding:3px}
+#library-shell .gallery-filter-btn {border-radius:6px}
+#library-shell .archive-gallery-section {scroll-margin-top:66px}
+#library-shell .source-page .drop-hub {
+  background:linear-gradient(145deg,var(--signal-soft),transparent),var(--sq-panel);
+  border-radius:15px;
+}
+#library-shell .source-page .drop-hub.drag-over {background:var(--signal-soft)}
+#library-shell .source-list h2 {font-size:18px}
+#library-shell .source-line {font-size:14px;line-height:1.45}
+#library-shell button.source-line:hover {
+  background:var(--sq-tray);
+  border-radius:7px;
+}
+#library-shell .inventory-popup, body .water-bezel-popover, body .overlay-backdrop .water-bezel-shell {
+  border:1px solid var(--sq-line);
+  border-radius:15px;
+  background:color-mix(in srgb, var(--sq-panel) 94%, transparent);
+  box-shadow:0 16px 48px #0a172a30,0 2px 6px #0a172a14;
+}
+body .overlay-backdrop {
+  background:rgb(10 20 34 / 30%);
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+}
+body .overlay-backdrop .water-bezel-shell, body .water-bezel-popover {padding:0}
+body .water-bezel-popover .water-bezel-popover-core,
+body .overlay-backdrop .water-bezel-core {
+  background:var(--sq-panel);
+  border:none;
+  border-radius:14px;
+  box-shadow:none;
+}
+body .overlay-backdrop .water-bezel-core.dossier-core-grid {gap:0}
+body .top-nav-shell .top-theme-popover {padding:0;border-radius:15px}
+body :is(.water-bezel-popover,.water-bezel-shell,.inventory-popup)
+:is(.popover-mini-chip,.seg-two-pill,.seg-two-pill button,.gallery-filter-btn,.palette-row-btn,.clock-mode,fieldset button,.toc-chip-btn) {
+  border-radius:7px;
+}
+body .overlay-backdrop .dossier-pedestal {
+  background:var(--sq-tray);
+  justify-content:center;
+  gap:24px;
+  border-radius:0;
+}
+body .overlay-backdrop .dossier-content {gap:16px;padding:28px}
+body .dossier-content .credits-split-row {margin:0;justify-content:flex-start}
+body .dossier-content .modal-serif-title {font-size:clamp(24px,2vw,32px);letter-spacing:-.028em}
+body .dossier-summary {font:400 16px/1.65 var(--serif)}
+body .dossier-content .listing-note {font-size:13px;color:var(--ink-2)}
+body .dossier-actions-wrap {gap:9px}
+body .overlay-backdrop .kvb-preview-box {border-radius:10px}
+body .binding-caption {font:600 12px var(--sans)}
+@media(max-width:760px) {
+  #library-shell:not([data-page=shelf]) {min-height:0}
+  #library-shell .gallery-container.library-page {
+    padding-top:calc(70px + env(safe-area-inset-top));
+    max-width:100%;
+  }
+  #library-shell .inventory-head {margin-bottom:12px}
+  #library-shell .inventory-tools {margin-bottom:18px}
+  #library-shell :is(.inventory-actions button,.inventory-search,.options-trigger-btn,.gallery-filter-btn) {
+    min-height:44px;
+  }
+  #library-shell .archive-gallery-section {scroll-margin-top:0}
+  body .overlay-backdrop :is(.close-circle-btn,.dismiss-search) {width:44px;height:44px}
+  body .overlay-backdrop .dossier-content {padding:18px;gap:13px}
+  body .dossier-content .dossier-summary {order:1;font-size:15px}
+  body .dossier-content .kvb-preview-box {order:2}
+  body .overlay-backdrop .dossier-pedestal {gap:14px}
+  body .overlay-backdrop .pedestal-binding-col {max-width:178px}
+  body .overlay-backdrop .pedestal-book-slot {width:clamp(92px,17svh,138px)}
+  body .dossier-pedestal:not(:has(.pedestal-binding-col)) {padding-inline:16px}
+  body .overlay-backdrop .dossier-pedestal {flex-shrink:0}
+  body .overlay-backdrop .dossier-content {flex-shrink:0}
+  body .dossier-content .editorial-soft-kicker {padding-right:0}
+  body .inventory-popup fieldset button {min-height:44px}
+  #library-shell .dock-item-btn {height:56px;border-radius:8px}
+  #library-shell .gallery-container:not(.library-page) {overflow:clip}
+}
+@media(max-width:640px) {
+  body .overlay-backdrop .dossier-pedestal {flex-direction:column;padding:16px 12px 12px;gap:10px}
+  body .dossier-pedestal .binding-caption {display:none}
+  body .dossier-pedestal .seg-two-pill button {min-height:38px}
+}

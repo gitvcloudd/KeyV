@@ -1,0 +1,90 @@
+/* Reading controls share the library's accents but follow the selected paper. */
+html .reader-portal[data-paper] {
+  --ui-accent:#075dbd;
+  --ui-on-accent:white;
+  --ui-fill:96%;
+  --ui-tool-fill:91%;
+  --ui-rim:#11224526;
+  --ui-shadow:0 12px 44px #15264026,0 2px 6px #16203014;
+}
+html .reader-portal[data-dark-paper=true] {
+  --ui-accent:#8cc7ff;
+  --ui-on-accent:#102137;
+  --ui-rim:#ffffff25;
+}
+html .reader-portal[data-paper] :is(.reading-panel,.reader-navigator,.reader-note):not([data-adjusting]) {
+  border-radius:16px;
+  background:var(--ui-base);
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+}
+html .reader-portal[data-paper] .reading-panel .reading-segments {
+  border-radius:9px;
+  background:var(--ui-tray);
+  padding:3px;
+}
+html .reader-portal[data-paper] .reading-panel .reading-segments button {
+  border-radius:6px;
+  color:var(--ui-text);
+}
+html .reader-portal[data-paper] .reading-segments button[aria-pressed=true] {
+  color:var(--ui-accent);
+  background:var(--ui-selected);
+  font-weight:650;
+}
+html .reader-portal[data-paper] .reading-panel :is(.reading-fonts button,.reading-papers button,.reading-quick>button) {
+  border-radius:8px;
+}
+html .reader-portal .reading-panel .reading-column .quick-scales {
+  display:grid;
+  grid-template-columns:1fr;
+  gap:0;
+  padding:0;
+  margin:0;
+  border:0;
+  background:transparent;
+}
+html .reader-portal .reading-panel .reading-scale {font-variant-numeric:tabular-nums}
+html .reader-portal .reading-panel .reading-scale input {accent-color:var(--ui-accent)}
+html .reader-portal .reading-panel .reading-heading h2 {font:700 17px/1.2 var(--sans)}
+html .reader-portal .reading-panel .reading-options {scrollbar-width:thin}
+html .reader-portal[data-paper] .reader-navigator .nav-tools button {border-radius:7px}
+@media(min-width:761px) and (min-height:521px) {
+  html .reader-portal[data-keyv-reader][data-paper] :is(.reader-tool,.reader-binding-control,.reader-layout) {
+    border-radius:9px;
+    box-shadow:0 1px 3px #001b3c18;
+  }
+  html .reader-portal[data-paper] dialog.reading-panel {
+    inset:max(62px,env(safe-area-inset-top)) 18px auto auto;
+    width:min(420px,47vw);
+    --settings-space:16px;
+  }
+  html .reader-portal dialog.reading-panel>div {height:min(730px,100dvh - 84px)}
+  html .reader-portal dialog.reading-panel .reading-options {
+    grid-template-columns:minmax(0,1fr);
+    grid-template-areas:none;
+    grid-template-rows:auto;
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    gap:16px;
+  }
+  html .reader-portal dialog.reading-panel .reading-options>* {flex:none}
+  html .reader-portal dialog.reading-panel .reading-fonts {grid-template-columns:1fr 1fr}
+  html .reader-portal .reading-panel .reading-segments button {min-height:32px}
+}
+@media(max-width:760px), (max-height:520px) {
+  html .reader-portal[data-phase=content][data-paper] :is(.reader-toolbar,.reader-footer) {
+    backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);
+    box-shadow:0 2px 10px #0a18331f;
+  }
+  html .reader-portal dialog.reading-panel>div {height:min(68dvh,630px)}
+  html .reader-portal .reading-panel .reading-column {gap:9px}
+  html .reader-portal dialog.reading-panel .reading-options {padding-top:8px}
+  html .reader-portal .reading-panel .reading-quick {gap:5px}
+  html .reader-portal .reading-panel .reading-papers {gap:6px}
+}
+@media(max-height:520px) {
+  html .reader-portal dialog.reading-panel>div {height:87dvh}
+}

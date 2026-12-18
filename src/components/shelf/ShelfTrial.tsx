@@ -58,10 +58,14 @@ export function ShelfTrial({compare, books, selected, choose, active, motion, on
     const title = copy.current!.querySelector('h1')!;
     const refresh = ()=>{ if (title.isConnected) fitTitle(title); };
     refresh();
-    const observer = new ResizeObserver(refresh);
+    let frame = 0;
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(refresh);
+    });
     observer.observe(copy.current!);
     document.fonts.ready.then(refresh);
-    return ()=>observer.disconnect();
+    return ()=>{ observer.disconnect(); cancelAnimationFrame(frame); };
   }, [selected?.title]);
   return <div className="kv-trial" data-home={!compare || undefined} data-variant={variant} data-alive={motion && active}>
     <style>{css}</style>

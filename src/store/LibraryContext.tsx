@@ -105,6 +105,7 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const setPage = useCallback((p: AppPage) => {
     setPageState(p);
     closePopovers();
+    document.getElementById('collection-viewport')?.scrollTo({ top: 0, behavior: 'instant' });
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, [closePopovers]);
 

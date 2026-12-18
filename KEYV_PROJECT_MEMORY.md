@@ -1,5 +1,9 @@
 # KeyV · ghi nhớ hiện hành · 18/12/2026
 
+## 18/12/2026 · Bản thử Sequoia trên nhánh riêng
+
+Người dùng đã giao trực tiếp làm demo bằng mã sản phẩm trên `codex/keyv-4h-sequoia`, tách từ `41167f4`. Xem [bản thử và kiểm chứng](review/cloud/KEYV_SEQUOIA_DEMO.md). Mốc nghiên cứu bên dưới là lịch sử. Chờ phản hồi trên thiết bị thật. Chưa nghiệm thu 4H, chưa sang Phiên 5, chưa merge hay deploy.
+
 ## 18/12/2026 · macOS Sequoia 15 là hướng duy nhất
 
 - Chủ dự án chốt Sequoia 15, dừng Material 3, Minimalism, hướng kết hợp và Liquid Glass. Xem [Định hướng Sequoia](review/cloud/KEYV_SEQUOIA.md). Ưu tiên sự gọn gàng, giữ phong cảnh liền mạch, tránh khối trắng đặc cố định. Chưa duyệt chi tiết hay giao demo.
