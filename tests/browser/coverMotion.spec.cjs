@@ -23,6 +23,8 @@ const press = async (page, name) => {
 };
 
 async function chooseBinding(page, binding) {
+  const expand = page.getByRole('button',{name:'Mở công cụ',exact:true});
+  if (await expand.count()) await expand.click();
   await press(page, 'Tùy chỉnh đọc');
   await press(page, 'Trang');
   await press(page, binding);
@@ -171,8 +173,11 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 670 }
     await press(page, 'Chạm bìa để mở');
     await sample(page, 690, 'title');
     await press(page, 'Trang sau');
+    await expect(page.locator('.reader-paper-turn')).toHaveCount(0);
+    await press(page, 'Trang sau');
     await phase(page, 'content');
-    const marker = () => page.locator('.reader-body-scroll').evaluate(el => el.scrollTop);
+    await expect(page.locator('.reader-paper-turn')).toHaveCount(0);
+    const marker = () => page.locator('.reader-pages').getAttribute('data-page-first');
     const before = await marker();
     for (const [action, phase, end] of [['Xem bìa', 'closing', 'cover'], ['Chạm bìa để mở', 'opening', 'content']]) {
       if (phase === 'closing') await page.keyboard.press('Alt+PageUp');
@@ -215,7 +220,10 @@ test('4E: a redundant resize or browser-bar height change does not finish a cove
 test('4G: rapid presses and interruption settle a committed cover on its intended face', async ({ page }) => {
   await prepare(page, 'Bìa mềm');
   const rapid = async name => {
-    if (await page.locator('[data-phase=title][data-focused=true]').count()) await page.keyboard.press('F2');
+    if (name==='Trang trước') {
+      for (let i=0;i<3;i++) await page.keyboard.press('ArrowLeft');
+      return;
+    }
     await page.locator('[data-keyv-reader]').getByRole('button', { name, exact: true }).evaluate(button => { button.click(); button.click(); button.click(); });
   };
   const hide = () => page.evaluate(() => {
@@ -246,15 +254,24 @@ test('4G: rapid presses and interruption settle a committed cover on its intende
   await expect(page.getByRole('button', { name: 'Chạm bìa để mở' })).toBeFocused();
 });
 
-test('4G.2: title preserves its glyph proportions as the phone cover expands', async ({page}) => {
+test('4G.2: blank inside cover and stable title proportions during the next turn', async ({page}) => {
   await prepare(page,'Bìa cứng');
   await press(page,'Chạm bìa để mở');
   await sample(page,275,'opening');
-  const proportions = () => page.locator('.reader-title-page h1').evaluate(el => {
+  const title=page.locator('.reader-right-page > .reader-title-page h1');
+  await expect(title).toBeHidden();
+  await sample(page,450,'title');
+  await expect(title).toBeHidden();
+  await press(page,'Trang sau');
+  await expect(page.locator('.reader-paper-turn')).toHaveCount(1);
+  const proportions = () => title.evaluate(el => {
     const r=el.getBoundingClientRect();
     return r.width / r.height;
   });
   const during=await proportions();
-  await sample(page,450,'title');
+  expect(during).toBeGreaterThan(0);
+  await expect(page.locator('.reader-paper-turn')).toHaveCount(0);
+  await expect(title).toBeVisible();
   expect(during).toBeCloseTo(await proportions(),2);
 });
+

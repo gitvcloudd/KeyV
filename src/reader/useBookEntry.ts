@@ -111,6 +111,10 @@ export function useBookEntry(phase: ReaderPhase, policy: TouchPolicy, readable: 
       const armed = armedClick.current;
       armedClick.current = false;
       if (e.detail && (!armed || hasSelection())) return;
+      if (phase === 'title' && e.currentTarget.closest('[data-mode=scroll]')) {
+        if (e.detail) toggleTools?.();
+        return;
+      }
       const box = e.currentTarget.getBoundingClientRect();
       const side = turnEdge(e.clientX, e.clientY, box, policy);
       // A touch in the center reveals or hides controls. The outer

@@ -1,3 +1,4 @@
+import { shelfWheelEnabled, shelfWheelEvent } from './wheelPreference';
 import { clamp, placeVolumes, radius, Volume, wrap } from './shelfProjection';
 
 type Drag = {id:number; x:number; y:number; start:number; time:number; last:number; speed:number; moved:boolean};
@@ -16,7 +17,7 @@ export function attachShelf(stage:HTMLElement, items:Volume[], selected:number, 
   let width=0, height=0, frame=0, lastFrame=0, hover=-1, lean=0, aim=0;
   let depth=Number(deep), skim=0, pos=selected, target=selected, active=true;
   let drag:Drag|undefined, blockUntil=0, transferFocus=false;
-  let wheelTime=0, wheelDelta=0, lastStep=0, wheelTravel=0;
+  let wheelTime=0, wheelDelta=0, lastStep=0, wheelTravel=0, direction=0;
   const limit = (x:number) => circular ? x : clamp(x,0,n-1);
   const same = (x:number)=>wrap(Math.round(x),n);
   const near = (i:number)=>circular ? i + Math.round((pos-i)/n)*n : i;
@@ -106,16 +107,20 @@ export function attachShelf(stage:HTMLElement, items:Volume[], selected:number, 
   }
 
   function wheel(e:WheelEvent) {
-    if (!active || drag || e.ctrlKey || e.metaKey || !e.cancelable || n<2) return;
+    if (!active || drag || e.ctrlKey || e.metaKey || n<2) return;
+    const vertical=Math.abs(e.deltaY)>=Math.abs(e.deltaX) && !e.shiftKey;
+    // Default wheel listeners are passive. Only the explicit shelf option
+    // needs to cancel a vertical scroll while the page is at its origin.
+    if (vertical && (!desktop.matches || !shelfWheelEnabled() || !e.cancelable || window.scrollY>2)) return;
     const delta=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
     if (!delta) return;
     const now=performance.now();
     const dir=Math.sign(delta);
-    if (now-wheelTime>280 || wheelDelta*dir<0) {wheelDelta=0; wheelTravel=0;}
+    if (now-wheelTime>280 || direction!==dir) {wheelDelta=0; wheelTravel=0;}
     wheelTime=now;
-    // A sustained vertical gesture must still reach the library below.
-    if (limit(target+dir)===target || ((wheelTravel>=2 || Math.max(window.scrollY,stage.closest("#collection-viewport")?.scrollTop ?? 0)>2) && Math.abs(e.deltaY)>Math.abs(e.deltaX))) return;
-    e.preventDefault();
+    direction=dir;
+    if (limit(target+dir)===target || (vertical && wheelTravel>=2)) return;
+    if (vertical) e.preventDefault();
     wheelDelta+=delta*(e.deltaMode===1?18:e.deltaMode===2?height:1);
     if (Math.abs(wheelDelta)>=32 && (now-lastStep>90 || !lastStep)) {
       wheelDelta=0; lastStep=now; wheelTravel++;
@@ -191,7 +196,18 @@ export function attachShelf(stage:HTMLElement, items:Volume[], selected:number, 
   resize();
   const events = new AbortController();
   const options={signal:events.signal};
-  stage.addEventListener('wheel',wheel,{...options,passive:false});
+  const desktop=matchMedia('(min-width:761px)');
+  function bindWheel() {
+    stage.removeEventListener('wheel',wheel);
+    wheelTime=wheelDelta=wheelTravel=0;
+    stage.addEventListener('wheel',wheel,{...options,passive:!(desktop.matches && shelfWheelEnabled())});
+  }
+  bindWheel();
+  desktop.addEventListener('change',bindWheel,options);
+  window.addEventListener(shelfWheelEvent,bindWheel,options);
+  window.addEventListener('scroll',()=>{
+    if (!drag && (hover!==-1 || aim!==0)) resetHover();
+  },{...options,passive:true});
   stage.addEventListener('keydown',key,options);
   stage.addEventListener('pointerdown',down,options);
   stage.addEventListener('pointermove',move,options);

@@ -15,6 +15,50 @@ export const CoverMotion: React.FC<{
   const layer = useRef<HTMLDivElement>(null);
   const { definitions, surface } = useCoverArtwork(book, shell);
 
+  // The shelf and the room use different layouts. Map the visible cover,
+  // including its offset in a two-page spread, to the selected shelf book.
+  const arrive = (stage: HTMLElement | null, face?: HTMLElement | null) => {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    const cover = face?.getBoundingClientRect();
+    if (!animate || !origin || !stage || !cover?.width || !cover.height ||
+        reduce.matches || document.hidden || !stage.animate) {
+      onDone();
+      return;
+    }
+    const box = stage.getBoundingClientRect();
+    const sx = origin.width / cover.width, sy = origin.height / cover.height;
+    const tx = origin.left - box.left - (cover.left - box.left) * sx;
+    const ty = origin.top - box.top - (cover.top - box.top) * sy;
+    const room = stage.closest<HTMLElement>('[data-keyv-reader]');
+    // Fade only the desk. Fading the whole room would show the old
+    // shelf lettering through the moving cover.
+    const desk = room?.querySelector<HTMLElement>('.reader-arrival-desk');
+    if (room && desk) {
+      const style = getComputedStyle(room);
+      desk.style.backgroundColor = style.backgroundColor;
+      desk.style.backgroundImage = style.backgroundImage;
+      room.dataset.zooming = 'true';
+    }
+    const fade = desk?.animate([{ opacity:0 }, { opacity:1 }], {duration:160, easing:'ease-out'});
+    const animation = stage.animate([
+      { transformOrigin: '0 0', transform: `translate3d(${tx}px,${ty}px,0) scale(${sx},${sy})` },
+      { transformOrigin: '0 0', transform: 'translate3d(0,0,0) scale(1,1)' }
+    ], {duration: 380, easing: 'cubic-bezier(.22,.64,.24,1)', fill:'both'});
+    const events = new AbortController();
+    const cleanup = () => {
+      events.abort();
+      fade?.cancel();
+      animation.cancel();
+      if (room) delete room.dataset.zooming;
+    };
+    const finish = () => { if (!events.signal.aborted) { cleanup(); onDone(); } };
+    for (const [target,name] of [[animation,'finish'], [reduce,'change'],
+      [document,'visibilitychange'], [window,'resize']] as const) {
+      target.addEventListener(name, finish, {signal:events.signal});
+    }
+    return cleanup;
+  };
+
   useLayoutEffect(() => {
     if (!paged) {
       const stage = shell.current;
@@ -28,7 +72,8 @@ export const CoverMotion: React.FC<{
           board.style.clipPath = '';
         }
       }
-      if (['arriving','opening','closing'].includes(phase)) onDone();
+      if (phase === 'arriving') return arrive(stage, stage?.querySelector('.reader-static-cover'));
+      if (['opening','closing'].includes(phase)) onDone();
       return;
     }
     const host = layer.current;
@@ -121,7 +166,12 @@ export const CoverMotion: React.FC<{
     });
     resize.observe(host);
     const opened = phase === 'title' || phase === 'content';
-    if (!['opening', 'closing', 'arriving'].includes(phase)) {
+    if (phase === 'arriving') {
+      pose(0);
+      const stop = arrive(stage, hard ? host : stage?.querySelector('.flat-soft-cover') ?? host);
+      return () => { stop?.(); resize.disconnect(); };
+    }
+    if (!['opening', 'closing'].includes(phase)) {
       pose(opened ? 1 : 0);
       if (shell.current) shell.current.style.transform = '';
       return () => { clearCopies(); resize.disconnect(); };
@@ -132,33 +182,21 @@ export const CoverMotion: React.FC<{
       if (ended) return;
       ended = true;
       cancelAnimationFrame(frame);
-      pose(phase === 'closing' ? 0 : phase === 'arriving' ? 0 : 1);
+      pose(phase === 'closing' ? 0 : 1);
       if (shell.current) shell.current.style.transform = '';
       onDone();
     };
-    if (!animate || mq.matches || document.hidden || (phase==='arriving' && compact.matches)) { finish(); return () => resize.disconnect(); }
+    if (!animate || mq.matches || document.hidden) { finish(); return () => resize.disconnect(); }
     let start: number | undefined;
     const initial = phase === 'closing' ? 1 : 0;
     pose(initial);
-    const bounds = stage?.getBoundingClientRect();
-    const cover = host.getBoundingClientRect();
-    const sx = origin && cover.width > 0 ? origin.width / cover.width : 1;
-    const sy = origin && cover.height > 0 ? origin.height / cover.height : 1;
-    const tx = origin && bounds ? origin.left - bounds.left - (cover.left - bounds.left) * sx : 0;
-    const ty = origin && bounds ? origin.top - bounds.top : 0;
     const tick = (now: number) => {
       start ??= now;
-      const raw = Math.min(1, (now - start) / (phase === 'arriving' ? 220 : COVER_DURATION_MS));
+      const raw = Math.min(1, (now - start) / COVER_DURATION_MS);
       const eased = raw * raw * (3 - 2 * raw);
-      if (phase === 'arriving') {
-        pose(0);
-        if (stage && origin) stage.style.transform = `translate3d(${tx * (1 - eased)}px,${ty * (1 - eased)}px,0) scale(${sx + (1 - sx) * eased},${sy + (1 - sy) * eased})`;
-      } else pose(initial + (phase === 'closing' ? -eased : eased));
+      pose(initial + (phase === 'closing' ? -eased : eased));
       if (raw < 1) frame = requestAnimationFrame(tick); else finish();
     };
-    if (phase==='arriving' && stage && origin) {
-      stage.style.transform = 'translate3d('+tx+'px,'+ty+'px,0) scale('+sx+','+sy+')';
-    }
     frame = requestAnimationFrame(tick);
     // Background tabs can suspend rAF for minutes. This is a committed
     // cover turn, not a pending page drag: settle on its intended face.

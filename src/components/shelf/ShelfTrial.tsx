@@ -77,7 +77,7 @@ export function ShelfTrial({compare, books, selected, choose, active, motion, on
     </div>}
     <div className="kv-display">
       <div className="kv-plinth" aria-hidden="true" />
-      <div ref={stage} className="kv-rail" role="group" aria-label="Kệ sách tương tác">
+      <div ref={stage} className="kv-rail" role="group" aria-label="Kệ sách tương tác" aria-description="Kéo ngang, cuộn ngang hoặc giữ Shift khi lăn chuột để chọn sách.">
         {books.map((book,i)=>
           <div className="kv-volume" key={book.id} data-palette={book.pal}
             data-binding={book.kind}>

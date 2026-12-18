@@ -1,5 +1,19 @@
 # KeyV · Tiếp tục công việc trên Cloud
 
+## 19/12/2026 · 4H Sequoia v7 đang chờ nghiệm thu
+
+Tiếp tục từ đầu nhánh `codex/keyv-4h-sequoia` trong `gitvcloudd/KeyV`. Mã v5 đến v7 đã tích hợp trên nhánh này. Đọc [bàn giao v7](review/cloud/KEYV_4H_SEQUOIA_V7.md) và [gói bàn giao gốc](review/cloud/KeyV_4H_v7_Ban_giao.zip) nếu cần phục hồi từ v4. Ưu tiên tài liệu trong nhánh hiện tại. Không chép đè gói ZIP lên nhánh.
+
+Đọc [CLOUD_HANDOFF.md](CLOUD_HANDOFF.md) để tiếp tục. Chưa duyệt UI, chưa merge main, chưa mở P5. Các mục bên dưới ghi lại lịch sử, không dùng nhánh cũ làm điểm bắt đầu.
+
+## 19/12/2026 · 4H Sequoia v6 đang chờ nghiệm thu
+
+Đọc [bản v6](review/cloud/KEYV_4H_SEQUOIA_V6.md). Lăn dọc trên kệ mặc định cuộn trang. Dùng Shift hoặc lăn ngang để đổi sách. Thanh điều hướng desktop mới đã bỏ cụm giữa, giữ điều hướng dưới cho mobile. Giữ main và chờ duyệt 4H trước khi mở P5.
+
+## 18/12/2026 · 4H Sequoia v5 chờ nghiệm thu
+
+Đọc [bàn giao và cách kiểm tra v5](review/cloud/KEYV_4H_SEQUOIA_V5.md). Giữ mặt trong bìa trắng, đề xuất tên sách trước giới thiệu. Đã bổ sung cuộn dọc hai chiều và nút ở đầu, cuối phần, chỉnh hình dạng công cụ và sửa nền dừng khi rê chuột. Bến tàu mùa gió là bản thử tách riêng. Chưa duyệt UI, chưa mở P5. Các mục cũ là lịch sử.
+
 ## 18/12/2026 · Sequoia v4 chờ duyệt
 
 Đọc [đối chiếu và bàn giao v4](review/cloud/KEYV_4H_SEQUOIA_V4.md). Giữ mặt trái trống ở khổ đôi, trả đúng tờ giấy khi lật ngược, tách cú cuộn chạm đáy và cú chuyển chương. Đã chỉnh công cụ nền sáng, dấu chọn sách và lịch vẽ nền. Kiểm tra A57, bàn rê và cảm giác cửa sổ macOS 15. Chưa duyệt UI, chưa mở P5, không merge hay deploy. Các mốc trước giữ làm lịch sử.

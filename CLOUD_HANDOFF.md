@@ -1,4 +1,22 @@
-# KeyV · Bàn giao Cloud · 18/12/2026
+# KeyV · Bàn giao Cloud · 19/12/2026
+
+## 19/12/2026 · 4H Sequoia v7 đang chờ nghiệm thu
+
+Tiếp tục từ đầu nhánh `codex/keyv-4h-sequoia` trong `gitvcloudd/KeyV`. Mã v5 đến v7 đã tích hợp trên nhánh này. Đọc [bàn giao v7](review/cloud/KEYV_4H_SEQUOIA_V7.md) và [gói bàn giao gốc](review/cloud/KeyV_4H_v7_Ban_giao.zip) nếu cần phục hồi từ v4. Ưu tiên tài liệu trong nhánh hiện tại. Không chép đè gói ZIP lên nhánh.
+
+### Việc tiếp theo cho chat mới
+
+1. Đọc START_HERE.md, AGENTS.md, tài liệu này, KEYV_PROJECT_MEMORY.md và ghi chú v7. Kiểm tra đầu nhánh trước khi sửa tiếp. Mốc 5e3dffb là nền v4, không phải bản đang nghiệm thu.
+2. Dùng npm ci rồi npm run build để tạo dist/KeyV-preview.html. Vào Trang chủ, bấm Đọc thử ngay dưới Tam Thể. Kiểm tra bìa phóng đúng từ kệ, không chồng chữ. Lật tới, lật ngược và kéo rồi hủy ở cả khổ đơn và đôi. Kiểm tra số trang chỉ đổi khi lật xong.
+3. Tiếp nhận phản hồi của anh về độ mượt khi cuộn qua kệ, header sáng và tối, lật giấy, chuyển chương dọc. Chưa có xác nhận trên máy Windows, macOS Sequoia hoặc Samsung A57 thật. Mục tiêu là chốt 4H trước P5. Chưa có lệnh merge hoặc triển khai.
+
+## 19/12/2026 · 4H Sequoia v6 đang chờ nghiệm thu
+
+Đọc [bản v6](review/cloud/KEYV_4H_SEQUOIA_V6.md). Lăn dọc trên kệ mặc định cuộn trang. Dùng Shift hoặc lăn ngang để đổi sách. Thanh điều hướng desktop mới đã bỏ cụm giữa, giữ điều hướng dưới cho mobile. Giữ main và chờ duyệt 4H trước khi mở P5.
+
+## 18/12/2026 · 4H Sequoia v5 chờ nghiệm thu
+
+Đọc [bàn giao và cách kiểm tra v5](review/cloud/KEYV_4H_SEQUOIA_V5.md). Giữ mặt trong bìa trắng, đề xuất tên sách trước giới thiệu. Đã bổ sung cuộn dọc hai chiều và nút ở đầu, cuối phần, chỉnh hình dạng công cụ và sửa nền dừng khi rê chuột. Bến tàu mùa gió là bản thử tách riêng. Chưa duyệt UI, chưa mở P5. Các mục cũ là lịch sử.
 
 ## 18/12/2026 · Sequoia v4 chờ duyệt
 

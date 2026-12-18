@@ -5,6 +5,15 @@ import type { KvbChapterRecord, KvbSemanticBlock, KvbTextRun } from '../types/ke
 import type { Note } from './ReaderNote';
 import { readerRaster } from './readerRaster';
 
+export function Preface({summary}:{summary?:string}) {
+  if (!summary?.trim()) return null;
+  return <section className="book-preface">
+    <h2>Giới thiệu tác phẩm</h2>
+    <span className="reader-title-rule" aria-hidden="true">◆</span>
+    <p>{summary.trim()}</p>
+  </section>;
+}
+
 export function Opening({ chapter, preview }: { chapter: KvbChapterRecord; preview: boolean }) {
   const role = chapter.role ?? 'chapter';
   const { title, kicker } = chapterHeading(chapter);

@@ -54,19 +54,32 @@ test('4G.1: switching to scroll uses static cover and explicit navigation throug
   await expect(room(page)).toHaveAttribute('data-mode','scroll');
   const box = await shell(page).boundingBox();
   const art = await page.locator('.reader-static-cover').boundingBox();
-  expect(art).toEqual(box);
+  expect(art.height).toBeLessThan(box.height);
+  await expect(page.locator('.flow-cover')).toBeInViewport();
   await page.mouse.move(720,400);
-  await page.mouse.wheel(0,1500);
-  await phase(page,'cover');
-  await page.locator('.reader-open-static').click();
+  const wheel=async dy=>{await page.waitForTimeout(260);await page.mouse.wheel(0,dy)};
+  await wheel(120);
   await phase(page,'title');
-  await page.mouse.wheel(0,1500);
-  await phase(page,'title');
-  await key(page,'ArrowRight');
+  await expect(page.locator('.reader-title-page')).toHaveAttribute('data-intro','false');
+  await wheel(120);
+  await expect(page.locator('.reader-title-page')).toHaveAttribute('data-intro','true');
+  await wheel(120);
   await phase(page,'content');
-  await page.mouse.wheel(0,500);
+  await wheel(-210);
+  await phase(page,'title');
+  await expect(page.locator('.reader-title-page')).toHaveAttribute('data-intro','true');
+  await wheel(-120);
+  await expect(page.locator('.reader-title-page')).toHaveAttribute('data-intro','false');
+  await wheel(-120);
+  await phase(page,'cover');
+  await page.locator('.flow-cover').click();
+  await page.locator('.reader-title-page .flow-next').click();
+  await page.locator('.reader-title-page .flow-next').click();
+  await phase(page,'content');
+  await page.mouse.move(720,400);
+  await wheel(500);
   await expect.poll(() => page.locator('.reader-body-scroll').evaluate(e=>e.scrollTop)).toBeGreaterThan(0);
-  for (const end of ['title','cover']) {
+  for (const end of ['title','title','cover']) {
     await key(page,'ArrowLeft');
     await phase(page,end);
     await expect(page.locator('.reader-cover-layer,.reader-paper-turn')).toHaveCount(0);
@@ -77,7 +90,7 @@ test('4G.1: switching to scroll uses static cover and explicit navigation throug
   await expect(room(page)).toHaveAttribute('data-mode','scroll');
 });
 
-for(const input of ['wheel','touch']) test('4H: only fresh input at the bottom advances a chapter via '+input, async ({page})=>{
+for(const input of ['wheel','touch','button']) test('4H: only fresh input at the bottom advances a chapter via '+input, async ({page})=>{
   await page.addInitScript(()=>localStorage.setItem('keyv.reader.book.v1.kiem-lai.mode','scroll'));
   await seed(page);
   const source=await stored(page,'chapters',BOOK+':1');
@@ -95,13 +108,19 @@ for(const input of ['wheel','touch']) test('4H: only fresh input at the bottom a
   await expect.poll(async()=>(await progress(page)).curCh).toBe(2);
   const body=page.locator('.reader-body-scroll');
   await body.hover();
-  await page.mouse.wheel(0,-2000);
+  await page.mouse.wheel(0,-65);
   await page.waitForTimeout(300);
   await phase(page,'content');
   expect((await progress(page)).curCh).toBe(2);
   await page.mouse.wheel(0,600);
   await expect.poll(()=>body.evaluate(e=>e.scrollTop)).toBeGreaterThan(0);
-  await room(page).getByRole('button',{name:'Trang trước'}).click();
+  if(input==='wheel'){
+    await body.evaluate(el=>el.scrollTop=0);
+    await page.waitForTimeout(270);
+    await page.mouse.wheel(0,-2000);
+  }else if(input==='button'){
+    await body.locator('.flow-prev').click();
+  }else await room(page).getByRole('button',{name:'Trang trước'}).click();
   await expect.poll(async()=>(await progress(page)).curCh).toBe(1);
   await body.hover();
   await page.mouse.wheel(0,50000);
@@ -113,6 +132,8 @@ for(const input of ['wheel','touch']) test('4H: only fresh input at the bottom a
     await page.waitForTimeout(260);
     expect((await progress(page)).curCh).toBe(1);
     await page.mouse.wheel(0,210);
+  }else if(input==='button'){
+    await body.locator('.flow-next').click();
   }else{
     await body.evaluate(el=>{
       for(const [type,y] of [['touchstart',360],['touchend',220]]){
@@ -153,6 +174,11 @@ test('4G.2: narrowing an open book never opts the reader into scrolling or chang
   await expect(room(page).locator('.reader-cover-layer')).toHaveCount(1);
   await key(page, 'ArrowRight');
   await phase(page, 'title');
+  await expect(page.locator('.reader-title-page')).toHaveAttribute('data-blank','true');
+  await expect(page.locator('.reader-right-page > .reader-title-page h1')).toBeHidden();
+  await key(page, 'ArrowRight');
+  await expect(page.locator('.reader-right-page > .reader-title-page h1')).toBeVisible();
+  await expect(page.locator('.reader-paper-turn')).toHaveCount(0);
   await key(page, 'ArrowRight');
   await phase(page, 'content');
   await expect(shell(page)).toHaveAttribute('data-columns', '1');
@@ -178,6 +204,11 @@ test('4G.2: first phone visit opens a physical book and supports switching both 
   await expect(room(page).locator('.reader-cover-layer')).toHaveCount(1);
   await key(page, 'ArrowRight');
   await phase(page, 'title');
+  await expect(page.locator('.reader-title-page')).toHaveAttribute('data-blank','true');
+  await expect(page.locator('.reader-right-page > .reader-title-page h1')).toBeHidden();
+  await key(page, 'ArrowRight');
+  await expect(page.locator('.reader-right-page > .reader-title-page h1')).toBeVisible();
+  await expect(page.locator('.reader-paper-turn')).toHaveCount(0);
   await key(page, 'ArrowRight');
   await phase(page, 'content');
   await expect(room(page).locator('.reader-paper-turn')).toHaveCount(0);

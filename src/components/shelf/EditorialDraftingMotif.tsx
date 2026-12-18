@@ -160,7 +160,7 @@ export const EditorialDraftingMotif: React.FC<{
     };
     canvas.addEventListener('webglcontextlost', onContextLost);
     canvas.addEventListener('webglcontextrestored', onContextRestored);
-    const inputs = ['pointermove','pointerdown','wheel','keydown','touchmove','scroll'];
+    const inputs = ['scroll'];
     inputs.forEach(type => window.addEventListener(type, interaction, { passive: true, capture: type === 'scroll' }));
     const onWinResize = () => {syncSize(); wake.current();};
     window.addEventListener('resize', onWinResize);
@@ -204,10 +204,10 @@ export const EditorialDraftingMotif: React.FC<{
       if (!isReduced && markedReady && !forceFboRedraw) {
         // Let the shelf own the frame budget while input is in flight.
         // Settings, resize and context recovery always bypass this pause.
-        if (now - lastInput < 240) return;
+        const scrolling = now - lastInput < 175;
         const elapsed = now - lastFrameMs;
-        if (elapsed < (constrained ? 150 : 48)) return;
-        if (!constrained) {
+        if (elapsed < (scrolling ? (constrained ? 155 : 105) : constrained ? 110 : 48)) return;
+        if (!constrained && !scrolling) {
           slowFrames = elapsed > 95 && elapsed < 1500 ? slowFrames + 1 : 0;
           if (slowFrames >= 3) {
             constrained = true;
@@ -247,7 +247,7 @@ export const EditorialDraftingMotif: React.FC<{
         state.weights[i] += (tw - state.weights[i]) * (isReduced ? 1.0 : 0.12);
       }
       const tSec = isReduced ? 2.5 : sceneTime;
-      if (forceFboRedraw || moving || now - lastPass1Ms >= (constrained ? 600 : 240)) {
+      if (forceFboRedraw || moving || (now - lastInput >= 175 && now - lastPass1Ms >= (constrained ? 600 : 240))) {
         lastPass1Ms = now;
         forceFboRedraw = false;
         gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);

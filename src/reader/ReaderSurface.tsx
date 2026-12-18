@@ -1,3 +1,4 @@
+import { useEndpaper } from './useEndpaper';
 import { flushSync } from 'react-dom';
 import { BOOK_PALETTES } from '../data/catalog';
 import React, { useRef, useState, useCallback, useLayoutEffect } from 'react';
@@ -72,6 +73,12 @@ export const ReaderSurface: React.FC<{
   // A boundary warning can change the page count itself. Keep it visible
   // through that reflow, clearing it only after a real navigation.
   useLayoutEffect(() => setBoundaryMessage(undefined), [s.chapter, s.phase, searching]);
+  const [intro, setIntro] = useState(false);
+  const summary = s.book.summary?.trim();
+  const inIntro = !paperSize.paged && !!summary && intro;
+  useLayoutEffect(() => {
+    if (s.phase !== 'title' || paperSize.paged) setIntro(false);
+  }, [s.phase, paperSize.paged]);
   const [loading, setLoading] = useState(false);
   const inFlight = useRef(false);
   const locked = loading || paperSize.locked;
@@ -84,7 +91,7 @@ export const ReaderSurface: React.FC<{
       // onPhase flushes the reading position and tears down the paper layer.
       // Commit the title in that same frame, before the browser can repaint
       // the chapter that still sits underneath the last folded face.
-      flushSync(() => onPhase('title'));
+      flushSync(() => { setIntro(!paperSize.paged); onPhase('title'); });
       return;
     }
     inFlight.current = true;
@@ -98,7 +105,7 @@ export const ReaderSurface: React.FC<{
       inFlight.current = false;
       if (!expected) setLoading(false);
     }
-  }, [onBoundary, onPhase, s.preview, s.chapter, searching]);
+  }, [onBoundary, onPhase, s.preview, s.chapter, searching, paperSize.paged]);
   const step = (direction: -1 | 1, corner?: number) => {
     if (locked || inFlight.current) return;
     api.current?.step(direction, corner);
@@ -140,17 +147,23 @@ export const ReaderSurface: React.FC<{
     onPhase('closing');
   } : undefined;
   const scrollFrontAction = paperSize.paged || searching || locked ? undefined
-    : content ? { label: 'Về trang giới thiệu', action: () => {
+    : content ? { label: summary ? 'Về trang giới thiệu' : 'Về trang tên sách', action: () => {
         setPanel(undefined);
-        onPhase('title');
+        setIntro(true); onPhase('title');
       } }
-      : s.phase === 'title' ? { label: 'Về bìa sách', action: () => onPhase('closing') }
-        : s.phase === 'cover' ? { label: 'Mở trang giới thiệu', action: () => onPhase('title') } : undefined;
+      : s.phase === 'title' ? { label: inIntro ? 'Về trang tên sách' : 'Về bìa sách', action: () => inIntro ? setIntro(false) : onPhase('closing') }
+        : s.phase === 'cover' ? { label: 'Mở trang tên sách', action: () => onPhase('title') } : undefined;
+  const board = useEndpaper(shell, s.phase, paperSize.columns === 1, style.motion);
   const fromTitle = useRef(false);
-  const entry = useBookEntry(s.phase, style, !!s.chapter, next => {
+  const entry = useBookEntry(s.phase, style, board.blank || !!s.chapter || (!!summary && !paperSize.paged && !intro), next => {
+    if (board.intercept(next)) return;
+    if (!paperSize.paged && s.phase === 'title' && summary) {
+      if (next === 'content' && !intro) { setIntro(true); return; }
+      if (next === 'closing' && intro) { setIntro(false); return; }
+    }
     fromTitle.current = next === 'content' && paperSize.paged;
     onPhase(next);
-  }, viewCover, s.phase === 'title' && s.chapter && paperSize.paged && style.motion !== 'none' && !panel
+  }, viewCover, !board.blank && s.phase === 'title' && s.chapter && paperSize.paged && style.motion !== 'none' && !panel
     ? { chapter:s.chapter, commit:() => {
         fromTitle.current = false;
         flushSync(() => onPhase('content'));
@@ -158,8 +171,10 @@ export const ReaderSurface: React.FC<{
     : undefined, phoneControls && !panel ? tools.toggle : undefined);
   useBookWheel(root, {
     paged: paperSize.paged, locked: busy || locked || !!panel,
-    nextChapter: content && !searching && !s.preview && s.chapter && s.chapter.chapterIndex < s.book.chapters
-      ? () => step(1) : undefined,
+    canUp: !searching && (content || s.phase === 'title'),
+    canDown: !searching && (s.phase === 'cover' || (s.phase === 'title' && (!!s.chapter || (!!summary && !intro))) ||
+      !!(content && !s.preview && s.chapter && s.chapter.chapterIndex < s.book.chapters)),
+    chapter: content,
     advance: dir => {
       if (content) step(dir);
       else entry.turn(dir > 0);
@@ -236,7 +251,8 @@ export const ReaderSurface: React.FC<{
     data-paper={paper.id} data-dark-paper={!!paper.dark} data-frame={style.frame}
     data-drop-cap={style.dropCap} data-indent={style.indent}
     data-align={style.align} data-inset={style.inset || undefined} data-head={visible('head')} data-foot={visible('foot')}
-    data-mode={paperSize.mode} data-paging={paperSize.paged} data-resizing={paperSize.locked} style={variables} data-phase={s.phase} data-reader-preview={s.preview}>
+    data-mode={paperSize.mode} data-paging={paperSize.paged} data-resizing={paperSize.locked} style={variables} data-phase={s.phase} data-from-cover={s.origin ? 'true' : undefined} data-reader-preview={s.preview}>
+    {s.phase === 'arriving' && s.origin && <div className="reader-arrival-desk" aria-hidden="true" />}
     <ReaderGlass />
     {phoneControls || <header onClickCapture={() => api.current?.cancel()} className="reader-toolbar" style={paperSize.style as React.CSSProperties} aria-hidden={tools.focused || undefined}>
       <button type="button" className="reader-tool" onClick={onExit} title="Thoát phòng đọc" aria-label="Thoát phòng đọc">{!compact && !searching ? <ToolsIcon kind="close"/> : "←"} <span>Quay lại</span></button>
@@ -278,16 +294,27 @@ export const ReaderSurface: React.FC<{
         </aside>
         <div className="reader-right-page" aria-hidden={busy || closed || undefined}
           ref={node => { if (node) node.inert = busy || closed; }}>
-          <div className="reader-title-page" hidden={s.pageView === 'content'} tabIndex={0} aria-label="Trang tên sách" aria-keyshortcuts="ArrowLeft ArrowRight"
+          <div key={inIntro ? 'intro' : 'title'} className="reader-title-page" data-blank={board.blank} data-intro={inIntro} hidden={s.pageView === 'content'} tabIndex={0} aria-label={board.blank ? "Trang trắng sau bìa" : inIntro ? "Giới thiệu tác phẩm" : "Trang tên sách"} aria-keyshortcuts="ArrowLeft ArrowRight"
             onScroll={({ currentTarget }) => { currentTarget.dataset.scrollOffset = String(currentTarget.scrollTop); }} {...entry.gestures}>
+            {!paperSize.paged && <button type="button" className="flow-link flow-prev"
+              onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation(); entry.turn(false);}}>
+              ↑ {inIntro ? 'Trang tên sách' : 'Bìa sách'}</button>}
+            {inIntro ? <>
+              <h1>Giới thiệu tác phẩm</h1><span className="reader-title-rule" aria-hidden="true">◆</span>
+              <p className="mobile-intro">{summary}</p>
+            </> : <>
             <p className="reader-page-kicker">{s.book.genre}</p>
             <h1>{s.book.title}</h1>
             <span className="reader-title-rule" aria-hidden="true">◆</span>
             <p className="reader-title-author">{s.book.author}</p>
             {s.book.translator && <p className="reader-title-translator">Dịch giả · {s.book.translator}</p>}
             {s.book.edition && <p className="reader-title-edition">{s.book.edition}</p>}
-            {!paperSize.paged && s.book.summary && <p className="mobile-intro">{s.book.summary}</p>}
             <p className="reader-imprint">KeyV <span>Thư phòng cá nhân</span></p>
+            </>}
+            {!paperSize.paged && (s.chapter || (summary && !intro)) &&
+              <button type="button" className="flow-link flow-next" onPointerDown={e=>e.stopPropagation()}
+                onClick={e=>{e.stopPropagation();entry.turn(true);}}>
+                {!intro && summary ? 'Giới thiệu' : s.chapter?.title || 'Bắt đầu đọc'} ↓</button>}
           </div>
           <div className="reader-content-page" hidden={s.pageView !== 'content'}
             onClickCapture={e => {
@@ -295,6 +322,8 @@ export const ReaderSurface: React.FC<{
             }}>
             <ReaderFurniture {...furniture('head')} />
             <ReaderBody key={s.book.id + (s.chapter?.key || '')} book={s.book} chapter={s.chapter}
+              previous={content && !locked && !searching ? () => step(-1) : undefined}
+              next={content && !locked && !searching && !s.preview && s.chapter && s.chapter.chapterIndex < s.book.chapters ? () => step(1) : undefined}
               pagination={{ fromTitle, columns: paperSize.columns, motion: style.motion, locked, apiRef: api, onPageState: updatePage,
                 onBoundary: boundary, onMovement: boundaryMessage ? () => setBoundaryMessage(undefined) : undefined, enter: s.enter }}
               preview={s.preview} active={textVisible && s.phase === 'content'} restore={s.restore} error={s.contentError} onSaveError={onSaveError} />
@@ -307,6 +336,8 @@ export const ReaderSurface: React.FC<{
         </>}
         <div className="reader-spine-fold" aria-hidden="true" />
         {s.phase==='cover' && <button type="button" className="cover-hit" aria-label="Chạm bìa để mở" aria-keyshortcuts="Enter ArrowRight" {...entry.gestures}/>}
+        {s.phase === 'cover' && !paperSize.paged &&
+          <button type="button" className="flow-link flow-cover" onClick={()=>onPhase('title')}>Trang tên sách ↓</button>}
         {content && paperSize.canDrag && !loading && ([-1, 1] as const).map(side =>
           <div key={side} className="reader-resize-grip" data-side={side} {...paperSize.handle(side)} />)}
         <CoverMotion inside={coverInside.current} paged={paperSize.paged} animate={style.motion !== 'none'} book={s.book} phase={s.phase} origin={s.origin} shell={shell} onDone={onMotionEnd} />
@@ -320,12 +351,11 @@ export const ReaderSurface: React.FC<{
         <button type="button" className="reader-tool" title="Bìa sách" aria-label="Trang trước" onClick={() => entry.turn(false)}>
           <span aria-hidden="true">←</span><span className="reader-control-text"> Bìa sách</span>
         </button>
-        {s.chapter && <button type="button" className="reader-tool" title={s.chapter.title || "Bắt đầu đọc"} aria-label="Trang sau" onClick={() => entry.turn(true)}>
+        {(s.chapter || board.blank) && <button type="button" className="reader-tool" title={s.chapter?.title || "Bắt đầu đọc"} aria-label="Trang sau" onClick={() => entry.turn(true)}>
           <span className="reader-control-text">{s.preview ? 'Đọc thử' : 'Bắt đầu đọc'}</span> <span aria-hidden="true">→</span>
         </button>}
       </nav>}
-      {s.phase === 'cover' && !paperSize.paged && <button type="button" className="reader-open-static"
-        onClick={() => onPhase('title')}>Giới thiệu →</button>}
+
       {s.phase === 'cover' && paperSize.paged && <p className="reader-entry-hint">{compact ? 'Chạm giữa trang khi đọc để hiện công cụ' : 'Chạm hoặc vuốt sang trái để mở sách'}</p>}
       {content && compact && <nav className="reader-pocket-tools" aria-label="Công cụ đọc" onClickCapture={() => api.current?.cancel()}>
         <button className="reader-tool reader-nav-open" disabled={locked}
@@ -345,7 +375,7 @@ export const ReaderSurface: React.FC<{
       onFull={tools.fullscreen} full={tools.full} fullLabel={fullLabel} canFull={tools.canFull}
       panel={panel} warning={tools.warning} cancelTurn={() => api.current?.cancel()}>
       {!paperSize.paged && !content && !busy && <nav className="reader-page-navigation" aria-label="Điều hướng sách">
-        <button className="reader-tool" aria-label={closed ? 'Giới thiệu' : 'Bắt đầu đọc'} onClick={() => entry.turn(true)}>→</button>
+        <button className="reader-tool" aria-label={closed ? 'Trang tên sách' : !inIntro && summary ? 'Giới thiệu' : 'Bắt đầu đọc'} onClick={() => entry.turn(true)}>→</button>
       </nav>}
       {content && <PageNavigation chapter={s.chapter!} step={step} paged={paperSize.paged} page={page}
         busy={locked} loading={loading} warning="" />}

@@ -5,7 +5,7 @@ type Direction = -1 | 1;
 type Options = {
   paged: boolean;
   locked: boolean;
-  nextChapter?: () => void;
+  canUp: boolean; canDown: boolean; chapter: boolean;
   advance: (direction: Direction) => void;
 };
 
@@ -18,53 +18,62 @@ export function useBookWheel(root: RefObject<HTMLElement>, options: Options) {
     const desk = root.current;
     if (!desk) return;
     let last = -Infinity, amount = 0, direction = 0, consumed = false;
-    const bottom = (body: HTMLElement) => body.clientHeight > 0 &&
-      body.scrollHeight - body.clientHeight - body.scrollTop <= 2;
-    let touch: { x:number; y:number; body:HTMLElement } | undefined;
+    const port = () => desk.querySelector<HTMLElement>(current.current.chapter
+      ? '.reader-content-page:not([hidden]) .reader-body-scroll' : '.reader-title-page:not([hidden])');
+    const atEdge = (body: HTMLElement | null, dir: Direction) => {
+      if (dir > 0 ? !current.current.canDown : !current.current.canUp) return false;
+      if (desk.dataset.phase === 'cover') return dir > 0;
+      return !!body && body.clientHeight > 0 && (dir < 0 ? body.scrollTop <= 2
+        : body.scrollHeight - body.clientHeight - body.scrollTop <= 2);
+    };
+    let touch: { x:number; y:number; body:HTMLElement | null; up:boolean; down:boolean } | undefined;
     const reset = () => { touch = undefined; };
     const start = (e:TouchEvent) => {
       reset();
       if (e.touches.length !== 1 || current.current.paged || current.current.locked ||
-          !current.current.nextChapter || !(e.target instanceof Element) ||
-          e.target.closest('pre,button,dialog,.reader-table-scroll,input,textarea,select')) return;
-      const body = e.target.closest<HTMLElement>('.reader-body-scroll');
-      if (body && bottom(body)) touch = { body, x:e.touches[0].clientX, y:e.touches[0].clientY };
+          !(e.target instanceof Element) || !e.target.closest('.reader-stage') ||
+          e.target.closest('pre,button:not(.cover-hit):not(.flow-link),dialog,.reader-table-scroll,input,textarea,select')) return;
+      const body = port();
+      touch = {body,x:e.touches[0].clientX,y:e.touches[0].clientY,up:atEdge(body,-1),down:atEdge(body,1)};
     };
     const end = (e:TouchEvent) => {
       const origin = touch;
       reset();
-      if (!origin || !origin.body.isConnected || !bottom(origin.body) || e.touches.length ||
+      if (!origin || origin.body !== port() || e.touches.length || !e.changedTouches.length ||
           current.current.locked || hasSelection() || desk.querySelector('dialog[open]')) return;
       const point = e.changedTouches[0];
       const dy = origin.y - point.clientY;
-      if (dy >= 88 && dy > 1.5 * Math.abs(point.clientX - origin.x)) current.current.nextChapter?.();
+      const dir = dy > 0 ? 1 : -1;
+      if ((dir > 0 ? origin.down : origin.up) && atEdge(origin.body,dir) &&
+          Math.abs(dy) >= (current.current.chapter ? 78 : 52) &&
+          Math.abs(dy) > 1.5 * Math.abs(point.clientX - origin.x)) current.current.advance(dir);
     };
     const wheel = (event: WheelEvent) => {
       const target = event.target;
       if (!(target instanceof Element) || event.defaultPrevented || event.ctrlKey || event.metaKey ||
           event.altKey || event.buttons || hasSelection() || desk.querySelector('dialog[open]') ||
           target.closest('input,select,textarea,dialog,[contenteditable],pre,.reader-table-scroll,[role=slider]')) return;
-      // Native scrolling handles prose. The paper margins are siblings of
-      // the scrollport, so pass only their vertical wheel input to it.
       if (!current.current.paged) {
-        if (!event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
-        const margin = target.matches('.reader-content-page');
-        const body = margin ? target.querySelector<HTMLElement>('.reader-body-scroll')
-          : target.closest<HTMLElement>('.reader-body-scroll');
-        if (!body || current.current.locked) return;
-        const dy = event.deltaY * (event.deltaMode === 1 ? 32 : event.deltaMode === 2 ? body.clientHeight : 1);
+        if (!event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY) || !target.closest('.reader-stage')) return;
+        const body = port();
+        const dy = event.deltaY * (event.deltaMode === 1 ? 32 : event.deltaMode === 2 ? desk.clientHeight : 1);
+        const dir = dy > 0 ? 1 : -1;
         const now = performance.now();
-        if (now - last > 220) { amount = 0; consumed = false; }
+        if (now - last > 210 || dir !== direction) { amount = 0; consumed = false; }
         last = now;
-        // The gesture that arrived at the boundary cannot cross it.
-        if (dy <= 0 || !bottom(body) || !current.current.nextChapter) consumed = true;
-        if (!consumed && (amount += dy) >= 180) {
+        direction = dir;
+        if (current.current.locked) { consumed = true; return; }
+        if (!atEdge(body,dir)) {
           consumed = true;
-          event.preventDefault();
-          current.current.nextChapter?.();
-        } else if (margin) {
-          event.preventDefault();
-          body.scrollTop += dy;
+          if (body && !body.contains(target)) { event.preventDefault(); body.scrollTop += dy; }
+          return;
+        }
+        event.preventDefault();
+        if (consumed) return;
+        amount += Math.abs(dy);
+        if (amount >= (current.current.chapter ? 160 : 60)) {
+          consumed = true;
+          current.current.advance(dir);
         }
         return;
       }

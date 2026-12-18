@@ -1,0 +1,79 @@
+--- a/src/data/catalog.ts
++++ b/src/data/catalog.ts
+@@ -192,3 +192,45 @@
+     ]
+   }
+ ];
++
++INITIAL_BOOKS.unshift({
++  id:'ben-tau', title:'Bến tàu mùa gió', author:'KeyV', genre:'Truyện ngắn',
++  kind:'prose', format:'KVB', chapters:3, curCh:0, pct:0, status:'unread',
++  pinned:true, showcase:true, pal:'fjord', coverStyle:'scifi-astral', hours:'3 phút',
++  quote:'Cứ để đèn sáng. Có khi người ta chỉ cần biết bến còn ở đó.',
++  summary:'Ngày cuối cùng trước khi nhà ga đóng cửa, Linh tìm thấy một tấm vé chưa bấm lỗ trong túi áo của cha. Chuyến tàu ghi trên vé đã ngừng chạy từ hai mươi năm trước.',
++  updatedAt:BASE_TS+8000
++});
++const chapters = [
++  ['Tấm vé cuối cùng',[
++    'Gió lùa qua ô cửa bán vé, thổi tung mấy tờ lịch cũ. Linh lấy cái bấm vé bằng đồng chặn lên góc giấy. Ngoài sân ga, hai người thợ đang tháo tấm biển tên bến. Đến chiều họ sẽ chở cả chiếc đồng hồ lớn về kho huyện.',
++    'Cha cô từng đứng sau ô cửa này suốt ba mươi năm. Mùa hè ông có chiếc quạt bàn màu xanh lá, mùa đông có bình trà ủ trong một cái giỏ đan. Cái giỏ vẫn còn dưới chân bàn, lót vừa khít một khoanh vải bông đã ố vàng.',
++    'Linh giũ chiếc áo khoác treo sau cửa. Một tấm vé rơi xuống, màu tím nhạt, giấy cứng bằng hai ngón tay. Trên vé in số tàu 17, giờ khởi hành năm giờ bốn mươi. Ô ngày tháng bỏ trống.',
++    'Cô lật mặt sau. Cha viết bằng bút chì, nét chữ nghiêng quen thuộc. “Gửi cô bán bánh ở đầu cầu.”',
++    'Ngoài cầu giờ chỉ còn một hàng sửa xe. Linh cầm vé sang hỏi. Ông thợ ngẩng lên khỏi chiếc vành xe đang nắn dở, ngắm tấm bìa hồi lâu rồi gọi vọng vào nhà.',
++    '“Mẹ ơi, có người bên ga sang này!”'
++  ]],
++  ['Người ở đầu cầu',[
++    'Bà cụ đi ra, tay còn dính bột. Bà nhận ra tấm vé ngay. Lạ một điều, bà chẳng xem mặt có chữ của cha Linh, chỉ đưa ngón tay lần dọc hàng số đỏ ở mép giấy.',
++    '“Số một trăm. Hôm ấy bác bán được chín mươi chín cái bánh, còn bố cháu bán được chín mươi chín vé. Hai bên đánh đố ai bán hết trước thì người kia phải mời ăn sáng.”',
++    'Linh kéo ghế ngồi. Tiếng máy bơm hơi ngoài hiên tắt hẳn. Ông thợ sửa xe cũng ghé đầu vào nghe.',
++    '“Rồi ai thắng hả bác?”',
++    '“Bác mua vé cuối của ông ấy. Cùng lúc ông ấy nhờ thằng nhỏ này chạy sang mua nốt cái bánh. Hai đứa gặp nhau giữa cầu, cười suýt đánh rơi cả tiền.”',
++    'Bà phủ khăn lên thau bột, liếc ra khoảng sân đầy nắng. “Ông ấy bảo hôm nào tàu chạy lại thì bấm vé cho bác đi một chuyến. Bác còn chưa được ngồi tàu bao giờ.”',
++    'Linh nhìn đồng hồ. Vẫn còn hơn một tiếng trước khi xe tải đến.'
++  ]],
++  ['Năm giờ bốn mươi',[
++    'Họ đi qua cầu lúc bóng hàng cây đã đổ dài xuống sông. Bà cụ mang theo một túi bánh mới rán. Ông thợ cầm chiếc ghế mây, đi được vài bước lại dừng, đợi mẹ đuổi kịp.',
++    'Toa tàu cũ ở đường ray số hai đã mất hết cửa kính. Linh lấy khăn lau hàng ghế gỗ cạnh cửa sổ. Từ đây có thể trông thấy con đường men theo bãi ngô và mái nhà nhỏ của bà bên kia cầu.',
++    'Đúng năm giờ bốn mươi, cô bước lên toa, đưa tay ra. “Bác cho cháu soát vé.”',
++    'Cái bấm kêu đánh tách. Một chấm giấy tím rơi vào lòng bàn tay bà cụ. Bà khép tay lại, cười đến nhăn cả đuôi mắt.',
++    'Gió nổi lên. Bên ngoài cửa sổ, hai người thợ đang khiêng tấm biển tên ga đi dọc sân. Trong một thoáng, Linh có cảm giác toa tàu vừa chầm chậm chuyển bánh.',
++    '“Đi rồi đấy”, bà cụ thì thầm.',
++    'Linh ngồi xuống cạnh bà. Hai người chia nhau chiếc bánh cuối cùng.'
++  ]]
++] as const;
++chapters.forEach(([title,paragraphs],i)=>SEED_CHAPTERS.push({
++  key:'ben-tau:'+(i+1),bookId:'ben-tau',chapterIndex:i+1,title,
++  preview:false,revision:'v1',updatedAt:BASE_TS+8000+i,
++  blocks:paragraphs.map((text,j)=>({id:'p'+j,type:'p',text}))
++}));
+--- a/src/db/storageAdapter.ts
++++ b/src/db/storageAdapter.ts
+@@ -11,7 +11,7 @@
+ import { seedEmptyLibrary, repairSampleHeading } from './seedLibrary';
+ import { addCatalogBook, bookWithProgress, patchStoredBook, saveStoredProgress } from './bookMutations';
+ 
+-const DB_NAME = 'keyv_library_v2';
++const DB_NAME = 'keyv_demo_v5_ben_tau';
+ const DB_VERSION = 2;
+ export const DEFAULT_PREFERENCES: UserPreferencesRecord = {
+   theme: 'day',
+@@ -19,7 +19,7 @@
+   lightingAuto: true,
+   weather: 'rain',
+   landscapeMode: 'auto',
+-  deskBookId: 'tam-the-1',
++  deskBookId: 'ben-tau',
+   groupSeries: true,
+   viewMode: 'grid25d',
+   sortBy: 'recent',
+--- a/src/reader/paperPreferences.ts
++++ b/src/reader/paperPreferences.ts
+@@ -26,7 +26,7 @@
+ 
+ export function initialMode(bookId: string): ReadingMode {
+   const mode = local(modeKey(bookId));
+-  return isReadingMode(mode) ? mode : 'auto';
++  return isReadingMode(mode) ? mode : bookId === 'ben-tau' ? 'scroll' : 'auto';
+ }
+ 
+ function validRatio(value: unknown): value is number {

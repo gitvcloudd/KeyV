@@ -4,7 +4,7 @@ import { adjacentChapter } from './adjacentChapter';
 import { useReaderNavigation } from './ReaderNavigation';
 import { indexChapter } from './textAddress';
 import { ProsePaginator } from './ProsePaginator';
-import { Block, notesFor, Opening } from './ReaderContent';
+import { Block, notesFor, Opening, Preface } from './ReaderContent';
 import type { ReaderPagination, NeighborView } from './paginationTypes';
 
 type Stage = {
@@ -50,11 +50,11 @@ export function useTurnNeighbor(viewport: RefObject<HTMLElement>, pagination?: R
   const pages = pagination && chapter && {
     ...pagination, faces: { key: chapter.key, title: chapter.title.trim() || book.title.trim(), prepare },
   };
-  const measure = stage && <Measure stage={stage} fallback={book.title.trim()} />;
+  const measure = stage && <Measure summary={book.summary} stage={stage} fallback={book.title.trim()} />;
   return { pages: pages || pagination, measure };
 }
 
-function Measure({ stage, fallback }: { stage: Stage; fallback: string }) {
+function Measure({ stage, fallback, summary }: { stage: Stage; fallback: string; summary?:string }) {
   const ref = useRef<HTMLDivElement>(null);
   const { chapter, signal, columns, end } = stage;
   const source = indexChapter(chapter);
@@ -79,6 +79,7 @@ function Measure({ stage, fallback }: { stage: Stage; fallback: string }) {
   return <div ref={ref} className="reader-body-scroll reader-pages reader-turn-measure" data-columns={columns}
     aria-hidden="true" style={{ height: stage.height }}>
     <article className="reader-prose"><div className="reader-page-flow">
+      {chapter.chapterIndex === 1 && <Preface summary={summary}/>}
       <Opening chapter={chapter} preview={false} />
       {chapter.blocks.map((block, i) => <div key={source[i].id} data-reader-block={source[i].id}>
         <Block block={block} source={source[i].text} actions={actions} previous={chapter.blocks[i - 1]} />

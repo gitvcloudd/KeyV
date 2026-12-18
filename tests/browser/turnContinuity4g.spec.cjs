@@ -13,6 +13,10 @@ for(const mode of ['auto','single']) test('4G.4: no exposed chapter between the 
   await phase('cover');
   await page.keyboard.press('ArrowRight');
   await phase('title');
+  if(mode==='single'){
+    await page.keyboard.press('ArrowRight');
+    await expect(page.locator('.reader-paper-turn')).toHaveCount(0);
+  }
   await room.evaluate(root=>{
     window.handoffs=[];
     new MutationObserver(records=>{
@@ -37,3 +41,4 @@ for(const mode of ['auto','single']) test('4G.4: no exposed chapter between the 
   }
   expect(await page.evaluate(()=>window.handoffs)).toEqual([['title',true,false],['title',true,false]]);
 });
+

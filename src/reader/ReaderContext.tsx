@@ -111,13 +111,15 @@ export const ReaderProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     returning.current = { focus, scroll: window.scrollY, dossier: dossierBookId, chapter:focus?.dataset.chapterKey, innerScroll:document.querySelector('.dossier-content')?.scrollTop || 0 };
     const subject = dossierBookId
       ? document.querySelector('.dossier-pedestal .book-3d-object')
-      : document.querySelector('.lectern-resting-cuboid:not(.is-hidden-for-flight)');
+      : document.querySelector('.home-trial .kv-hit[aria-pressed="true"]')
+        ?? document.querySelector('.lectern-resting-cuboid:not(.is-hidden-for-flight)');
     const matches = dossierBookId ? dossierBookId === bookId : subject?.getAttribute('data-book-id') === bookId;
-    const rect = matches ? subject?.getBoundingClientRect() : undefined;
+    const artwork = subject?.matches('.kv-hit') && subject.nextElementSibling?.querySelector('.cub-front-clip');
+    const rect = matches ? (artwork || subject)?.getBoundingClientRect() : undefined;
     const intent = requested;
     closeAllModals();
     setSession({ book, intent, bindingEditable: books.some(b => b.id === book.id), phase: 'preparing', pageView: intent.mode === 'start' ? 'title' : 'content', preview: true,
-      origin: rect && { left: rect.left, top: rect.top, width: rect.width, height: rect.height } });
+      origin: rect && rect.width && rect.height && rect.bottom > 0 && rect.top < innerHeight ? { left: rect.left, top: rect.top, width: rect.width, height: rect.height } : undefined });
     try {
       const [content, assets] = await Promise.all([loadReaderContent(book, intent), prepareReaderAssets(book)]);
       if (request.current !== ticket) return;

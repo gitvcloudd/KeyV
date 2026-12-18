@@ -7,7 +7,7 @@ import type { TextBlock } from './textAddress';
  * Never carry ids, controls or reader source markers into the visual plane. */
 export type LeafSlice = {
   blocks: HTMLElement[]; source: TextBlock[]; range: PageSpan;
-  opening?: HTMLElement | null; titleVisible?: boolean; x: number; width: number; top: number; margin: number;
+  introductory?: boolean; preface?: HTMLElement | null; opening?: HTMLElement | null; titleVisible?: boolean; x: number; width: number; top: number; margin: number;
 };
 
 function overlap(el: HTMLElement, { x, width }: LeafSlice) {
@@ -67,8 +67,8 @@ export function putInk(face: HTMLElement, leaf: LeafSlice, top: number, height: 
       scrolls.push(() => { node.scrollLeft = el.scrollLeft; node.scrollTop = el.scrollTop; });
     }
   };
-  if (leaf.opening) {
-    const opening = leaf.opening;
+  for (const opening of [leaf.preface, leaf.opening]) {
+    if (!opening) continue;
     const boxes = Array.from(opening.getClientRects());
     const part = boxes.findIndex(r => r.right > leaf.x && r.left < leaf.x + leaf.width);
     if (boxes.length < 2) put(opening);

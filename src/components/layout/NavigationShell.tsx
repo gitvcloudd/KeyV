@@ -1,3 +1,4 @@
+import { shelfWheelEnabled, setShelfWheel } from '../shelf/wheelPreference';
 import React, { useEffect, useRef } from 'react';
 import {
   LANDSCAPE_ORDER,
@@ -34,11 +35,12 @@ export const TopLiquidNav: React.FC<TopLiquidNavProps> = ({ backgroundMotion, on
   } = useLibrary();
 
   const popoverWrapRef = useRef<HTMLDivElement | null>(null);
+  const [wheelBooks, setWheelBooks] = React.useState(shelfWheelEnabled);
   const header = useRef<HTMLElement>(null);
   useEffect(() => {
     const viewport = document.getElementById('collection-viewport');
     const update = () => {
-      const offset = Math.max(window.scrollY, viewport?.scrollTop ?? 0);
+      const offset = window.scrollY || viewport?.scrollTop || 0;
       header.current?.toggleAttribute('data-scrolled', offset > 8);
     };
     update();
@@ -121,6 +123,21 @@ export const TopLiquidNav: React.FC<TopLiquidNavProps> = ({ backgroundMotion, on
         <div className="pure-liquid-glass util-capsule">
           <button
             type="button"
+            className="util-circle-btn header-search"
+            onClick={() => {
+              closePopovers();
+              setSpotlightOpen(true);
+            }}
+            title="Tìm kiếm nhanh (/ hoặc ⌘K)"
+            aria-label="Tìm kiếm"
+          >
+            <Icon name="search" size={15.5} />
+            <span className="search-caption">Tìm sách</span>
+            <kbd aria-hidden="true">/</kbd>
+          </button>
+
+          <button
+            type="button"
             className="util-circle-btn util-quick-add-btn"
             onClick={() => {
               closePopovers();
@@ -130,19 +147,6 @@ export const TopLiquidNav: React.FC<TopLiquidNavProps> = ({ backgroundMotion, on
             aria-label="Nhập nhanh"
           >
             <Icon name="plus" size={15.5} />
-          </button>
-
-          <button
-            type="button"
-            className="util-circle-btn"
-            onClick={() => {
-              closePopovers();
-              setSpotlightOpen(true);
-            }}
-            title="Tìm kiếm nhanh (/ hoặc ⌘K)"
-            aria-label="Tìm kiếm"
-          >
-            <Icon name="search" size={15.5} />
           </button>
 
           <button
@@ -163,7 +167,7 @@ export const TopLiquidNav: React.FC<TopLiquidNavProps> = ({ backgroundMotion, on
               style={{ background: activeLightSpec.orbCss }}
             />
             <span className="mobile-theme-chip-lbl">
-              {paletteMenuOpen ? 'Đóng' : 'Không gian'}
+              Không gian
             </span>
           </button>
 
@@ -220,6 +224,15 @@ export const TopLiquidNav: React.FC<TopLiquidNavProps> = ({ backgroundMotion, on
                   </label>
                 </>
               )}
+              {page === 'shelf' && <button type="button" role="switch"
+                className="background-motion-switch shelf-wheel-choice"
+                aria-checked={wheelBooks} onClick={() => {
+                  setShelfWheel(!wheelBooks);
+                  setWheelBooks(!wheelBooks);
+                }}>
+                <span>Lăn chuột để đổi sách</span>
+                <span className="motion-track" aria-hidden="true" />
+              </button>}
               <button
                 type="button"
                 className="background-motion-switch"

@@ -63,16 +63,20 @@ export function turnDriver(root: HTMLElement, columns: 1 | 2, model: () => Model
     const from = turn.position, to = commit ? 1 : 0;
     const duration = turnDuration * Math.abs(to - from);
     if (duration < 1) return finish(turn, commit);
-    const native = turn.layer.play(from, to, turn.corner, duration);
+    if (turn.layer.play(from, to, turn.corner, duration, () => {
+      if (active !== turn) return;
+      turn.layer!.draw(to, turn.corner);
+      finish(turn, commit);
+    })) return;
     // The same completion path owns both renderers and all persistence.
     let last = performance.now(), elapsed = 0;
     const tick = (now: number) => {
       if (active !== turn) return;
-      elapsed += Math.min(native ? duration : 38, Math.max(0, now - last));
+      elapsed += Math.min(38, Math.max(0, now - last));
       last = now;
       const u = clampTurn(elapsed / duration);
       const t = from + (to - from) * (u * u * (3 - 2 * u));
-      if (!native || u === 1) turn.layer!.draw(t, turn.corner);
+      turn.layer!.draw(t, turn.corner);
       if (u < 1) turn.frame = requestAnimationFrame(tick);
       else finish(turn, commit);
     };

@@ -9,12 +9,13 @@ import { indexChapter } from './textAddress';
 import type { ReaderPagination } from './paginationTypes';
 import '../styles/reader-pagination.css';
 
-import { Block, notesFor, Opening } from './ReaderContent';
+import { Block, notesFor, Opening, Preface } from './ReaderContent';
 import { Note, ReaderNote } from './ReaderNote';
 import '../styles/reader-content.css';
 
 type BodyProps = {
   book: BookRecord; chapter?: KvbChapterRecord; preview: boolean; active: boolean;
+  previous?: () => void; next?: () => void;
   pagination?: ReaderPagination; restore?: ReadingLocation; error?: string; onSaveError: (error: unknown) => void;
 };
 export function ReaderBody(props: BodyProps) {
@@ -22,7 +23,7 @@ export function ReaderBody(props: BodyProps) {
   return <Body key={session.epoch} {...props} />;
 }
 
-const Body: React.FC<BodyProps> = ({ book, chapter, preview, active, restore, error, onSaveError, pagination }) => {
+const Body: React.FC<BodyProps> = ({ book, chapter, previous, next, preview, active, restore, error, onSaveError, pagination }) => {
   const viewport = useRef<HTMLDivElement>(null);
   const source = useMemo(() => chapter ? indexChapter(chapter) : [], [chapter]);
   const { read, session, searching } = useReaderNavigation();
@@ -57,22 +58,27 @@ const Body: React.FC<BodyProps> = ({ book, chapter, preview, active, restore, er
     const actions = { notes: notesFor(chapter), open: setNote };
     const end = chapter.role === 'volume' ? 'Hết quyển' : chapter.role === 'part' ? 'Hết phần' : 'Hết chương';
     return <>
+      {columns > 0 && (chapter.chapterIndex === 1 || preview) && <Preface summary={book.summary}/>}
       <Opening chapter={chapter} preview={preview} />
       {chapter.blocks.map((block, i) => <div key={source[i].id} data-reader-block={source[i].id}>
         <Block block={block} source={source[i].text} actions={actions} previous={chapter.blocks[i - 1]} />
       </div>)}
       <p className="reader-section-end">{preview ? 'Hết phần đọc thử' : end}</p>
     </>;
-  }, [chapter, source, preview]);
+  }, [chapter, source, preview, columns, book.summary]);
 
   return <><div className={columns ? 'reader-body-scroll reader-pages' : 'reader-body-scroll'}
     data-columns={columns} ref={viewport} tabIndex={0} aria-label="Nội dung chương">
+    {!columns && previous && <button type="button" className="flow-link flow-prev" onClick={previous}>
+      ↑ {preview || chapter?.chapterIndex === 1 ? book.summary?.trim() ? 'Giới thiệu' : 'Trang tên sách' : 'Chương trước'}
+    </button>}
     {chapter ? <article className="reader-prose">
       {columns ? <div className="reader-page-flow">{content}</div> : content}
     </article> : <div className="reader-empty">
       <h1>{error ? 'Chưa thể hiển thị chương' : 'Chưa có nội dung sách'}</h1>
       <p>{error || 'Bìa và hồ sơ đã có trong tủ. Bạn cần nhập nội dung trước khi đọc ấn bản này.'}</p>
     </div>}
+    {!columns && next && <button type="button" className="flow-link flow-next" onClick={next}>Chương sau ↓</button>}
   </div>
   {measure}
   {note && active && <ReaderNote note={note} dismiss={dismiss} />}

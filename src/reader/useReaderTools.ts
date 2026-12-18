@@ -56,6 +56,22 @@ export function useReaderTools(root: RefObject<HTMLElement>, options: {
     return () => clearTimeout(timer);
   }, [warning]);
 
+  // A narrow screen has no outer gutter for the floating controls.
+  // Keep inline chapter links in the flow and reveal tools with a centre tap.
+  useLayoutEffect(() => {
+    if (!active || columns || searching) return;
+    const body = root.current?.querySelector<HTMLElement>('.reader-body-scroll');
+    if (!body || !matchMedia('(max-width:760px),(max-height:520px)').matches) return;
+    const quietOnScroll = () => {
+      if (body.scrollTop > 4 && !root.current?.querySelector('dialog[open]')) setQuiet(true);
+    };
+    body.addEventListener('scroll',quietOnScroll,{passive:true});
+    return () => body.removeEventListener('scroll',quietOnScroll);
+  }, [active, columns, searching, chapter, root]);
+  useLayoutEffect(() => {
+    if (!active && !columns) setQuiet(false);
+  }, [active,columns]);
+
   const cancelGesture = useReaderGestures(root, active && !locked, chapter, columns, toggle, step, options.api, options.policy);
   const closeLayer = () => {
     const dialog = root.current?.querySelector('dialog[open]');

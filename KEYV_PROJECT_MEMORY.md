@@ -1,4 +1,18 @@
-# KeyV · ghi nhớ hiện hành · 18/12/2026
+# KeyV · ghi nhớ hiện hành · 19/12/2026
+
+## 19/12/2026 · 4H Sequoia v7 đang chờ nghiệm thu
+
+Tiếp tục từ đầu nhánh `codex/keyv-4h-sequoia` trong `gitvcloudd/KeyV`. Mã v5 đến v7 đã tích hợp trên nhánh này. Đọc [bàn giao v7](review/cloud/KEYV_4H_SEQUOIA_V7.md) và [gói bàn giao gốc](review/cloud/KeyV_4H_v7_Ban_giao.zip) nếu cần phục hồi từ v4. Ưu tiên tài liệu trong nhánh hiện tại. Không chép đè gói ZIP lên nhánh.
+
+Giữ mặt trong bìa trắng, kế tiếp là trang tên rồi giới thiệu nếu có. Lăn dọc mặc định cuộn trang chủ. Lăn ngang hoặc Shift cùng con lăn để đổi sách. Đọc thử lấy vị trí mặt bìa đang chọn, đọc tiếp giữ mốc. Chỉ một lớp số trang đứng yên trong lúc giấy di chuyển. Tôn trọng giảm chuyển động.
+
+## 19/12/2026 · 4H Sequoia v6 đang chờ nghiệm thu
+
+Đọc [bản v6](review/cloud/KEYV_4H_SEQUOIA_V6.md). Lăn dọc trên kệ mặc định cuộn trang. Dùng Shift hoặc lăn ngang để đổi sách. Thanh điều hướng desktop mới đã bỏ cụm giữa, giữ điều hướng dưới cho mobile. Giữ main và chờ duyệt 4H trước khi mở P5.
+
+## 18/12/2026 · 4H Sequoia v5 chờ nghiệm thu
+
+Đọc [bàn giao và cách kiểm tra v5](review/cloud/KEYV_4H_SEQUOIA_V5.md). Giữ mặt trong bìa trắng, đề xuất tên sách trước giới thiệu. Đã bổ sung cuộn dọc hai chiều và nút ở đầu, cuối phần, chỉnh hình dạng công cụ và sửa nền dừng khi rê chuột. Bến tàu mùa gió là bản thử tách riêng. Chưa duyệt UI, chưa mở P5. Các mục cũ là lịch sử.
 
 ## 18/12/2026 · Sequoia v4 chờ duyệt
 

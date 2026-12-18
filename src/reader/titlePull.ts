@@ -42,11 +42,11 @@ export function titlePull(sheet: HTMLElement, chapter: KvbChapterRecord, startY:
     settle(commit: boolean, done: () => void) {
       const target = commit ? 1 : 0;
       const duration = Math.max(1, Math.abs(target-progress) * turnDuration);
-      const native = layer.play(progress, target, corner, duration);
+      if (layer.play(progress, target, corner, duration, () => { layer.clear(); done(); })) return;
       const start = performance.now();
       const tick = (now:number) => {
         const u = clampTurn((now-start)/duration);
-        if (!native) layer.draw(progress + (target-progress)*u*u*(3-2*u),corner);
+        layer.draw(progress + (target-progress)*u*u*(3-2*u),corner);
         if (u < 1) frame=requestAnimationFrame(tick);
         else {
           layer.clear();

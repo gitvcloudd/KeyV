@@ -23,7 +23,9 @@ export function turnRenderer(root: HTMLElement, columns: 1 | 2, direction: TurnD
   layer.inert = true;
   layer.setAttribute('aria-hidden', 'true');
   Object.assign(layer.dataset, { motion, direction, progress: 0 });
-  const furniture = [...paper.querySelectorAll<HTMLElement>(':scope > .reader-furniture')];
+  // Only the live spread owns the running head and page numbers.
+  // Do not expose the first chapter's folio through a turning title page.
+  if (!current.titleSheet && !destination.titleSheet) layer.dataset.pinFolio = 'true';
   const restoreTables: (() => void)[] = [];
   const make = (role: string, spread: Spread, page: number, slot: number) => {
     const face = div('reader-turn-face');
@@ -44,6 +46,7 @@ export function turnRenderer(root: HTMLElement, columns: 1 | 2, direction: TurnD
       if (source) {
         const copy = source.cloneNode(true) as HTMLElement;
         copy.hidden = false;
+        copy.removeAttribute('data-blank');
         copy.removeAttribute('tabindex');
         copy.removeAttribute('aria-label');
         copy.removeAttribute('aria-keyshortcuts');
@@ -59,34 +62,6 @@ export function turnRenderer(root: HTMLElement, columns: 1 | 2, direction: TurnD
     if (!slice) return face;
     face.dataset.range = JSON.stringify(slice.range);
     restoreTables.push(putInk(face, slice, body.top - rect.top, body.height));
-    for (const template of furniture) {
-      const bar = div('reader-furniture');
-      bar.dataset.position = template.dataset.position;
-      const barRect = template.getBoundingClientRect();
-      bar.style.top = barRect.top - rect.top + 'px';
-      bar.style.height = barRect.height + 'px';
-      const row = div('');
-      row.dataset.side = face.dataset.side;
-      const liveRow = template.querySelector<HTMLElement>('[data-side="' + row.dataset.side + '"]');
-      if (liveRow) {
-        const measured = getComputedStyle(liveRow);
-        row.style.paddingInlineStart = measured.paddingInlineStart;
-        row.style.paddingInlineEnd = measured.paddingInlineEnd;
-      }
-      const runningBook = row.dataset.side === 'left' && template.dataset.book;
-      if (template.dataset.heading && (runningBook || !slice.titleVisible || bar.dataset.position !== 'head')) {
-        const title = document.createElement('span');
-        title.textContent = runningBook || spread.title;
-        row.append(title);
-      }
-      if (template.dataset.numbered) {
-        const number = document.createElement('b');
-        number.textContent = String(page + 1);
-        row.append(number);
-      }
-      bar.append(row);
-      face.append(bar);
-    }
     return face;
   };
 
@@ -172,8 +147,8 @@ export function turnRenderer(root: HTMLElement, columns: 1 | 2, direction: TurnD
       layer.dataset.progress = t.toFixed(4);
       for (const [node, frame] of pose(t, corner)) Object.assign(node.style, frame);
     },
-    play(from: number, to: number, corner: number, duration: number) {
-      stop = animatePaper(pose, from, to, corner, duration);
+    play(from: number, to: number, corner: number, duration: number, complete?: () => void) {
+      stop = animatePaper(pose, from, to, corner, duration, complete);
       return !!stop;
     },
     clear() { stop?.(); layer.remove(); }

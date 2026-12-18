@@ -55,17 +55,23 @@ test('scroll controls reach introduction and cover and return to the exact readi
   await expect.poll(async () => (await progress(page)).location.blockId).not.toBe('p32');
   const saved = (await progress(page)).location;
   const before = await scrollTop();
+  if (await room.getAttribute('data-focused')==='true') await page.touchscreen.tap(195,380);
   await tap('Về trang giới thiệu');
   await phase('title');
   await evidence(page, info, 'scroll-introduction');
+  await tap('Về trang tên sách');
+  await expect(page.locator('.reader-title-page')).toHaveAttribute('data-intro','false');
   await tap('Về bìa sách');
   await phase('cover');
-  await tap('Mở trang giới thiệu');
+  await tap('Mở trang tên sách');
+  await page.locator('.reader-title-page .flow-next').tap();
+  await expect(page.locator('.reader-title-page')).toHaveAttribute('data-intro','true');
   await phase('title');
   if (await room.getByRole('button', { name: 'Mở công cụ', exact: true }).count()) await tap('Mở công cụ');
-  await tap('Bắt đầu đọc');
+  await page.locator('.reader-title-page .flow-next').tap();
   await phase('content');
   await expect.poll(scrollTop).toBeCloseTo(before, 0);
   expect((await progress(page)).location).toEqual(saved);
   await evidence(page, info, 'scroll-return-reading-point');
 });
+

@@ -3,7 +3,7 @@
 type Frame = { transform?: string; opacity?: number; clipPath?: string };
 export type Pose = (t: number, corner: number) => [HTMLElement, Frame][];
 
-export function animatePaper(pose: Pose, from: number, to: number, corner: number, duration: number) {
+export function animatePaper(pose: Pose, from: number, to: number, corner: number, duration: number, complete?: () => void) {
   const running: Animation[] = [];
   const stop = () => running.splice(0).forEach(effect => effect.cancel());
   if (typeof Element.prototype.animate !== 'function' || document.timeline?.currentTime == null) return;
@@ -25,6 +25,9 @@ export function animatePaper(pose: Pose, from: number, to: number, corner: numbe
       running.push(animation);
       animation.startTime = origin;
     }
+    // Finish the transaction with the actual fold, even if initial paint
+    // took more than one frame. Cancellation never fires this callback.
+    if (complete) running[0].addEventListener('finish', complete, {once:true});
     return stop;
   } catch {
     stop(); // Older WebViews still get the frame-by-frame renderer.
