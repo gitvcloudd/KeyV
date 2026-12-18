@@ -8,12 +8,12 @@ Bản gốc 2560×1600, 60 fps còn trong Library. Video rút gọn giữ 60 fps
 
 | Video gốc | Thời lượng | Clip rút gọn và độ lệch | Nội dung |
 |---|---:|---|---|
-| [16-07-18.mkv](https://chatgpt.com/library?file_id=libfile_923753cdbe408191b0164322fd78d584&account_id=27d6ae93-d9c3-4b21-8053-5bff7809e10b) | 117,674 s | Không nén lại | Tổng quan desktop, chuyển trang và bảng nổi |
+| [16-07-18.mkv](https://chatgpt.com/library?file_id=libfile_923753cdbe408191b0164322fd78d584&account_id=27d6ae93-d9c3-4b21-8053-5bff7809e10b) | 117,674 s | 16-07-18.mp4; toàn bộ 0–117,67 s | Tổng quan desktop, chuyển trang và bảng nổi |
 | [21-35-55.mkv](https://chatgpt.com/library?file_id=libfile_ca025730dff481919dbbddf4c3e87b20&account_id=27d6ae93-d9c3-4b21-8053-5bff7809e10b) | 64,490 s | 21-35-55.mp4; gốc 37–63 s | Kiểu bìa, mở/đóng, cài đặt Trang |
 | [21-37-17.mkv](https://chatgpt.com/library?file_id=libfile_25d542a724688191a06ad362c147a92b&account_id=27d6ae93-d9c3-4b21-8053-5bff7809e10b) | 40,639 s | 21-37-17.mp4; gốc 2–40 s | Chế độ đọc, mô phỏng sách và trang |
 | [21-38-41.mkv](https://chatgpt.com/library?file_id=libfile_3f1e7a5b9cc881918d154b71729e5989&account_id=27d6ae93-d9c3-4b21-8053-5bff7809e10b) | 41,045 s | 21-38-41.mp4; gốc 0–40 s | Màu giấy, kiểu chữ và lật trang |
 
-Ba clip nằm trên nhánh tư liệu riêng [codex/keyv-lazibook-reference](https://github.com/gitvcloudd/KeyV/tree/aed06cf3eb7e3fd2ba1904c8c2c7e1e5bc48f103/review/reference/lazibook). Không merge nhánh tư liệu.
+Bốn clip nằm trên nhánh tư liệu riêng [codex/keyv-lazibook-reference](https://github.com/gitvcloudd/KeyV/tree/be0fd6a93feeba42dd5d57def9b67323c23236ad/review/reference/lazibook). Không merge nhánh tư liệu.
 
 ## Mốc xem nhanh
 
