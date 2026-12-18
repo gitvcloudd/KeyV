@@ -1,5 +1,9 @@
 # KeyV · ghi nhớ hiện hành · 18/12/2026
 
+## 18/12/2026 · Tư liệu LaziBook PC đủ cho v3
+
+Đã xem video desktop 16-07-18 và ba bản bổ sung về bìa, đọc và cài đặt. Đọc [chỉ mục video, timecode và hướng sửa v3](review/cloud/KEYV_LAZIBOOK_REFERENCE.md) trước khi mở video. Bản gốc còn ở Library; clip rút gọn giữ 60 fps nằm trên nhánh tư liệu riêng codex/keyv-lazibook-reference, không merge. Ưu tiên hiệu năng, header sáng/tối, hệ điều khiển chung, bảng Aa/mục lục thấp giữa desktop, lật hai chiều và phân biệt bìa cứng/mềm. Chưa thực thi v3, chưa nghiệm thu 4H, không đổi main. Chờ lượt sửa tiếp theo theo chỉ đạo của chủ dự án.
+
 ## 18/12/2026 · Phản hồi v2 trên desktop · chờ video PC
 
 Mã v2 tại 4084a4d. Người dùng báo khựng/FPS thấp khi lia chuột, logo không cần nền trắng, cụm công cụ sáng chưa đẹp, bóng gáy/mép giấy quá mạnh, chưa rõ hiệu ứng hai loại bìa và bố cục Aa/mục lục desktop chưa đạt Sequoia. Đọc [phản hồi và chuẩn bị đối chiếu PC](review/cloud/KEYV_SEQUOIA_DEMO.md#phản-hồi-thực-tế-v2-và-chuẩn-bị-đối-chiếu-lazibook-pc). Ưu tiên kiểm chứng hiệu năng; chờ video PC cho đối chiếu bố cục phòng đọc. Chưa sửa mã hay tạo v3. Main và phạm vi sản phẩm giữ nguyên.

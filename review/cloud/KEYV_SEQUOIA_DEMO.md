@@ -1,5 +1,9 @@
 # KeyV 4H · Demo Sequoia 15 · 18/12/2026
 
+## 18/12/2026 · Tư liệu LaziBook PC đủ cho v3
+
+Đã xem video desktop 16-07-18 và ba bản bổ sung về bìa, đọc và cài đặt. Đọc [chỉ mục video, timecode và hướng sửa v3](KEYV_LAZIBOOK_REFERENCE.md) trước khi mở video. Bản gốc còn ở Library; clip rút gọn giữ 60 fps nằm trên nhánh tư liệu riêng codex/keyv-lazibook-reference, không merge. Ưu tiên hiệu năng, header sáng/tối, hệ điều khiển chung, bảng Aa/mục lục thấp giữa desktop, lật hai chiều và phân biệt bìa cứng/mềm. Chưa thực thi v3, chưa nghiệm thu 4H, không đổi main. Chờ lượt sửa tiếp theo theo chỉ đạo của chủ dự án.
+
 Tách từ 41167f4 của codex/keyv-4h-library. Dựng bằng npm ci và npm run build. Mở dist/KeyV-preview.html bằng hồ sơ trình duyệt riêng hoặc chạy npm run preview. Giữ IndexedDB v2 của KeyV, do đó cùng vùng lưu trữ có thể dùng chung dữ liệu. Không đưa dữ liệu cá nhân vào tệp bàn giao.
 
 ## Điều cần xem
