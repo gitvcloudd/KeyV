@@ -1,3 +1,4 @@
+import { dismissReaderDialog } from './dialogMotion';
 import { useEndpaper } from './useEndpaper';
 import { flushSync } from 'react-dom';
 import { BOOK_PALETTES } from '../data/catalog';
@@ -197,7 +198,9 @@ export const ReaderSurface: React.FC<{
     returnTool.current = e.currentTarget.getAttribute('aria-label');
     setPanel(panel);
   };
-  const dismissPanel = () => {
+  const dismissPanel = () => dismissReaderDialog(
+    root.current?.querySelector<HTMLDialogElement>(':scope > dialog[open]') ?? null, restoreTool);
+  const restoreTool = () => {
     if (tools.focused) tools.toggle();
     setPanel(undefined);
     // The launcher may move between the desktop rail and the phone dock

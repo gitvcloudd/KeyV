@@ -32,11 +32,11 @@ for (const [width,height] of [[1440,900],[430,691]]) {
     expect(zoom[1][3]).toBeLessThan(zoom[2][3]);
     expect(await page.locator('.reader-book-shell').evaluate(el=>el.getAnimations().length)).toBe(0);
   });
-  test('Giữ số trang khi lật hai chiều '+width,async({page})=>{
+  test('Giữ mốc trang thật tới khi lật xong hai chiều '+width,async({page})=>{
     await page.setViewportSize({width,height});
     await seed(page);await resume(page);
     const first=await page.evaluate(()=>{
-      const read=()=>[...document.querySelectorAll('.reader-furniture b')].map(el=>{
+      const read=()=>[...document.querySelectorAll('.reader-content-page > .reader-furniture b')].map(el=>{
         const r=el.getBoundingClientRect();return [Number(el.textContent),Math.round(r.right),Math.round(r.top)];
       });
       window.samples=[];

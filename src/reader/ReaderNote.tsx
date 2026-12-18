@@ -1,3 +1,4 @@
+import { dismissReaderDialog } from './dialogMotion';
 import React, { useLayoutEffect, useRef } from 'react';
 
 export type Note = { number: number; text: string; trigger: HTMLButtonElement };
@@ -6,6 +7,7 @@ export type Note = { number: number; text: string; trigger: HTMLButtonElement };
  * avoids clipping by the page and prevents any click-through or page turn. */
 export function ReaderNote({ note, dismiss }: { note: Note; dismiss: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const closeNote = () => dismissReaderDialog(ref.current, dismiss);
   useLayoutEffect(() => {
     const dialog = ref.current!;
     const locate = () => {
@@ -23,7 +25,7 @@ export function ReaderNote({ note, dismiss }: { note: Note; dismiss: () => void 
       if (event.key === 'Escape') {
         event.preventDefault();
         event.stopImmediatePropagation();
-        dismiss();
+        closeNote();
       }
     };
     dialog.showModal();
@@ -44,16 +46,16 @@ export function ReaderNote({ note, dismiss }: { note: Note; dismiss: () => void 
   }, [note, dismiss]);
 
   return <dialog ref={ref} className="reader-note" aria-labelledby="reader-note-title"
-    onCancel={e => { e.preventDefault(); dismiss(); }}
+    onCancel={e => { e.preventDefault(); closeNote(); }}
     onClick={e => {
       e.stopPropagation();
       if (e.target === e.currentTarget) {
         const r = e.currentTarget.getBoundingClientRect();
-        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dismiss();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) closeNote();
       }
     }}>
     <header><strong id="reader-note-title">Chú thích {note.number}</strong>
-      <button type="button" aria-label="Đóng chú thích" onClick={dismiss}>×</button>
+      <button type="button" aria-label="Đóng chú thích" onClick={closeNote}>×</button>
     </header>
     <div tabIndex={0} className="reader-note-text">{note.text}</div>
   </dialog>;

@@ -71,6 +71,8 @@ test('front matter typography stays in place through opening and a backward page
   await page.keyboard.press('ArrowRight');
   await page.clock.runFor(600);
   await expect(title.locator('h1')).toBeVisible();
+  // The native fold runs on the browser timeline, independently of the mock clock.
+  await expect(room.locator('.reader-paper-turn')).toHaveCount(0);
   const settled = await ink(title);
   await page.keyboard.press('ArrowRight');
   // The reveal and the backward turn share the 420 ms animation.
@@ -81,7 +83,10 @@ test('front matter typography stays in place through opening and a backward page
   await page.clock.runFor(150);
   const returnFace = room.locator('.reader-paper-turn [data-face="front"] > .reader-title-page');
   await expect(returnFace).toBeAttached();
-  expect(await ink(returnFace)).toEqual(settled);
+  // The two inverse compositor rotations produce float noise (<0.0001 CSS px).
+  // Compare actual layout units on both sheets, retaining exact settled geometry.
+  const units = boxes => boxes.map(box => box.map(n => Math.round(n * 64)));
+  expect(units(await ink(returnFace))).toEqual(units(settled));
   await page.clock.runFor(550);
   await expect(room).toHaveAttribute('data-phase', 'title');
   expect(await ink(title)).toEqual(settled);

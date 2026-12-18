@@ -84,7 +84,7 @@ export function DiscoverPage() {
     <div className="inventory-tools">
       <div className="inventory-search">
         <Icon name="search" size={18}/>
-        <input ref={search} aria-label="Tìm trong kho" placeholder="Tên sách, tác giả, thể loại…"
+        <input ref={search} aria-label="Tìm trong kho" placeholder="Tìm trong kho theo tên sách, tác giả, thể loại…"
           value={query} onChange={e=>setQuery(e.target.value)} />
         {query && <button aria-label="Xóa từ khóa" onClick={()=>{setQuery('');search.current?.focus()}}>
           <Icon name="close" size={15}/>

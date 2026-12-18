@@ -28,10 +28,16 @@ export function attachShelf(stage:HTMLElement, items:Volume[], selected:number, 
     }
   }
 
+  // Hovering within the same book only rotates the parent layer. Projection
+  // depends on the selected position, lift, size and depth, not pointer X.
+  let left = 0, lastProjection = '';
   function paint() {
     if (!width || !height) return;
-    stage.parentElement!.style.rotate = (lean * .68)+'deg';
-    const poses=placeVolumes(items,pos,height,width,depth,lean,skim,reduced.matches);
+    stage.parentElement!.style.rotate = (lean * .84)+'deg';
+    const projection = [pos, height, width, depth, skim, hover, reduced.matches, ...items.map(i=>i.hover)].join('|');
+    if (projection === lastProjection) return;
+    lastProjection = projection;
+    const poses=placeVolumes(items,pos,height,width,depth,0,skim,reduced.matches);
     for (const p of poses) {
       const {root,pose,hit,contact} = nodes[p.index];
       const fade = n === 10 ? clamp(5 - Math.abs(p.order-pos),0,1) : 1;
@@ -84,6 +90,7 @@ export function attachShelf(stage:HTMLElement, items:Volume[], selected:number, 
   }
 
   function resize() {
+    left=stage.getBoundingClientRect().left;
     const w=stage.clientWidth, h=Math.round(parseFloat(getComputedStyle(stage).height));
     if (w===width && h===height) return;
     width=w; height=h;
@@ -144,8 +151,12 @@ export function attachShelf(stage:HTMLElement, items:Volume[], selected:number, 
     if (!active) return;
     if (!drag) {
       if (e.pointerType!=='mouse' || e.buttons) return;
-      hover=slot(e);
-      aim=clamp(2*(e.clientX-stage.getBoundingClientRect().left)/width-1,-1,1);
+      if (performance.now() - lastScroll < 90) return;
+      const next=slot(e);
+      const targetLean=clamp(2*(e.clientX-left)/width-1,-1,1);
+      if (next===hover && Math.abs(targetLean-aim)<.003) return;
+      hover=next;
+      aim=targetLean;
       dirty();
       return;
     }
@@ -205,9 +216,12 @@ export function attachShelf(stage:HTMLElement, items:Volume[], selected:number, 
   bindWheel();
   desktop.addEventListener('change',bindWheel,options);
   window.addEventListener(shelfWheelEvent,bindWheel,options);
+  let lastScroll = -Infinity;
+  window.addEventListener('resize',resize,options);
   window.addEventListener('scroll',()=>{
+    lastScroll=performance.now();
     if (!drag && (hover!==-1 || aim!==0)) resetHover();
-  },{...options,passive:true});
+  },{...options,passive:true,capture:true});
   stage.addEventListener('keydown',key,options);
   stage.addEventListener('pointerdown',down,options);
   stage.addEventListener('pointermove',move,options);

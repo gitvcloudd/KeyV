@@ -41,7 +41,12 @@ export const TopLiquidNav: React.FC<TopLiquidNavProps> = ({ backgroundMotion, on
     const viewport = document.getElementById('collection-viewport');
     const update = () => {
       const offset = window.scrollY || viewport?.scrollTop || 0;
-      header.current?.toggleAttribute('data-scrolled', offset > 8);
+      const bar = header.current;
+      if (!bar) return;
+      const blend = Math.min(1, Math.max(0, offset / 108));
+      const value = String(Math.round(blend * 40) / 40);
+      if (bar.style.getPropertyValue('--bar-fill') !== value) bar.style.setProperty('--bar-fill', value);
+
     };
     update();
     window.addEventListener('scroll', update, {passive: true});
@@ -132,7 +137,7 @@ export const TopLiquidNav: React.FC<TopLiquidNavProps> = ({ backgroundMotion, on
             aria-label="Tìm kiếm"
           >
             <Icon name="search" size={15.5} />
-            <span className="search-caption">Tìm sách</span>
+            <span className="search-caption">{page === 'discover' ? 'Tìm tất cả' : 'Tìm sách'}</span>
             <kbd aria-hidden="true">/</kbd>
           </button>
 

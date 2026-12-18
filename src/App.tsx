@@ -76,6 +76,7 @@ const QuietGalleryShell: React.FC = () => {
         !activeEl?.isContentEditable
       ) {
         e.preventDefault();
+        closePopovers();
         setSpotlightOpen(true);
       }
     };

@@ -240,8 +240,6 @@ html .reader-portal[data-paper] .reader-nav-inner {
 }
 @media (prefers-reduced-motion: no-preference) {
   .reader-navigator :is(.nav-tools button,.nav-close):active { scale: .95; }
-  .reader-navigator[open] { animation: index-arrive .22s ease-out; }
-  @keyframes index-arrive { from { opacity: 0; translate: 0 9px; } }
 }
 @media (max-width:760px),(max-height:520px) {
   html .reader-portal[data-paper] dialog.reader-navigator {

@@ -18,11 +18,6 @@
   background-image: var(--paper-grain,none);
   transform-origin: 0 0;
 }
-/* A single stationary running head remains above both moving faces. */
-.reader-content-page:has(> .reader-paper-turn[data-pin-folio]) > .reader-furniture {
-  position: relative;
-  z-index: 2;
-}
 .reader-folio span:nth-child(2) { font-variant-numeric: tabular-nums; }
 .reader-turn-ink {
   position: absolute;
@@ -89,7 +84,3 @@
 html .reader-portal[data-keyv-reader][data-zooming] { background: transparent !important; }
 .reader-arrival-desk { position:absolute; inset:0; z-index:-1; pointer-events:none; }
 body:has(.reader-portal[data-zooming]) .kv-hit[aria-pressed=true] + .kv-pose { visibility:hidden; }
-.reader-content-page:has(> .reader-paper-turn[data-pin-folio]) > .reader-furniture > div > :is(span,b) {
-  background-color: var(--reader-paper);
-  box-shadow: 0 0 4px 2px var(--reader-paper);
-}

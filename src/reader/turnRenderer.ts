@@ -1,3 +1,4 @@
+import { printedRows } from './turnFurniture';
 import { animatePaper, type Pose } from './paperMotion';
 import { foldAt, freeEdge, turnSlots } from './pageFold';
 import { putInk, type Spread } from './pageFaces';
@@ -23,9 +24,7 @@ export function turnRenderer(root: HTMLElement, columns: 1 | 2, direction: TurnD
   layer.inert = true;
   layer.setAttribute('aria-hidden', 'true');
   Object.assign(layer.dataset, { motion, direction, progress: 0 });
-  // Only the live spread owns the running head and page numbers.
-  // Do not expose the first chapter's folio through a turning title page.
-  if (!current.titleSheet && !destination.titleSheet) layer.dataset.pinFolio = 'true';
+  const stamp = printedRows(paper, rect, columns);
   const restoreTables: (() => void)[] = [];
   const make = (role: string, spread: Spread, page: number, slot: number) => {
     const face = div('reader-turn-face');
@@ -60,6 +59,7 @@ export function turnRenderer(root: HTMLElement, columns: 1 | 2, direction: TurnD
       return face;
     }
     if (!slice) return face;
+    stamp(face, spread, page, slice);
     face.dataset.range = JSON.stringify(slice.range);
     restoreTables.push(putInk(face, slice, body.top - rect.top, body.height));
     return face;

@@ -44,6 +44,7 @@ export const EditorialDraftingMotif: React.FC<{
     // Keep the poster sharp, then bound the work for animated weather.
     let constrained = false;
     let slowFrames = 0;
+    let lastTick = 0;
     let lastInput = -Infinity;
     const interaction = () => { lastInput = performance.now(); };
     let contextLost = false;
@@ -196,6 +197,10 @@ export const EditorialDraftingMotif: React.FC<{
 
       if (contextLost || !p1Prog || !p2Prog || !fbo || !fboTex) return;
       if (!inView || document.hidden || targetsRef.current.paused) return;
+      // Measure browser frame spacing independently from the deliberately
+      // low weather cadence. A slow scroll must also trigger the fallback.
+      const frameGap = now - lastTick;
+      lastTick = now;
       const tgt = targetsRef.current;
       const isReduced = tgt.still || Boolean(reducedMq?.matches);
       if (!isReduced) rafId = requestAnimationFrame(tick);
@@ -206,14 +211,15 @@ export const EditorialDraftingMotif: React.FC<{
         // Settings, resize and context recovery always bypass this pause.
         const scrolling = now - lastInput < 175;
         const elapsed = now - lastFrameMs;
-        if (elapsed < (scrolling ? (constrained ? 155 : 105) : constrained ? 110 : 48)) return;
-        if (!constrained && !scrolling) {
-          slowFrames = elapsed > 95 && elapsed < 1500 ? slowFrames + 1 : 0;
-          if (slowFrames >= 3) {
+        if (!constrained) {
+          if (frameGap > 46 && frameGap < 500) slowFrames += 2;
+          else slowFrames = frameGap >= 500 ? 0 : Math.max(0, slowFrames - 1);
+          if (slowFrames >= 8) {
             constrained = true;
             syncSize(true);
           }
         }
+        if (!forceFboRedraw && elapsed < (scrolling ? (constrained ? 155 : 105) : constrained ? 110 : 48)) return;
       }
       // Never jump ahead by the duration of a drag or a hidden tab.
       sceneTime += Math.min(constrained ? 180 : 80, Math.max(0, now - lastFrameMs)) / 1000;

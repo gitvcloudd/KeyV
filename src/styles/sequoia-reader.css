@@ -237,3 +237,25 @@ html .reader-portal[data-keyv-reader][data-paper] .reader-title-page[data-intro=
 
 .reader-portal .reader-content-page:has(.reader-pages[data-front-visible]) > .reader-furniture > div:first-child span {display:none}
 .reader-portal .reader-content-page:has(.reader-pages[data-front-visible]) > .reader-furniture > div:first-child b {margin:0;padding:0;border:0}
+
+.reader-departure {
+  position:fixed;inset:0;z-index:1000;pointer-events:none;user-select:none
+}
+.reader-departure * {animation:none!important;pointer-events:none!important}
+.reader-portal:has(dialog[open]) .reader-departure {display:none}
+@media (prefers-reduced-motion:no-preference) {
+  .reader-portal dialog:is(.reader-navigator,.reading-panel,.reader-note)[open] {
+    --rise:10px;
+    --initial-scale:.97;
+    transform-origin:50% 95%;
+    animation:sheet-in .225s cubic-bezier(.2,.8,.25,1);
+  }
+  .reader-portal dialog[open]::backdrop { animation:veil-in .18s ease-out }
+  .reader-portal dialog.reader-note[open] {--rise:4px;--initial-scale:.95;transform-origin:center}
+  .reader-portal :is(.reading-options,.nav-tools ~ *) {animation:veil-in .15s ease-out}
+  @media(max-width:760px),(max-height:520px) {
+    .reader-portal dialog:is(.reader-navigator,.reading-panel)[open] {--rise:28px;--initial-scale:1}
+  }
+  @keyframes sheet-in {from {opacity:0;translate:0 var(--rise);scale:var(--initial-scale)}}
+  @keyframes veil-in {from {opacity:0}}
+}

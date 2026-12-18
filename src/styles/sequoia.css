@@ -43,18 +43,28 @@ html:root[data-theme=night] {
   background:var(--sq-window);
   transition:background .18s,box-shadow .18s;
 }
-#library-shell[data-page=shelf] .top-nav-shell:not([data-scrolled]) {
-  background:linear-gradient(#f2faff38,transparent);
-}
-html[data-theme=night] #library-shell[data-page=shelf] .top-nav-shell:not([data-scrolled]){
-  background:linear-gradient(#07112e55,transparent);
-}
-#library-shell .top-nav-shell[data-scrolled] {
-  background:color-mix(in srgb,var(--sq-window) 97%, transparent);
-  box-shadow:0 1px var(--sq-line),0 3px 10px #10153009;
-  backdrop-filter:none;
-  -webkit-backdrop-filter:none;
-}
+  #library-shell[data-page=shelf] header.top-nav-shell {
+    isolation:isolate;transition:none;
+    background:linear-gradient(to bottom,color-mix(in srgb,var(--sq-window) 42%,transparent),transparent);
+    box-shadow:none;
+  }
+  #library-shell[data-page=shelf] .top-nav-shell::before {
+    content:"";
+    position:absolute;
+    inset:0;
+    z-index:-1;
+    pointer-events:none;
+    background:var(--sq-window);
+    box-shadow:0 1px var(--sq-line);
+    opacity:var(--bar-fill,0);
+    transition:opacity .12s ease-out;
+  }
+  @media(prefers-reduced-motion:reduce) {
+    #library-shell[data-page=shelf] .top-nav-shell::before {transition:none}
+  }
+  @media(prefers-reduced-transparency:reduce) {
+    #library-shell[data-page=shelf] .top-nav-shell::before {opacity:1}
+  }
 #library-shell .pure-liquid-glass {
   background:var(--sq-tray);
   border:0;
@@ -78,11 +88,13 @@ html[data-theme=night] #library-shell[data-page=shelf] .top-nav-shell:not([data-
   width:6px;
   height:6px;
 }
-html[data-theme=night] #library-shell[data-page=shelf] .top-nav-shell:not([data-scrolled]) .util-capsule {
+@media(max-width:760px) {
+html[data-theme=night] #library-shell[data-page=shelf] .top-nav-shell .util-capsule {
   padding-inline:7px;
   background:color-mix(in srgb,var(--sq-window) 36%, transparent);
   border-radius:10px;
   box-shadow:inset 0 0 0 1px var(--sq-line),0 1px 3px #0b234110;
+}
 }
 #library-shell :is(.brand-mark-btn,.util-capsule) {padding-inline:7px}
 #library-shell .top-nav-shell .brand-mark-btn {
@@ -278,7 +290,7 @@ html[data-theme=night] #library-shell[data-page=shelf] .top-nav-shell:not([data-
   #library-shell .home-trial .kv-info .home-actions button {padding-inline:12px;font-size:13px}
 }
 @media(prefers-reduced-transparency:reduce) {
-  #library-shell .top-nav-shell[data-scrolled] {background:var(--sq-window)}
+
 }
 
 /* A short landscape viewport has room beside the shelf for the actions. */
@@ -309,20 +321,6 @@ html:not([data-theme=night]) .top-nav-shell .avatar-circle {
   height:21px;
   border-width:1.5px;
 }
-@media (min-width: 960px) {
-  html:not([data-theme=night]) .top-nav-shell .theme-nav-chip-btn {
-    position:relative;
-    margin-left:8px;
-  }
-  html:not([data-theme=night]) .top-nav-shell .theme-nav-chip-btn::before {
-    content:"";
-    position:absolute;
-    left:-6px;
-    height:16px;
-    border-left:1px solid #142b4540;
-  }
-}
-
 /* Desktop library toolbar. Only the selected location carries a marker. */
 .header-search :is(.search-caption,kbd) {display:none}
 @media(max-width:760px){
@@ -340,16 +338,11 @@ html:not([data-theme=night]) .top-nav-shell .avatar-circle {
     isolation:isolate;
     transform:translateZ(0);
   }
-  #library-shell[data-page=shelf] .top-nav-shell:not([data-scrolled]){
-    background:linear-gradient(to bottom,#eff8ff4d,transparent);
-  }
-  html[data-theme=night] #library-shell[data-page=shelf] .top-nav-shell:not([data-scrolled]){
-    background:linear-gradient(to bottom,#060d264d,transparent);
-  }
-  #library-shell .top-nav-shell[data-scrolled] {
-    background:var(--sq-window);
-    box-shadow:0 1px var(--sq-line);
-  }
+  html:not([data-theme=night]) .top-nav-shell .brand-dot-emblem {color:#103f78}
+  html:not([data-theme=night]) .top-nav-shell .brand-serif-name {color:#0b233e}
+  .top-nav-shell .brand-mark-btn {gap:7px}
+  .top-nav-shell .brand-dot-emblem svg {width:25px}
+  .top-nav-shell .theme-orb-nav-indicator {width:16px;height:16px}
   #library-shell .top-nav-shell .center-nav-capsule,
   html #library-shell[data-page] .top-nav-shell .right-util-cluster .util-capsule {
     height:40px;
@@ -372,20 +365,23 @@ html:not([data-theme=night]) .top-nav-shell .avatar-circle {
     padding-inline:12px;
     min-width:0;
     font:550 14px/1.3 var(--sans);
-    height:36px;
+    height:32px;
     gap:7px;
     border-radius:7px;
     color:var(--sq-text);
   }
-  #library-shell .top-nav-shell .nav-pill-tab.active {font-weight:700}
-  #library-shell .top-nav-shell .nav-pill-tab.active:after {
-    content:"";
-    position:absolute;
-    left:12px;right:12px;bottom:-1px;height:2.5px;
-    border-radius:3px;
-    background:var(--sq-accent);
+  #library-shell .top-nav-shell .nav-pill-tab.active {
+    font-weight:650;
+    background:color-mix(in srgb,var(--sq-window) 56%,var(--sq-tray));
+    box-shadow:inset 0 0 0 1px var(--sq-line),0 1px 2px #12243a0c;
   }
-  #library-shell .top-nav-shell .nav-pill-tab .nav-dirty-pip {right:1px;top:7px}
+  html:not([data-theme=night]) #library-shell .top-nav-shell .nav-pill-tab.active svg {color:#064f9b}
+  #library-shell .top-nav-shell .nav-pill-tab {transition:background-color .14s}
+  #library-shell .top-nav-shell .util-quick-add-btn {position:relative}
+  #library-shell .top-nav-shell .util-quick-add-btn:after {
+    content:"";position:absolute;right:-4px;height:17px;border-right:1px solid var(--sq-line)
+  }
+  #library-shell .top-nav-shell .nav-pill-tab .nav-dirty-pip {right:2px;top:5px}
   #library-shell .top-nav-shell .nav-pill-tab svg.icon {width:17px;height:17px}
   #library-shell .top-nav-shell .util-capsule .theme-nav-chip-btn {margin:0;padding:0 7px}
   #library-shell .top-nav-shell .theme-nav-chip-btn:before {display:none}
@@ -397,13 +393,13 @@ html:not([data-theme=night]) .top-nav-shell .avatar-circle {
 }
 @media(min-width:980px){
   #library-shell .top-nav-shell .util-capsule .header-search {
-    width:clamp(170px,16vw,264px);
+    width:clamp(170px,14vw,232px);
     height:32px;
     justify-content:flex-start;
     padding-inline:10px 7px;
     gap:9px;
-    margin-right:7px;
-    background:color-mix(in srgb,var(--sq-window) 52%,transparent);
+    margin-right:1px;
+    background:color-mix(in srgb,var(--sq-window) 26%,var(--sq-tray));
     box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sq-text) 12%,transparent);
     font:500 13px/1 var(--sans);
   }
