@@ -1,18 +1,10 @@
-# KeyV · Bàn giao Cloud · 17/12/2026
+# KeyV · Bàn giao Cloud · 18/12/2026
 
-## 17/12/2026 · Chỉ còn macOS Sequoia và Material Design 3
+## 18/12/2026 · macOS Sequoia 15 là hướng duy nhất
 
-Chủ dự án loại Editorial Minimalism và hướng kết hợp, giữ quyết định dừng Liquid Glass. [đề bài Dot](review/cloud/TEMP_DOT_4H_DESIGN.md) thay thế nhiệm vụ ba hướng. Nghiên cứu đúng macOS 15 và Google Material 3, giữ cùng nội dung và chức năng, chuyển trực tiếp giữa hai kiểu trong HTML offline. Không ghi đè mẫu cũ. Chưa chọn thiết kế cuối.
+Đọc [Định hướng Sequoia](review/cloud/KEYV_SEQUOIA.md) trước khi bàn mẫu. Chủ dự án thích bố cục gọn của bản Sequoia, phản đối mảng trắng đặc ngắt phong cảnh. Đã đóng đề bài so sánh cũ. Giữ một hướng macOS 15, không chuyển sang Tahoe. Cách xử lý cụ thể trong tài liệu là đề xuất để thảo luận. Chưa giao demo, chưa thay sản phẩm. Tiếp tục từ đầu nhánh codex/keyv-4h-library, không đặt lại về commit cũ.
 
-Phản hồi trên HTML cũ cho thấy thanh điều hướng nằm dưới ở Kệ sách rồi nhảy lên trên khi vào Khám phá (Kho sách). Dùng chung thanh dưới ở cả ba điểm đến trên điện thoại. Kiểm tra ổn định tọa độ và chạm thật trên bản mới. Phân biệt với lỗi thanh che Hiển thị và bộ lọc ở mã 11327b7 trong [phản hồi 4H](review/cloud/KEYV_4H_FEEDBACK.md). Giữ kệ B, màn đầu A, thao tác Aa thuận tiện và kiểm tra lật hai chiều. Mọi thay đổi sản phẩm vẫn chờ duyệt.
-
-## Đọc trước khi tiếp tục 4H
-
-Dùng [START_HERE.md](START_HERE.md) và [KEYV_PROJECT_MEMORY.md](KEYV_PROJECT_MEMORY.md). Tại thời điểm ghi nhận, `main` ở `8827d2d` là nguồn chuẩn. Công việc chưa hợp nhất nằm trên `codex/keyv-4h-library`. Tiếp nhận đầu nhánh có tài liệu này. Mốc `11327b7` là mã thử đã đo, không phải chỉ dẫn đặt lại nhánh.
-
-1. Đọc [bản thử, ảnh và cách kiểm tra](review/cloud/KEYV_4H_LIBRARY.md) cùng [đánh giá ngày 17/12, các mốc video và phạm vi](review/cloud/KEYV_4H_FEEDBACK.md).
-2. Mốc dừng là sau phản hồi của người dùng, trước phê duyệt phương án. Đã xác nhận chạm nhầm trên điện thoại, khác biệt hồ sơ giữa hai loại màn hình, và mất trạng thái khi rời Kho sách. Không cần lặp lại toàn bộ khảo sát.
-3. Khi được yêu cầu, trình bày phương án và đánh đổi trong phạm vi giao diện 4H trước khi viết mã. Không tự chuyển Phiên 5, thay đổi quyền, hợp nhất hay triển khai. Bàn giao lần này chỉ cập nhật Markdown.
+Giữ riêng hai lỗi đã ghi nhận. HTML thử trước đây có thanh đổi cạnh theo trang, còn mã 4H có điều hướng che và nhận nhầm chạm. Đối chiếu [phản hồi](review/cloud/KEYV_4H_FEEDBACK.md).
 
 ## Lịch sử R4 ngày 14/12/2026
 

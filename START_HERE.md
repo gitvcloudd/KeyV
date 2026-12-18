@@ -1,8 +1,8 @@
 # KeyV · Tiếp tục công việc trên Cloud
 
-## 17/12/2026 · Chỉ còn macOS Sequoia và Material Design 3
+## 18/12/2026 · macOS Sequoia 15 là hướng duy nhất
 
-Đọc [đề bài Dot](review/cloud/TEMP_DOT_4H_DESIGN.md), CLOUD_HANDOFF.md và KEYV_PROJECT_MEMORY.md. Ưu tiên sửa lỗi thanh điều hướng đổi cạnh trên điện thoại trong mẫu minh họa. Chờ Dot dựng hai hướng độc lập trong một HTML mới. Chưa duyệt sản phẩm, chưa sang Phiên 5. Các mốc dưới đây là lịch sử.
+Đọc [Định hướng Sequoia](review/cloud/KEYV_SEQUOIA.md), AGENTS.md, CLOUD_HANDOFF.md và KEYV_PROJECT_MEMORY.md. Đã kết thúc so sánh các hướng. Chỉ nghiên cứu và ghi nguyên tắc, chưa giao demo tiếp, chưa sửa sản phẩm, chưa nghiệm thu 4H. Mọi chỉ dẫn thiết kế cũ trái với mốc này là lịch sử.
 
 ## 17/12/2026 · Tiếp tục từ phản hồi 4H
 

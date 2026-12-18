@@ -1,9 +1,9 @@
-# KeyV · ghi nhớ hiện hành · 17/12/2026
+# KeyV · ghi nhớ hiện hành · 18/12/2026
 
-## 17/12/2026 · Chỉ còn macOS Sequoia và Material Design 3
+## 18/12/2026 · macOS Sequoia 15 là hướng duy nhất
 
-- Chủ dự án chọn so sánh Apple Native theo macOS Sequoia 15 và Google Material Design 3. Loại Minimalism và hướng kết hợp. Liquid Glass đã dừng. Chưa chọn hướng triển khai.
-- Trên điện thoại, Kệ sách, Kho sách và Nguồn dùng chung thanh dưới ổn định khi chuyển trang. Không đổi cạnh theo trang, không nhận nhầm chạm. Bản HTML cũ vi phạm yêu cầu này. Xem [đề bài Dot](review/cloud/TEMP_DOT_4H_DESIGN.md).
+- Chủ dự án chốt Sequoia 15, dừng Material 3, Minimalism, hướng kết hợp và Liquid Glass. Xem [Định hướng Sequoia](review/cloud/KEYV_SEQUOIA.md). Ưu tiên sự gọn gàng, giữ phong cảnh liền mạch, tránh khối trắng đặc cố định. Chưa duyệt chi tiết hay giao demo.
+- Thanh dưới điện thoại giữ cùng vị trí trên Kệ sách, Kho sách và Nguồn. Không che nội dung hoặc nhận nhầm thao tác.
 - Điện thoại dọc dùng phương án A. Màn đầu dành trọn cho trình diễn kệ B, điều hướng dưới nhóm thao tác, Tủ sách bắt đầu khi cuộn. Không để điều hướng nhận chạm thay nội dung. Giữ khả năng cuộn khi màn quá thấp hoặc phóng chữ. Desktop có thể hé Tủ sách là đề xuất còn mở.
 - Khi đang đọc, công cụ có thể ẩn. Khi người đọc chủ động mở cài đặt, ưu tiên tiện dụng. Giữ các tùy chọn thường dùng dễ thấy, dễ chỉnh liên tiếp và quan sát kết quả. Giảm chi tiết trang trí không được làm tăng số bước hoặc giấu lựa chọn cần thiết.
 - Chủ dự án phản ánh lật trái sang phải và phải sang trái cho cảm giác khác nhau, muốn nhất quán như LaziBook. So độ cong, nhịp, bóng, thao tác ngắt và hoàn tất theo cả hai chiều. Chưa chẩn đoán hoặc sửa. Bảo toàn vị trí đọc, dữ liệu và quyền.

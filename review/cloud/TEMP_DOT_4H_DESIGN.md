@@ -1,6 +1,6 @@
 # Dot · KeyV 4H · macOS Sequoia và Material Design 3
 
-> Đề bài mới thay thế lần so sánh trước. Làm hai mẫu hoàn chỉnh trong cùng tệp. Mở mặc định macOS Sequoia. Không đưa lại ba hướng đã loại vào bộ chọn hoặc mã mẫu.
+> ĐÃ ĐÓNG 18/12/2026. Chỉ lưu lịch sử. Không chạy lại đề bài này. Đọc [định hướng hiện hành](KEYV_SEQUOIA.md). Chưa giao làm demo mới.
 
 Khi nhận nhiệm vụ, hãy làm **một HTML độc lập có tương tác** để chủ dự án dùng thử trên điện thoại và desktop trước khi chọn hướng. Tên đề xuất là KeyV_4H_Sequoia_Material3.html. Bàn giao tệp mở trực tiếp offline, không cần cài đặt, máy chủ, tài khoản, CDN hay mạng. Đây là mẫu so sánh tách khỏi sản phẩm. Không chỉnh mã chạy thật, thay bản dựng chính, hợp nhất, triển khai hay chuyển Phiên 5. Giữ tệp nhiệm vụ này đến khi chủ dự án quyết định dọn.
 
