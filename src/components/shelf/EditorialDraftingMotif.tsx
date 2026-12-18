@@ -40,6 +40,12 @@ export const EditorialDraftingMotif: React.FC<{
       preserveDrawingBuffer: false
     }) || canvas.getContext('experimental-webgl')) as WebGLRenderingContext | null;
     if (!gl) return;
+    // A software renderer can block input for hundreds of milliseconds.
+    // Keep the poster sharp, then bound the work for animated weather.
+    let constrained = false;
+    let slowFrames = 0;
+    let lastInput = -Infinity;
+    const interaction = () => { lastInput = performance.now(); };
     let contextLost = false;
     let p1Prog: WebGLProgram | null = null;
     let p2Prog: WebGLProgram | null = null;
@@ -106,7 +112,7 @@ export const EditorialDraftingMotif: React.FC<{
       if (!force && curW > 0 && rawW === curW && Math.abs(rawH - curH) < 64) return;
       curW = rawW;
       curH = rawH;
-      const dpr = Math.min(Math.sqrt(3000000/(rawW*rawH)), window.devicePixelRatio || 1, rawW <= 640 ? 1.25 : 1.5);
+      const dpr = Math.min(Math.sqrt((constrained ? 540000 : 1800000)/(rawW*rawH)), window.devicePixelRatio || 1, rawW <= 640 ? 1.25 : 1.5);
       const pw = Math.max(2, Math.round(rawW * dpr));
       const ph = Math.max(2, Math.round(rawH * dpr));
       // Browser chrome can emit resize with no change in the backing store.
@@ -139,14 +145,7 @@ export const EditorialDraftingMotif: React.FC<{
       canvasColor: [...initL.canvasColor] as Rgb3,
       rain: targetsRef.current.weather === 'rain' ? 1 : 0,
       snow: targetsRef.current.weather === 'snow' ? 1 : 0,
-      weights: wVec,
-      ptr: [0, 0] as [number, number]
-    };
-    const ptrTarget = { x: 0, y: 0 };
-    const onPointerMove = (e: PointerEvent) => {
-      if (e.pointerType === 'touch') return;
-      ptrTarget.x = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
-      ptrTarget.y = 1 - (e.clientY / Math.max(1, window.innerHeight)) * 2;
+      weights: wVec
     };
     const onContextLost = (e: Event) => {
       e.preventDefault();
@@ -161,7 +160,8 @@ export const EditorialDraftingMotif: React.FC<{
     };
     canvas.addEventListener('webglcontextlost', onContextLost);
     canvas.addEventListener('webglcontextrestored', onContextRestored);
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    const inputs = ['pointermove','pointerdown','wheel','keydown'];
+    inputs.forEach(type => window.addEventListener(type, interaction, { passive: true }));
     const onWinResize = () => {syncSize(true); wake.current();};
     window.addEventListener('resize', onWinResize);
     // A late font or a new title can shift the caption by just a few pixels.
@@ -184,7 +184,7 @@ export const EditorialDraftingMotif: React.FC<{
     let lastFrameMs = 0;
     let lastPass1Ms = -999;
     let staticRenderedKey = '';
-    const t0 = performance.now();
+    let sceneTime = 0;
     const drawQuad = (loc: number) => {
       if (loc < 0) return;
       gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
@@ -201,7 +201,22 @@ export const EditorialDraftingMotif: React.FC<{
       if (!isReduced) rafId = requestAnimationFrame(tick);
       const stateKey = `${tgt.lighting}|${tgt.weather}|${tgt.landscape}|${curW}x${curH}`;
       if (isReduced && markedReady && staticRenderedKey === stateKey && !forceFboRedraw) return;
-      if (!isReduced && markedReady && !forceFboRedraw && now - lastFrameMs < 39) return;
+      if (!isReduced && markedReady && !forceFboRedraw) {
+        // Let the shelf own the frame budget while input is in flight.
+        // Settings, resize and context recovery always bypass this pause.
+        if (now - lastInput < 240) return;
+        const elapsed = now - lastFrameMs;
+        if (elapsed < (constrained ? 150 : 48)) return;
+        if (!constrained) {
+          slowFrames = elapsed > 95 && elapsed < 1500 ? slowFrames + 1 : 0;
+          if (slowFrames >= 3) {
+            constrained = true;
+            syncSize(true);
+          }
+        }
+      }
+      // Never jump ahead by the duration of a drag or a hidden tab.
+      sceneTime += Math.min(constrained ? 180 : 80, Math.max(0, now - lastFrameMs)) / 1000;
       lastFrameMs = now;
       const lSpec = LIGHTING_PRESETS[tgt.lighting] || LIGHTING_PRESETS.sunset;
       const sunT = canvas.width / Math.max(1, canvas.height) < 1.02 ? lSpec.sunPosMobile : lSpec.sunPosDesktop;
@@ -216,8 +231,6 @@ export const EditorialDraftingMotif: React.FC<{
       state.dusk = stepScalar(state.dusk, lSpec.duskFactor);
       state.sunPos[0] = stepScalar(state.sunPos[0], sunT[0]);
       state.sunPos[1] = stepScalar(state.sunPos[1], sunT[1]);
-      state.ptr[0] += (ptrTarget.x - state.ptr[0]) * (isReduced ? 0 : 0.08);
-      state.ptr[1] += (ptrTarget.y - state.ptr[1]) * (isReduced ? 0 : 0.08);
       const pairs: [Rgb3, readonly [number, number, number]][] = [
         [state.skyZenith, lSpec.skyZenith], [state.skyMid, lSpec.skyMid], [state.skyHorizon, lSpec.skyHorizon],
         [state.sunColor, lSpec.sunColor], [state.landFar, lSpec.landFar], [state.landMid, lSpec.landMid],
@@ -233,8 +246,8 @@ export const EditorialDraftingMotif: React.FC<{
         if (Math.abs(tw - state.weights[i]) > 0.003) moving = true;
         state.weights[i] += (tw - state.weights[i]) * (isReduced ? 1.0 : 0.12);
       }
-      const tSec = isReduced ? 2.5 : (now - t0) * 0.001;
-      if (forceFboRedraw || moving || now - lastPass1Ms >= 140) {
+      const tSec = isReduced ? 2.5 : sceneTime;
+      if (forceFboRedraw || moving || now - lastPass1Ms >= (constrained ? 600 : 240)) {
         lastPass1Ms = now;
         forceFboRedraw = false;
         gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
@@ -242,7 +255,7 @@ export const EditorialDraftingMotif: React.FC<{
         gl.useProgram(p1Prog);
         gl.uniform2f(p1Locs.uResolution, fboW, fboH);
         gl.uniform1f(p1Locs.uTime, tSec);
-        gl.uniform2f(p1Locs.uPointer, state.ptr[0], state.ptr[1]);
+        gl.uniform2f(p1Locs.uPointer, 0, 0);
         gl.uniform1f(p1Locs.uIsNight, state.isNight);
         gl.uniform1f(p1Locs.uDuskFactor, state.dusk);
         gl.uniform2f(p1Locs.uSunPos, state.sunPos[0], state.sunPos[1]);
@@ -299,7 +312,7 @@ export const EditorialDraftingMotif: React.FC<{
       document.removeEventListener('visibilitychange',refresh);
       canvas.removeEventListener('webglcontextlost', onContextLost);
       canvas.removeEventListener('webglcontextrestored', onContextRestored);
-      window.removeEventListener('pointermove', onPointerMove);
+      inputs.forEach(type => window.removeEventListener(type, interaction));
       window.removeEventListener('resize', onWinResize);
       ro?.disconnect();
       if (io) io.disconnect();

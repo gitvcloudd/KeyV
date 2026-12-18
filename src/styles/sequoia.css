@@ -50,10 +50,10 @@ html[data-theme=night] #library-shell[data-page=shelf] .top-nav-shell:not([data-
   background:linear-gradient(#07112e55,transparent);
 }
 #library-shell .top-nav-shell[data-scrolled] {
-  background:color-mix(in srgb,var(--sq-window) 68%, transparent);
+  background:color-mix(in srgb,var(--sq-window) 82%, transparent);
   box-shadow:0 1px var(--sq-line),0 3px 10px #10153009;
-  backdrop-filter:blur(20px);
-  -webkit-backdrop-filter:blur(20px);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
 }
 #library-shell .pure-liquid-glass {
   background:var(--sq-tray);
@@ -78,13 +78,19 @@ html[data-theme=night] #library-shell[data-page=shelf] .top-nav-shell:not([data-
   width:6px;
   height:6px;
 }
-#library-shell[data-page=shelf] .top-nav-shell:not([data-scrolled]) :is(.brand-mark-btn,.util-capsule) {
+#library-shell[data-page=shelf] .top-nav-shell:not([data-scrolled]) .util-capsule {
   padding-inline:7px;
-  background:color-mix(in srgb,var(--sq-window) 54%, transparent);
+  background:color-mix(in srgb,var(--sq-window) 36%, transparent);
   border-radius:10px;
   box-shadow:inset 0 0 0 1px var(--sq-line),0 1px 3px #0b234110;
 }
 #library-shell :is(.brand-mark-btn,.util-capsule) {padding-inline:7px}
+#library-shell .top-nav-shell .brand-mark-btn {
+  box-shadow:none;
+  background:transparent;
+  padding-inline:0;
+}
+#library-shell .util-capsule button {display:inline-flex;align-items:center}
 .top-nav-shell .brand-mark-btn {gap:8px;min-height:40px}
 .top-nav-shell .brand-dot-emblem {
   color:var(--sq-accent);
@@ -162,7 +168,7 @@ html[data-theme=night] #library-shell[data-page=shelf] .top-nav-shell:not([data-
   scale:1;
 }
 #library-shell .home-trial .kv-info .home-actions button:first-child,
-body .btn-solid-pill {
+:is(#library-shell,#overlay-root,body) .btn-solid-pill {
   background:linear-gradient(#107cec,#0061d4);
   color:white;
   box-shadow:0 1px 3px #003e8030,inset 0 0 0 1px #00377530;
@@ -273,4 +279,21 @@ body .btn-solid-pill {
 }
 @media(prefers-reduced-transparency:reduce) {
   #library-shell .top-nav-shell[data-scrolled] {background:var(--sq-window)}
+}
+
+/* A short landscape viewport has room beside the shelf for the actions. */
+@media (min-width:600px) and (max-width:760px) and (max-height:480px) {
+  #library-shell .home-trial[data-shelf-trial] {padding-bottom:10px;gap:0}
+  #library-shell .kv-trial[data-home] {
+    --height:clamp(126px,min(48svh,24vw),205px);
+    display:grid;
+    grid-template-columns:minmax(0,1.2fr) minmax(250px,1fr);
+    gap:12px;
+  }
+  #library-shell [data-home] .kv-display {margin:0 0 8px}
+  #library-shell [data-home] .kv-details {width:100%;margin:0}
+  #library-shell .kv-info .home-actions {margin-top:9px;gap:5px}
+  #library-shell .home-trial .kv-info .home-actions button {padding-inline:10px;font-size:13px}
+  #library-shell .kv-info h1 {font-size:22px}
+  #library-shell .kv-step {width:40px}
 }

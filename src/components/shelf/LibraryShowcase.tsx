@@ -96,6 +96,9 @@ export const LibraryShowcase: React.FC = () => {
               closePopovers();
               setOptionsMenuOpen(next);
             }}
+            aria-label="Hiển thị và lọc"
+            aria-haspopup="dialog"
+            aria-expanded={optionsMenuOpen}
             title="Tùy chọn gộp bộ, sắp xếp và kiểu xem"
           >
             <Icon name="sliders" size={14.5} />

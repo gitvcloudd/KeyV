@@ -8,7 +8,7 @@ import { chapterMeta } from '../../db/chapterCatalog';
 // The bundled Tam Thể excerpt does not live in IndexedDB. The dossier only
 // holds its projection, and real local text supersedes this preview.
 const excerpt = chapterMeta(chaptersForDossier('tam-the-1', [])[0]);
-function dossierItems(bookId: string, rows: KvbChapterMeta[]) {
+export function dossierItems(bookId: string, rows: KvbChapterMeta[]) {
   const entries = rows.filter(m => m.bookId === bookId && (m.downloaded || m.role !== 'chapter'));
   if (bookId !== excerpt.bookId) return entries;
   return entries.some(m => m.downloaded && !m.preview)

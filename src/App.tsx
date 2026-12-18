@@ -55,19 +55,6 @@ const QuietGalleryShell: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    const onPointerMove = (e: PointerEvent) => {
-      const target = e.target as HTMLElement | null;
-      const glass = target?.closest?.('.pure-liquid-glass') as HTMLElement | null;
-      if (!glass) return;
-      const r = glass.getBoundingClientRect();
-      glass.style.setProperty('--lx', `${(e.clientX - r.left).toFixed(0)}px`);
-      glass.style.setProperty('--ly', `${(e.clientY - r.top).toFixed(0)}px`);
-    };
-    document.addEventListener('pointermove', onPointerMove, { passive: true });
-    return () => document.removeEventListener('pointermove', onPointerMove);
-  }, []);
-
-  useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (reading || e.defaultPrevented || document.querySelector('dialog[open]')) return;
       if (e.key === 'Escape') {

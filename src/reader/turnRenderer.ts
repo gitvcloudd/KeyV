@@ -141,18 +141,20 @@ export function turnRenderer(root: HTMLElement, columns: 1 | 2, direction: TurnD
       // Keep the crease on the lower side for both taps and keyboard turns.
       const grip = columns === 1 ? .74 + .13 * corner : .60 + .08 * corner;
       const { x, angle, lift } = foldAt(width, height, direction, grip, t);
-      const breadth = 1 - .12 * lift * (1 - t);
+      const breadth = 1 - .07 * lift;
       const bow = columns === 1 ? .17 * width * lift : 0;
-      const left = direction > 0 ? x - width + bow : x - width * breadth - bow;
+      // Reflect the same projected leaf around its centre, including its shortened width.
+      const offset = width * (1 - breadth) / 2 - bow;
+      const left = x - width * breadth / 2 - width / 2 - direction * offset;
       const curled = 'rotate(' + angle + 'rad) translateX(' + left + 'px) scaleX(' + breadth + ')';
       return [
         [mask, { transform: 'translateX(' + x + 'px) rotate(' + angle + 'rad)' }],
         [front, { transform: 'rotate(' + -angle + 'rad) translateX(' + -x + 'px)' }],
         [back, { transform: curled, clipPath: freeEdge(direction, grip, lift) }],
-        [cast, { transform: curled, opacity: lift * .68 }],
+        [cast, { transform: curled, opacity: lift * .51 }],
         [curl, { opacity: lift }],
         [hinge, { opacity: Math.max(0, (t - .76) / .24) ** 2 * .72 }],
-        [shade, { opacity: .67 * lift, transform: 'translateX(' + x + 'px) rotate(' + angle +
+        [shade, { opacity: .48 * lift, transform: 'translateX(' + x + 'px) rotate(' + angle +
           'rad) scaleX(' + (direction * (.34 + .5 * lift)) + ')' }]
       ];
     };

@@ -119,3 +119,20 @@ body .binding-caption {font:600 12px var(--sans)}
   body .dossier-pedestal .binding-caption {display:none}
   body .dossier-pedestal .seg-two-pill button {min-height:38px}
 }
+
+body .dossier-content .dossier-actions-wrap {align-items:center}
+body .dossier-actions-wrap .compact-pill-btn {
+  display:inline-flex;
+  justify-content:center;
+  align-items:center;
+  gap:6px;
+  min-height:38px;
+  padding-inline:12px;
+}
+body .dossier-content .listing-note {margin:0}
+@media(max-width:760px) {
+  body .dossier-actions-wrap .compact-pill-btn {min-height:44px}
+  body .dossier-actions-wrap {display:grid;grid-template-columns:1fr 1fr}
+  body .dossier-actions-wrap .btn-solid-pill:first-child:nth-last-child(3) {grid-column:1/-1}
+  body .dossier-actions-wrap .compact-pill-btn {padding-inline:6px;font-size:13px}
+}

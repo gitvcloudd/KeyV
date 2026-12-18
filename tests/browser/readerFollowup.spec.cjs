@@ -11,7 +11,7 @@ test('short landscape in a touch desktop context centres the dock and keeps sett
     await seed(page);
     await resume(page);
     const room = page.locator('[data-keyv-reader]');
-    const footer = room.locator('.reader-footer');
+    const footer = room.locator('.page-tools-position');
     const trigger = room.getByRole('button', { name: 'Tùy chỉnh đọc', exact: true });
     await trigger.tap();
     const panel = room.locator('.reading-panel');
@@ -22,6 +22,8 @@ test('short landscape in a touch desktop context centres the dock and keeps sett
       await expect(panel.getByRole('slider', { name: 'Lề chữ', exact: true })).toBeInViewport({ ratio: 1 });
       await panel.getByRole('button', { name: 'Đóng tùy chỉnh' }).tap();
       const frame = await footer.boundingBox();
+      await expect(footer.locator('.reader-page-navigation')).toBeVisible();
+      expect(frame.x + frame.width).toBeLessThan((await room.locator('.page-tools-lower').boundingBox()).x);
       expect(frame.x + frame.width / 2).toBeCloseTo(490, 0);
       expect(frame.y + frame.height).toBeLessThanOrEqual(height);
       await expect(trigger).toBeFocused();
@@ -67,7 +69,7 @@ test('front matter typography stays in place through opening and a backward page
   const settled = await ink(title);
   expect(inFlight).toEqual(settled);
   await page.keyboard.press('ArrowRight');
-  // The reveal and the backward turn share the 620 ms animation.
+  // The reveal and the backward turn share the 420 ms animation.
   await page.clock.runFor(700);
   await expect(room).toHaveAttribute('data-phase', 'content');
   await expect(room.locator('.reader-paper-turn')).toHaveCount(0);
@@ -80,3 +82,4 @@ test('front matter typography stays in place through opening and a backward page
   await expect(room).toHaveAttribute('data-phase', 'title');
   expect(await ink(title)).toEqual(settled);
 });
+

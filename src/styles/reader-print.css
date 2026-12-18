@@ -2,39 +2,39 @@
    receives the shadow of the binding and the shape of the page edges. */
 .reader-portal[data-paper][data-frame=physical] .reader-book-shell {
   --paper-slope: #252321;
-  --fore-edge: clamp(15px, 2vw, 34px);
+  --fore-edge: clamp(10px, 1.3vw, 22px);
   --edge-read-width: 0px;
   --edge-unread-width: clamp(4px, 1.55vw, 7px);
   --board-lip: 3px;
   --paper-surface: linear-gradient(90deg,
-    #25232117, #2523213b 4px, #2523216e 6px, #25232130 8px,
+    #25232117, #25232125 4px, #25232142 6px, #25232120 8px,
     #25232111 13px, transparent 22px,
-    transparent calc(100% - var(--fore-edge)), #2523211a);
+    transparent calc(100% - var(--fore-edge)), #25232110);
 }
 .reader-portal[data-paper][data-frame=physical] .reader-book-shell[data-columns="2"] {
   --stack: clamp(10px, calc(var(--paper-width) * .021), 34px);
   --edge-read-width: calc(var(--stack) * var(--turned));
   --edge-unread-width: calc(var(--stack) * (1 - var(--turned)));
-  --gutter-radius: clamp(20px, 2.1vw, 38px);
+  --gutter-radius: clamp(14px, 1.5vw, 27px);
   --gutter-shade: linear-gradient(90deg, transparent,
-    #2523210a 18%, #2523211c 32%, #25232138 42%, #25232157 47%,
-    #19171587 50%, #2523214d 53%, #25232121 60%, #2523210c 73%, transparent 94%);
-  --paper-surface: linear-gradient(90deg, #2523211f,
-    transparent var(--fore-edge), transparent calc(100% - var(--fore-edge)), #25232129);
+    #2523210a 18%, #2523211c 32%, #25232121 42%, #25232133 47%,
+    #19171556 50%, #25232130 53%, #25232121 60%, #2523210c 73%, transparent 94%);
+  --paper-surface: linear-gradient(90deg, #25232113,
+    transparent var(--fore-edge), transparent calc(100% - var(--fore-edge)), #25232116);
 }
 .reader-portal[data-paper][data-frame=physical].binding-paperback .reader-book-shell {
   --board-lip: 1px;
 }
 .reader-portal[data-dark-paper=true][data-frame=physical] .reader-book-shell {
   --paper-slope: #080808;
-  --paper-surface: linear-gradient(90deg, #0003, #000a 6px, #0004 10px, transparent 22px,
-    transparent calc(100% - var(--fore-edge)), #0006);
+  --paper-surface: linear-gradient(90deg, #0003, #0006 6px, #0004 10px, transparent 22px,
+    transparent calc(100% - var(--fore-edge)), #0004);
 }
 .reader-portal[data-dark-paper=true][data-frame=physical] .reader-book-shell[data-columns="2"] {
-  --paper-surface: linear-gradient(90deg, #0006, transparent var(--fore-edge),
-    transparent calc(100% - var(--fore-edge)), #0007);
-  --gutter-shade: linear-gradient(90deg, transparent, #0002 26%, #0006 42%, #000c 49%,
-    #000d 50%, #0008 55%, #0002 73%, transparent 94%);
+  --paper-surface: linear-gradient(90deg, #0004, transparent var(--fore-edge),
+    transparent calc(100% - var(--fore-edge)), #0004);
+  --gutter-shade: linear-gradient(90deg, transparent, #0002 26%, #0004 42%, #0007 49%,
+    #0009 50%, #0005 55%, #0002 73%, transparent 94%);
 }
 
 .reader-portal[data-keyv-reader][data-paper][data-frame=physical] .reader-stage .reader-book-shell .reader-case {
@@ -62,7 +62,7 @@
   border-radius: 2px 3px 3px 2px;
   pointer-events: none;
   background: color-mix(in srgb, var(--reader-paper) 66%, var(--paper-slope));
-  box-shadow: 0 2px 3px #18161466, 0 8px 14px -3px #211e195e, 0 22px 34px -10px #2b272550;
+  box-shadow: 0 2px 3px #18161440, 0 8px 14px -3px #211e1939, 0 22px 34px -10px #2b27252c;
 }
 
 .reader-portal[data-keyv-reader][data-paper][data-frame=physical] .reader-right-page {

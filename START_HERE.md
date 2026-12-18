@@ -1,5 +1,10 @@
 # KeyV · Tiếp tục công việc trên Cloud
 
+## 18/12/2026 · Sequoia v3 đã có bản thử, chờ nghiệm thu 4H
+
+Đọc [bản thử, số đo và kiểm chứng v3](review/cloud/KEYV_4H_SEQUOIA_V3.md). Trên codex/keyv-4h-sequoia đã sửa lịch vẽ nền, giao diện, hồ sơ, Aa, mục lục, độ cong bìa mềm và bóng giấy. Kiểm tra lại cuộn kệ, cảm giác lật và A57 thật. Chưa duyệt UI, chưa mở P5, main không đổi. Mốc trước phía dưới giữ làm lịch sử.
+
+
 ## 18/12/2026 · Kế hoạch hợp nhất sau P4, chờ duyệt
 
 Đọc [kế hoạch P5 đến P9](review/cloud/KEYV_ROADMAP_P5_PLUS.md) khi lập lịch hoặc giao việc. Đề xuất đưa quản lý tủ cục bộ và kiểm chứng sao lưu vào P5, hoàn tất bản đọc ngoại tuyến đa định dạng ở P7, tách kho trực tuyến P8 và Drive tùy chọn P9. Việc hiện tại vẫn là 4H Sequoia v3, chưa thực thi v3, chưa nghiệm thu 4H hay mở P5. Chỉ cập nhật tài liệu.

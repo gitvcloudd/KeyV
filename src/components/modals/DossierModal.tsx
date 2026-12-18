@@ -1,6 +1,6 @@
 import React from 'react';
 import { CLOUD_CATALOG } from '../../data/catalog';
-import { DossierToc } from './DossierToc';
+import { DossierToc, dossierItems } from './DossierToc';
 import { useLibrary } from '../../store/LibraryContext';
 import { BookRecord } from '../../types/keyv';
 import { inferDefaultBinding } from '../../utils/bookFormatting';
@@ -24,7 +24,9 @@ export const DossierModal: React.FC<{ book: BookRecord }> = ({ book }) => {
 
   const isLocalBook = books.some((b) => b.id === book.id);
   const listing = CLOUD_CATALOG.find(b => b.id === book.id);
-  const withoutText = listing && dossierChapters && !dossierChapters.some(c => c.downloaded);
+  const available = dossierChapters && dossierItems(book.id, dossierChapters).filter(c => c.downloaded);
+  const withoutText = available?.length === 0;
+  const previewOnly = available?.length && available.every(c => c.preview);
   const activeBinding = inferDefaultBinding(book);
 
   return (
@@ -63,6 +65,7 @@ export const DossierModal: React.FC<{ book: BookRecord }> = ({ book }) => {
                 <div className="seg-two-pill">
                   <button
                     type="button"
+                    aria-pressed={activeBinding === 'hardcover'}
                     className={activeBinding === 'hardcover' ? 'active' : ''}
                     onClick={() => setBookBinding(book.id, 'hardcover')}
                   >
@@ -70,6 +73,7 @@ export const DossierModal: React.FC<{ book: BookRecord }> = ({ book }) => {
                   </button>
                   <button
                     type="button"
+                    aria-pressed={activeBinding === 'paperback'}
                     className={activeBinding === 'paperback' ? 'active' : ''}
                     onClick={() => setBookBinding(book.id, 'paperback')}
                   >
@@ -106,6 +110,7 @@ export const DossierModal: React.FC<{ book: BookRecord }> = ({ book }) => {
               </div>
             )}
 
+            {!!previewOnly && <p className="listing-note">Bản trích đọc · Không lưu tiến độ</p>}
             {withoutText && <p className="listing-note">{isLocalBook ? 'Đã lưu hồ sơ. Chưa có nội dung trên thiết bị.' : 'Chưa có nội dung trên thiết bị. Lưu vào tủ chỉ thêm hồ sơ sách.'}</p>}
             <div className="dossier-actions-wrap">
               {listing && !isLocalBook &&
@@ -119,7 +124,7 @@ export const DossierModal: React.FC<{ book: BookRecord }> = ({ book }) => {
                 onClick={() => openReader(book.id)}
               >
                 <span>
-                  {withoutText ? 'Xem bìa' : 'Mở sách'}
+                  {withoutText ? 'Xem bìa' : previewOnly ? 'Đọc thử' : 'Mở sách'}
                 </span>
                 <Icon name="arrow" size={15} />
               </button>
@@ -129,6 +134,7 @@ export const DossierModal: React.FC<{ book: BookRecord }> = ({ book }) => {
                   <button
                     type="button"
                     className="btn-quiet-pill compact-pill-btn"
+                    aria-pressed={!!book.pinned}
                     onClick={() => togglePinBook(book.id)}
                   >
                     <Icon name="pin" size={14} />

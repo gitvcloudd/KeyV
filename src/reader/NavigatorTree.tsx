@@ -18,6 +18,11 @@ export function NavigatorTree({ items, select }: {
   const [size, setSize] = useState(600);
   const [focus, setFocus] = useState<string>();
   const list = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const dialog = list.current?.closest('dialog');
+    dialog?.style.setProperty('--index-rows', Math.max(2, rows.length) * height + 'px');
+    return () => { dialog?.style.removeProperty('--index-rows'); };
+  }, [rows.length]);
   const pending = useRef(memory.focus);
   const reveal = useRef<string>();
   const current = session.chapter?.key;

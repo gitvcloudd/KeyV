@@ -7,7 +7,8 @@ test('4E: physical faces are reciprocal, including a blank outside slot', () => 
   assert.deepEqual(turnSlots(4, 2, 2, -1), { side: 0, front: 4, back: 3, base: 2 });
   assert.deepEqual(turnSlots(0, 0, 2, 1), { side: 1, front: 1, back: 0, base: 1 });
   assert.deepEqual(turnSlots(1, 0, 1, -1), { side: 0, front: 1, back: 0, base: 0 });
-  assert.equal(turnDuration, 620);
+  // Since Sequoia v2 both title and body share the shorter turn.
+  assert.equal(turnDuration, 420);
 });
 
 test('4E: front, verso and crease intersect exactly from either corner; endpoint has no mirrored ink', () => {
@@ -44,4 +45,5 @@ test('4G: lift the touched corner first, then release the whole crease in either
     }
   }
 });
+
 

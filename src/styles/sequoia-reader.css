@@ -55,22 +55,46 @@ html .reader-portal[data-paper] .reader-navigator .nav-tools button {border-radi
     box-shadow:0 1px 3px #001b3c18;
   }
   html .reader-portal[data-paper] dialog.reading-panel {
-    inset:max(62px,env(safe-area-inset-top)) 18px auto auto;
-    width:min(420px,47vw);
-    --settings-space:16px;
+    inset:auto 0 max(24px,4dvh);
+    margin:0 auto;
+    width:min(960px, max(780px,55vw), 100vw - 48px);
+    --settings-space:20px;
   }
-  html .reader-portal dialog.reading-panel>div {height:min(730px,100dvh - 84px)}
+  html .reader-portal dialog.reading-panel>div {
+    height:auto;
+    max-height:min(74dvh,100dvh - 92px);
+  }
   html .reader-portal dialog.reading-panel .reading-options {
-    grid-template-columns:minmax(0,1fr);
-    grid-template-areas:none;
-    grid-template-rows:auto;
-    display:flex;
-    flex-direction:column;
-    align-items:stretch;
-    gap:16px;
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    align-items:start;
+    gap:14px 30px;
+    padding-top:12px;
   }
-  html .reader-portal dialog.reading-panel .reading-options>* {flex:none}
-  html .reader-portal dialog.reading-panel .reading-fonts {grid-template-columns:1fr 1fr}
+  html .reader-portal dialog.reading-panel .reading-options[data-tab=appearance] {
+    grid-template-areas:"papers faces" "papers controls";
+    grid-template-rows:auto 1fr;
+  }
+  html .reader-portal dialog.reading-panel .reading-column {gap:14px}
+  html .reader-portal dialog.reading-panel .reading-fonts {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    max-height:172px;
+    overflow:auto;
+  }
+  html .reader-portal[data-paper] dialog.reader-navigator {
+    inset:auto 0 calc(var(--keyboard-gap,0px) + 4dvh);
+    margin:0 auto;
+    width:min(820px,max(560px,45vw),100vw - 48px);
+    height:min(64dvh,680px,var(--available-height,100dvh) - 60px);
+  }
+  html .reader-portal[data-paper] dialog.reader-navigator:has(.nav-list[aria-label="Danh sách chương"]) {
+    height:min(calc(170px + var(--index-rows,500px)),64dvh,680px,var(--available-height,100dvh) - 60px);
+  }
+  html .reader-portal[data-paper] :is(dialog.reading-panel,dialog.reader-navigator)::backdrop {
+    background:#10203020;
+    backdrop-filter:none;
+    -webkit-backdrop-filter:none;
+  }
   html .reader-portal .reading-panel .reading-segments button {min-height:32px}
 }
 @media(max-width:760px), (max-height:520px) {
@@ -99,4 +123,18 @@ html .reader-portal[data-paper] .reader-navigator .nav-tools button {border-radi
 }
 @media(max-height:520px) {
   html .reader-portal dialog.reading-panel>div {height:87dvh}
+}
+
+@media(max-width:760px), (max-height:520px) {
+  html .reader-portal[data-paper] dialog.reader-navigator:has(.nav-list[aria-label="Danh sách chương"]) {
+    max-height:calc(210px + var(--index-rows,510px));
+  }
+}
+
+/* Centre the page counter only when there is room for the expanded tool row. */
+@media(min-width:960px) and (max-height:520px) {
+  html .reader-page-tools .page-tools-position {
+    left:50%;
+    transform:translateX(-50%);
+  }
 }

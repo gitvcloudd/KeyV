@@ -41,8 +41,8 @@ export function coverStripPose(index: number, width: number, progress: number, c
   // Integrate a circular arc along the original sheet length. The free edge
   // trails the hinge, so the printed face bends gradually over the whole turn.
   const turn = Math.PI * progress;
-  const flex = Math.sin(turn) ** 2 * (compact ? 1 : .45);
-  const angle = turn - (compact ? .21 * flex : 0);
+  const flex = Math.sin(turn) ** 2 * (compact ? 1 : .93);
+  const angle = turn - ((compact ? .21 : .16) * flex);
   const bend = 1.94 * Math.sin(turn);
   const sinc = (a:number) => Math.abs(a)<1e-6 ? 1 : Math.sin(a)/a;
   const chord = width*u*sinc(bend*u/2);

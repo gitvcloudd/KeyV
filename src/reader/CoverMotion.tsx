@@ -109,10 +109,8 @@ export const CoverMotion: React.FC<{
         const contour = ` skewY(${p.shear}rad)`;
         strip.style.transform = `translate3d(${p.x}px,${p.y*scaleY}px,${p.z}px) rotateY(${p.degrees}deg) scale(${p.scaleX},${scaleY})${contour}`;
         strip.style.setProperty('--strip-shade', String(p.shade));
-        if (compact.matches) {
-          strip.style.setProperty('--light-start', paperLight(p.lightStart));
-          strip.style.setProperty('--light-end', paperLight(p.lightEnd));
-        }
+        strip.style.setProperty('--light-start', paperLight(p.lightStart));
+        strip.style.setProperty('--light-end', paperLight(p.lightEnd));
       });
     };
     const resize = new ResizeObserver(([entry]) => {

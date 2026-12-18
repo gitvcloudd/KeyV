@@ -37,7 +37,7 @@ export function HeroEditorialCopy({book,entry,onRead,onInfo,onReturn,empty}: Pro
           </span>
         </span>
       </button>
-      <button onClick={onInfo}>Hồ sơ</button>
+      <button onClick={onInfo} aria-label={`Hồ sơ ấn bản · ${book.title}`}>Hồ sơ</button>
       {onReturn && <button onClick={onReturn} aria-label="Cất về kệ" title="Cất về kệ">
         <span className="home-full">Cất về kệ</span>
         <span className="home-phone" aria-hidden="true"><Icon name="returnBack" size={17}/></span>
