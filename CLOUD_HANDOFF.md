@@ -1,5 +1,11 @@
 # KeyV · Bàn giao Cloud · 19/12/2026
 
+## 19/12/2026 · 4H Sequoia v8 chờ nghiệm thu
+
+Tiếp tục trên `codex/keyv-4h-sequoia`, mã v8 `91e3372` kế thừa v7 `0565f3c`. Đọc [bàn giao v8](review/cloud/KEYV_4H_SEQUOIA_V8.md). Chưa duyệt UI, chưa merge main, chưa triển khai hoặc mở P5. Các hướng dẫn v7 và cũ hơn bên dưới ghi lại lịch sử. Không chép ZIP v7 đè lên v8.
+
+Dùng đầu nhánh sau commit tài liệu. Bản HTML có SHA-256 `5110cd40ab069cfca457a8411639147ad23ed3b3d9ed31932c879d4a11720e51`. Chọn Tam Thể, Đọc thử, thử cuộn đi về, lật thuận/ngược, hủy kéo và bấm phím ngay khi đóng Aa. Đối chiếu cả khổ đơn và đôi. Xem phạm vi kiểm thử, giới hạn và số đo trong biên bản v8.
+
 ## 19/12/2026 · 4H Sequoia v7 đang chờ nghiệm thu
 
 Tiếp tục từ đầu nhánh `codex/keyv-4h-sequoia` trong `gitvcloudd/KeyV`. Mã v5 đến v7 đã tích hợp trên nhánh này. Đọc [bàn giao v7](review/cloud/KEYV_4H_SEQUOIA_V7.md) và [gói bàn giao gốc](review/cloud/KeyV_4H_v7_Ban_giao.zip) nếu cần phục hồi từ v4. Ưu tiên tài liệu trong nhánh hiện tại. Không chép đè gói ZIP lên nhánh.

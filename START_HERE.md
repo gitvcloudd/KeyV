@@ -1,5 +1,11 @@
 # KeyV · Tiếp tục công việc trên Cloud
 
+## 19/12/2026 · 4H Sequoia v8 chờ nghiệm thu
+
+Tiếp tục trên `codex/keyv-4h-sequoia`, mã v8 `91e3372` kế thừa v7 `0565f3c`. Đọc [bàn giao v8](review/cloud/KEYV_4H_SEQUOIA_V8.md). Chưa duyệt UI, chưa merge main, chưa triển khai hoặc mở P5. Các hướng dẫn v7 và cũ hơn bên dưới ghi lại lịch sử. Không chép ZIP v7 đè lên v8.
+
+Trọng tâm nghiệm thu là header sáng khi cuộn, độ mượt của kệ, tiêu đề và số trang trên mặt giấy khi lật, hiệu ứng mở và đóng bảng đọc. Dựng bằng `npm ci`, `npm run build`, mở `dist/KeyV-preview.html`. Tiếp nhận phản hồi của anh trên Windows và A57.
+
 ## 19/12/2026 · 4H Sequoia v7 đang chờ nghiệm thu
 
 Tiếp tục từ đầu nhánh `codex/keyv-4h-sequoia` trong `gitvcloudd/KeyV`. Mã v5 đến v7 đã tích hợp trên nhánh này. Đọc [bàn giao v7](review/cloud/KEYV_4H_SEQUOIA_V7.md) và [gói bàn giao gốc](review/cloud/KeyV_4H_v7_Ban_giao.zip) nếu cần phục hồi từ v4. Ưu tiên tài liệu trong nhánh hiện tại. Không chép đè gói ZIP lên nhánh.

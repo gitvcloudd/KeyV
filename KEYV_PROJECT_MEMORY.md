@@ -1,5 +1,11 @@
 # KeyV · ghi nhớ hiện hành · 19/12/2026
 
+## 19/12/2026 · 4H Sequoia v8 chờ nghiệm thu
+
+Tiếp tục trên `codex/keyv-4h-sequoia`, mã v8 `91e3372` kế thừa v7 `0565f3c`. Đọc [bàn giao v8](review/cloud/KEYV_4H_SEQUOIA_V8.md). Chưa duyệt UI, chưa merge main, chưa triển khai hoặc mở P5. Các hướng dẫn v7 và cũ hơn bên dưới ghi lại lịch sử. Không chép ZIP v7 đè lên v8.
+
+Anh chưa hài lòng với header sáng, nhận thấy trang chủ khựng, nền trắng cắt qua nếp gấp tại đầu trang và popup thiếu chuyển động. V8 thử giữ trời liền mạch, nền toolbar hiện dần, phân biệt tìm toàn cục với lọc kho. Thông tin in thuộc từng mặt giấy. Khi đóng popup phải trả phím ngay, kể cả khi hình ảnh còn đang mờ đi. Không đổi mốc ký tự, mặc định đọc theo sách, trình tự mặt trắng và trang tên hay cách chuyển chương có chủ đích. Giữ hướng Sequoia 15.
+
 ## 19/12/2026 · 4H Sequoia v7 đang chờ nghiệm thu
 
 Tiếp tục từ đầu nhánh `codex/keyv-4h-sequoia` trong `gitvcloudd/KeyV`. Mã v5 đến v7 đã tích hợp trên nhánh này. Đọc [bàn giao v7](review/cloud/KEYV_4H_SEQUOIA_V7.md) và [gói bàn giao gốc](review/cloud/KeyV_4H_v7_Ban_giao.zip) nếu cần phục hồi từ v4. Ưu tiên tài liệu trong nhánh hiện tại. Không chép đè gói ZIP lên nhánh.
