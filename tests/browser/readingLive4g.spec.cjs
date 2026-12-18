@@ -56,7 +56,7 @@ test('automatic turn uses a common clock, interruption removes every effect',asy
   await expect(page.locator('.reader-pages')).toHaveAttribute('data-page-first','1');
 });
 
-test('long inside cover scrolls without skipping into the chapter, then the stack moves',async({page})=>{
+test('blank endpaper and long title scrolls without skipping into the chapter, then the stack moves',async({page})=>{
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.addInitScript(()=>localStorage.setItem('keyv.animate','no'));
   await ready(page);
@@ -64,8 +64,9 @@ test('long inside cover scrolls without skipping into the chapter, then the stac
   await page.waitForSelector('[data-phase=cover]');
   await page.keyboard.press('ArrowRight');
   await page.waitForSelector('[data-phase=title]');
-  const intro=page.locator('.reader-endpaper .reader-colophon');
-  await intro.evaluate(el=>{el.querySelector('p').textContent='Lời giới thiệu nhiều dòng. '.repeat(600)});
+  await expect(page.locator('.reader-endpaper .reader-colophon')).toBeEmpty();
+  const intro=page.locator('.reader-right-page > .reader-title-page');
+  await intro.evaluate(el=>{el.querySelector('h1').textContent='Lời giới thiệu nhiều dòng. '.repeat(600)});
   await intro.hover();
   await page.mouse.wheel(0,80000);
   await expect.poll(()=>intro.evaluate(el=>el.scrollTop)).toBeGreaterThan(0);
@@ -79,3 +80,4 @@ test('long inside cover scrolls without skipping into the chapter, then the stac
   await page.keyboard.press('ArrowLeft');
   await expect.poll(thickness).toBe(0);
 });
+

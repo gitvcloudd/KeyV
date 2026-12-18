@@ -1,5 +1,9 @@
 # KeyV · Tư liệu LaziBook desktop · 18/12/2026
 
+## 18/12/2026 · Cuộn dọc
+
+[Video 23-03-49](https://github.com/gitvcloudd/KeyV/blob/9b7480b23d29a49d8eb47d00c95373fd938c7817/review/reference/lazibook/23-03-49.mp4) dài gần 35 giây, 1600 × 1000, 60 fps, giữ toàn khung, không âm thanh. Từ 7 đến 21 giây xem điều hướng phần đầu sách, 28 đến 33 giây xem ranh giới chương. Ngưỡng cuộn mạnh là đề xuất riêng của KeyV. Các quy cách cắt hình dưới đây chỉ áp dụng với loạt trước.
+
 Tư liệu do chủ dự án quay, dùng riêng cho nghiên cứu KeyV. Không đưa vào dist, không dùng làm asset hay tái tạo giao diện LaziBook nguyên xi. Trục thiết kế duy nhất vẫn là Sequoia 15. Không sửa main, không nghiệm thu 4H, không sang Phiên 5. Mốc bản thử v2 gây phản hồi là 4084a4d; tiếp tục từ đầu nhánh Sequoia mới nhất.
 
 ## Nguồn và cách tra cứu

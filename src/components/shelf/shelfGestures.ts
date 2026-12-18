@@ -114,7 +114,7 @@ export function attachShelf(stage:HTMLElement, items:Volume[], selected:number, 
     if (now-wheelTime>280 || wheelDelta*dir<0) {wheelDelta=0; wheelTravel=0;}
     wheelTime=now;
     // A sustained vertical gesture must still reach the library below.
-    if (limit(target+dir)===target || (wheelTravel>=4 && Math.abs(e.deltaY)>Math.abs(e.deltaX))) return;
+    if (limit(target+dir)===target || ((wheelTravel>=2 || Math.max(window.scrollY,stage.closest("#collection-viewport")?.scrollTop ?? 0)>2) && Math.abs(e.deltaY)>Math.abs(e.deltaX))) return;
     e.preventDefault();
     wheelDelta+=delta*(e.deltaMode===1?18:e.deltaMode===2?height:1);
     if (Math.abs(wheelDelta)>=32 && (now-lastStep>90 || !lastStep)) {

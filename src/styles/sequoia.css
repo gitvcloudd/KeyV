@@ -28,7 +28,7 @@ html:root[data-theme=night] {
   --action-bg: var(--sq-blue);
   --action-fg: white;
 }
-#library-shell button:focus-visible, #overlay-root button:focus-visible {
+#library-shell button:where(:not(.kv-hit)):focus-visible, #overlay-root button:focus-visible {
   outline: 3px solid color-mix(in srgb,var(--sq-accent) 65%,transparent);
   outline-offset: 2px;
 }
@@ -50,10 +50,10 @@ html[data-theme=night] #library-shell[data-page=shelf] .top-nav-shell:not([data-
   background:linear-gradient(#07112e55,transparent);
 }
 #library-shell .top-nav-shell[data-scrolled] {
-  background:color-mix(in srgb,var(--sq-window) 82%, transparent);
+  background:color-mix(in srgb,var(--sq-window) 97%, transparent);
   box-shadow:0 1px var(--sq-line),0 3px 10px #10153009;
-  backdrop-filter:blur(12px);
-  -webkit-backdrop-filter:blur(12px);
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
 }
 #library-shell .pure-liquid-glass {
   background:var(--sq-tray);
@@ -78,7 +78,7 @@ html[data-theme=night] #library-shell[data-page=shelf] .top-nav-shell:not([data-
   width:6px;
   height:6px;
 }
-#library-shell[data-page=shelf] .top-nav-shell:not([data-scrolled]) .util-capsule {
+html[data-theme=night] #library-shell[data-page=shelf] .top-nav-shell:not([data-scrolled]) .util-capsule {
   padding-inline:7px;
   background:color-mix(in srgb,var(--sq-window) 36%, transparent);
   border-radius:10px;
@@ -296,4 +296,29 @@ html[data-theme=night] #library-shell[data-page=shelf] .top-nav-shell:not([data-
   #library-shell .home-trial .kv-info .home-actions button {padding-inline:10px;font-size:13px}
   #library-shell .kv-info h1 {font-size:22px}
   #library-shell .kv-step {width:40px}
+}
+
+/* Borderless tools on the light window. Keep the night material. */
+html:not([data-theme=night]) #library-shell .top-nav-shell .util-capsule {
+  background:none;
+  box-shadow:none;
+  padding-inline:0;
+}
+html:not([data-theme=night]) .top-nav-shell .avatar-circle {
+  width:21px;
+  height:21px;
+  border-width:1.5px;
+}
+@media (min-width: 960px) {
+  html:not([data-theme=night]) .top-nav-shell .theme-nav-chip-btn {
+    position:relative;
+    margin-left:8px;
+  }
+  html:not([data-theme=night]) .top-nav-shell .theme-nav-chip-btn::before {
+    content:"";
+    position:absolute;
+    left:-6px;
+    height:16px;
+    border-left:1px solid #142b4540;
+  }
 }

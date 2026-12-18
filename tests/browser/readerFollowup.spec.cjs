@@ -53,7 +53,7 @@ test('front matter typography stays in place through opening and a backward page
   const title = room.locator('.reader-right-page > .reader-title-page');
   const ink = sheet => sheet.evaluate(element => {
     const origin = element.getBoundingClientRect();
-    return Array.from(element.querySelectorAll('h1, .mobile-intro'), part => {
+    return Array.from(element.querySelectorAll('h1, .reader-title-author'), part => {
       const rect = part.getBoundingClientRect();
       return [rect.x - origin.x, rect.y - origin.y, rect.width, rect.height];
     });
@@ -75,7 +75,7 @@ test('front matter typography stays in place through opening and a backward page
   await expect(room.locator('.reader-paper-turn')).toHaveCount(0);
   await page.keyboard.press('ArrowLeft');
   await page.clock.runFor(150);
-  const returnFace = room.locator('.reader-paper-turn [data-face="base"] > .reader-title-page');
+  const returnFace = room.locator('.reader-paper-turn [data-face="front"] > .reader-title-page');
   await expect(returnFace).toBeAttached();
   expect(await ink(returnFace)).toEqual(settled);
   await page.clock.runFor(550);

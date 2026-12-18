@@ -160,9 +160,9 @@ export const EditorialDraftingMotif: React.FC<{
     };
     canvas.addEventListener('webglcontextlost', onContextLost);
     canvas.addEventListener('webglcontextrestored', onContextRestored);
-    const inputs = ['pointermove','pointerdown','wheel','keydown'];
-    inputs.forEach(type => window.addEventListener(type, interaction, { passive: true }));
-    const onWinResize = () => {syncSize(true); wake.current();};
+    const inputs = ['pointermove','pointerdown','wheel','keydown','touchmove','scroll'];
+    inputs.forEach(type => window.addEventListener(type, interaction, { passive: true, capture: type === 'scroll' }));
+    const onWinResize = () => {syncSize(); wake.current();};
     window.addEventListener('resize', onWinResize);
     // A late font or a new title can shift the caption by just a few pixels.
     // Keep those layout changes separate from browser chrome resize noise.
@@ -312,7 +312,7 @@ export const EditorialDraftingMotif: React.FC<{
       document.removeEventListener('visibilitychange',refresh);
       canvas.removeEventListener('webglcontextlost', onContextLost);
       canvas.removeEventListener('webglcontextrestored', onContextRestored);
-      inputs.forEach(type => window.removeEventListener(type, interaction));
+      inputs.forEach(type => window.removeEventListener(type, interaction, type === 'scroll'));
       window.removeEventListener('resize', onWinResize);
       ro?.disconnect();
       if (io) io.disconnect();

@@ -92,11 +92,23 @@ test.describe('Lật giấy', () => {
       expect(samples.map(s => s.direction)).toEqual(['1','-1']);
       for (const sample of samples) {
         expect(sample.printed).toBe(columns===2);
-        expect(sample.colors).toHaveLength(3);
+        expect(sample.colors).toHaveLength(sample.direction === '-1' && columns === 2 ? 4 : 3);
         for (const color of sample.colors) expect(color).toMatch(/^rgb\(/);
       }
-      expect(Number(samples[0].front)).toBe(Number(samples[1].base)+columns-1);
-      expect(Number(samples[0].base)).toBe(Number(samples[1].front)+columns-1);
+      // Same printed sheet on the return trip, with time reversed.
+      expect(samples[0].front).toBe(samples[1].front);
+      expect(samples[0].base).toBe(samples[1].base);
+      expect(Number(samples[0].base)-Number(samples[0].front)).toBe(columns);
     });
   }
+});
+
+test('Shelf keyboard focus follows the physical cover',async({page})=>{
+  await ready(page);
+  await page.keyboard.press('Tab');
+  const hit=page.locator('.kv-hit[tabindex="0"]').first();
+  await hit.focus();
+  await expect(hit).toBeFocused();
+  await expect(hit).toHaveCSS('outline-style','none');
+  await expect(page.locator('.kv-hit:focus-visible + .kv-pose .cub-front-clip').first()).toHaveCSS('outline-style','solid');
 });

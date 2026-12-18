@@ -1,5 +1,9 @@
 # KeyV · Định hướng thiết kế theo macOS Sequoia 15
 
+## 18/12/2026 · Sequoia v4 chờ duyệt
+
+Đọc [đối chiếu và bàn giao v4](KEYV_4H_SEQUOIA_V4.md). Giữ mặt trái trống ở khổ đôi, trả đúng tờ giấy khi lật ngược, tách cú cuộn chạm đáy và cú chuyển chương. Đã chỉnh công cụ nền sáng, dấu chọn sách và lịch vẽ nền. Kiểm tra A57, bàn rê và cảm giác cửa sổ macOS 15. Chưa duyệt UI, chưa mở P5, không merge hay deploy. Các mốc trước giữ làm lịch sử.
+
 18/12/2026 · Nghiên cứu và nguyên tắc dùng lâu dài · Chưa duyệt bố cục chi tiết
 
 **Quyết định của chủ dự án.** Từ 4H, chỉ phát triển theo macOS Sequoia 15. Dừng so sánh Material 3, Minimalism, hướng kết hợp và Liquid Glass. Giữ sự gọn gàng của mẫu Sequoia. Chủ dự án không thích những mảng trắng đặc lấn át phong cảnh. Kệ B, ánh sáng theo giờ, bìa bằng mã và bố cục A trên điện thoại vẫn có hiệu lực. Chưa làm demo mới, chưa cho phép sửa sản phẩm, hợp nhất, triển khai hay qua Phiên 5.

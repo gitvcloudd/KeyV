@@ -158,6 +158,8 @@ export const ReaderSurface: React.FC<{
     : undefined, phoneControls && !panel ? tools.toggle : undefined);
   useBookWheel(root, {
     paged: paperSize.paged, locked: busy || locked || !!panel,
+    nextChapter: content && !searching && !s.preview && s.chapter && s.chapter.chapterIndex < s.book.chapters
+      ? () => step(1) : undefined,
     advance: dir => {
       if (content) step(dir);
       else entry.turn(dir > 0);
@@ -272,13 +274,7 @@ export const ReaderSurface: React.FC<{
         <aside className="reader-endpaper" hidden={closed} aria-hidden={busy || closed || undefined} onClick={() => {
           if (document.getSelection()?.isCollapsed) entry.turn(false);
         }}>
-          <div className="reader-colophon">
-            {s.book.summary?.trim() ? <>
-              <h2>Giới thiệu tác phẩm</h2>
-              <b aria-hidden="true">◆</b>
-              <p>{s.book.summary}</p>
-            </> : <b aria-hidden="true">◆</b>}
-          </div>
+          <div className="reader-colophon" aria-hidden="true" />
         </aside>
         <div className="reader-right-page" aria-hidden={busy || closed || undefined}
           ref={node => { if (node) node.inert = busy || closed; }}>
@@ -290,7 +286,7 @@ export const ReaderSurface: React.FC<{
             <p className="reader-title-author">{s.book.author}</p>
             {s.book.translator && <p className="reader-title-translator">Dịch giả · {s.book.translator}</p>}
             {s.book.edition && <p className="reader-title-edition">{s.book.edition}</p>}
-            {paperSize.columns !== 2 && s.book.summary && <p className="mobile-intro">{s.book.summary}</p>}
+            {!paperSize.paged && s.book.summary && <p className="mobile-intro">{s.book.summary}</p>}
             <p className="reader-imprint">KeyV <span>Thư phòng cá nhân</span></p>
           </div>
           <div className="reader-content-page" hidden={s.pageView !== 'content'}

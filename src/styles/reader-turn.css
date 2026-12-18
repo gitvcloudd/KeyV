@@ -59,12 +59,7 @@
   width:25%;
   background:linear-gradient(90deg,#251a1130,#261e170b 28%,#fff3 63%,transparent);
 }
-.reader-paper-turn[data-direction="-1"] .reader-turn-cast::before,
-.reader-paper-turn[data-direction="-1"] .reader-turn-curl {
-  transform:scaleX(-1); transform-origin:center;
-}
-.reader-paper-turn[data-direction="-1"] .reader-turn-cast::before { right:auto; left:100% }
-.reader-paper-turn[data-direction="-1"] .reader-turn-curl { left:auto; right:0 }
+
 .reader-turn-shade {
   position: absolute;
   top: -35%;

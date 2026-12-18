@@ -1,5 +1,9 @@
 # KeyV · Bàn giao Cloud · 18/12/2026
 
+## 18/12/2026 · Sequoia v4 chờ duyệt
+
+Đọc [đối chiếu và bàn giao v4](review/cloud/KEYV_4H_SEQUOIA_V4.md). Giữ mặt trái trống ở khổ đôi, trả đúng tờ giấy khi lật ngược, tách cú cuộn chạm đáy và cú chuyển chương. Đã chỉnh công cụ nền sáng, dấu chọn sách và lịch vẽ nền. Kiểm tra A57, bàn rê và cảm giác cửa sổ macOS 15. Chưa duyệt UI, chưa mở P5, không merge hay deploy. Các mốc trước giữ làm lịch sử.
+
 ## 18/12/2026 · Sequoia v3 đã có bản thử, chờ nghiệm thu 4H
 
 Đọc [bản thử, số đo và kiểm chứng v3](review/cloud/KEYV_4H_SEQUOIA_V3.md). Trên codex/keyv-4h-sequoia đã sửa lịch vẽ nền, giao diện, hồ sơ, Aa, mục lục, độ cong bìa mềm và bóng giấy. Kiểm tra lại cuộn kệ, cảm giác lật và A57 thật. Chưa duyệt UI, chưa mở P5, main không đổi. Mốc trước phía dưới giữ làm lịch sử.

@@ -22,6 +22,7 @@ test('4G.1: stable hinge and real paper in both directions on first desktop open
   expect(cover.height).toBeCloseTo(rect.height, 0);
   await key(page,'ArrowRight');
   await phase(page,'title');
+  await expect(page.locator('.reader-colophon')).toBeEmpty();
   expect(await shell(page).boundingBox()).toEqual(rect);
   await page.clock.pauseAt(await page.evaluate(() => new Date(Date.now()+800).toISOString()));
   for (const [arrow, direction, end] of [['ArrowRight','1','content'],['ArrowLeft','-1','title']]) {
@@ -76,7 +77,7 @@ test('4G.1: switching to scroll uses static cover and explicit navigation throug
   await expect(room(page)).toHaveAttribute('data-mode','scroll');
 });
 
-test('4G.1: wheel never crosses chapters, arrows and buttons do from mid-text', async ({page})=>{
+for(const input of ['wheel','touch']) test('4H: only fresh input at the bottom advances a chapter via '+input, async ({page})=>{
   await page.addInitScript(()=>localStorage.setItem('keyv.reader.book.v1.kiem-lai.mode','scroll'));
   await seed(page);
   const source=await stored(page,'chapters',BOOK+':1');
@@ -106,6 +107,21 @@ test('4G.1: wheel never crosses chapters, arrows and buttons do from mid-text', 
   await page.mouse.wheel(0,50000);
   await page.waitForTimeout(300);
   expect((await progress(page)).curCh).toBe(1);
+  await expect.poll(()=>body.evaluate(e=>e.scrollHeight-e.clientHeight-e.scrollTop)).toBeLessThan(2);
+  if(input==='wheel'){
+    await page.mouse.wheel(0,70);
+    await page.waitForTimeout(260);
+    expect((await progress(page)).curCh).toBe(1);
+    await page.mouse.wheel(0,210);
+  }else{
+    await body.evaluate(el=>{
+      for(const [type,y] of [['touchstart',360],['touchend',220]]){
+        const point=new Touch({identifier:1,target:el,clientX:160,clientY:y});
+        el.dispatchEvent(new TouchEvent(type,{bubbles:true,touches:type==='touchstart'?[point]:[],changedTouches:[point]}));
+      }
+    });
+  }
+  await expect.poll(async()=>(await progress(page)).curCh).toBe(2);
 });
 
 test('4G.2: narrowing an open book never opts the reader into scrolling or changes a saved choice', async ({ page }) => {
@@ -167,3 +183,4 @@ test('4G.2: first phone visit opens a physical book and supports switching both 
   await expect(room(page).locator('.reader-paper-turn')).toHaveCount(0);
   await expect(room(page).locator('.reader-pages')).toHaveAttribute('data-page-first','1');
 });
+
