@@ -1,6 +1,6 @@
 import type { TurnDirection } from './paginationTypes';
 
-export const turnDuration = 620;
+export const turnDuration = 420;
 export const clampTurn = (value: number) => Math.max(0, Math.min(1, value));
 
 /** Physical slots, zero based. Looking backwards, the left page lifts,

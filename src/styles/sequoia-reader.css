@@ -79,7 +79,19 @@ html .reader-portal[data-paper] .reader-navigator .nav-tools button {border-radi
     -webkit-backdrop-filter:blur(12px);
     box-shadow:0 2px 10px #0a18331f;
   }
-  html .reader-portal dialog.reading-panel>div {height:min(68dvh,630px)}
+  html .reader-portal[data-paper] dialog.reading-panel {
+    inset:auto 0 max(10px,env(safe-area-inset-bottom));
+    width:calc(100% - 18px);
+    border-radius:26px;
+  }
+  html .reader-portal dialog.reading-panel>div {height:min(88dvh,820px)}
+  html .reader-portal dialog.reading-panel:has(.reading-options[data-tab=page]):not(:has(.reading-motion))>div {
+    height:min(65dvh,520px);
+  }
+  html .reader-portal dialog.reading-panel::backdrop {
+    background:#10121642;
+    backdrop-filter:none;
+  }
   html .reader-portal .reading-panel .reading-column {gap:9px}
   html .reader-portal dialog.reading-panel .reading-options {padding-top:8px}
   html .reader-portal .reading-panel .reading-quick {gap:5px}

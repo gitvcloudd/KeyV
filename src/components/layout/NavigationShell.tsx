@@ -71,7 +71,7 @@ export const TopLiquidNav: React.FC<TopLiquidNavProps> = ({ backgroundMotion, on
           className="pure-liquid-glass brand-mark-btn"
           aria-current={page === 'shelf' ? 'page' : undefined}
           onClick={() => setPage('shelf')}
-          title="KeyV · Kệ sách"
+          title="KeyV · Trang chủ"
         >
           <span className="brand-dot-emblem">
             <svg width="27" height="25" viewBox="0 0 28 24" fill="currentColor" aria-hidden="true">
@@ -93,8 +93,8 @@ export const TopLiquidNav: React.FC<TopLiquidNavProps> = ({ backgroundMotion, on
           aria-current={page === 'shelf' ? 'page' : undefined}
           onClick={() => setPage('shelf')}
         >
-          <Icon name="shelf" />
-          <span>Kệ sách</span>
+          <Icon name="home" />
+          <span>Trang chủ</span>
         </button>
         <button
           type="button"
@@ -102,7 +102,7 @@ export const TopLiquidNav: React.FC<TopLiquidNavProps> = ({ backgroundMotion, on
           aria-current={page === 'discover' ? 'page' : undefined}
           onClick={() => setPage('discover')}
         >
-          <Icon name="compass" />
+          <Icon name="shelf" />
           <span>Kho sách</span>
         </button>
         <button
@@ -252,8 +252,8 @@ export const MobileLiquidDock: React.FC = () => {
           aria-current={page === 'shelf' ? 'page' : undefined}
           onClick={() => setPage('shelf')}
         >
-          <Icon name="shelf" />
-          <span>Kệ sách</span>
+          <Icon name="home" />
+          <span>Trang chủ</span>
         </button>
         <button
           type="button"
@@ -261,7 +261,7 @@ export const MobileLiquidDock: React.FC = () => {
           aria-current={page === 'discover' ? 'page' : undefined}
           onClick={() => setPage('discover')}
         >
-          <Icon name="compass" />
+          <Icon name="shelf" />
           <span>Kho sách</span>
         </button>
         <button
@@ -271,7 +271,7 @@ export const MobileLiquidDock: React.FC = () => {
           onClick={() => setPage('sources')}
         >
           <Icon name="folder" />
-          <span>Nguồn</span>
+          <span>Nguồn &amp; Tệp</span>
           {dirtyCount > 0 && <span className="nav-dirty-pip" />}
         </button>
       </div>

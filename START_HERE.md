@@ -1,5 +1,9 @@
 # KeyV · Tiếp tục công việc trên Cloud
 
+## 18/12/2026 · Sequoia v2 · chờ thử trên thiết bị thật
+
+Tiếp tục trên codex/keyv-4h-sequoia từ 60a3dc8. Đổi điều hướng thành Trang chủ, Kho sách, Nguồn & Tệp. Người dùng thấy khó chịu khi lật giấy ở v1. Đọc [đối chiếu video và kiểm thử v2](review/cloud/KEYV_SEQUOIA_DEMO.md#v2) trước khi chỉnh tiếp. Chưa nghiệm thu 4H hay hợp nhất.
+
 ## 18/12/2026 · Bản thử Sequoia trên nhánh riêng
 
 Người dùng đã giao trực tiếp làm demo bằng mã sản phẩm trên `codex/keyv-4h-sequoia`, tách từ `41167f4`. Xem [bản thử và kiểm chứng](review/cloud/KEYV_SEQUOIA_DEMO.md). Mốc nghiên cứu bên dưới là lịch sử. Chờ phản hồi trên thiết bị thật. Chưa nghiệm thu 4H, chưa sang Phiên 5, chưa merge hay deploy.

@@ -263,7 +263,7 @@ export function ReadingPanel({ options, layout, dismiss }: {
         }} onPointerUp={e => {
           if (e.currentTarget.hasPointerCapture(e.pointerId) && e.clientY - start.current > 58) dismiss();
         }}>
-          <h2>Chủ đề &amp; Trình bày</h2>
+          <h2>Chủ đề &amp; Cài đặt</h2>
           <button className="reading-close" aria-label="Đóng tùy chỉnh" onClick={dismiss}><ToolsIcon kind="close" /></button>
         </div>
         <div className="reading-segments" role="group" aria-label="Tùy chỉnh">

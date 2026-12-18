@@ -14,7 +14,8 @@
 .reader-turn-face {
   right: auto;
   overflow: hidden;
-  background: var(--paper-grain),var(--reader-paper);
+  background-color: var(--reader-paper, #fff);
+  background-image: var(--paper-grain,none);
   transform-origin: 0 0;
 }
 .reader-turn-face > .reader-furniture {

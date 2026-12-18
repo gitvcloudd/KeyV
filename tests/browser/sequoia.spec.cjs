@@ -43,3 +43,60 @@ for (const [width, height] of [[430, 691], [1440, 900]]) {
     await expect(panel).toBeHidden();
   });
 }
+
+test('Thanh trên căn giữa biểu tượng và nhãn, kể cả khi có chấm báo', async ({page}) => {
+  await page.setViewportSize({width:1440,height:900});
+  await ready(page);
+  await page.evaluate(() => document.fonts.ready);
+  const tabs = page.locator('.nav-pill-tab');
+  await expect(tabs).toHaveText(['Trang chủ','Kho sách','Nguồn & Tệp']);
+  for (const tab of await tabs.all()) {
+    const error = await tab.evaluate(el => {
+      const {left,right} = el.getBoundingClientRect();
+      return Math.abs(el.querySelector('svg').getBoundingClientRect().left +
+        el.querySelector('span').getBoundingClientRect().right - left - right) / 2;
+    });
+    expect(error).toBeLessThan(1);
+  }
+});
+
+test.describe('Lật giấy', () => {
+  test.use({reducedMotion:'no-preference'});
+  for (const [width,height,columns] of [[430,691,1],[1440,900,2]]) {
+    test('Hai chiều trên ' + columns + ' trang', async ({page}) => {
+      await page.setViewportSize({width,height});
+      await seed(page);
+      await resume(page);
+      await page.evaluate(() => {
+        window.turnSamples = [];
+        new MutationObserver(() => {
+          const layer = document.querySelector('.reader-paper-turn[data-motion=flip]');
+          if (!layer || layer.dataset.sampled) return;
+          layer.dataset.sampled = 'true';
+          const faces = [...layer.querySelectorAll('.reader-turn-face')];
+          window.turnSamples.push({
+            direction: layer.dataset.direction,
+            colors: faces.map(face => getComputedStyle(face).backgroundColor),
+            printed: !!layer.querySelector('[data-face=back]').textContent,
+            front: layer.querySelector('[data-face=front]').dataset.page,
+            base: layer.querySelector('[data-face=base]').dataset.page,
+          });
+        }).observe(document.body, {childList:true,subtree:true});
+      });
+      for (const [index,key] of ['ArrowRight','ArrowLeft'].entries()) {
+        await page.keyboard.press(key);
+        await expect.poll(() => page.evaluate(() => window.turnSamples.length)).toBe(index+1);
+        await expect(page.locator('.reader-paper-turn')).toHaveCount(0);
+      }
+      const samples = await page.evaluate(() => window.turnSamples);
+      expect(samples.map(s => s.direction)).toEqual(['1','-1']);
+      for (const sample of samples) {
+        expect(sample.printed).toBe(columns===2);
+        expect(sample.colors).toHaveLength(3);
+        for (const color of sample.colors) expect(color).toMatch(/^rgb\(/);
+      }
+      expect(Number(samples[0].front)).toBe(Number(samples[1].base)+columns-1);
+      expect(Number(samples[0].base)).toBe(Number(samples[1].front)+columns-1);
+    });
+  }
+});

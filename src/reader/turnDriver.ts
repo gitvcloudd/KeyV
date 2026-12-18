@@ -84,7 +84,7 @@ export function turnDriver(root: HTMLElement, columns: 1 | 2, model: () => Model
     const { current, prefs } = state;
     const to = current.first + direction * columns;
     const turn: Turn = {
-      direction, model: state, to, corner: clampTurn(corner ?? (direction === 1 ? .91 : .14)), position: 0, frame: 0, controller: new AbortController()
+      direction, model: state, to, corner: clampTurn(corner ?? .86), position: 0, frame: 0, controller: new AbortController()
     };
     active = turn;
     const motion = prefs.motion;

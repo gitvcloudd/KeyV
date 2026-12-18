@@ -7,6 +7,7 @@ export type IconName =
   | 'moon'
   | 'sun'
   | 'user'
+  | 'home'
   | 'shelf'
   | 'compass'
   | 'folder'
@@ -58,6 +59,12 @@ export const Icon: React.FC<{ name: IconName; size?: number }> = ({ name, size =
         <svg className="icon" style={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
           <circle cx="12" cy="8" r="4" />
           <path d="M4.5 20a7.5 7.5 0 0 1 15 0" />
+        </svg>
+      );
+    case 'home':
+      return (
+        <svg className="icon" style={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M2 11 12 2.8 22 11M5 9v11h5v-7h4v7h5V9" />
         </svg>
       );
     case 'shelf':
