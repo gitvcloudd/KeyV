@@ -1,11 +1,11 @@
-# KeyV · hướng dẫn hiện hành từ R4
+# KeyV · hướng dẫn hiện hành từ P5
 
-Làm việc ở gốc có package.json. Đọc START_HERE.md, CLOUD_HANDOFF.md và KEYV_PROJECT_MEMORY.md. R4 trên nhánh bàn giao này là nguồn tiếp tục; các hướng dẫn 2.3.9/4B/Dot cũ trong review chỉ là lịch sử.
+Làm việc ở gốc có package.json. Đọc START_HERE.md, CLOUD_HANDOFF.md và KEYV_PROJECT_MEMORY.md. Mã v8 của 4H đã được chấp nhận để chuyển P5. Nguồn tiếp tục là đầu nhánh `codex/keyv-p5` theo START_HERE.md; các hướng dẫn 2.3.9/4B/Dot cũ trong review chỉ là lịch sử.
 
 ## Phạm vi
 
 - Tự hoàn tất công việc đã giao và sửa lỗi có bằng chứng. Không dừng ở kế hoạch/biên bản khi người dùng yêu cầu thực hiện. Không tự chuyển người dùng sang agent hoặc chat khác để né việc.
-- UI là tiêu chí nghiệm thu chính, kiểm thử phục vụ UI và dữ liệu. Mở HTML cũ và ảnh LaziBook, dùng thực trên desktop/mobile trước khi kết luận. Ảnh mô phỏng không phải Android thật. Chưa có phê duyệt UI cho R4.
+- UI là tiêu chí nghiệm thu chính, kiểm thử phục vụ UI và dữ liệu. Mở HTML cũ và ảnh LaziBook, dùng thực trên desktop/mobile trước khi kết luận. Ảnh mô phỏng không phải Android thật. UI 4H v8 đã được chấp nhận để chuyển P5 ngày 19/12/2026; tiếp tục đánh giá trải nghiệm trên bản tích hợp.
 - Giữ vị trí, tương quan và hành vi đã chốt. Visual được sáng tạo trong các ràng buộc của bàn giao. Theo [Định hướng Sequoia](review/cloud/KEYV_SEQUOIA.md) cho điều khiển, giữ serif ở nội dung và công cụ nổi không lấy chỗ giấy. Chỉ làm mẫu hoặc sửa sản phẩm khi được giao.
 - Giữ local-first, IndexedDB v2, mốc ký tự; lần đầu từ bìa, đọc tiếp vào nội dung ở mốc hợp lệ kể cả 0%; preview không ghi tiến độ thật. Tôn trọng reduced motion và hủy thao tác.
 - TS/TSX/CSS 350 dòng là ngưỡng xem xét, không phải giới hạn cứng. Tách theo trách nhiệm, không nén mã cho vừa số dòng và không đại tu chỉ vì vượt ngưỡng.

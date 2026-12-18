@@ -1,6 +1,6 @@
 # KeyV | Kế hoạch hợp nhất từ P5 đến bản dùng hằng ngày
 
-**18/12/2026 · Đề xuất để duyệt · Chưa bắt đầu P5.** Tài liệu này gom các việc còn hiệu lực sau P4 vào một trình tự duy nhất. Dùng mã P5 đến P9 để tra lịch sử. Khi kế hoạch được duyệt, cập nhật trực tiếp tại đây nếu thay đổi thứ tự, phạm vi hoặc tiêu chí. Giữ các biên bản cũ làm nguồn đối chiếu. Không coi việc lập kế hoạch là nghiệm thu 4H, cho phép hợp nhất nhánh, đưa dịch vụ lên mạng hay cấp quyền Drive.
+**19/12/2026 · Đã chốt 4H v8, mở P5.** Chủ dự án đồng ý chuyển phiên và xem lại UI khi các chức năng đã được tích hợp đầy đủ. Lộ trình hiện có được dùng làm cơ sở thực hiện P5; các phần P6–P9 vẫn là kế hoạch sau. Tài liệu này gom các việc còn hiệu lực sau P4 vào một trình tự duy nhất. Dùng mã P5 đến P9 để tra lịch sử. Khi kế hoạch được duyệt, cập nhật trực tiếp tại đây nếu thay đổi thứ tự, phạm vi hoặc tiêu chí. Giữ các biên bản cũ làm nguồn đối chiếu. Không coi việc lập kế hoạch là nghiệm thu 4H, cho phép hợp nhất nhánh, đưa dịch vụ lên mạng hay cấp quyền Drive.
 
 ## 1. Kết quả cần đạt
 
@@ -10,7 +10,7 @@ Người dùng mở KeyV lần đầu, thêm một EPUB từ máy, thấy đúng
 
 | Phạm vi trước đây | Vị trí mới | Mốc chứng minh |
 |---|---|---|
-| 4H và Sequoia v3 | Khép lại P4 trước khi chuyển phiên | Duyệt giao diện và tương tác trên bản có thể chạy |
+| 4H Sequoia v8 | Đã chấp nhận để chuyển P5 | Biên bản v8 và phản hồi chủ dự án ngày 19/12/2026 |
 | P5 nhập sách | P5.1 đến P5.5, gồm tủ cục bộ và phục hồi | Nhập, đọc, mở lại ngoại tuyến, khôi phục |
 | P6 truyện tranh | P6, dùng chung đường nhập và công cụ ảnh | CBZ đọc đúng thứ tự, đúng hướng, đúng trang |
 | P7 PDF | P7, kế thừa điều khiển trang cố định từ P6 | Đọc cả tài liệu chữ và bản quét, chịu được tệp lớn |
@@ -19,6 +19,8 @@ Người dùng mở KeyV lần đầu, thêm một EPUB từ máy, thấy đúng
 | Notebook và công cụ biên tập | Xem lại sau các chức năng chính | Chưa cam kết phiên hoặc ngày phát hành |
 
 ## 2. Điểm xuất phát và phần còn nợ của 4H
+
+**Cập nhật 19/12/2026.** Mã chốt là `91e3372`, tài liệu tại `0332212` trên nhánh Sequoia. Xem [v8](KEYV_4H_SEQUOIA_V8.md) và [bàn giao P5](KEYV_P5_HANDOFF.md). Các bước đối chiếu v3 bên dưới là lịch sử và tham chiếu hồi quy. Không yêu cầu lặp lại vòng 4H trước khi bắt đầu P5. Những điều chưa xác minh trên máy thật vẫn mở.
 
 Đối chiếu ngày 18/12 tại main 8827d2d, nhánh codex/keyv-4h-sequoia ở 21a9870, bản thử v2 ở 4084a4d. Khi triển khai phải kiểm tra lại đầu nhánh, ghi mốc được duyệt và nguồn tích hợp. Không lấy riêng main làm điểm bắt đầu nếu như vậy sẽ mất các sửa đổi Sequoia đã được chọn. Không nhập nhánh video vào sản phẩm.
 
@@ -116,4 +118,4 @@ Mỗi tiểu mục là một phần có thể giao và kiểm tra riêng. Mỗi 
 
 [Quy tắc dự án](../../AGENTS.md) · [Phạm vi P5 đến P9 và kiến trúc cũ](../PHIEN_4_REVIEW.md) · [Phản hồi 4H, mục 8](KEYV_4H_FEEDBACK.md) · [Định hướng Sequoia](KEYV_SEQUOIA.md) · [Bản thử v2](KEYV_SEQUOIA_DEMO.md) · [Chỉ mục LaziBook](KEYV_LAZIBOOK_REFERENCE.md).
 
-**Việc tiếp theo khi được giao thực hiện** là đo lại v2 và khép 4H theo mục 2. Ca đầu tiên của P5 là nhập một KVB thật, ngắt mạng, mở lại đúng đoạn và chứng minh thao tác đọc thử không làm đổi mốc.
+**Việc tiếp theo** bắt đầu từ P5.1 trên `codex/keyv-p5`. Ca đầu tiên của P5 là nhập một KVB thật, ngắt mạng, mở lại đúng đoạn và chứng minh thao tác đọc thử không làm đổi mốc.
