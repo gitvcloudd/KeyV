@@ -1,5 +1,9 @@
 # KeyV · Bàn giao Cloud · 18/12/2026
 
+## 18/12/2026 · Phản hồi v2 trên desktop · chờ video PC
+
+Mã v2 tại 4084a4d. Người dùng báo khựng/FPS thấp khi lia chuột, logo không cần nền trắng, cụm công cụ sáng chưa đẹp, bóng gáy/mép giấy quá mạnh, chưa rõ hiệu ứng hai loại bìa và bố cục Aa/mục lục desktop chưa đạt Sequoia. Đọc [phản hồi và chuẩn bị đối chiếu PC](review/cloud/KEYV_SEQUOIA_DEMO.md#phản-hồi-thực-tế-v2-và-chuẩn-bị-đối-chiếu-lazibook-pc). Ưu tiên kiểm chứng hiệu năng; chờ video PC cho đối chiếu bố cục phòng đọc. Chưa sửa mã hay tạo v3. Main và phạm vi sản phẩm giữ nguyên.
+
 ## 18/12/2026 · Sequoia v2 · chờ thử trên thiết bị thật
 
 Tiếp tục trên codex/keyv-4h-sequoia từ 60a3dc8. Đổi điều hướng thành Trang chủ, Kho sách, Nguồn & Tệp. Người dùng thấy khó chịu khi lật giấy ở v1. Đọc [đối chiếu video và kiểm thử v2](review/cloud/KEYV_SEQUOIA_DEMO.md#v2) trước khi chỉnh tiếp. Chưa nghiệm thu 4H hay hợp nhất.
