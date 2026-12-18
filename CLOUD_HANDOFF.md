@@ -1,5 +1,9 @@
 # KeyV · Bàn giao Cloud · 18/12/2026
 
+## 18/12/2026 · Kế hoạch hợp nhất sau P4, chờ duyệt
+
+Đọc [kế hoạch P5 đến P9](review/cloud/KEYV_ROADMAP_P5_PLUS.md) khi lập lịch hoặc giao việc. Đề xuất đưa quản lý tủ cục bộ và kiểm chứng sao lưu vào P5, hoàn tất bản đọc ngoại tuyến đa định dạng ở P7, tách kho trực tuyến P8 và Drive tùy chọn P9. Việc hiện tại vẫn là 4H Sequoia v3, chưa thực thi v3, chưa nghiệm thu 4H hay mở P5. Chỉ cập nhật tài liệu.
+
 ## 18/12/2026 · Tư liệu LaziBook PC đủ cho v3
 
 Đã xem video desktop 16-07-18 và ba bản bổ sung về bìa, đọc và cài đặt. Đọc [chỉ mục video, timecode và hướng sửa v3](review/cloud/KEYV_LAZIBOOK_REFERENCE.md) trước khi mở video. Bản gốc còn ở Library; clip rút gọn giữ 60 fps nằm trên nhánh tư liệu riêng codex/keyv-lazibook-reference, không merge. Ưu tiên hiệu năng, header sáng/tối, hệ điều khiển chung, bảng Aa/mục lục thấp giữa desktop, lật hai chiều và phân biệt bìa cứng/mềm. Chưa thực thi v3, chưa nghiệm thu 4H, không đổi main. Chờ lượt sửa tiếp theo theo chỉ đạo của chủ dự án.
