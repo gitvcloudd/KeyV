@@ -1,6 +1,6 @@
 # KeyV | Kế hoạch hợp nhất từ P5 đến bản dùng hằng ngày
 
-**19/12/2026 · Đã chốt 4H v8, mở P5.** Chủ dự án đồng ý chuyển phiên và xem lại UI khi các chức năng đã được tích hợp đầy đủ. Lộ trình hiện có được dùng làm cơ sở thực hiện P5; các phần P6–P9 vẫn là kế hoạch sau. Tài liệu này gom các việc còn hiệu lực sau P4 vào một trình tự duy nhất. Dùng mã P5 đến P9 để tra lịch sử. Khi kế hoạch được duyệt, cập nhật trực tiếp tại đây nếu thay đổi thứ tự, phạm vi hoặc tiêu chí. Giữ các biên bản cũ làm nguồn đối chiếu. Không coi việc lập kế hoạch là nghiệm thu 4H, cho phép hợp nhất nhánh, đưa dịch vụ lên mạng hay cấp quyền Drive.
+**19/12/2026 · Đã chốt 4H v8, hợp nhất vào main theo lệnh chủ dự án, mở P5.** Chủ dự án đồng ý chuyển phiên và xem lại UI khi các chức năng đã được tích hợp đầy đủ. Lộ trình hiện có được dùng làm cơ sở thực hiện P5; các phần P6–P9 vẫn là kế hoạch sau. Tài liệu này gom các việc còn hiệu lực sau P4 vào một trình tự duy nhất. Dùng mã P5 đến P9 để tra lịch sử. Khi kế hoạch được duyệt, cập nhật trực tiếp tại đây nếu thay đổi thứ tự, phạm vi hoặc tiêu chí. Giữ các biên bản cũ làm nguồn đối chiếu. Không coi việc lập kế hoạch là nghiệm thu 4H, cho phép hợp nhất nhánh, đưa dịch vụ lên mạng hay cấp quyền Drive.
 
 ## 1. Kết quả cần đạt
 

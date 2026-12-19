@@ -9,7 +9,7 @@ Ngày 19/12/2026, chủ dự án đã chấp nhận 4H Sequoia v8 để chuyển
 | 4H | Kết thúc vòng nghiệm thu riêng; mã v8 ở 91e3372 và biên bản ở 0332212 |
 | P5 | Đã mở phiên; chưa sửa mã chức năng |
 | Nhánh phát triển | codex/keyv-p5, kế thừa toàn bộ đầu nhánh 4H tại commit chốt |
-| main | 8827d2d, chưa hợp nhất |
+| main | Đã hợp nhất 4H v8 theo lệnh của chủ dự án; mốc mã `402e2e7` |
 | P6–P9 | Chờ các mốc phụ thuộc; theo kế hoạch hiện hành |
 
 Kết quả v8 đã có: 54 kiểm thử đơn vị, 31 ca HTML, 15 ca HTTP, 2 ca PWA và kiểm tra trang chủ đạt trên Linux. Chưa có xác nhận toàn bộ kiểm thử trên Windows, macOS hoặc Galaxy A57 thật. Không suy ra đã hết lỗi UI. Xem [v8](KEYV_4H_SEQUOIA_V8.md) để tra bằng chứng, số đo và giới hạn.

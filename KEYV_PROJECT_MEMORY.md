@@ -4,7 +4,7 @@
 
 Chủ dự án đã xem bản 4H Sequoia v8 và phản hồi “Khá ổn rồi, em cập nhật tiến độ đi. Chúng ta nên chuyển sang phiên 5, có lẽ đợi các tính năng ghép đủ lại mới có thể có cái nhìn toàn cảnh nhất.” Ghi nhận chấp nhận UI v8 ở mức đủ để chuyển phiên. Không tiếp tục vòng chỉnh thẩm mỹ 4H riêng; giữ các điểm còn cần theo dõi để nghiệm thu lại trong sản phẩm tích hợp. Không hiểu đây là xác nhận toàn bộ kiểm thử thực tế đã hoàn tất.
 
-Mốc mã được duyệt là `91e3372`, tài liệu và kiểm chứng tại `0332212` trên `codex/keyv-4h-sequoia`. Bản HTML `KeyV-4H-Sequoia-v8.html` có SHA-256 `5110cd40ab069cfca457a8411639147ad23ed3b3d9ed31932c879d4a11720e51`. Bắt đầu P5 trên nhánh `codex/keyv-p5` tách từ mốc chốt 4H này. Giữ main tại `8827d2d`; chưa có lệnh hợp nhất hay triển khai. Các mốc bên dưới là lịch sử.
+Mốc mã được duyệt là `91e3372`, tài liệu và kiểm chứng tại `0332212` trên `codex/keyv-4h-sequoia`. Bản HTML `KeyV-4H-Sequoia-v8.html` có SHA-256 `5110cd40ab069cfca457a8411639147ad23ed3b3d9ed31932c879d4a11720e51`. Bắt đầu P5 trên nhánh `codex/keyv-p5` tách từ mốc chốt 4H này. Chủ dự án sau đó đã yêu cầu đưa 4H lên main. Đã hợp nhất fast-forward từ `8827d2d` đến mốc bàn giao `402e2e7`; chưa triển khai hosting. Các mốc bên dưới là lịch sử.
 
 Đọc [kế hoạch P5 đến P9](review/cloud/KEYV_ROADMAP_P5_PLUS.md) và [điểm bắt đầu P5](review/cloud/KEYV_P5_HANDOFF.md). Ưu tiên P5.1: kiểm kê IndexedDB v2 và đường nhập KVB thực, theo dõi tính toàn vẹn của mốc ký tự khi mở lại ngoại tuyến. Đây là mốc chuyển phiên, chưa thực thi tính năng P5.
 
