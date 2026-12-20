@@ -115,6 +115,7 @@ export const TopLiquidNav: React.FC<TopLiquidNavProps> = ({ backgroundMotion, on
         <button
           type="button"
           className={`nav-pill-tab ${page === 'sources' ? 'active' : ''}`}
+          aria-label="Nguồn & Tệp"
           aria-current={page === 'sources' ? 'page' : undefined}
           onClick={() => setPage('sources')}
         >
@@ -285,6 +286,7 @@ export const MobileLiquidDock: React.FC = () => {
         <button
           type="button"
           className={`dock-item-btn ${page === 'sources' ? 'active' : ''}`}
+          aria-label="Nguồn & Tệp"
           aria-current={page === 'sources' ? 'page' : undefined}
           onClick={() => setPage('sources')}
         >
