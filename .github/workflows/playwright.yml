@@ -14,7 +14,8 @@ on:
       - 'index.html'
       - '.github/workflows/playwright.yml'
   push:
-    branches: [main]
+    # Only final phase branches, not per-file staging branches.
+    branches: [main, 'codex/keyv-p[0-9]', 'codex/keyv-p[0-9][0-9]']
     paths:
       - 'src/**'
       - 'public/**'
