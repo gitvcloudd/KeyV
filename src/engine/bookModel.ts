@@ -1,3 +1,4 @@
+import type { EpubReadingToc } from './epubToc';
 import type { EpubPublication } from './epubPackage';
 import type { KvbChapterRecord } from '../types/keyv';
 
@@ -9,6 +10,7 @@ export interface OriginalBookSource {
   sha256: string;
   blob: Blob;
   publication?: EpubPublication;
+  readingToc?: EpubReadingToc[];
   warnings?: string[];
 }
 
@@ -18,6 +20,7 @@ export interface ReflowBook {
   author?: string;
   cover?: string;
   publication?: EpubPublication;
+  readingToc?: EpubReadingToc[];
   warnings?: string[];
   chapters: Omit<KvbChapterRecord, 'key' | 'bookId' | 'updatedAt' | 'revision' | 'preview'>[];
 }

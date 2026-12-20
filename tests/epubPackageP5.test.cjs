@@ -12,3 +12,18 @@ test('P5 EPUB: non-EPUB ZIP and encrypted packages reject before XML is parsed',
   await assert.rejects(inspectEpub(zip([{name:'mimetype',text:'text/plain'}])),/mimetype/);
   await assert.rejects(inspectEpub(zip([{name:'mimetype',text:'application/epub+zip'},{name:'META-INF/encryption.xml',text:'<x/>'}])),/mã hóa/);
 });
+
+test('P5 EPUB: projected outline preserves nested targets and does not guess missing fragments',()=>{
+  const {readingToc}=require('./loadTs.cjs')()('src/engine/epubToc.ts');
+  const source=[{label:'Part',target:{path:'a.xhtml',fragment:''},children:[
+    {label:'Inline',target:{path:'a.xhtml',fragment:'first'},children:[]},
+    {label:'Missing',target:{path:'a.xhtml',fragment:'gone'},children:[]},
+    {label:'Non-spine',target:{path:'notes.xhtml',fragment:''},children:[]}
+  ]}];
+  const projected=readingToc(source,['a.xhtml'],new Map([['a.xhtml',new Map([['first',{blockId:'b2',offset:4}]])]]));
+  assert.equal(projected.unresolved,2);
+  assert.deepEqual(projected.toc[0].target,{chapterIndex:1,anchor:undefined});
+  assert.deepEqual(projected.toc[0].children[0].target,{chapterIndex:1,anchor:{blockId:'b2',offset:4}});
+  assert.equal(projected.toc[0].children[1].target,undefined);
+  assert.equal(source[0].children[1].target.fragment,'gone');
+});

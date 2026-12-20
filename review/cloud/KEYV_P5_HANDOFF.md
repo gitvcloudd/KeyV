@@ -1,5 +1,11 @@
 # KeyV · Bàn giao Phiên 5 · cập nhật 20/12/2026
 
+## 20/12/2026 · P5.2 tiếp quản, mục lục EPUB có đích chữ
+
+Đầu nhánh trước sửa `5c9c2a9`, main `c2150484` (4H v8); tiếp tục trên codex/keyv-p5. Chromium cục bộ chỉ có wrapper, thiếu /opt/codex/browsers/chromium; dùng Actions, không merge/deploy. Run [50627217531](https://github.com/gitvcloudd/KeyV/actions/runs/50627217531) đã hoàn tất: 188 ca mỗi transport, HTML 132 đạt/56 lỗi, HTTP 131 đạt/57 lỗi, build/unit/PWA đạt. Ca EPUB2/3 đạt HTTP, HTML timeout khi click Nguồn & Tệp trước khi nhập. Run [50627246500](https://github.com/gitvcloudd/KeyV/actions/runs/50627246500) đối chiếu 4H chạy 60 ca mỗi transport, 53 lỗi/7 đạt; 53 tên ca lỗi trùng P5 trong mỗi transport (không chứng minh cùng nguyên nhân). HTML thêm EPUB, pagedTouchPolish và sequoiaV6 tìm kiếm. HTTP thêm sequoiaV6 tìm kiếm, hai ca bảng đọc sequoiaV3 và lật 1 trang. Có giả định cũ về số lượt qua trang trắng/giới thiệu; còn lỗi mốc chữ, viewport và điều hướng phải phân loại riêng, không hạ assertion.
+
+Đã triển khai projection mục lục gốc EPUB2/3 vào Reader: ánh xạ fragment sang blockId và offset UTF-16 theo text đã chuẩn hóa; giữ cây nav/NCX, byte nguồn và thứ tự spine độc lập; đích chưa xác minh hiện không khả dụng, không tự chuyển về đầu chương. Danh sách các phần theo spine vẫn mở được; EPUB nhập ở mốc cũ chưa có projection giữ mục lục spine, chưa tự migration/re-import. Dùng revision nguồn và xác minh liveChapter/matchesLocation sẵn có, không đổi schema IndexedDB. Bổ sung fixture nested TOC, đích inline và đích thiếu, ca mở sách nhập thật và mở/đóng chú thích, điều hướng đúng vị trí sau reload. npm ci thành công, unit 66/66 và build TypeScript/Vite/HTML offline/PWA shell đạt (282 tài nguyên); cảnh báo chunk JS > 500 kB còn tồn tại. Chromium cục bộ chưa có binary. Chờ kết quả Actions theo SHA mã. P5.1/P5.2 chưa nghiệm thu, chưa P5.3/P6. Tiếp theo xác minh fixture, luồng UI và mốc đọc; bổ sung CSS/font/link an toàn và audit mẫu hợp pháp.
+
 Ngày 19/12/2026, chủ dự án đã chấp nhận 4H Sequoia v8 để chuyển sang P5. Mục tiêu là ghép đủ tính năng trước khi đánh giá toàn cảnh UI. Không coi đây là duyệt phát hành sản phẩm.
 
 ## Nguồn chuẩn và trạng thái
@@ -35,3 +41,4 @@ Giữ phong cách Sequoia 15, kệ B và ba khu vực Trang chủ, Kho sách, Ng
 Đưa các vấn đề về độ mượt trên thiết bị thật, độ rõ header sáng/tối, cảm giác lật giấy, popup và tương tác cảm ứng vào hồi quy khi tích hợp chức năng mới. Chỉ sửa sớm nếu gây cản trở chức năng, mất dữ liệu hoặc lỗi rõ. Đánh giá thẩm mỹ toàn cảnh cùng chủ dự án trên bản tích hợp. Không làm lại giao diện từ đầu.
 
 Sau mỗi phần cập nhật START_HERE.md và KEYV_PROJECT_MEMORY.md, ghi kết quả thực tế, môi trường và việc còn lại. Không tự merge main hay deploy. 
+

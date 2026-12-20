@@ -280,3 +280,9 @@ html[data-theme=night] :is(.reader-nav-inner,.reader-return) {
 
 /* Preserve readable field hints against both the paper and night desk. */
 .reader-navigator .nav-form input::placeholder { color: var(--nav-sub); opacity: 1; }
+
+/* EPUB outline has its own node identity; several entries can point into one chapter. */
+.epub-toc-row {display:flex;align-items:center;gap:2px;min-width:0}
+.epub-toc-row .nav-chapter {flex:1;min-width:0;width:auto;min-height:52px;text-align:start}
+.epub-toc-row .epub-toc-fold {min-width:44px;flex:none;color:var(--nav-sub)}
+.epub-toc-row .nav-chapter:disabled {color:var(--nav-sub)}

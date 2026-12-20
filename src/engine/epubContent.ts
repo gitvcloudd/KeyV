@@ -1,4 +1,6 @@
 import type { KvbSemanticBlock, KvbTextRun } from '../types/keyv';
+import { blockText, graphemeStart } from '../reader/textAddress';
+import { readingToc, type EpubAnchor } from './epubToc';
 import { readerRaster } from '../reader/readerRaster';
 import { children, descendants, inspectEpub, readEpubXml, resolveEpubTarget, semantic } from './epubPackage';
 
@@ -53,10 +55,7 @@ export async function projectEpub(pkg: Package) {
     }
   }
   collect(publication.toc);
-  if(tocEntries.some(t=>!publication.spine.includes(t.path)) ||
-     publication.spine.some(path=>tocEntries.filter(t=>t.path===path).length>1) ||
-     publication.toc.some(t=>t.children.length))
-    warnings.add('Mục lục gốc lưu riêng; bản đọc thử dùng thứ tự spine, chưa điều hướng cây/anchor đầy đủ.');
+  const anchors=new Map<string,Map<string,EpubAnchor>>();
   if(publication.resources.some(r=>r.mediaType==='text/css'||/font|opentype|truetype/.test(r.mediaType)))
     warnings.add('CSS và phông gốc được giữ trong EPUB, chưa áp dụng vào trang đọc.');
   const chapters=[];
@@ -71,7 +70,27 @@ export async function projectEpub(pkg: Package) {
     const blocks:KvbSemanticBlock[]=[];
     const footnotes:Record<string,string>=Object.create(null);
     let seq=0;
-    const add=(block:KvbSemanticBlock)=>blocks.push({id:'b'+(++seq),...block});
+    const requested=new Set(tocEntries.filter(t=>t.path===path && t.fragment).map(t=>t.fragment));
+    const chapterAnchors=new Map<string,EpubAnchor>();
+    anchors.set(path,chapterAnchors);
+    let marks: {id:string; run:number}[]=[];
+    const mark=(el:Element,run:number)=>{
+      const id=el.getAttribute('id') || el.getAttributeNS('http://www.w3.org/XML/1998/namespace','id');
+      if(id && requested.has(id)) marks.push({id,run});
+    };
+    const add=(block:KvbSemanticBlock, runs:KvbTextRun[] = [])=>{
+      const id='b'+(++seq);
+      const text=blockText(block);
+      const offsets=[0];
+      for(const run of runs) offsets.push(offsets[offsets.length-1]+run.text.length);
+      for(const m of marks) {
+        const offset=offsets[m.run];
+        if(offset!==undefined && offset<text.length)
+          chapterAnchors.set(m.id,{blockId:id,offset:graphemeStart(text,offset)});
+      }
+      marks=[];
+      blocks.push({id,...block});
+    };
     let buffer:KvbTextRun[]=[];
     let kind:KvbSemanticBlock['type']='p';
     const flush=()=>{
@@ -79,8 +98,9 @@ export async function projectEpub(pkg: Package) {
         // HTML collapsible whitespace only; NBSP/NFD retained.
         for(let i=1;i<buffer.length;i++) if(buffer[i-1].text.endsWith(' ') && buffer[i].text.startsWith(' '))
           buffer[i].text=buffer[i].text.slice(1);
-        add({type:kind,runs:buffer.filter(r=>r.text.length>0)});
+        add({type:kind,runs:buffer.filter(r=>r.text.length>0)},buffer);
       }
+      else if(buffer.length) marks=marks.map(m=>({...m,run:0}));
       buffer=[];
     };
     async function walk(node:Node,style:Omit<KvbTextRun,'text'>={},depth=0):Promise<void> {
@@ -99,8 +119,10 @@ export async function projectEpub(pkg: Package) {
       if(['audio','video','object','iframe','svg','math','canvas','input','form'].includes(tag))
         throw new Error('EPUB: nội dung '+tag+' cần renderer chuyên biệt.');
       if(el.hasAttribute('style')||el.hasAttribute('class')) warnings.add('Một số kiểu trình bày nguồn chưa được áp dụng.');
+      const isBlock=blockNames.has(tag)||tag==='figcaption'||tag==='img';
+      if(isBlock) flush();
+      mark(el,buffer.length);
       if(tag==='img') {
-        flush();
         const src=el.getAttribute('src');
         if(!src) throw new Error('EPUB: ảnh thiếu nguồn.');
         const figure=el.parentElement?.localName==='figure'?el.parentElement:undefined;
@@ -110,10 +132,9 @@ export async function projectEpub(pkg: Package) {
         if(figure && children(figure,'figcaption').length) warnings.add('Chú thích ảnh được giữ ở đoạn riêng.');
         return;
       }
-      if(tag==='hr') {flush();add({type:'hr'});return;}
+      if(tag==='hr') {add({type:'hr'});return;}
       if(tag==='br') {if(kind==='p') kind='verse';buffer.push({...style,text:'\n'});return;}
       if(tag==='table') {
-        flush();
         if(descendants(el,'table').length || descendants(el,'img').length) throw new Error('EPUB: bảng lồng/ảnh trong bảng chưa hỗ trợ.');
         if(Array.from(el.getElementsByTagName('*')).some(x=>x.hasAttribute('colspan')||x.hasAttribute('rowspan')))
           warnings.add('Bảng có ô gộp được trình bày dưới dạng ô văn bản.');
@@ -154,10 +175,8 @@ export async function projectEpub(pkg: Package) {
         warnings.add('Liên kết thường giữ nguyên nhãn và nguồn, chưa hỗ trợ điều hướng đích.');
       }
       if(['sup','sub'].includes(tag) && !next.footnote) warnings.add('Chỉ số trên/dưới giữ chữ, chưa giữ vị trí kiểu chữ.');
-      const isBlock=blockNames.has(tag)||tag==='figcaption';
       const previous=kind;
       if(isBlock) {
-        flush();
         if(/^h[1-6]$/.test(tag)) kind='subhead';
         else if(tag==='blockquote') kind='quote';
         else if(tag==='pre') kind='code';
@@ -171,10 +190,12 @@ export async function projectEpub(pkg: Package) {
       throw new Error('EPUB: spine không có nội dung đọc: '+path);
     chapters.push({chapterIndex:index+1,title,blocks,footnotes});
   }
+  const projected=readingToc(publication.toc,publication.spine,anchors);
+  if(projected.unresolved) warnings.add('Có '+projected.unresolved+' mục lục chưa có đích chữ hợp lệ; giữ nguyên mục nguồn và danh sách phần theo spine.');
   let cover:string|undefined;
   if(pkg.cover) {
     try {cover=await raster(pkg.cover.path);}
     catch {warnings.add('Bìa gốc giữ trong EPUB; chưa thể hiển thị ảnh bìa.');}
   }
-  return {chapters, warnings:[...warnings], cover};
+  return {chapters, warnings:[...warnings], cover, readingToc:projected.toc};
 }

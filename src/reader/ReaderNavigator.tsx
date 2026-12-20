@@ -3,6 +3,8 @@ import { storageAdapter } from '../db/storageAdapter';
 import { chapterMeta } from '../db/chapterCatalog';
 import type { KvbChapterMeta } from '../types/keyv';
 import { UnavailableContent, useReaderNavigation, type Tool } from './ReaderNavigation';
+import type { OriginalBookSource } from '../engine/bookModel';
+import { EpubNavigatorTree } from './EpubNavigatorTree';
 import { NavigatorTree } from './NavigatorTree';
 import { NavigatorSearch } from './NavigatorSearch';
 import { NavigatorMarks } from './NavigatorMarks';
@@ -13,6 +15,8 @@ export function ReaderNavigator({ onClose }: { onClose: () => void }) {
   const { session, go, memory } = useReaderNavigation();
   const [active, setActive] = useState<Tool>(memory.active);
   const [catalog, setCatalog] = useState<KvbChapterMeta[]>();
+  const [source,setSource] = useState<OriginalBookSource>();
+  const [spine,setSpine] = useState(false);
   const [error, setError] = useState('');
   const [generation, setGeneration] = useState(0);
   const [markCount, setMarkCount] = useState<number>();
@@ -35,6 +39,17 @@ export function ReaderNavigator({ onClose }: { onClose: () => void }) {
       .catch(() => { if (mounted) setError('Không thể đọc mục lục trên thiết bị.'); });
     return () => { mounted = false; };
   }, [book.id, preview, chapter, active, generation]);
+
+  useLayoutEffect(()=>{
+    let mounted=true;
+    setSource(undefined);
+    setSpine(false);
+    if(!preview && book.format==='EPUB') storageAdapter.getOriginalSource(book.id).then(value=>{
+      if(mounted && value?.format==='EPUB' && book.id==='local-'+value.sha256) setSource(value);
+    }).catch(()=>{ /* keep the verified spine available */ });
+    return()=>{mounted=false};
+  },[book.id,book.format,preview]);
+  const epub=source?.readingToc?.length ? source.readingToc : undefined;
 
   useLayoutEffect(() => () => request.current?.abort(), [book.id, chapter]);
 
@@ -89,7 +104,12 @@ export function ReaderNavigator({ onClose }: { onClose: () => void }) {
     </div>
     {error && <p className="nav-hint" role="alert">{error}</p>}
     {!catalog && !error && <p className="nav-hint" role="status">Đang đọc mục lục…</p>}
-    {catalog && active === 'toc' && <NavigatorTree items={catalog} select={meta => visit({ meta })} />}
+    {catalog && active === 'toc' && epub && !spine && <EpubNavigatorTree items={epub} catalog={catalog}
+      revision={source!.sha256} select={(meta,location)=>visit({meta,location})} showSpine={()=>setSpine(true)} />}
+    {catalog && active === 'toc' && (!epub || spine) && <>
+      {epub && <div className="nav-form"><button type="button" onClick={()=>setSpine(false)}>Mục lục gốc EPUB</button></div>}
+      <NavigatorTree items={catalog} select={meta => visit({ meta })} />
+    </>}
     {catalog && active === 'find' && <NavigatorSearch items={catalog} refresh={() => setGeneration(g => g + 1)}
       select={hit => visit({ meta: hit.meta, location: hit.location, hash: hit.hash, hit })} />}
     {catalog && active === 'marks' && <NavigatorMarks onCount={setMarkCount} select={mark => {
