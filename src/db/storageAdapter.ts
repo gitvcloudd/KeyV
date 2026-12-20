@@ -1,3 +1,5 @@
+import { commitImportedBook, originalSourceKey } from './importedBook';
+import type { OriginalBookSource } from '../engine/bookModel';
 import { readerBookmarks } from './readerBookmarks';
 import { parseTextIntoKvbBlocks } from './parseTextBlocks';
 import {
@@ -153,7 +155,7 @@ class KeyVStorageAdapter {
     });
   }
 
-  private txGet<T>(storeName: string, key: string): Promise<T | undefined> {
+  private txGet<T>(storeName: string, key: IDBValidKey): Promise<T | undefined> {
     if (!this.db || this.useMemoryFallback) return Promise.resolve(undefined);
     return new Promise((resolve, reject) => {
       const tx = this.db!.transaction(storeName, 'readonly');
@@ -188,6 +190,22 @@ class KeyVStorageAdapter {
   saveReaderProgress(progress: ReadingProgressRecord, withinChapterOffset: number, mounted: KvbChapterRecord) {
     return saveStoredProgress(this.db, this.memBooks, this.memProgress, progress,
       withinChapterOffset, this.memChapters, mounted);
+  }
+
+  async storeImportedBook(book: BookRecord, chapters: KvbChapterRecord[], source: OriginalBookSource): Promise<boolean> {
+    if (this.db && !this.useMemoryFallback) return commitImportedBook(this.db, book, chapters, source);
+    if (this.memBooks.has(book.id)) return false;
+    this.memBooks.set(book.id, book);
+    chapters.forEach(chapter => this.memChapters.set(chapter.key,chapter));
+    this.memSettings.set(originalSourceKey(book.id).join(':'),source);
+    return true;
+  }
+
+  async getOriginalSource(bookId: string): Promise<OriginalBookSource | undefined> {
+    const key = originalSourceKey(bookId);
+    if (!this.db || this.useMemoryFallback) return this.memSettings.get(key.join(':')) as OriginalBookSource | undefined;
+    const record = await this.txGet<{value: OriginalBookSource}>('assets_settings',key);
+    return record?.value;
   }
 
   async putBooksBatch(books: BookRecord[]): Promise<void> {
