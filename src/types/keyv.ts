@@ -43,7 +43,7 @@ export type CoverArchetype =
   | 'manga-tankobon';
 
 /**
- * KeyV Book Standard v1 (.kvb.jsonl) — 100% interoperable with SPEDIT V2.2.0
+ * KeyV Book Standard v1: legacy JSONL exchange and internal semantic blocks.
  */
 export type KvbBlockType =
   | 'p'
