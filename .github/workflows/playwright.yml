@@ -1,4 +1,4 @@
-name: KeyV browser regression
+name: KeyV full browser regression (milestone)
 
 on:
   workflow_dispatch:
@@ -13,6 +13,8 @@ on:
       - '*config*'
       - 'index.html'
       - '.github/workflows/playwright.yml'
+      - 'START_HERE.md'
+      - 'review/testing/**'
   push:
     # Only final phase branches, not per-file staging branches.
     branches: [main, 'codex/keyv-p[0-9]', 'codex/keyv-p[0-9][0-9]']
@@ -25,16 +27,20 @@ on:
       - '*config*'
       - 'index.html'
       - '.github/workflows/playwright.yml'
+      - 'START_HERE.md'
+      - 'review/testing/**'
 
 permissions:
   contents: read
 
 concurrency:
-  group: keyv-browser-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  group: keyv-full-${{ github.ref }}-${{ github.sha }}
+  cancel-in-progress: false
 
 jobs:
   chromium:
+    # Phase pushes are fast by default. Explicit milestone commits, main, PRs and manual runs are full.
+    if: ${{ github.event_name != 'push' || github.ref == 'refs/heads/main' || contains(github.event.head_commit.message, '[full-ci]') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     strategy:
@@ -73,6 +79,9 @@ jobs:
         run: |
           mkdir -p test-results
           npm run test:pwa | tee test-results/pwa.tap
+      - name: Summarize browser results and compare historical failures
+        if: ${{ !cancelled() }}
+        run: node scripts/ci-report.cjs
       - name: Save screenshots, traces and reports
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v5
@@ -84,3 +93,4 @@ jobs:
           if-no-files-found: warn
           retention-days: 3
           compression-level: 9
+

@@ -1,0 +1,461 @@
+{
+  "sourceCommit": "525505f8acd9da070b770c6c0bb7450ee6ffca54",
+  "sourceRun": 50650824244,
+  "description": "Historical failure observations only; not an allowlist or an acceptance gate.",
+  "file": [
+    {
+      "file": "anchor4a.spec.cjs",
+      "title": "4A: changed revision cannot resume or replace old position without visible movement"
+    },
+    {
+      "file": "bookDefaults.spec.cjs",
+      "title": "book preferences survive reload and do not leak to another title"
+    },
+    {
+      "file": "bookEntry4g.spec.cjs",
+      "title": "4G: one touchscreen tap turns only one leaf across the first-page boundary"
+    },
+    {
+      "file": "bookEntry4g.spec.cjs",
+      "title": "4G: touch, reverse, cancel and keyboard traverse both book leaves without writing the preview"
+    },
+    {
+      "file": "chapterLinks4f.spec.cjs",
+      "title": "4F: open chapter locally, reload to same 0% glyph, change chapters and close one Back layer at a time"
+    },
+    {
+      "file": "chapterSpreads4b.spec.cjs",
+      "title": "4B: odd spread and three chapters preserve every source interval on a full round trip"
+    },
+    {
+      "file": "content4c.spec.cjs",
+      "title": "4C: a saved cell inside nested overflow remains visible after rotation and mode changes"
+    },
+    {
+      "file": "content4c.spec.cjs",
+      "title": "4C: compact scroll keeps both Vietnamese accent edges after one step"
+    },
+    {
+      "file": "content4c.spec.cjs",
+      "title": "4C: local note returns focus without a turn or write; title, subtitle, poem and source stay separate"
+    },
+    {
+      "file": "gestureModes.spec.cjs",
+      "title": "center touch policy flip"
+    },
+    {
+      "file": "gestureModes.spec.cjs",
+      "title": "center touch policy none"
+    },
+    {
+      "file": "gestureModes.spec.cjs",
+      "title": "center touch policy slide"
+    },
+    {
+      "file": "gestureModes.spec.cjs",
+      "title": "same controls and physical bounds across scroll and page modes"
+    },
+    {
+      "file": "gestureModes.spec.cjs",
+      "title": "visible tools receive input at 320x568"
+    },
+    {
+      "file": "gestureModes.spec.cjs",
+      "title": "visible tools receive input at 740x346"
+    },
+    {
+      "file": "gestureModes.spec.cjs",
+      "title": "visible tools receive input at 844x390"
+    },
+    {
+      "file": "indexFigures4g.spec.cjs",
+      "title": "4G.0: opening from the shelf does not skip the 4F uncaptioned first plate for the next text"
+    },
+    {
+      "file": "lazibookHandoff.spec.cjs",
+      "title": "Kiếm Lai printed chapter number agrees with its controls"
+    },
+    {
+      "file": "lazibookHandoff.spec.cjs",
+      "title": "local structured edition keeps heading text, order and reading position"
+    },
+    {
+      "file": "mobile-home.spec.cjs",
+      "title": "mobile home: dynamic bottom safe area moves only the dock, not the book, shelf or canvas"
+    },
+    {
+      "file": "mobile-home.spec.cjs",
+      "title": "mobile home: the selected cover stays proportional across browser-height changes"
+    },
+    {
+      "file": "navigation4d.spec.cjs",
+      "title": "4D: 2,400 chapters, virtual TOC, title filter, jump, focus restore, bounded cancel"
+    },
+    {
+      "file": "navigation4d.spec.cjs",
+      "title": "4D: choose to resume from a hit, export, remove and restore the exact bookmark via backup v2"
+    },
+    {
+      "file": "navigator4g.spec.cjs",
+      "title": "4G.6: 1,000 indexed rows, keyboard travel and accent-insensitive title filtering"
+    },
+    {
+      "file": "navigator4g.spec.cjs",
+      "title": "4G.6: keep a highlighted phrase and jump to its exact bookmark after font reflow, cancel then confirm delete"
+    },
+    {
+      "file": "pageControls4e.spec.cjs",
+      "title": "4E: keyboard, Back, settings, fold and quick exit cancel only the unfinished leaf"
+    },
+    {
+      "file": "pageControls4e.spec.cjs",
+      "title": "4E: one slow corner drag, reversal, cancellation, pinch and back during a drag"
+    },
+    {
+      "file": "pagedMaterial.spec.cjs",
+      "title": "edge is wider and upper and lower pulls lift differently"
+    },
+    {
+      "file": "pagedTouchPolish.spec.cjs",
+      "title": "short center movements stay on the sheet and the first folio lands at the live position"
+    },
+    {
+      "file": "pagedTouchPolish.spec.cjs",
+      "title": "the expand button keeps a readable fill and Aa tabs hold their frame"
+    },
+    {
+      "file": "pageFaces4e.spec.cjs",
+      "title": "4E: double folds the actual grapheme slices forwards/back; cancel keeps the same point"
+    },
+    {
+      "file": "pageFaces4e.spec.cjs",
+      "title": "4E: single folds the actual grapheme slices forwards/back; cancel keeps the same point"
+    },
+    {
+      "file": "paperStability4b.spec.cjs",
+      "title": "4B: legacy width stays with its previous mode after switching and reloading"
+    },
+    {
+      "file": "reader-controls.spec.cjs",
+      "title": "4B controls: an exact chapter crossing does not silently hop over a removed neighbor"
+    },
+    {
+      "file": "reader-portrait-margin.spec.cjs",
+      "title": "4B portrait paper leaves symmetric space and keeps settled text and controls"
+    },
+    {
+      "file": "reader-viewport.spec.cjs",
+      "title": "portrait: give the chapter room without hiding the notice or shrinking touch targets"
+    },
+    {
+      "file": "reader239.spec.cjs",
+      "title": "dossier: chapter entry returns to the same dossier and focused chapter"
+    },
+    {
+      "file": "readerFocus4d.spec.cjs",
+      "title": "4D: center, F2, keyboard, sheets, simulated visual keyboard and Back leave the same glyph and no writes"
+    },
+    {
+      "file": "readerPocket.spec.cjs",
+      "title": "phone tools keep paper and marker, expose search directly and return focus to Aa"
+    },
+    {
+      "file": "readerProportionsR3.spec.cjs",
+      "title": "R3 stable book 1200x1920 auto"
+    },
+    {
+      "file": "readerProportionsR3.spec.cjs",
+      "title": "R3 stable book 390x670 auto"
+    },
+    {
+      "file": "readerProportionsR3.spec.cjs",
+      "title": "R3 stable book 390x844 scroll"
+    },
+    {
+      "file": "readerProportionsR3.spec.cjs",
+      "title": "R3 stable book 900x1440 auto"
+    },
+    {
+      "file": "readerProportionsR3.spec.cjs",
+      "title": "R3 stable book 980x1680 auto"
+    },
+    {
+      "file": "readerR4.spec.cjs",
+      "title": "R4 original HTML font list and paper-tinted glass"
+    },
+    {
+      "file": "readerR4.spec.cjs",
+      "title": "R4 usable print area and capacity 1707x944"
+    },
+    {
+      "file": "readerR4.spec.cjs",
+      "title": "R4 usable print area and capacity 390x670"
+    },
+    {
+      "file": "readingStyle4c.spec.cjs",
+      "title": "4C: switch colour, spacing, weight, running text and folio without changing the reading mark"
+    },
+    {
+      "file": "readingStyle4c.spec.cjs",
+      "title": "4C: user-selected fonts only, missing font fallback, delayed selection cannot win"
+    },
+    {
+      "file": "readingStyle4g.spec.cjs",
+      "title": "4G.1: Aa shows full named samples, preserves both tones and stays operable on short screens"
+    },
+    {
+      "file": "slideGlass.spec.cjs",
+      "title": "slide reveals the actual first page under a held pull at 360"
+    },
+    {
+      "file": "slideGlass.spec.cjs",
+      "title": "slide reveals the actual first page under a held pull at 980"
+    },
+    {
+      "file": "stale-chapter4a.spec.cjs",
+      "title": "4A: aborted neighbor repair rolls back, manual retry succeeds, removal never skips a gap"
+    },
+    {
+      "file": "stale-chapter4a.spec.cjs",
+      "title": "4A: live body replacement with an unchanged sidecar preserves the old marker and requires reopening"
+    },
+    {
+      "file": "stale-chapter4a.spec.cjs",
+      "title": "4A: stale same-key source reopens from dossier, repairs only its row and crosses to the exact neighbor"
+    },
+    {
+      "file": "titlePull.spec.cjs",
+      "title": "physical title follows finger before release, cancel and repeat"
+    },
+    {
+      "file": "titlePull.spec.cjs",
+      "title": "physical title follows mouse before release, cancel and repeat"
+    }
+  ],
+  "http": [
+    {
+      "file": "anchor4a.spec.cjs",
+      "title": "4A: changed revision cannot resume or replace old position without visible movement"
+    },
+    {
+      "file": "bookEntry4g.spec.cjs",
+      "title": "4G: one touchscreen tap turns only one leaf across the first-page boundary"
+    },
+    {
+      "file": "bookEntry4g.spec.cjs",
+      "title": "4G: touch, reverse, cancel and keyboard traverse both book leaves without writing the preview"
+    },
+    {
+      "file": "chapterLinks4f.spec.cjs",
+      "title": "4F: open chapter locally, reload to same 0% glyph, change chapters and close one Back layer at a time"
+    },
+    {
+      "file": "chapterSpreads4b.spec.cjs",
+      "title": "4B: odd spread and three chapters preserve every source interval on a full round trip"
+    },
+    {
+      "file": "content4c.spec.cjs",
+      "title": "4C: a saved cell inside nested overflow remains visible after rotation and mode changes"
+    },
+    {
+      "file": "content4c.spec.cjs",
+      "title": "4C: compact scroll keeps both Vietnamese accent edges after one step"
+    },
+    {
+      "file": "content4c.spec.cjs",
+      "title": "4C: local note returns focus without a turn or write; title, subtitle, poem and source stay separate"
+    },
+    {
+      "file": "gestureModes.spec.cjs",
+      "title": "center touch policy flip"
+    },
+    {
+      "file": "gestureModes.spec.cjs",
+      "title": "center touch policy none"
+    },
+    {
+      "file": "gestureModes.spec.cjs",
+      "title": "center touch policy slide"
+    },
+    {
+      "file": "gestureModes.spec.cjs",
+      "title": "same controls and physical bounds across scroll and page modes"
+    },
+    {
+      "file": "gestureModes.spec.cjs",
+      "title": "visible tools receive input at 320x568"
+    },
+    {
+      "file": "gestureModes.spec.cjs",
+      "title": "visible tools receive input at 740x346"
+    },
+    {
+      "file": "gestureModes.spec.cjs",
+      "title": "visible tools receive input at 844x390"
+    },
+    {
+      "file": "indexFigures4g.spec.cjs",
+      "title": "4G.0: opening from the shelf does not skip the 4F uncaptioned first plate for the next text"
+    },
+    {
+      "file": "lazibookHandoff.spec.cjs",
+      "title": "Kiếm Lai printed chapter number agrees with its controls"
+    },
+    {
+      "file": "mobile-home.spec.cjs",
+      "title": "mobile home: dynamic bottom safe area moves only the dock, not the book, shelf or canvas"
+    },
+    {
+      "file": "mobile-home.spec.cjs",
+      "title": "mobile home: the selected cover stays proportional across browser-height changes"
+    },
+    {
+      "file": "navigation4d.spec.cjs",
+      "title": "4D: 2,400 chapters, virtual TOC, title filter, jump, focus restore, bounded cancel"
+    },
+    {
+      "file": "navigation4d.spec.cjs",
+      "title": "4D: choose to resume from a hit, export, remove and restore the exact bookmark via backup v2"
+    },
+    {
+      "file": "navigator4g.spec.cjs",
+      "title": "4G.6: 1,000 indexed rows, keyboard travel and accent-insensitive title filtering"
+    },
+    {
+      "file": "navigator4g.spec.cjs",
+      "title": "4G.6: keep a highlighted phrase and jump to its exact bookmark after font reflow, cancel then confirm delete"
+    },
+    {
+      "file": "pageControls4e.spec.cjs",
+      "title": "4E: keyboard, Back, settings, fold and quick exit cancel only the unfinished leaf"
+    },
+    {
+      "file": "pageControls4e.spec.cjs",
+      "title": "4E: one slow corner drag, reversal, cancellation, pinch and back during a drag"
+    },
+    {
+      "file": "pagedMaterial.spec.cjs",
+      "title": "edge is wider and upper and lower pulls lift differently"
+    },
+    {
+      "file": "pagedTouchPolish.spec.cjs",
+      "title": "short center movements stay on the sheet and the first folio lands at the live position"
+    },
+    {
+      "file": "pagedTouchPolish.spec.cjs",
+      "title": "the expand button keeps a readable fill and Aa tabs hold their frame"
+    },
+    {
+      "file": "pageFaces4e.spec.cjs",
+      "title": "4E: double folds the actual grapheme slices forwards/back; cancel keeps the same point"
+    },
+    {
+      "file": "pageFaces4e.spec.cjs",
+      "title": "4E: odd chapter edges are inert until success; reject a same-revision replacement mid-turn"
+    },
+    {
+      "file": "pageFaces4e.spec.cjs",
+      "title": "4E: single folds the actual grapheme slices forwards/back; cancel keeps the same point"
+    },
+    {
+      "file": "paperStability4b.spec.cjs",
+      "title": "4B: legacy width stays with its previous mode after switching and reloading"
+    },
+    {
+      "file": "reader-controls.spec.cjs",
+      "title": "4B controls: an exact chapter crossing does not silently hop over a removed neighbor"
+    },
+    {
+      "file": "reader-portrait-margin.spec.cjs",
+      "title": "4B portrait paper leaves symmetric space and keeps settled text and controls"
+    },
+    {
+      "file": "reader-viewport.spec.cjs",
+      "title": "portrait: give the chapter room without hiding the notice or shrinking touch targets"
+    },
+    {
+      "file": "reader239.spec.cjs",
+      "title": "dossier: chapter entry returns to the same dossier and focused chapter"
+    },
+    {
+      "file": "readerFocus4d.spec.cjs",
+      "title": "4D: center, F2, keyboard, sheets, simulated visual keyboard and Back leave the same glyph and no writes"
+    },
+    {
+      "file": "readerPocket.spec.cjs",
+      "title": "phone tools keep paper and marker, expose search directly and return focus to Aa"
+    },
+    {
+      "file": "readerProportionsR3.spec.cjs",
+      "title": "R3 stable book 1200x1920 auto"
+    },
+    {
+      "file": "readerProportionsR3.spec.cjs",
+      "title": "R3 stable book 390x670 auto"
+    },
+    {
+      "file": "readerProportionsR3.spec.cjs",
+      "title": "R3 stable book 390x844 scroll"
+    },
+    {
+      "file": "readerProportionsR3.spec.cjs",
+      "title": "R3 stable book 900x1440 auto"
+    },
+    {
+      "file": "readerProportionsR3.spec.cjs",
+      "title": "R3 stable book 980x1680 auto"
+    },
+    {
+      "file": "readerR4.spec.cjs",
+      "title": "R4 original HTML font list and paper-tinted glass"
+    },
+    {
+      "file": "readerR4.spec.cjs",
+      "title": "R4 usable print area and capacity 1707x944"
+    },
+    {
+      "file": "readerR4.spec.cjs",
+      "title": "R4 usable print area and capacity 390x670"
+    },
+    {
+      "file": "readingStyle4c.spec.cjs",
+      "title": "4C: switch colour, spacing, weight, running text and folio without changing the reading mark"
+    },
+    {
+      "file": "readingStyle4c.spec.cjs",
+      "title": "4C: user-selected fonts only, missing font fallback, delayed selection cannot win"
+    },
+    {
+      "file": "readingStyle4g.spec.cjs",
+      "title": "4G.1: Aa shows full named samples, preserves both tones and stays operable on short screens"
+    },
+    {
+      "file": "slideGlass.spec.cjs",
+      "title": "slide reveals the actual first page under a held pull at 360"
+    },
+    {
+      "file": "slideGlass.spec.cjs",
+      "title": "slide reveals the actual first page under a held pull at 980"
+    },
+    {
+      "file": "stale-chapter4a.spec.cjs",
+      "title": "4A: aborted neighbor repair rolls back, manual retry succeeds, removal never skips a gap"
+    },
+    {
+      "file": "stale-chapter4a.spec.cjs",
+      "title": "4A: live body replacement with an unchanged sidecar preserves the old marker and requires reopening"
+    },
+    {
+      "file": "stale-chapter4a.spec.cjs",
+      "title": "4A: stale same-key source reopens from dossier, repairs only its row and crosses to the exact neighbor"
+    },
+    {
+      "file": "titlePull.spec.cjs",
+      "title": "physical title follows finger before release, cancel and repeat"
+    },
+    {
+      "file": "titlePull.spec.cjs",
+      "title": "physical title follows mouse before release, cancel and repeat"
+    }
+  ]
+}

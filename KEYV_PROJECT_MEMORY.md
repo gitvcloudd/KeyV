@@ -1,5 +1,11 @@
 # KeyV · ghi nhớ hiện hành · 20/12/2026
 
+## 20/12/2026 · Đổi cơ chế kiểm thử: quick mỗi mốc, full ở điểm tích hợp
+
+Chủ dự án muốn giảm thời gian đứng chờ và gom kiểm chứng UI thay vì sửa/nghiệm thu từng phiên. Đã xây [quy trình kiểm thử theo tầng](review/testing/KEYV_TEST_GATES.md): unit/build, 8 ca hợp đồng cốt lõi cố định trên mỗi HTML/HTTP + 2 ca PWA trong quick; full 4 shard chỉ chạy mốc `[full-ci]`, PR/main hoặc tay, không hủy full cũ vì quick mới. `ci-smoke` xác minh đúng danh tính và tất cả pass đúng một lần; `ci-report` tạo Job Summary so lỗi lịch sử 57 HTML/56 HTTP của 525505f, không allowlist hay chuyển lỗi thành đạt. Giữ nguyên các assertion và full suite. Các lỗi về mất dữ liệu, mốc, crash, nội dung, bảo mật hoặc phụ thuộc là blocker; phần không phụ thuộc được tiếp tục, ghi debt và đánh giá tích hợp với anh ở mốc đủ tính năng. Chưa merge/deploy.
+
+Kiểm tra cục bộ: danh sách 8 ca mỗi transport và 70/70 unit (gồm harness/report) đạt; môi trường không có Chromium, cần xem quick run theo SHA. Run full 50652503887 của 04b1364 đang chạy độc lập; không coi kết quả cũ là kết quả quick mới. P5.2 còn CSS/font/link/mẫu hợp pháp; kế hoạch P5.3–P9 vẫn giữ, chưa nghiệm thu P5. Không chỉ chờ CI nếu có công việc độc lập.
+
 ## 20/12/2026 · P5.2 kiểm chứng EPUB thật và sửa bộ hồi quy
 
 Mã `525505f` đã push đúng nhánh `codex/keyv-p5` sau xác nhận của chủ dự án. [Run 50650824244](https://github.com/gitvcloudd/KeyV/actions/runs/50650824244) hoàn tất bốn shard, mỗi transport 189 ca: HTML 132 đạt/57 lỗi, HTTP 133 đạt/56 lỗi; không có ca bỏ vì global timeout. Unit 66/66, build và PWA 2/2 đạt. Hai ca `epubP5` đạt trên cả HTML offline và HTTP: EPUB2/3 nhập thật, giữ SHA/byte nguồn và spine, nội dung, ảnh/bảng, chú thích, đích mục lục lồng và fragment giữa đoạn sau reload, mục không hợp lệ bị vô hiệu hóa, mở/đóng popup, chọn đúng đích. `ingestP5` KVB/TXT đạt cả hai transport. Đây là bằng chứng Chromium trên Linux, không phải nghiệm thu trực tiếp UI hoặc Android thật, chưa hoàn thành P5.1/P5.2.

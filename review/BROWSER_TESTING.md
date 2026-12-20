@@ -1,5 +1,7 @@
 ## 20/12/2026 · P5.1 hồi quy Chromium thật; P5.2 nền ZIP EPUB
 
+> **Cập nhật 20/12/2026:** Quy trình CI hiện hành dùng [ba tuyến kiểm thử](testing/KEYV_TEST_GATES.md). Push phase chạy Quick CI, full ở mốc `[full-ci]`, PR/main hoặc chạy tay. Các ghi chú workflow cũ bên dưới là lịch sử khi còn full mỗi push; không dùng để ngăn tiến độ phần độc lập.
+
 Run [50576759744](https://github.com/gitvcloudd/KeyV/actions/runs/50576759744) đã hoàn tất: Chromium install/launch, unit 60/60, build và PWA đạt. HTML 52 đạt, 24 lỗi, 111 chưa chạy; HTTP 57 đạt, 26 lỗi, 104 chưa chạy (mỗi bộ 187 ca, hết 600s). Không coi lỗi tất cả là do môi trường: có nhóm chuyển bìa/title vào content, mốc chữ, WebGL, mobile-home, backup/bookmark; cần đối chiếu 4H v8 cùng điều kiện trước khi phân loại lỗi cũ/mới. Ca P5 riêng dừng trước nhập do tên truy cập nút Nguồn & Tệp. Sửa aria-label ổn định, tách tên tệp khỏi message trong kết quả nhập, test dùng tên rõ và kiểm tra đã đến trang. Không đổi UX phòng đọc hoặc nới assertion. Chưa xác nhận sửa đã đạt browser.
 
 CI chia 4 shard không fail-fast, mỗi shard chạy file/HTTP, PWA chỉ shard 1, artifact riêng, không retry, vẫn giới hạn 600s từng shard. Dùng runner Ubuntu hiện có (tiêu thụ hạn mức Actions kho riêng tư), không đổi billing, không merge/deploy. Mã commit `65751b9`, run mới [50607592418](https://github.com/gitvcloudd/KeyV/actions/runs/50607592418) cần đọc kết quả đủ bốn job trước khi kết luận.

@@ -1,0 +1,88 @@
+name: KeyV quick verification
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'codex/keyv-p[0-9]', 'codex/keyv-p[0-9][0-9]']
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'tests/**'
+      - 'scripts/**'
+      - 'package*.json'
+      - '*config*'
+      - 'index.html'
+      - '.github/workflows/**'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'tests/**'
+      - 'scripts/**'
+      - 'package*.json'
+      - '*config*'
+      - 'index.html'
+      - '.github/workflows/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: keyv-quick-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quick:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Clean install
+        run: npm ci
+      - name: Unit regression
+        run: npm test
+      - name: Build offline HTML and PWA shell
+        id: build
+        run: npm run build
+      - name: Verify smoke case selection
+        run: |
+          npm run test:smoke -- --list
+          npm run test:smoke:http -- --list
+      - name: Install Chromium and system libraries
+        run: npm run test:browser:install
+      - name: Check browser launch
+        id: browser
+        run: npm run test:browser:check
+      - name: Offline HTML smoke (8 cases)
+        run: npm run test:smoke
+      - name: HTTP smoke (8 cases)
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        run: npm run test:smoke:http
+      - name: PWA loopback update and offline reopen
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        shell: bash
+        run: |
+          mkdir -p test-results
+          npm run test:pwa | tee test-results/pwa.tap
+      - name: Summarize browser results and compare historical failures
+        if: ${{ !cancelled() }}
+        run: node scripts/ci-report.cjs
+      - name: Save reports and failure evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v5
+        with:
+          name: keyv-quick-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: warn
+          retention-days: 3
+          compression-level: 6
