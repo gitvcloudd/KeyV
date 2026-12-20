@@ -1,0 +1,35 @@
+const {test,expect}=require('@playwright/test');
+const {ready,stored}=require('./reader-fixture.cjs');
+const crypto=require('node:crypto');
+
+test('P5: real import persists source, chapter and reports unsupported input',async({page},testInfo)=>{
+  await ready(page);
+  await expect.poll(()=>stored(page,'assets_settings','user_prefs')).not.toBeNull();
+  // Navigate using the visible source link.
+  await page.getByRole('button',{name:'Nguồn & Tệp',exact:true}).first().click();
+  const data=Buffer.from(Array.from({length:55},(_,i)=>JSON.stringify({type:'p',id:'p'+i,text:'Đoạn '+i+' nội dung'})).join('\n'));
+  const id='local-'+crypto.createHash('sha256').update(data).digest('hex');
+  await page.locator('input[type=file][accept*=".kvb"]').setInputFiles([
+    {name:'Sách thử P5.kvb.jsonl',mimeType:'application/json',buffer:data},
+    {name:'Chưa hỗ trợ.epub',mimeType:'application/epub+zip',buffer:Buffer.from('PK')},
+  ]);
+  await expect(page.getByText('Định dạng này chưa đọc được trong bản hiện tại.',{exact:true})).toBeVisible();
+  await expect.poll(()=>stored(page,'books',id)).not.toBeNull();
+  const c=await stored(page,'chapters',id+':1');
+  expect(c.blocks.length).toBe(55);
+  expect(c.preview).toBe(false);
+  expect((await stored(page,'books',id)).pct).toBe(0);
+  expect(await stored(page,'progress',id)).toBeNull();
+  const source=await page.evaluate(async id=>{
+    const db=await new Promise(resolve=>{const r=indexedDB.open('keyv_library_v2');r.onsuccess=()=>resolve(r.result)});
+    const value=await new Promise(resolve=>{const r=db.transaction('assets_settings').objectStore('assets_settings').get(['keyv:source:1',id]);r.onsuccess=()=>resolve(r.result.value)});
+    db.close();return {sha:value.sha256,text:await value.blob.text()};
+  },id);
+  expect(source.text).toBe(data.toString());
+  expect(source.sha).toBe(id.slice(6));
+  await page.screenshot({path:testInfo.outputPath('import.png')});
+  if(process.env.KEYV_TEST_TRANSPORT!=='http') await page.context().setOffline(true);
+  await page.reload();
+  await expect.poll(()=>stored(page,'chapters',id+':1')).not.toBeNull();
+  expect((await stored(page,'chapters',id+':1')).blocks.at(-1).text).toContain('54');
+});
