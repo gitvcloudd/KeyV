@@ -1,0 +1,27 @@
+import { kvbAdapter, textAdapter } from './textAdapters';
+import type { FormatAdapter, OriginalBookSource, ReflowBook } from './bookModel';
+import type { KvbChapterRecord } from '../types/keyv';
+
+const MAX_BYTES = 32 * 1024 * 1024;
+export class UnsupportedBookError extends Error {}
+export async function prepareBook(file: File): Promise<{
+  id: string; source: OriginalBookSource; model: ReflowBook; chapters: KvbChapterRecord[];
+}> {
+  const ext = file.name.split('.').pop()?.toLowerCase();
+  const adapter: FormatAdapter | undefined =
+    ext==='kvb' || ext==='jsonl' ? kvbAdapter : ext==='txt' || ext==='md' ? textAdapter : undefined;
+  if (!adapter) throw new UnsupportedBookError('Định dạng này chưa đọc được trong bản hiện tại.');
+  if (!file.size || file.size > MAX_BYTES) throw new Error('Tệp trống hoặc vượt giới hạn 32 MiB của bản nhập thử.');
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const title = file.name.replace(/(\.kvb)?\.[^.]+$/i,'').trim() || file.name;
+  const model = adapter.parse(bytes,title);
+  const digest = await crypto.subtle.digest('SHA-256',bytes);
+  const sha256 = Array.from(new Uint8Array(digest), b=>b.toString(16).padStart(2,'0')).join('');
+  const id = 'local-'+sha256;
+  const now = Date.now();
+  const chapters: KvbChapterRecord[] = model.chapters.map((c,i)=>({
+    ...c, key:id+':'+(i+1), bookId:id, preview:false, revision:sha256, updatedAt:now,
+  }));
+  const source: OriginalBookSource = {name:file.name, format:adapter===kvbAdapter?'KVB':ext!.toUpperCase(),sha256,blob:file};
+  return {id,source,model,chapters};
+}
