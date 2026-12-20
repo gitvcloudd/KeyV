@@ -7,12 +7,16 @@ Ngày 19/12/2026, chủ dự án đã chấp nhận 4H Sequoia v8 để chuyển
 | Phạm vi | Trạng thái |
 | --- | --- |
 | 4H | Kết thúc vòng nghiệm thu riêng; mã v8 ở 91e3372 và biên bản ở 0332212 |
-| P5 | Đã mở phiên; chưa sửa mã chức năng |
+| P5 | Đã sửa đường nhập thật KVB/TXT; còn gate browser P5.1 và phần P5.2–P5.5 |
 | Nhánh phát triển | codex/keyv-p5, kế thừa toàn bộ đầu nhánh 4H tại commit chốt |
 | main | Đã hợp nhất 4H v8 theo lệnh của chủ dự án; mốc mã `402e2e7` |
 | P6–P9 | Chờ mốc phụ thuộc; P8A Editor trước P8B kho chung |
 
 Kết quả v8 đã có: 54 kiểm thử đơn vị, 31 ca HTML, 15 ca HTTP, 2 ca PWA và kiểm tra trang chủ đạt trên Linux. Chưa có xác nhận toàn bộ kiểm thử trên Windows, macOS hoặc Galaxy A57 thật. Không suy ra đã hết lỗi UI. Xem [v8](KEYV_4H_SEQUOIA_V8.md) để tra bằng chứng, số đo và giới hạn.
+
+## Mốc hiện hành
+
+Xem [kết quả P5.1](KEYV_P5_1_INGEST.md): 60/60 unit Node, build đạt, browser bị chặn do thiếu executable/CDN 403. Mã mới giữ nguồn và báo đúng định dạng chưa có adapter; chưa nghiệm thu UI. Tiếp tục gate browser thật và EPUB P5.2, không coi P5.1 đã qua nghiệm thu.
 
 ## Phạm vi P5 và nguyên tắc đã duyệt
 
