@@ -1,5 +1,13 @@
 # KeyV · ghi nhớ hiện hành · 20/12/2026
 
+## 20/12/2026 · P5.1 hồi quy Chromium thật; P5.2 nền ZIP EPUB
+
+Run [50576759744](https://github.com/gitvcloudd/KeyV/actions/runs/50576759744) đã hoàn tất: Chromium install/launch, unit 60/60, build và PWA đạt. HTML 52 đạt, 24 lỗi, 111 chưa chạy; HTTP 57 đạt, 26 lỗi, 104 chưa chạy (mỗi bộ 187 ca, hết 600s). Không coi lỗi tất cả là do môi trường: có nhóm chuyển bìa/title vào content, mốc chữ, WebGL, mobile-home, backup/bookmark; cần đối chiếu 4H v8 cùng điều kiện trước khi phân loại lỗi cũ/mới. Ca P5 riêng dừng trước nhập do tên truy cập nút Nguồn & Tệp. Sửa aria-label ổn định, tách tên tệp khỏi message trong kết quả nhập, test dùng tên rõ và kiểm tra đã đến trang. Không đổi UX phòng đọc hoặc nới assertion. Chưa xác nhận sửa đã đạt browser.
+
+CI chia 4 shard không fail-fast, mỗi shard chạy file/HTTP, PWA chỉ shard 1, artifact riêng, không retry, vẫn giới hạn 600s từng shard. Dùng runner Ubuntu hiện có (tiêu thụ hạn mức Actions kho riêng tư), không đổi billing, không merge/deploy. Mã commit `65751b9`, run mới [50607592418](https://github.com/gitvcloudd/KeyV/actions/runs/50607592418) cần đọc kết quả đủ bốn job trước khi kết luận.
+
+Đã bắt đầu P5.2 độc lập: `src/engine/epubArchive.ts` đọc ZIP store/deflate-raw trong bộ nhớ, giới hạn 4096 entry, 32 MiB/entry, 128 MiB tổng, kiểm tra central/local header, CRC32, kích thước, path traversal, trùng/overlap, mã hóa và ZIP64 không hỗ trợ. Không giải nén đĩa hoặc tải tài nguyên mạng. Ba unit test tự tạo ZIP, CRC lỗi, kích thước khai báo sai, tên và tệp hỏng; tổng local 63/63 và build thành công trên snapshot đã đối chiếu các tệp sửa. Chưa đăng ký EPUB adapter; importer vẫn báo chưa hỗ trợ. Tiếp theo: container.xml, OPF/spine/nav/NCX, XHTML ngữ nghĩa, tài nguyên/chú thích, giới hạn an toàn XML và fixture browser; tiếp tục xử lý gate P5.1 song song. Chưa nghiệm thu P5.1/P5.2 hoặc Android thật, chưa chuyển P6. Cloud Browser cần đường truy cập bản dựng riêng tư hợp lệ, không public deploy chỉ để test.
+
 ## 20/12/2026 · Đường kiểm thử Chromium độc lập với Cloud
 
 Đã phát hiện wrapper Chromium tồn tại nhưng binary ở /opt/codex/browsers/chromium bị thiếu; CDN cài Playwright trước đó trả 403. Dùng GitHub Actions Ubuntu tiêu chuẩn làm tuyến kiểm thử độc lập. Workflow commit 73ebc6d tự chạy khi push mã/test/config trên các nhánh chuẩn codex/keyv-pN (1–2 chữ số), tránh nhánh staging có hậu tố; không cần merge main. Run [50576759744](https://github.com/gitvcloudd/KeyV/actions/runs/50576759744) đã được nhận; tra trạng thái và job/trace theo SHA, không coi queued/in_progress là đạt. Đọc [quy trình](review/BROWSER_TESTING.md) và AGENTS.md trước mỗi mốc. Không sửa billing, deploy hoặc nới quyền mạng.
