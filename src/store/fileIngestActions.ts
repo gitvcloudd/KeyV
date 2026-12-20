@@ -1,3 +1,5 @@
+import { prepareBook, UnsupportedBookError } from '../engine/importBook';
+import type { ImportStatus } from '../engine/bookModel';
 import { BOOK_PALETTES } from '../data/catalog';
 import { storageAdapter } from '../db/storageAdapter';
 import {
@@ -13,6 +15,8 @@ export interface BatchIngestSummaryItem {
   name: string;
   size: string;
   blocksCount: number;
+  status: ImportStatus;
+  message: string;
 }
 
 const ARCHETYPES: CoverArchetype[] = [
@@ -57,102 +61,38 @@ export async function processPickedFilesToIndexedDB(
   createdBooks: BookRecord[];
   summaries: BatchIngestSummaryItem[];
 }> {
-  const valid = Array.from(fileList || []).filter(
-    (f) => f && f.name && !f.name.startsWith('.')
-  );
-  if (!valid.length) return { createdBooks: [], summaries: [] };
-
+  const valid = Array.from(fileList || []).filter(f => f && f.name && !f.name.startsWith('.'));
   const palKeys = Object.keys(BOOK_PALETTES) as BookPaletteKey[];
   const createdBooks: BookRecord[] = [];
   const summaries: BatchIngestSummaryItem[] = [];
-
-  for (let i = 0; i < Math.min(valid.length, 16); i++) {
-    const f = valid[i];
-    const ext = (f.name.split('.').pop() || 'EPUB').toUpperCase();
-    const baseName = f.name
-      .replace(/(\.kvb)?\.[^.]+$/i, '')
-      .replace(/[_-]+/g, ' ')
-      .trim();
-    const relPath =
-      (f as File & { webkitRelativePath?: string }).webkitRelativePath || '';
-    const pathSegments = relPath.split('/').filter(Boolean);
-    const inferredSeries =
-      pathSegments.length >= 2 ? pathSegments[pathSegments.length - 2] : undefined;
-
-    const kind =
-      ext === 'CBZ' || ext === 'CBR' || ext === 'ZIP'
-        ? 'comic'
-        : ext === 'PDF'
-        ? 'pdf'
-        : 'prose';
-    const sizeStr =
-      f.size > 1048576
-        ? `${(f.size / 1048576).toFixed(1).replace('.', ',')} MB`
-        : `${Math.max(1, Math.round(f.size / 1024))} KB`;
-
-    const id = `local-${Date.now()}-${i}`;
-    let blocksCount = 2;
-    if (
-      (ext === 'TXT' || ext === 'MD' || ext === 'JSONL' || ext === 'KVB') &&
-      f.size < 2500000
-    ) {
-      try {
-        const rawText = await f.text();
-        const blocks = storageAdapter.parseTextIntoKvbBlocks(rawText, f.name);
-        blocksCount = blocks.length;
-        await storageAdapter.putChapter({
-          key: `${id}:1`,
-          bookId: id,
-          chapterIndex: 1,
-          title: `Chương 1 — ${baseName || f.name}`,
-          blocks,
-          updatedAt: Date.now()
-        });
-      } catch {
-        // binary package; keep metadata record
+  for (const [i, f] of valid.entries()) {
+    const size = f.size > 1048576 ? `${(f.size / 1048576).toFixed(1).replace('.', ',')} MB`
+      : `${Math.max(1, Math.round(f.size / 1024))} KB`;
+    const report = (status: ImportStatus, message: string, blocksCount = 0) =>
+      summaries.push({name:f.name,size,status,message,blocksCount});
+    if (i >= 16) { report('error','Tối đa 16 tệp mỗi lần; hãy nhập lại tệp này.'); continue; }
+    try {
+      const prepared = await prepareBook(f);
+      const { id, source, model, chapters } = prepared;
+      const path = (f as File & { webkitRelativePath?: string }).webkitRelativePath || '';
+      const segments = path.split('/').filter(Boolean);
+      const book: BookRecord = {
+        id,title:model.title,author:'',genre:'Ấn bản lưu trữ',kind:'prose',format:source.format,
+        series:segments.length>=2 ? segments[segments.length-2] : undefined,
+        chapters:chapters.length,curCh:0,pct:0,pctKnown:true,status:'unread',pinned:true,
+        pal:palKeys[(existingCount+i)%palKeys.length],coverStyle:ARCHETYPES[(existingCount+i)%ARCHETYPES.length],
+        hours:'',quote:'',summary:'',size,updatedAt:Date.now(),
+      };
+      if (!await storageAdapter.storeImportedBook(book,chapters,source)) {
+        report('duplicate','Sách đã có trong tủ; giữ nguyên dữ liệu đọc.'); continue;
       }
+      createdBooks.push(book);
+      report('imported','Đã nhập nội dung',chapters.reduce((n,c)=>n+c.blocks.length,0));
+    } catch (e) {
+      report(e instanceof UnsupportedBookError?'unsupported':'error',e instanceof Error?e.message:'Không thể nhập tệp.');
     }
-
-    const coverStyle: CoverArchetype =
-      kind === 'comic'
-        ? 'manga-tankobon'
-        : kind === 'pdf'
-        ? 'scholar-folio'
-        : ARCHETYPES[(existingCount + i) % ARCHETYPES.length];
-
-    createdBooks.push({
-      id,
-      title: baseName || `Ấn bản mới #${i + 1}`,
-      series: inferredSeries,
-      seriesOrder: inferredSeries ? i + 1 : undefined,
-      vol: kind === 'comic' ? String(i + 1).padStart(2, '0') : undefined,
-      author: 'Tệp cá nhân',
-      edition: sizeStr,
-      genre:
-        kind === 'comic'
-          ? 'Truyện tranh'
-          : kind === 'pdf'
-          ? 'Chuyên khảo PDF'
-          : 'Ấn bản lưu trữ',
-      kind,
-      format: f.name.toLowerCase().endsWith('.kvb.jsonl') ? 'KVB' : ext.slice(0, 4),
-      chapters: kind === 'comic' ? 196 : kind === 'pdf' ? 240 : Math.max(1, blocksCount),
-      curCh: 1,
-      pct: 6,
-      status: 'reading',
-      pinned: true,
-      pal: palKeys[(existingCount + i) % palKeys.length],
-      coverStyle,
-      hours: 'còn ~4,5 giờ',
-      quote: `Tệp ${f.name} (${sizeStr}) đã được bóc tách và ghi vào IndexedDB v2.`,
-      summary: `Ấn bản cục bộ nạp từ thiết bị (${sizeStr}), tương thích chuẩn KeyV Book Standard v1.`,
-      updatedAt: Date.now() + i
-    });
-    summaries.push({ name: f.name, size: sizeStr, blocksCount });
   }
-
-  await storageAdapter.putBooksBatch(createdBooks);
-  return { createdBooks, summaries };
+  return {createdBooks,summaries};
 }
 
 export async function readCoverFileAndExtractTheme(
