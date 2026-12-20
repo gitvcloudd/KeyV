@@ -37,6 +37,10 @@ jobs:
   chromium:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     env:
       CI: 'true'
     steps:
@@ -59,12 +63,12 @@ jobs:
         run: npm run build
       - name: Offline HTML regression
         id: offline
-        run: npm run test:browser
+        run: npm run test:browser -- --shard=${{ matrix.shard }}/4
       - name: HTTP regression
         if: ${{ !cancelled() && steps.offline.outcome != 'skipped' }}
-        run: npm run test:browser:http
+        run: npm run test:browser:http -- --shard=${{ matrix.shard }}/4
       - name: PWA loopback update and offline reopen
-        if: ${{ !cancelled() && steps.keyv_build.outcome == 'success' }}
+        if: ${{ !cancelled() && matrix.shard == 1 && steps.keyv_build.outcome == 'success' }}
         shell: bash
         run: |
           mkdir -p test-results
@@ -73,7 +77,7 @@ jobs:
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v5
         with:
-          name: keyv-browser-${{ github.run_id }}-${{ github.run_attempt }}
+          name: keyv-browser-${{ github.run_id }}-${{ github.run_attempt }}-shard-${{ matrix.shard }}
           path: |
             playwright-report/
             test-results/
