@@ -9,7 +9,7 @@ Làm việc ở gốc có package.json. Đọc START_HERE.md, CLOUD_HANDOFF.md v
 - Giữ vị trí, tương quan và hành vi đã chốt. Visual được sáng tạo trong các ràng buộc của bàn giao. Theo [Định hướng Sequoia](review/cloud/KEYV_SEQUOIA.md) cho điều khiển, giữ serif ở nội dung và công cụ nổi không lấy chỗ giấy. Chỉ làm mẫu hoặc sửa sản phẩm khi được giao.
 - Giữ local-first, IndexedDB v2, mốc ký tự; lần đầu từ bìa, đọc tiếp vào nội dung ở mốc hợp lệ kể cả 0%; preview không ghi tiến độ thật. Tôn trọng reduced motion và hủy thao tác.
 - TS/TSX/CSS 350 dòng là ngưỡng xem xét, không phải giới hạn cứng. Tách theo trách nhiệm, không nén mã cho vừa số dòng và không đại tu chỉ vì vượt ngưỡng.
-- Notebook làm sau, không audio/TTS, không SPEDIT/Editor trong nhiệm vụ phòng đọc. Không tự triển khai, public hóa dữ liệu hoặc đổi thanh toán. Push bàn giao đã được cho phép; merge/deploy cần ủy quyền riêng.
+- Theo lộ trình cập nhật 20/12/2026: KVB là chuẩn nội bộ tối ưu, file gốc giữ nguyên, adapter theo định dạng, Engine bảo toàn trước chuẩn hóa sau. Không ép chuyển KVB, không bịa trạng thái nhập, không tự sửa nội dung. Spedit độc lập; Engine thuộc P5, KeyV Editor riêng ở P8A trước kho chung P8B. Notebook làm sau, không audio/TTS trong nhiệm vụ phòng đọc. Không tự triển khai, public hóa dữ liệu hoặc đổi thanh toán. Push bàn giao đã được cho phép; merge/deploy cần ủy quyền riêng.
 
 ## Kiểm chứng và tiến độ
 
