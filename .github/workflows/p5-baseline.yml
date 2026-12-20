@@ -1,0 +1,41 @@
+name: KeyV 4H baseline comparison
+on:
+  push:
+    branches: [codex/keyv-p5-baseline]
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    env:
+      CI: 'true'
+      BASELINE_GREP: "4A: changed revision cannot resume or replace old position without visible movement|4G: touch, reverse, cancel and keyboard traverse both book leaves without writing the preview|4G: one touchscreen tap turns only one leaf across the first-page boundary|4G\\.1: stable hinge and real paper in both directions on first desktop open|4F: open chapter locally, reload to same 0% glyph, change chapters and close one Back layer at a time|4B: odd spread and three chapters preserve every source interval on a full round trip|4C: local note returns focus without a turn or write; title, subtitle, poem and source stay separate|4C: a saved cell inside nested overflow remains visible after rotation and mode changes|4C: compact scroll keeps both Vietnamese accent edges after one step|4A: rereading keeps completion until movement, remembers it once, and cannot finish a partial book|desktop: stopping the background halts real WebGL draws, including after reload|center touch policy slide|center touch policy none|center touch policy flip|same controls and physical bounds across scroll and page modes|visible tools receive input at 844x390|visible tools receive input at 740x346|visible tools receive input at 320x568|4G\\.0: opening from the shelf does not skip the 4F uncaptioned first plate for the next text|Kiếm Lai printed chapter number agrees with its controls|mobile home: the selected cover stays proportional across browser-height changes|mobile home: dynamic bottom safe area moves only the dock, not the book, shelf or canvas|4D: choose to resume from a hit, export, remove and restore the exact bookmark via backup v2|4G\\.6: keep a highlighted phrase and jump to its exact bookmark after font reflow, cancel then confirm delete|4E: one slow corner drag, reversal, cancellation, pinch and back during a drag|4E: keyboard, Back, settings, fold and quick exit cancel only the unfinished leaf|edge is wider and upper and lower pulls lift differently|the expand button keeps a readable fill and Aa tabs hold their frame|short center movements stay on the sheet and the first folio lands at the live position|4E: single folds the actual grapheme slices forwards/back; cancel keeps the same point|4E: double folds the actual grapheme slices forwards/back; cancel keeps the same point|4B: legacy width stays with its previous mode after switching and reloading|4B controls: an exact chapter crossing does not silently hop over a removed neighbor|4B portrait paper leaves symmetric space and keeps settled text and controls|portrait: give the chapter room without hiding the notice or shrinking touch targets|dossier: chapter entry returns to the same dossier and focused chapter|4D: center, F2, keyboard, sheets, simulated visual keyboard and Back leave the same glyph and no writes|phone tools keep paper and marker, expose search directly and return focus to Aa|R3 stable book 390x670 auto|R3 stable book 390x844 scroll|R3 stable book 900x1440 auto|R3 stable book 980x1680 auto|R3 stable book 1200x1920 auto|R4 original HTML font list and paper-tinted glass|R4 usable print area and capacity 1707x944|R4 usable print area and capacity 390x670|4C: switch colour, spacing, weight, running text and folio without changing the reading mark|4C: user-selected fonts only, missing font fallback, delayed selection cannot win|4G\\.1: Aa shows full named samples, preserves both tones and stays operable on short screens|Điều hướng và tìm kiếm|slide reveals the actual first page under a held pull at 360|slide reveals the actual first page under a held pull at 980|4A: stale same-key source reopens from dossier, repairs only its row and crosses to the exact neighbor|4A: live body replacement with an unchanged sidecar preserves the old marker and requires reopening|4A: aborted neighbor repair rolls back, manual retry succeeds, removal never skips a gap|physical title follows mouse before release, cancel and repeat|physical title follows finger before release, cancel and repeat|Cỡ chữ trên trang đọc 1440|Lật giấy › Hai chiều trên 2 trang|Đọc thử từ bìa đang chọn 1440|Moving ink is registered to each leaf 1440 foot"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm run test:browser:install
+      - run: npm run test:browser:check
+      - run: npm run build
+      - name: Offline baseline
+        run: npm run test:browser -- --grep "$BASELINE_GREP" --shard=${{ matrix.shard }}/2
+      - name: HTTP baseline
+        if: ${{ !cancelled() }}
+        run: npm run test:browser:http -- --grep "$BASELINE_GREP" --shard=${{ matrix.shard }}/2
+      - uses: actions/upload-artifact@v5
+        if: ${{ !cancelled() }}
+        with:
+          name: baseline-${{ github.run_id }}-${{ matrix.shard }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 3
