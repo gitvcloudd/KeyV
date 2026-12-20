@@ -3,7 +3,7 @@ import { useLibrary } from '../../store/LibraryContext';
 import { Icon } from '../common/Icons';
 
 export const BatchImportHub: React.FC = () => {
-  const { ingestFiles } = useLibrary();
+  const { ingestFiles, batchItems, diagnostics } = useLibrary();
   const [dragOver, setDragOver] = useState(false);
 
   const setFolderAttr = (el: HTMLInputElement | null) => {
@@ -71,7 +71,14 @@ export const BatchImportHub: React.FC = () => {
         </label>
       </div>
 
-      <p className="file-hint">Tệp văn bản TXT, MD, KVB và JSONL dưới 2,5 MB có thể mở để đọc. Với các tệp khác, KeyV chỉ lưu hồ sơ sách.</p>
+      <p className="file-hint">Bản nhập thử: TXT, MD và KVB/JSONL tối đa 32 MiB. Định dạng khác sẽ được bổ sung ở các mốc tiếp theo.</p>
+      {diagnostics.engine.includes('RAM') && <p role="status" className="file-hint">Lưu trữ bền vững không khả dụng. Sách chỉ nằm trong bộ nhớ phiên hiện tại.</p>}
+      {!!batchItems.length && <div className="source-list" aria-live="polite" style={{width:"100%",maxHeight:"min(40vh, 24rem)",overflowY:"auto",textAlign:"left"}}>
+        <h2>Kết quả nhập</h2>
+        {batchItems.map((item,i)=><div className="source-line" key={i}>
+          <span>{item.name}<small>{item.message}</small></span><small>{item.size}</small>
+        </div>)}
+      </div>}
     </div>
   );
 };
