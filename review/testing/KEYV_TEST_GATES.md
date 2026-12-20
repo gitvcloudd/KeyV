@@ -30,3 +30,7 @@ Runner kiểm tra tập `file + title` chính xác trước chạy, cấm zero/m
 ## Thực thi đầu tiên
 
 Trên snapshot 04b1364: chọn đúng 8 ca mỗi transport (`--list`), 70/70 unit (gồm 3 ca mới cho harness và báo cáo), chưa launch Chromium cục bộ vì executable vẫn thiếu. Chạy quick workflow theo SHA sau khi push. Run full 50652503887 của 04b1364 vẫn độc lập; không hủy để ưu tiên quick. Tốc độ tuyến quick chỉ là mục tiêu, sẽ đo bằng run thật; không cam kết phút trước khi có số liệu.
+
+### Kết quả Quick đầu tiên
+
+Quick CI đầu tiên trên commit `05fa79f` [run 50653247728](https://github.com/gitvcloudd/KeyV/actions/runs/50653247728) đã hoàn tất khoảng 2 phút 14 giây từ đầu log đến cuối (chưa gồm hàng đợi). Unit 70/70, build, kiểm kê 8 ca/transport, Chromium launch và báo cáo đạt. HTML 7/8, HTTP 8/8, PWA 2/2. Job đỏ đúng vì `bookSequence4g.spec.cjs` ca stable hinge/reverse desktop trên HTML: sau xác nhận hướng và mặt title, `.reader-paper-turn .reader-turn-ink` không xuất hiện trong 6 giây. HTTP đạt, ca từng đạt cả hai trong run 50650824244; chưa kết luận nguyên nhân. Summary ghi `NEW OBSERVATION`, giữ trace và screenshot; không bỏ ca này hoặc tự nới timeout. Cần audit riêng vòng lật giấy, tiếp tục Engine/CSS/font/link không phụ thuộc trong lúc triage. Full 50652503887 vẫn chạy trên SHA 04b1364, không bị quick hủy. Mốc này chỉ thay CI/tài liệu, không thay mã sản phẩm. Không nghiệm thu UI/P5 và không merge/deploy.

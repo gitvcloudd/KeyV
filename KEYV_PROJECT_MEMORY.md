@@ -1,5 +1,9 @@
 # KeyV · ghi nhớ hiện hành · 20/12/2026
 
+## 20/12/2026 · Quick CI đầu tiên đã chạy xong
+
+Quick CI đầu tiên trên commit `05fa79f` [run 50653247728](https://github.com/gitvcloudd/KeyV/actions/runs/50653247728) đã hoàn tất khoảng 2 phút 14 giây từ đầu log đến cuối (chưa gồm hàng đợi). Unit 70/70, build, kiểm kê 8 ca/transport, Chromium launch và báo cáo đạt. HTML 7/8, HTTP 8/8, PWA 2/2. Job đỏ đúng vì `bookSequence4g.spec.cjs` ca stable hinge/reverse desktop trên HTML: sau xác nhận hướng và mặt title, `.reader-paper-turn .reader-turn-ink` không xuất hiện trong 6 giây. HTTP đạt, ca từng đạt cả hai trong run 50650824244; chưa kết luận nguyên nhân. Summary ghi `NEW OBSERVATION`, giữ trace và screenshot; không bỏ ca này hoặc tự nới timeout. Cần audit riêng vòng lật giấy, tiếp tục Engine/CSS/font/link không phụ thuộc trong lúc triage. Full 50652503887 vẫn chạy trên SHA 04b1364, không bị quick hủy. Mốc này chỉ thay CI/tài liệu, không thay mã sản phẩm. Không nghiệm thu UI/P5 và không merge/deploy.
+
 ## 20/12/2026 · Đổi cơ chế kiểm thử: quick mỗi mốc, full ở điểm tích hợp
 
 Chủ dự án muốn giảm thời gian đứng chờ và gom kiểm chứng UI thay vì sửa/nghiệm thu từng phiên. Đã xây [quy trình kiểm thử theo tầng](review/testing/KEYV_TEST_GATES.md): unit/build, 8 ca hợp đồng cốt lõi cố định trên mỗi HTML/HTTP + 2 ca PWA trong quick; full 4 shard chỉ chạy mốc `[full-ci]`, PR/main hoặc tay, không hủy full cũ vì quick mới. `ci-smoke` xác minh đúng danh tính và tất cả pass đúng một lần; `ci-report` tạo Job Summary so lỗi lịch sử 57 HTML/56 HTTP của 525505f, không allowlist hay chuyển lỗi thành đạt. Giữ nguyên các assertion và full suite. Các lỗi về mất dữ liệu, mốc, crash, nội dung, bảo mật hoặc phụ thuộc là blocker; phần không phụ thuộc được tiếp tục, ghi debt và đánh giá tích hợp với anh ở mốc đủ tính năng. Chưa merge/deploy.
