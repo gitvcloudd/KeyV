@@ -29,7 +29,12 @@ async function launch(page,motion){
 }
 for(const motion of ['slide','none','flip']) test('center touch policy '+motion,async({page})=>{
   const {phase,room,stroke,at,rest}=await launch(page,motion);
+  // On a phone, opening exposes a blank inside board before the title.
+  const title=room.locator('.reader-title-page');
   await stroke(201,69);await phase('title');
+  await expect(title).toHaveAttribute('data-blank','true');
+  await stroke(198,51);await expect(title).toHaveAttribute('data-blank','false');
+  await phase('title');await rest();
   await stroke(198,51);await phase('content');await at(1);
   await page.touchscreen.tap(193,360);
   await expect(room).toHaveAttribute('data-focused','true');
@@ -39,10 +44,13 @@ for(const motion of ['slide','none','flip']) test('center touch policy '+motion,
   await expect(room).toHaveAttribute('data-focused','true');
   await stroke(198,317);await at(1);
   await stroke(198,317);await rest();await phase('title');
+  await expect(title).toHaveAttribute('data-blank','false');
+  await stroke(197,325);await expect(title).toHaveAttribute('data-blank','true');
+  await phase('title');await rest();
   await stroke(197,325);await phase('cover');
 });
 test('same controls and physical bounds across scroll and page modes',async({page},info)=>{
-  const {room,tap,stroke,phase,at}=await launch(page,'slide');
+  const {room,tap,stroke,phase,at,rest}=await launch(page,'slide');
   const snap=name=>page.screenshot({path:info.outputPath(name+'.jpg')});
   await tap('Mở công cụ');
   const bounds=()=>room.locator('.page-tools-lower button').evaluateAll(nodes=>nodes.map(b=>[b.ariaLabel,b.offsetLeft,b.getBoundingClientRect().y]));
@@ -55,6 +63,10 @@ test('same controls and physical bounds across scroll and page modes',async({pag
   await room.getByRole('switch',{name:'Chạm mép trên và dưới'}).tap();
   await tap('Đóng cử chỉ');
   await page.touchscreen.tap(192,78);await phase('title');
+  const title=room.locator('.reader-title-page');
+  await expect(title).toHaveAttribute('data-blank','true');
+  await stroke(200,54);await expect(title).toHaveAttribute('data-blank','false');
+  await phase('title');await rest();
   await stroke(200,54);await phase('content');await at(1);
   await page.touchscreen.tap(192,70);await at(2);
   await stroke(188,314);await at(1);
@@ -86,6 +98,13 @@ for (const [width,height] of [[1440,900],[844,390],[740,346],[320,568]]) {
       if(state==='scroll'){
         await tap('Tùy chỉnh đọc');await tap('Trang');await tap('Cuộn dọc');await tap('Đóng tùy chỉnh');
       }else if(state!=='cover'){
+        const one=await room.locator('.reader-book-shell').getAttribute('data-columns')==='1';
+        const title=room.locator('.reader-title-page');
+        if(state==='content' && one){
+          await expect(title).toHaveAttribute('data-blank','true');
+          await page.keyboard.press('ArrowRight');
+          await phase('title');await expect(title).toHaveAttribute('data-blank','false');
+        }
         await page.keyboard.press('ArrowRight');await phase(state);
       }
       const missed=await room.locator('button.reader-tool:visible,.reading-open:visible').evaluateAll(buttons=>

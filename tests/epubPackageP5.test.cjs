@@ -27,3 +27,10 @@ test('P5 EPUB: projected outline preserves nested targets and does not guess mis
   assert.equal(projected.toc[0].children[1].target,undefined);
   assert.equal(source[0].children[1].target.fragment,'gone');
 });
+
+test('P5 EPUB: oversized outline is rejected instead of producing a partial navigation tree',()=>{
+  const {readingToc}=require('./loadTs.cjs')()('src/engine/epubToc.ts');
+  const item={label:'Chapter',target:{path:'a.xhtml',fragment:''},children:[]};
+  assert.equal(readingToc(Array(4096).fill(item),['a.xhtml'],new Map()).toc.length,4096);
+  assert.throws(()=>readingToc(Array(4097).fill(item),['a.xhtml'],new Map()),/4096/);
+});

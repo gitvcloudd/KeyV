@@ -56,22 +56,28 @@ export async function readEpubXml(archive: Archive, path: string) {
   return doc;
 }
 
-function navTree(list: Element, path: string, depth = 0): EpubToc[] {
+type TocBudget = { count: number };
+function countToc(budget: TocBudget) {
+  if (++budget.count > 4096) throw error('mục lục vượt 4096 mục.');
+}
+function navTree(list: Element, path: string, budget: TocBudget, depth = 0): EpubToc[] {
   if (depth > 32) throw error('mục lục lồng quá sâu.');
   return children(list, 'li').map(li => {
+    countToc(budget);
     const label = Array.from(li.children).find(e => e.localName === 'a' || e.localName === 'span');
     const href = label?.getAttribute('href');
     return { label: label?.textContent?.trim() || '',
       target: href ? resolveEpubTarget(path,href) : undefined,
-      children: children(li,'ol').flatMap(x=>navTree(x,path,depth+1)) };
+      children: children(li,'ol').flatMap(x=>navTree(x,path,budget,depth+1)) };
   });
 }
-function ncxTree(parent: Element, path: string, depth = 0): EpubToc[] {
+function ncxTree(parent: Element, path: string, budget: TocBudget, depth = 0): EpubToc[] {
   if (depth > 32) throw error('mục lục lồng quá sâu.');
   return children(parent,'navPoint').map(p=>{
+    countToc(budget);
     const href = children(p,'content')[0]?.getAttribute('src');
     return {label:children(p,'navLabel')[0]?.textContent?.trim() || '',
-      target:href ? resolveEpubTarget(path,href) : undefined,children:ncxTree(p,path,depth+1)};
+      target:href ? resolveEpubTarget(path,href) : undefined,children:ncxTree(p,path,budget,depth+1)};
   });
 }
 
@@ -113,16 +119,17 @@ export async function inspectEpub(bytes: Uint8Array) {
   if (!order.length || order.length>512 || new Set(order).size!==order.length) throw error('spine trống, trùng hoặc quá 512 mục.');
   const resources=[...entries.values()];
   let toc:EpubToc[]=[];
+  const budget={count:0};
   const nav=resources.find(x=>x.properties.includes('nav'));
   const ncx=entries.get(spine.getAttribute('toc')||'');
   if (nav) {
     const doc=await readEpubXml(archive,nav.path);
     const section=descendants(doc,'nav').find(x=>semantic(x).includes('toc'));
-    if (section) toc=children(section,'ol').flatMap(x=>navTree(x,nav.path));
+    if (section) toc=children(section,'ol').flatMap(x=>navTree(x,nav.path,budget));
   } else if (ncx) {
     const doc=await readEpubXml(archive,ncx.path);
     const map=descendants(doc,'navMap')[0];
-    if (map) toc=ncxTree(map,ncx.path);
+    if (map) toc=ncxTree(map,ncx.path,budget);
   }
   const coverId=descendants(metadata,'meta').find(m=>m.getAttribute('name')==='cover')?.getAttribute('content');
   const cover=resources.find(r=>r.properties.includes('cover-image')) || entries.get(coverId||'');

@@ -82,6 +82,28 @@ async function visibleBlock(page) {
   });
 }
 
+// Independent viewport check for the exact source glyph (not the first block
+// in DOM order). CSS columns can leave offscreen text at the same vertical
+// coordinate; a vertical-only bounding box cannot prove a restored position.
+async function sourceGlyphVisible(page, blockId) {
+  return page.locator('.reader-content-page > .reader-body-scroll:not(.reader-turn-measure)').evaluate((root, id) => {
+    const node = [...root.querySelectorAll('[data-reader-block]')].find(el => el.dataset.readerBlock === id);
+    if (!node) return false;
+    const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT, {acceptNode: text =>
+      text.length && !text.parentElement.closest('[data-reader-decoration]') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT});
+    const text = walker.nextNode();
+    if (!text) return false;
+    const glyph = new Intl.Segmenter('vi', {granularity:'grapheme'}).segment(text.data).containing(0);
+    if (!glyph) return false;
+    const range = document.createRange();
+    range.setStart(text, 0); range.setEnd(text, glyph.segment.length);
+    const viewport = root.getBoundingClientRect();
+    return [...range.getClientRects()].some(r => r.width > 0 && r.height > 0 &&
+      r.left >= Math.max(0, viewport.left) - 1 && r.right <= Math.min(innerWidth, viewport.right) + 1 &&
+      r.top >= Math.max(0, viewport.top) - 1 && r.bottom <= Math.min(innerHeight, viewport.bottom) + 1);
+  }, blockId);
+}
+
 async function showTools(page) {
   const room = page.locator('[data-keyv-reader]');
   await expect(room).toHaveAttribute('data-phase', 'content');
@@ -144,7 +166,7 @@ async function evidence(page, testInfo, name) {
   await testInfo.attach(name, { path: file, contentType: 'image/png' });
 }
 
-module.exports = { setReadingMode, showTools, BOOK, transport, ready, seed, progress, stored, visibleBlock, resume, evidence };
+module.exports = { setReadingMode, showTools, BOOK, transport, ready, seed, progress, stored, visibleBlock, sourceGlyphVisible, resume, evidence };
 
 async function exitReader(page) {
   const reader = page.locator('[data-keyv-reader]');

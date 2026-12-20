@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { showTools, BOOK, seed, progress, resume, visibleBlock, transport, evidence } = require('./reader-fixture.cjs');
+const { showTools, BOOK, seed, progress, resume, sourceGlyphVisible, transport, evidence } = require('./reader-fixture.cjs');
 
 test.use({ viewport: { width: 390, height: 704 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
 const room = page => page.locator('[data-keyv-reader]');
@@ -41,11 +41,11 @@ test('4F: open chapter locally, reload to same 0% glyph, change chapters and clo
   linked.on('pageerror', error => { throw error; });
   await linked.goto(base + first);
   await expect(room(linked)).toHaveAttribute('data-phase', 'content');
-  await expect.poll(() => visibleBlock(linked)).toBe('p32');
+  await expect.poll(() => sourceGlyphVisible(linked, 'p32')).toBe(true);
   const length = await linked.evaluate(() => history.length);
   await linked.reload();
   await expect(room(linked)).toHaveAttribute('data-phase', 'content');
-  await expect.poll(() => visibleBlock(linked)).toBe('p32');
+  await expect.poll(() => sourceGlyphVisible(linked, 'p32')).toBe(true);
   expect(await linked.evaluate(() => history.length)).toBe(length);
   await showTools(linked);
   await button(linked, 'Mục lục').click();

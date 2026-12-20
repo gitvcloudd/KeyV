@@ -1,10 +1,34 @@
 # KeyV · Bàn giao Phiên 5 · cập nhật 20/12/2026
 
+## 20/12/2026 · P5.2 kiểm chứng EPUB thật và sửa bộ hồi quy
+
+Mã `525505f` đã push đúng nhánh `codex/keyv-p5` sau xác nhận của chủ dự án. [Run 50650824244](https://github.com/gitvcloudd/KeyV/actions/runs/50650824244) hoàn tất bốn shard, mỗi transport 189 ca: HTML 132 đạt/57 lỗi, HTTP 133 đạt/56 lỗi; không có ca bỏ vì global timeout. Unit 66/66, build và PWA 2/2 đạt. Hai ca `epubP5` đạt trên cả HTML offline và HTTP: EPUB2/3 nhập thật, giữ SHA/byte nguồn và spine, nội dung, ảnh/bảng, chú thích, đích mục lục lồng và fragment giữa đoạn sau reload, mục không hợp lệ bị vô hiệu hóa, mở/đóng popup, chọn đúng đích. `ingestP5` KVB/TXT đạt cả hai transport. Đây là bằng chứng Chromium trên Linux, không phải nghiệm thu trực tiếp UI hoặc Android thật, chưa hoàn thành P5.1/P5.2.
+
+So run 50627217531: 7 lỗi cũ không tái hiện và 7 tên lỗi mới (tổng hai transport vẫn 113 lỗi). Lỗi mới gồm HTML bookDefaults (frame flat/physical), lazibookHandoff (timeout), navigation4d 2.400 chương và navigator4g 1.000 dòng trên cả transport (timeout ở tìm kiếm/seed), HTTP pageFaces4e (seed timeout). Chưa quy kết nguyên nhân do CI hoặc bản sửa. Không nới timeout/assertion để làm xanh. Xem biên bản và bảng dưới để phân nhóm log và theo dõi mốc chữ.
+
+Mốc tiếp theo đã sửa giới hạn 4096 mục TOC ngay từ lúc đọc nav/NCX, có fixture quá giới hạn và unit test biên; sửa oracle khôi phục mốc p32 kiểm tra Range grapheme thực trong viewport cả hai trục; cập nhật `gestureModes` phân biệt trang trắng, title, content và lật ngược theo trình tự 4H, giữ kiểm tra cử chỉ/công cụ. Unit cục bộ 67/67, build thành công, syntax/list 11 ca mục tiêu đạt kiểm kê. Chromium của mốc này cần kết quả CI mới theo SHA; chưa xác nhận các ca mới sửa đạt browser. Không merge/deploy, không chuyển P5.3/P6. Tiếp tục CSS/font/link an toàn cho EPUB, mẫu hợp pháp, mốc đọc và các hồi quy còn lại.
+
 ## 20/12/2026 · P5.2 tiếp quản, mục lục EPUB có đích chữ
 
 Đầu nhánh trước sửa `5c9c2a9`, main `c2150484` (4H v8); tiếp tục trên codex/keyv-p5. Chromium cục bộ chỉ có wrapper, thiếu /opt/codex/browsers/chromium; dùng Actions, không merge/deploy. Run [50627217531](https://github.com/gitvcloudd/KeyV/actions/runs/50627217531) đã hoàn tất: 188 ca mỗi transport, HTML 132 đạt/56 lỗi, HTTP 131 đạt/57 lỗi, build/unit/PWA đạt. Ca EPUB2/3 đạt HTTP, HTML timeout khi click Nguồn & Tệp trước khi nhập. Run [50627246500](https://github.com/gitvcloudd/KeyV/actions/runs/50627246500) đối chiếu 4H chạy 60 ca mỗi transport, 53 lỗi/7 đạt; 53 tên ca lỗi trùng P5 trong mỗi transport (không chứng minh cùng nguyên nhân). HTML thêm EPUB, pagedTouchPolish và sequoiaV6 tìm kiếm. HTTP thêm sequoiaV6 tìm kiếm, hai ca bảng đọc sequoiaV3 và lật 1 trang. Có giả định cũ về số lượt qua trang trắng/giới thiệu; còn lỗi mốc chữ, viewport và điều hướng phải phân loại riêng, không hạ assertion.
 
 Đã triển khai projection mục lục gốc EPUB2/3 vào Reader: ánh xạ fragment sang blockId và offset UTF-16 theo text đã chuẩn hóa; giữ cây nav/NCX, byte nguồn và thứ tự spine độc lập; đích chưa xác minh hiện không khả dụng, không tự chuyển về đầu chương. Danh sách các phần theo spine vẫn mở được; EPUB nhập ở mốc cũ chưa có projection giữ mục lục spine, chưa tự migration/re-import. Dùng revision nguồn và xác minh liveChapter/matchesLocation sẵn có, không đổi schema IndexedDB. Bổ sung fixture nested TOC, đích inline và đích thiếu, ca mở sách nhập thật và mở/đóng chú thích, điều hướng đúng vị trí sau reload. npm ci thành công, unit 66/66 và build TypeScript/Vite/HTML offline/PWA shell đạt (282 tài nguyên); cảnh báo chunk JS > 500 kB còn tồn tại. Chromium cục bộ chưa có binary. Chờ kết quả Actions theo SHA mã. P5.1/P5.2 chưa nghiệm thu, chưa P5.3/P6. Tiếp theo xác minh fixture, luồng UI và mốc đọc; bổ sung CSS/font/link an toàn và audit mẫu hợp pháp.
+
+### Phân loại hồi quy trước mốc 525505f
+
+Từ log 50627217531, theo dấu hiệu lỗi đầu tiên (không phải nguyên nhân đã xác nhận):
+
+| Nhóm | HTML | HTTP |
+|---|---:|---:|
+| Expected content, received title | 14 | 14 |
+| Mốc chữ, nội dung, lưu trữ | 8 | 8 |
+| Trang chủ, tìm kiếm/điều hướng | 4 | 3 |
+| EPUB mới (chưa tới nhập) | 1 | 0 |
+| Lật trang, công cụ và lỗi khác | 29 | 32 |
+| Tổng | 56 | 57 |
+
+P5 giữ trình tự trang trắng/title/giới thiệu của 4H; test cũ phải đi qua từng trạng thái và vẫn xác nhận một thao tác chỉ lật một lá. Không chỉ tăng số lần lật tùy tiện. `chapterLinks4f` trước đây dùng oracle `visibleBlock` chỉ kiểm tra chiều dọc nên có thể chọn p0 nằm ngoài cột đang đọc. Thay riêng hai kiểm tra mốc p32 của liên kết bằng `sourceGlyphVisible`, lấy Range của grapheme đầu ở đúng block p32, bắt buộc glyph thực sự nằm trong viewport theo cả hai trục. Không đổi logic Reader hay yêu cầu khôi phục mốc; kết quả mới phải qua Chromium. `gestureModes` bổ sung kiểm tra riêng `data-blank` trước title cả tiến/lùi ở một cột, giữ kiểm tra folio, hủy cử chỉ và vùng công cụ. Không thay đổi giao diện 4H. Giới hạn 4096 mục TOC được áp dụng ngay trong đọc nav/NCX, trước phép chiếu (và vẫn giữ chặn trong projection); có fixture EPUB quá giới hạn và unit test biên 4096/4097. Build đạt, 67/67 unit cục bộ, các ca Chromium sửa chưa chạy trên SHA mới.
+
 
 Ngày 19/12/2026, chủ dự án đã chấp nhận 4H Sequoia v8 để chuyển sang P5. Mục tiêu là ghép đủ tính năng trước khi đánh giá toàn cảnh UI. Không coi đây là duyệt phát hành sản phẩm.
 
@@ -13,16 +37,16 @@ Ngày 19/12/2026, chủ dự án đã chấp nhận 4H Sequoia v8 để chuyển
 | Phạm vi | Trạng thái |
 | --- | --- |
 | 4H | Kết thúc vòng nghiệm thu riêng; mã v8 ở 91e3372 và biên bản ở 0332212 |
-| P5 | Đã sửa đường nhập thật KVB/TXT; còn gate browser P5.1 và phần P5.2–P5.5 |
+| P5 | Đã nhập thật KVB/TXT và EPUB 2/3 bước đầu; P5.1/P5.2 còn gate browser; P5.3–P5.5 chưa thực hiện |
 | Nhánh phát triển | codex/keyv-p5, kế thừa toàn bộ đầu nhánh 4H tại commit chốt |
-| main | Đã hợp nhất 4H v8 theo lệnh của chủ dự án; mốc mã `402e2e7` |
+| main | Đã hợp nhất 4H v8 theo lệnh của chủ dự án; đầu main `c2150484` (mã 4H v8) |
 | P6–P9 | Chờ mốc phụ thuộc; P8A Editor trước P8B kho chung |
 
 Kết quả v8 đã có: 54 kiểm thử đơn vị, 31 ca HTML, 15 ca HTTP, 2 ca PWA và kiểm tra trang chủ đạt trên Linux. Chưa có xác nhận toàn bộ kiểm thử trên Windows, macOS hoặc Galaxy A57 thật. Không suy ra đã hết lỗi UI. Xem [v8](KEYV_4H_SEQUOIA_V8.md) để tra bằng chứng, số đo và giới hạn.
 
 ## Mốc hiện hành
 
-Xem [kết quả P5.1](KEYV_P5_1_INGEST.md): 60/60 unit Node, build đạt, browser bị chặn do thiếu executable/CDN 403. Mã mới giữ nguồn và báo đúng định dạng chưa có adapter; chưa nghiệm thu UI. Tiếp tục gate browser thật và EPUB P5.2, không coi P5.1 đã qua nghiệm thu.
+Xem ghi chú mới nhất ở đầu tệp; [kết quả P5.1 ban đầu](KEYV_P5_1_INGEST.md) chỉ là lịch sử. KVB/TXT đã qua các ca nhập thực trên HTML và HTTP của run 50627217531; còn gate hồi quy, EPUB P5.2 và nghiệm thu UI.
 
 ## Phạm vi P5 và nguyên tắc đã duyệt
 

@@ -19,10 +19,11 @@ async function source(page,id) {
 test('P5 EPUB: import EPUB2 and EPUB3 preserves spine, source, notes, text and illustrations',async({page})=>{
   await ready(page);await expect.poll(()=>stored(page,'assets_settings','user_prefs')).not.toBeNull();
   await page.getByRole('button',{name:'Nguồn & Tệp',exact:true}).click();
-  const data=[sample(),sample({version:'2.0'}),sample({fixed:true}),sample({encrypted:true})];
+  const data=[sample(),sample({version:'2.0'}),sample({fixed:true}),sample({encrypted:true}),sample({oversizedToc:true})];
   await page.locator('input[type=file][accept*=".epub"]').setInputFiles(data.map((buffer,i)=>({name:'mau'+i+'.epub',mimeType:'application/epub+zip',buffer})));
   await expect(page.getByText(/ấn bản bố cục cố định/)).toBeVisible();
   await expect(page.getByText(/tài nguyên mã hóa\/DRM/)).toBeVisible();
+  await expect(page.getByText(/mục lục vượt 4096 mục/)).toBeVisible();
   for(const b of data.slice(0,2)){
     const id=idOf(b);
     await expect.poll(()=>stored(page,'books',id)).not.toBeNull();

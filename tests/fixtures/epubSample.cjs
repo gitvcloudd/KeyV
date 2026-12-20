@@ -1,9 +1,10 @@
 const {zip}=require('./epubZip.cjs');
 const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p1sAAAAASUVORK5CYII=','base64');
-function sample({version='3.0',fixed=false,encrypted=false}={}) {
+function sample({version='3.0',fixed=false,encrypted=false,oversizedToc=false}={}) {
   const nav=version.startsWith('3')?
     {name:'OPS/nav.xhtml',text:'<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops"><body><nav epub:type="toc"><ol><li><a href="ch1.xhtml">Mở đầu</a><ol><li><a href="ch2.xhtml#second">Tiếp theo</a><ol><li><a href="ch2.xhtml#inside">Điểm giữa đoạn</a></li><li><a href="ch2.xhtml#missing">Mục mất đích</a></li></ol></li></ol></li></ol></nav></body></html>'}:
     {name:'OPS/toc.ncx',text:'<ncx xmlns="http://www.daisy.org/z3986/2005/ncx/"><navMap><navPoint id="n1"><navLabel><text>Mở đầu</text></navLabel><content src="ch1.xhtml"/><navPoint id="n2"><navLabel><text>Tiếp theo</text></navLabel><content src="ch2.xhtml#second"/><navPoint id="n3"><navLabel><text>Điểm giữa đoạn</text></navLabel><content src="ch2.xhtml#inside"/></navPoint><navPoint id="n4"><navLabel><text>Mục mất đích</text></navLabel><content src="ch2.xhtml#missing"/></navPoint></navPoint></navPoint></navMap></ncx>'};
+  if(oversizedToc && version.startsWith('3')) nav.text='<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops"><body><nav epub:type="toc"><ol>'+Array.from({length:4097},(_,i)=>'<li><a href="ch1.xhtml">Mục '+i+'</a></li>').join('')+'</ol></nav></body></html>';
   const items=[
     {name:'mimetype',text:'application/epub+zip',method:0},
     {name:'META-INF/container.xml',text:'<container xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OPS/book.opf" media-type="application/oebps-package+xml"/></rootfiles></container>'},
