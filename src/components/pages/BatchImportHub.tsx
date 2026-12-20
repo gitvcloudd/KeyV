@@ -76,7 +76,7 @@ export const BatchImportHub: React.FC = () => {
       {!!batchItems.length && <div className="source-list" aria-live="polite" style={{width:"100%",maxHeight:"min(40vh, 24rem)",overflowY:"auto",textAlign:"left"}}>
         <h2>Kết quả nhập</h2>
         {batchItems.map((item,i)=><div className="source-line" key={i}>
-          <span>{item.name}<small>{item.message}</small></span><small>{item.size}</small>
+          <span><span>{item.name}</span><small>{item.message}</small></span><small>{item.size}</small>
         </div>)}
       </div>}
     </div>
