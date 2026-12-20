@@ -1,5 +1,11 @@
 # KeyV · Bàn giao Cloud · 20/12/2026
 
+## 20/12/2026 · P5.1 bắt đầu, đã sửa đường nhập thật KVB/TXT
+
+Đã thực thi mốc đầu: bỏ giới hạn cắt dòng 24/40 và hồ sơ/số trang/tiến độ giả; thêm adapter reflow KVB JSONL và TXT/MD dạng văn bản thuần, giữ byte nguồn và SHA-256, nhập trùng không đổi mốc, chapter preview=false. Ghi nguyên tử sách/chương/index/nguồn trong IndexedDB v2, không nâng schema. Thông báo kết quả từng file, EPUB và các định dạng chưa có adapter báo chưa hỗ trợ, không tạo hồ sơ giả.
+
+Node unit 60/60 (54 trước + 6 ca mới); build thành công. Browser chưa chạy được do thiếu Chromium, tải Playwright Chromium bị 403, nên chưa nghiệm thu IndexedDB thật/đọc lại UI/offline, desktop/mobile. Xem [P5.1 kết quả và giới hạn](review/cloud/KEYV_P5_1_INGEST.md). Mốc tiếp theo: chạy gate browser P5.1, rồi adapter EPUB P5.2; chưa chuyển P6, chưa merge/deploy. Chưa đủ phạm vi P5.
+
 ## 20/12/2026 · Chốt KVB và Engine đa định dạng, sửa lộ trình P5–P9
 
 Chủ dự án đồng ý: KeyV dùng KVB làm chuẩn tối ưu nội bộ nhưng mọi định dạng khác đều được hỗ trợ theo lộ trình. Engine tự động ưu tiên bảo toàn rồi chuẩn hóa an toàn, không bắt người dùng chuyển đổi file; giữ nguồn, định danh ấn bản/phiên bản và tài nguyên. Tách mô hình dữ liệu nội bộ khỏi tệp KVB v1 JSONL; giữ tương thích ngược, gói KVB phát hành tùy chọn sau này. Spedit độc lập, chỉ là một nguồn nhập khả dĩ. Không tự sửa chính tả, xóa mục lục nhúng hoặc biên tập nội dung khi nhập. Chú thích, mục lục đa cấp, liên kết, ảnh, CSS/font, thơ, bảng và bố cục cố định có tiêu chí bảo toàn.
