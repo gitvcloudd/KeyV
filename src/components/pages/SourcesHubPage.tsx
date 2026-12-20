@@ -3,7 +3,7 @@ import { Icon } from '../common/Icons';
 import { BatchImportHub } from './BatchImportHub';
 
 export function SourcesHubPage() {
-  const {books, diagnostics, setShelfFilter, setPage, openDossier, batchItems} = useLibrary();
+  const {books, diagnostics, setShelfFilter, setPage, openDossier} = useLibrary();
   const dirty = books.filter(b=>b.dirty);
   const types = [
     ['prose','Truyện chữ','KVB, EPUB, TXT'],
@@ -16,12 +16,6 @@ export function SourcesHubPage() {
     <div className="source-layout">
       <section aria-label="Thêm sách">
         <BatchImportHub />
-        {!!batchItems.length && <div className="source-list">
-          <h2>Vừa thêm</h2>
-          {batchItems.map((it,i)=><div className="source-line" key={i}>
-            <span>{it.name}</span><small>{it.size}</small>
-          </div>)}
-        </div>}
         {!!dirty.length && <div className="source-list">
           <h2>Cần kiểm tra</h2>
           {dirty.map(b=><button className="source-line" key={b.id} onClick={()=>openDossier(b.id)}>
