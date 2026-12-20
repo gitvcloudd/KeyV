@@ -244,13 +244,16 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const ingestFiles = useCallback(async (fileList: FileList | File[]) => {
     const { createdBooks, summaries } = await processPickedFilesToIndexedDB(fileList, books.length);
-    if (!createdBooks.length) return;
-    setBooks((prev) => [...createdBooks, ...prev]);
-    setBatchItems((prev) => [...summaries, ...prev].slice(0, 6));
-    updatePrefs({ persona: 'returning', deskBookId: createdBooks[0].id });
-    setImportModalOpen(false);
-    await refreshDiagnostics();
-    showToast(`Đã thêm ${createdBooks.length} hồ sơ vào tủ`);
+    setBatchItems(summaries);
+    if (createdBooks.length) {
+      setBooks(prev => [...createdBooks.filter(b => !prev.some(old => old.id === b.id)), ...prev]);
+      updatePrefs({ persona: 'returning', deskBookId: createdBooks[0].id });
+      await refreshDiagnostics();
+    }
+    const failed = summaries.filter(item => item.status === 'error' || item.status === 'unsupported').length;
+    const duplicate = summaries.filter(item => item.status === 'duplicate').length;
+    if (createdBooks.length && !failed && !duplicate) setImportModalOpen(false);
+    if (summaries.length) showToast(`Đã nhập ${createdBooks.length} sách · ${duplicate} trùng · ${failed} chưa nhập`);
   }, [books.length, refreshDiagnostics, showToast, updatePrefs]);
 
   const exportBackupFile = useCallback(async () => {
