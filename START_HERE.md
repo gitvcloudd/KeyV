@@ -1,5 +1,13 @@
 # KeyV · Tiếp tục công việc trên Cloud
 
+## 20/12/2026 · Chốt KVB và Engine đa định dạng, sửa lộ trình P5–P9
+
+Chủ dự án đồng ý: KeyV dùng KVB làm chuẩn tối ưu nội bộ nhưng mọi định dạng khác đều được hỗ trợ theo lộ trình. Engine tự động ưu tiên bảo toàn rồi chuẩn hóa an toàn, không bắt người dùng chuyển đổi file; giữ nguồn, định danh ấn bản/phiên bản và tài nguyên. Tách mô hình dữ liệu nội bộ khỏi tệp KVB v1 JSONL; giữ tương thích ngược, gói KVB phát hành tùy chọn sau này. Spedit độc lập, chỉ là một nguồn nhập khả dĩ. Không tự sửa chính tả, xóa mục lục nhúng hoặc biên tập nội dung khi nhập. Chú thích, mục lục đa cấp, liên kết, ảnh, CSS/font, thơ, bảng và bố cục cố định có tiêu chí bảo toàn.
+
+P5 xây nền Engine và nhập ebook văn bản thật, P6 truyện tranh, P7 PDF/fixed-layout và mở rộng tương thích, P8A KeyV Editor riêng để hoàn thiện ấn bản, P8B kho sách chung, P9 nguồn/đồng bộ tùy chọn. KeyV Editor dùng chung Engine/Reader, chỉnh bản làm việc có phiên bản, kiểm tra và xuất ấn bản; không phải quy trình bắt buộc khi thêm sách cá nhân. Tham chiếu video nhập cục bộ/Drive, chú thích trong ảnh và LaziBook Editor Windows, chưa kiểm chứng nội bộ của LaziBook.
+
+Đọc [lộ trình cập nhật](review/cloud/KEYV_ROADMAP_P5_PLUS.md) và [bàn giao P5 cập nhật](review/cloud/KEYV_P5_HANDOFF.md). Bước tiếp P5.1 kiểm kê KVB/IndexedDB, đường nhập thực, mốc đọc và hợp đồng adapter. Mã 4H v8/main không đổi; chỉ cập nhật tài liệu trên `codex/keyv-p5`, chưa thực thi tính năng, chưa chạy test/build, chưa merge/deploy. Các mục dưới là lịch sử, phạm vi cũ được thay bởi lộ trình mới.
+
 ## 19/12/2026 · Kết thúc 4H, chuyển sang P5
 
 Chủ dự án đã xem bản 4H Sequoia v8 và phản hồi “Khá ổn rồi, em cập nhật tiến độ đi. Chúng ta nên chuyển sang phiên 5, có lẽ đợi các tính năng ghép đủ lại mới có thể có cái nhìn toàn cảnh nhất.” Ghi nhận chấp nhận UI v8 ở mức đủ để chuyển phiên. Không tiếp tục vòng chỉnh thẩm mỹ 4H riêng; giữ các điểm còn cần theo dõi để nghiệm thu lại trong sản phẩm tích hợp. Không hiểu đây là xác nhận toàn bộ kiểm thử thực tế đã hoàn tất.
