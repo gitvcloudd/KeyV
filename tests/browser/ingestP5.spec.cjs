@@ -6,7 +6,8 @@ test('P5: real import persists source, chapter and reports unsupported input',as
   await ready(page);
   await expect.poll(()=>stored(page,'assets_settings','user_prefs')).not.toBeNull();
   // Navigate using the visible source link.
-  await page.getByRole('button',{name:'Nguồn & Tệp',exact:true}).first().click();
+  await page.getByRole('button',{name:'Nguồn & Tệp',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'Nguồn & Tệp',exact:true})).toBeVisible();
   const data=Buffer.from(Array.from({length:55},(_,i)=>JSON.stringify({type:'p',id:'p'+i,text:'Đoạn '+i+' nội dung'})).join('\n'));
   const id='local-'+crypto.createHash('sha256').update(data).digest('hex');
   await page.locator('input[type=file][accept*=".kvb"]').setInputFiles([
