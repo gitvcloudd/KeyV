@@ -1,5 +1,9 @@
 # KeyV · ghi nhớ hiện hành · 20/12/2026
 
+## 20/12/2026 · Đường kiểm thử Chromium độc lập với Cloud
+
+Đã phát hiện wrapper Chromium tồn tại nhưng binary ở /opt/codex/browsers/chromium bị thiếu; CDN cài Playwright trước đó trả 403. Dùng GitHub Actions Ubuntu tiêu chuẩn làm tuyến kiểm thử độc lập. Workflow commit 73ebc6d tự chạy khi push mã/test/config trên các nhánh chuẩn codex/keyv-pN (1–2 chữ số), tránh nhánh staging có hậu tố; không cần merge main. Run [50576759744](https://github.com/gitvcloudd/KeyV/actions/runs/50576759744) đã được nhận; tra trạng thái và job/trace theo SHA, không coi queued/in_progress là đạt. Đọc [quy trình](review/BROWSER_TESTING.md) và AGENTS.md trước mỗi mốc. Không sửa billing, deploy hoặc nới quyền mạng.
+
 ## 20/12/2026 · P5.1 bắt đầu, đã sửa đường nhập thật KVB/TXT
 
 Đã thực thi mốc đầu: bỏ giới hạn cắt dòng 24/40 và hồ sơ/số trang/tiến độ giả; thêm adapter reflow KVB JSONL và TXT/MD dạng văn bản thuần, giữ byte nguồn và SHA-256, nhập trùng không đổi mốc, chapter preview=false. Ghi nguyên tử sách/chương/index/nguồn trong IndexedDB v2, không nâng schema. Thông báo kết quả từng file, EPUB và các định dạng chưa có adapter báo chưa hỗ trợ, không tạo hồ sơ giả.
