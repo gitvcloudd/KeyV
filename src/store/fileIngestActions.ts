@@ -77,7 +77,7 @@ export async function processPickedFilesToIndexedDB(
       const path = (f as File & { webkitRelativePath?: string }).webkitRelativePath || '';
       const segments = path.split('/').filter(Boolean);
       const book: BookRecord = {
-        id,title:model.title,author:'',genre:'Ấn bản lưu trữ',kind:'prose',format:source.format,
+        id,title:model.title,author:model.author||'',customCoverUrl:model.cover,genre:'Ấn bản lưu trữ',kind:'prose',format:source.format,
         series:segments.length>=2 ? segments[segments.length-2] : undefined,
         chapters:chapters.length,curCh:0,pct:0,pctKnown:true,status:'unread',pinned:true,
         pal:palKeys[(existingCount+i)%palKeys.length],coverStyle:ARCHETYPES[(existingCount+i)%ARCHETYPES.length],
@@ -87,7 +87,7 @@ export async function processPickedFilesToIndexedDB(
         report('duplicate','Sách đã có trong tủ; giữ nguyên dữ liệu đọc.'); continue;
       }
       createdBooks.push(book);
-      report('imported','Đã nhập nội dung',chapters.reduce((n,c)=>n+c.blocks.length,0));
+      report('imported',model.warnings?.length ? 'Đã nhập nội dung · '+model.warnings.join(' ') : 'Đã nhập nội dung',chapters.reduce((n,c)=>n+c.blocks.length,0));
     } catch (e) {
       report(e instanceof UnsupportedBookError?'unsupported':'error',e instanceof Error?e.message:'Không thể nhập tệp.');
     }

@@ -29,15 +29,15 @@ function validate(ch: unknown): asserts ch is KvbChapterRecord {
 const reflow = (title: string, chapters: ReflowBook['chapters']): ReflowBook =>
   ({layout:'reflow',title,chapters});
 
-export const textAdapter: FormatAdapter = {
-  parse(bytes, title) {
+export const textAdapter = {
+  parse(bytes: Uint8Array, title: string) {
     const blocks: KvbSemanticBlock[] = decode(bytes).split(/\r\n|\n|\r/).map(text=>({type:'p',text}));
     return reflow(title,[chapter(title,blocks)]);
   },
-};
+} satisfies FormatAdapter;
 
-export const kvbAdapter: FormatAdapter = {
-  parse(bytes, title) {
+export const kvbAdapter = {
+  parse(bytes: Uint8Array, title: string) {
     let rows: unknown[];
     try {
       rows = decode(bytes).split(/\r\n|\n|\r/).filter(line=>line.trim()).map(line=>JSON.parse(line));
@@ -57,4 +57,4 @@ export const kvbAdapter: FormatAdapter = {
       throw new Error('KVB có thứ tự, phần hoặc chương không hợp lệ/chưa hỗ trợ.');
     return reflow(title,chapters);
   },
-};
+} satisfies FormatAdapter;

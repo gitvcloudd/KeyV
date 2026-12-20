@@ -12,7 +12,7 @@ test('P5: real import persists source, chapter and reports unsupported input',as
   const id='local-'+crypto.createHash('sha256').update(data).digest('hex');
   await page.locator('input[type=file][accept*=".kvb"]').setInputFiles([
     {name:'Sách thử P5.kvb.jsonl',mimeType:'application/json',buffer:data},
-    {name:'Chưa hỗ trợ.epub',mimeType:'application/epub+zip',buffer:Buffer.from('PK')},
+    {name:'Chưa hỗ trợ.pdf',mimeType:'application/pdf',buffer:Buffer.from('PK')},
   ]);
   await expect(page.getByText('Định dạng này chưa đọc được trong bản hiện tại.',{exact:true})).toBeVisible();
   await expect.poll(()=>stored(page,'books',id)).not.toBeNull();

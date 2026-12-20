@@ -71,7 +71,7 @@ export const BatchImportHub: React.FC = () => {
         </label>
       </div>
 
-      <p className="file-hint">Bản nhập thử: TXT, MD và KVB/JSONL tối đa 32 MiB. Định dạng khác sẽ được bổ sung ở các mốc tiếp theo.</p>
+      <p className="file-hint">Bản nhập thử: EPUB văn bản, TXT, MD và KVB/JSONL tối đa 32 MiB. EPUB bố cục cố định và các định dạng khác sẽ được bổ sung sau.</p>
       {diagnostics.engine.includes('RAM') && <p role="status" className="file-hint">Lưu trữ bền vững không khả dụng. Sách chỉ nằm trong bộ nhớ phiên hiện tại.</p>}
       {!!batchItems.length && <div className="source-list" aria-live="polite" style={{width:"100%",maxHeight:"min(40vh, 24rem)",overflowY:"auto",textAlign:"left"}}>
         <h2>Kết quả nhập</h2>

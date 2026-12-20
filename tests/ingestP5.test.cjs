@@ -60,7 +60,7 @@ test('P5: unknown binary, invalid UTF-8, empty files and malformed KVB never cre
   const result = await ingest([file('fake.epub','PK'),file('empty.txt',' '),
     new File([Uint8Array.of(0xff,0xff,0)],'binary.txt'),file('broken.kvb','{"type":"unknown","text":"x"}')],0);
   assert.equal(result.createdBooks.length,0);
-  assert.deepEqual(result.summaries.map(i=>i.status),['unsupported','error','error','error']);
+  assert.deepEqual(result.summaries.map(i=>i.status),['error','error','error','error']);
   assert.equal((await db.getAllBooks()).length,before);
 });
 test('P5: legacy text helper must not truncate or fabricate fallback content', () => {

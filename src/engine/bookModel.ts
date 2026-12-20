@@ -1,3 +1,4 @@
+import type { EpubPublication } from './epubPackage';
 import type { KvbChapterRecord } from '../types/keyv';
 
 /** Internal model, independent of file serialization and UI. P5.1 handles
@@ -7,16 +8,22 @@ export interface OriginalBookSource {
   format: string;
   sha256: string;
   blob: Blob;
+  publication?: EpubPublication;
+  warnings?: string[];
 }
 
 export interface ReflowBook {
   layout: 'reflow';
   title: string;
+  author?: string;
+  cover?: string;
+  publication?: EpubPublication;
+  warnings?: string[];
   chapters: Omit<KvbChapterRecord, 'key' | 'bookId' | 'updatedAt' | 'revision' | 'preview'>[];
 }
 
 export interface FormatAdapter {
-  parse(bytes: Uint8Array, title: string): ReflowBook;
+  parse(bytes: Uint8Array, title: string): ReflowBook | Promise<ReflowBook>;
 }
 
 export type ImportStatus = 'imported' | 'duplicate' | 'unsupported' | 'error';
