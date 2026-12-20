@@ -1,3 +1,15 @@
+## 20/12/2026 · Giải pháp kiểm thử browser khi Cloud thiếu Chromium
+
+Đã điều tra lại: `/usr/bin/chromium` chỉ còn wrapper; `/usr/lib/chromium` trỏ tới `/opt/codex/browsers/chromium` nhưng binary không tồn tại. Tải Playwright Chromium từ CDN trước đó trả 403. Chrome của giao diện thao tác trình duyệt là môi trường khác, không chứng minh Chromium CLI sẵn sàng. Không tắt TLS/proxy, không thử lách giới hạn mạng, không tải binary không rõ nguồn.
+
+Đã sửa [workflow](../.github/workflows/playwright.yml) trên nhánh P5 tại commit `73ebc6d`: push thay đổi mã/test/config lên main hoặc nhánh chuẩn `codex/keyv-p5`, `codex/keyv-p6` ... `codex/keyv-p99` tự kích hoạt GitHub-hosted Ubuntu 24.04, Node 24 và Chromium đúng phiên bản khóa trong repo; nhánh staging có hậu tố không kích hoạt theo push filter. PR vào main và chạy tay vẫn giữ. Không thêm runner trả phí, không đổi billing, không merge/deploy. Lưu ý kho private tiêu thụ hạn mức Actions sẵn có; chủ kho quản lý stop-usage budget nếu muốn giới hạn cứng. Run đầu tiên [50576759744](https://github.com/gitvcloudd/KeyV/actions/runs/50576759744) đã được GitHub nhận và đang chạy khi ghi kế hoạch; chỉ báo đạt sau khi xem kết quả tương ứng.
+
+Quy trình bắt buộc cho mỗi mốc:
+
+1. Chạy `npm run test:browser:check` trong checkout thật sau `npm ci`; nếu có binary hệ thống được cấp đúng thì dùng `KEYV_BROWSER_EXECUTABLE` và kiểm tra launch. Không lấy lệnh which làm bằng chứng.
+2. Nếu không launch được và mạng không cho cài, chuyển ngay sang CI đã có, không mất nhiều vòng cài lại. Chạy unit/build local; push mã đã review lên nhánh phase cuối (tích hợp staging bằng fast-forward khi cần). CI chạy npm ci, cài Chromium + deps, smoke launch, unit/build, file, HTTP và PWA. Chờ job theo đúng SHA và đọc kết quả, artifact trace/ảnh riêng tư; không coi trạng thái queued/in_progress là đạt và không retry để che lỗi.
+3. Cloud có thể kiểm thử cục bộ nếu môi trường Codex được chủ quản cấu hình/publish bằng setup script đã có. Không phụ thuộc cấu hình đó để nghiệm thu vì môi trường ChatGPT hiện tại không cấp quyền tạo/publish environment. CI là tuyến dự phòng độc lập; review UI và kiểm tra Windows/A57 thật vẫn cần riêng.
+
 # R4 · kiểm thử hiện hành
 
 R4 có 50 đơn vị, 113 ca Playwright cho mỗi transport và 2 PWA. Mặc định Cloud dùng Chromium chốt trong lockfile, 2 workers trong CI, global timeout 10 phút mỗi transport; job Actions tối đa 25 phút. Không retry. Đọc CLOUD_HANDOFF.md ở gốc trước phần lịch sử bên dưới. Số 6 ca/điểm bắt đầu 2.3.9 trong tài liệu cũ không còn là trạng thái dự án.
