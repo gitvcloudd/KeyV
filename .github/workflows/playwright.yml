@@ -56,6 +56,17 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
+      # Drive credentials only on trusted pushes/dispatches of the explicitly authorized branch.
+      - name: Verify private Google Drive destination
+        id: drive_probe
+        if: ${{ github.ref == 'refs/heads/codex/keyv-p5' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          KEYV_DRIVE_URL: ${{ secrets.KEYV_DRIVE_URL }}
+          KEYV_DRIVE_TOKEN: ${{ secrets.KEYV_DRIVE_TOKEN }}
+          KEYV_EVIDENCE_PREFIX: full-shard-${{ matrix.shard }}
+        run: node scripts/ci-drive.cjs probe
       - name: Clean install
         run: npm ci
       - name: Install Chromium and system libraries
@@ -82,8 +93,20 @@ jobs:
       - name: Summarize browser results and compare historical failures
         if: ${{ !cancelled() }}
         run: node scripts/ci-report.cjs
+      - name: Save generated evidence to private Google Drive
+        id: drive_evidence
+        if: ${{ !cancelled() && steps.drive_probe.outcome == 'success' }}
+        continue-on-error: true
+        timeout-minutes: 4
+        env:
+          KEYV_DRIVE_URL: ${{ secrets.KEYV_DRIVE_URL }}
+          KEYV_DRIVE_TOKEN: ${{ secrets.KEYV_DRIVE_TOKEN }}
+          KEYV_EVIDENCE_PREFIX: full-shard-${{ matrix.shard }}
+        run: node scripts/ci-drive.cjs evidence
       - name: Save screenshots, traces and reports
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.drive_evidence.outcome != 'success' }}
+        continue-on-error: true
+        id: github_evidence
         uses: actions/upload-artifact@v5
         with:
           name: keyv-browser-${{ github.run_id }}-${{ github.run_attempt }}-shard-${{ matrix.shard }}
@@ -91,6 +114,18 @@ jobs:
             playwright-report/
             test-results/
           if-no-files-found: warn
-          retention-days: 3
+          retention-days: 1
           compression-level: 9
-
+      - name: Record evidence availability independently of test status
+        if: ${{ !cancelled() }}
+        env:
+          DRIVE_STATE: ${{ steps.drive_evidence.outcome }}
+          GITHUB_STATE: ${{ steps.github_evidence.outcome }}
+        run: |
+          echo "### Evidence destination" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Drive: $DRIVE_STATE" >> "$GITHUB_STEP_SUMMARY"
+          echo "- GitHub Artifact fallback: $GITHUB_STATE" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$DRIVE_STATE" != success ] && [ "$GITHUB_STATE" != success ]; then
+            echo "::warning::No complete uploaded evidence; use workflow logs and summary."
+            echo "**No complete uploaded evidence.** Use logs and summary." >> "$GITHUB_STEP_SUMMARY"
+          fi
