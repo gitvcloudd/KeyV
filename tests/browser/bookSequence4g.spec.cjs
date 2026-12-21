@@ -30,7 +30,19 @@ test('4G.1: stable hinge and real paper in both directions on first desktop open
     await page.clock.runFor(140);
     const turn = page.locator('.reader-paper-turn');
     await expect(turn).toHaveAttribute('data-direction',direction);
-    await expect(turn.locator('.reader-title-page h1')).toHaveCount(1);
+    try { await expect(turn.locator('.reader-title-page h1')).toHaveCount(1); }
+    catch(error) {
+      console.log('[turn diagnostic]', JSON.stringify(await page.evaluate(() => ({
+        phase:document.querySelector('[data-keyv-reader]')?.getAttribute('data-phase'),
+        liveTitle:!!document.querySelector('.reader-right-page > .reader-title-page h1'),
+        titleBlank:document.querySelector('.reader-right-page > .reader-title-page')?.getAttribute('data-blank'),
+        pages:document.querySelector('.reader-pages')?.getAttribute('data-page-first'),
+        turns:[...document.querySelectorAll('.reader-paper-turn')].map(t=>({direction:t.dataset.direction,
+          faces:[...t.querySelectorAll('.reader-turn-face')].map(f=>({face:f.dataset.face,chapter:f.dataset.chapter,
+            page:f.dataset.page,title:!!f.querySelector('.reader-title-page h1'),ink:!!f.querySelector('.reader-turn-ink')}))}))
+      }))));
+      throw error;
+    }
     await expect(turn.locator('.reader-turn-ink').first()).toBeVisible();
     await page.clock.runFor(600);
     await phase(page,end);

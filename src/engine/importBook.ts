@@ -1,3 +1,6 @@
+import { htmlAdapter } from './htmlAdapter';
+import { docxAdapter } from './docxAdapter';
+import { mobiAdapter } from './mobiAdapter';
 import { markdownAdapter } from './markdownAdapter';
 import { epubAdapter } from './epubAdapter';
 import { kvbAdapter, textAdapter } from './textAdapters';
@@ -11,7 +14,7 @@ export async function prepareBook(file: File): Promise<{
 }> {
   const ext = file.name.split('.').pop()?.toLowerCase();
   const adapter: FormatAdapter | undefined =
-    ext==='epub' ? epubAdapter : ext==='kvb' || ext==='jsonl' ? kvbAdapter : ext==='txt' ? textAdapter : ext==='md' ? markdownAdapter : undefined;
+    ext==='epub' ? epubAdapter : ext==='kvb' || ext==='jsonl' ? kvbAdapter : ext==='txt' ? textAdapter : ext==='md' ? markdownAdapter : ext==='html'||ext==='htm' ? htmlAdapter : ext==='docx' ? docxAdapter : ['mobi','prc','azw','azw3'].includes(ext||'') ? mobiAdapter : undefined;
   if (!adapter) throw new UnsupportedBookError('Định dạng này chưa đọc được trong bản hiện tại.');
   if (!file.size || file.size > MAX_BYTES) throw new Error('Tệp trống hoặc vượt giới hạn 32 MiB của bản nhập thử.');
   const bytes = new Uint8Array(await file.arrayBuffer());

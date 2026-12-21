@@ -3,7 +3,7 @@ import { useLibrary } from '../../store/LibraryContext';
 import { Icon } from '../common/Icons';
 
 export const BatchImportHub: React.FC = () => {
-  const { ingestFiles, batchItems, diagnostics } = useLibrary();
+  const { ingestFiles, batchItems, diagnostics, importing } = useLibrary();
   const [dragOver, setDragOver] = useState(false);
 
   const setFolderAttr = (el: HTMLInputElement | null) => {
@@ -15,6 +15,7 @@ export const BatchImportHub: React.FC = () => {
 
   return (
     <div
+      aria-busy={importing}
       className={`drop-hub ${dragOver ? 'drag-over' : ''}`}
       onDragOver={(e) => {
         e.preventDefault();
@@ -24,7 +25,7 @@ export const BatchImportHub: React.FC = () => {
       onDrop={(e) => {
         e.preventDefault();
         setDragOver(false);
-        if (e.dataTransfer?.files?.length) {
+        if (!importing && e.dataTransfer?.files?.length) {
           ingestFiles(e.dataTransfer.files);
         }
       }}
@@ -47,8 +48,9 @@ export const BatchImportHub: React.FC = () => {
           <span>Chọn tệp sách</span>
           <input
             type="file"
+            disabled={importing}
             multiple
-            accept=".kvb,.jsonl,.epub,.mobi,.prc,.azw3,.txt,.md,.docx,.html,.pdb,.cbz,.cbr,.zip,.pdf"
+            accept=".kvb,.jsonl,.epub,.mobi,.prc,.azw,.azw3,.txt,.md,.docx,.html,.htm,.pdb,.cbz,.cbr,.zip,.pdf"
             onChange={(e) => {
               if (e.target.files) ingestFiles(e.target.files);
               e.target.value = '';
@@ -62,6 +64,7 @@ export const BatchImportHub: React.FC = () => {
           <input
             ref={setFolderAttr}
             type="file"
+            disabled={importing}
             multiple
             onChange={(e) => {
               if (e.target.files) ingestFiles(e.target.files);
@@ -71,8 +74,9 @@ export const BatchImportHub: React.FC = () => {
         </label>
       </div>
 
-      <p className="file-hint">Bản nhập thử: EPUB văn bản, TXT, MD và KVB/JSONL tối đa 32 MiB. EPUB bố cục cố định và các định dạng khác sẽ được bổ sung sau.</p>
+      <p className="file-hint">Bản nhập thử tối đa 32 MiB/tệp: EPUB văn bản, TXT, MD, KVB/JSONL, HTML và DOCX đơn giản, MOBI/PRC/AZW kiểu cũ không DRM. KF8/AZW3, DOCX phức tạp và EPUB bố cục cố định chưa hỗ trợ.</p>
       {diagnostics.engine.includes('RAM') && <p role="status" className="file-hint">Lưu trữ bền vững không khả dụng. Sách chỉ nằm trong bộ nhớ phiên hiện tại.</p>}
+      {importing && <p role="status" className="file-hint">Đang nhập sách · Đã xử lý {batchItems.length} tệp.</p>}
       {!!batchItems.length && <div className="source-list" aria-live="polite" style={{width:"100%",maxHeight:"min(40vh, 24rem)",overflowY:"auto",textAlign:"left"}}>
         <h2>Kết quả nhập</h2>
         {batchItems.map((item,i)=><div className="source-line" key={i}>

@@ -56,7 +56,8 @@ function downscaleCoverToCompactDataUrl(rawUrl: string): Promise<string> {
 
 export async function processPickedFilesToIndexedDB(
   fileList: FileList | File[],
-  existingCount: number
+  existingCount: number,
+  onResult?: (item: BatchIngestSummaryItem) => void
 ): Promise<{
   createdBooks: BookRecord[];
   summaries: BatchIngestSummaryItem[];
@@ -68,8 +69,10 @@ export async function processPickedFilesToIndexedDB(
   for (const [i, f] of valid.entries()) {
     const size = f.size > 1048576 ? `${(f.size / 1048576).toFixed(1).replace('.', ',')} MB`
       : `${Math.max(1, Math.round(f.size / 1024))} KB`;
-    const report = (status: ImportStatus, message: string, blocksCount = 0) =>
-      summaries.push({name:f.name,size,status,message,blocksCount});
+    const report = (status: ImportStatus, message: string, blocksCount = 0) => {
+      const item = {name:f.name,size,status,message,blocksCount};
+      summaries.push(item); onResult?.(item);
+    };
     if (i >= 16) { report('error','Tối đa 16 tệp mỗi lần; hãy nhập lại tệp này.'); continue; }
     try {
       const prepared = await prepareBook(f);

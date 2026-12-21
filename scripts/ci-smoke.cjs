@@ -5,6 +5,7 @@ const { resolve } = require('node:path');
 // Exact case identities, not a moving substring or a list of known failures.
 // The original eight cases were observed passing on both transports in run 50650824244.
 const CORE = [
+  ['formatsP53.spec.cjs', 'P5.3: mixed format import commits original bytes and rejects unsupported records'],
   ['ingestP5.spec.cjs', 'P5: real import persists source, chapter and reports unsupported input'],
   ['epubP5.spec.cjs', 'P5 EPUB: import EPUB2 and EPUB3 preserves spine, source, notes, text and illustrations'],
   ['epubP5.spec.cjs', 'P5 EPUB: open imported book offline, open note and visit nested source anchor'],

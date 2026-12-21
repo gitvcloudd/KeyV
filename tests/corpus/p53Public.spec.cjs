@@ -1,0 +1,48 @@
+const {test,expect}=require('@playwright/test');
+const {readFileSync}=require('node:fs');
+const {join}=require('node:path');
+const {createHash}=require('node:crypto');
+const {durableReady,stored}=require('../browser/reader-fixture.cjs');
+const corpus=process.env.KEYV_EPUB_CORPUS_DIR;
+test.use({viewport:{width:1440,height:900},reducedMotion:'reduce',hasTouch:false});
+for(const entry of [
+ {file:'gutenberg-46.mobi',format:'MOBI',title:/Christmas Carol/i,markers:[/Marley was dead/i,/God bless Us, Every One/i]},
+ {file:'word-independent.docx',format:'DOCX',oracle:'word-independent.txt'},
+])test('P5.3 public corpus: '+entry.file,async({page})=>{
+ expect(corpus).toBeTruthy();
+ const buffer=readFileSync(join(corpus,entry.file)),sha=createHash('sha256').update(buffer).digest('hex'),id='local-'+sha;
+ console.log('[P5.3 public source]',entry.file,buffer.length,sha);
+ await durableReady(page);
+ await expect.poll(()=>stored(page,'assets_settings','user_prefs')).not.toBeNull();
+ await page.context().setOffline(true);
+ await page.getByRole('button',{name:'Nguồn & Tệp',exact:true}).click();
+ await page.locator('input[type=file][accept*=".epub"]').setInputFiles({name:entry.file,mimeType:'application/octet-stream',buffer});
+ await expect.poll(async()=>{
+  const book=await stored(page,'books',id);
+  if(!book)console.log('[P5.3 import state]',(await page.locator('body').innerText()).slice(-1200));
+  return book;
+ }).not.toBeNull();
+ const book=await stored(page,'books',id), chapter=await stored(page,'chapters',id+':1');
+ expect(book.format).toBe(entry.format);expect(book.pct).toBe(0);if(entry.title)expect(book.title).toMatch(entry.title);
+ expect(chapter.preview).toBe(false);
+ const text=chapter.blocks.map(b=>b.runs?.map(r=>r.text).join('')||b.text||'').join('\n');
+ expect(text.trim().length).toBeGreaterThan(0);
+ if(entry.oracle){
+  const expected=readFileSync(join(corpus,entry.oracle),'utf8').trim().replace(/\s+/g,' ');
+  expect(expected.length).toBeGreaterThan(10);
+  expect(text.trim().replace(/\s+/g,' ')).toContain(expected);
+ }
+ for(const marker of entry.markers||[])expect(text).toMatch(marker);
+ const hash=await page.evaluate(async id=>{
+  const db=await new Promise((resolve,reject)=>{const r=indexedDB.open('keyv_library_v2');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
+  try {
+   const record=await new Promise((resolve,reject)=>{const r=db.transaction('assets_settings').objectStore('assets_settings').get(['keyv:source:1',id]);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
+   return [...new Uint8Array(await crypto.subtle.digest('SHA-256',await record.value.blob.arrayBuffer()))].map(x=>x.toString(16).padStart(2,'0')).join('');
+  }finally{db.close();}
+ },id);
+ expect(hash).toBe(sha);expect(await stored(page,'progress',id)).toBeNull();
+ await page.reload();
+ await expect(page.locator('#library-shell')).toHaveAttribute('data-storage','indexeddb');
+ await expect.poll(()=>stored(page,'chapters',id+':1')).not.toBeNull();
+ console.log('[P5.3 public result]',book.title,chapter.blocks.length,'blocks',text.length,'characters');
+});

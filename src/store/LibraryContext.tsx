@@ -46,6 +46,8 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [importModalOpen, setImportModalOpen] = useState(false);
   const [spotlightOpen, setSpotlightOpen] = useState(false);
   const [spotlightQuery, setSpotlightQuery] = useState('');
+  const importLock = useRef(false);
+  const [importing, setImporting] = useState(false);
   const [batchItems, setBatchItems] = useState<BatchIngestSummaryItem[]>([]);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
@@ -244,7 +246,12 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
   }, [books, prefs.deskBookId, updatePrefs, showToast]);
 
   const ingestFiles = useCallback(async (fileList: FileList | File[]) => {
-    const { createdBooks, summaries } = await processPickedFilesToIndexedDB(fileList, books.length);
+    if (importLock.current) { showToast('Đang nhập sách. Hãy chọn lại tệp sau khi hoàn tất.'); return; }
+    importLock.current = true;
+    setImporting(true); setBatchItems([]);
+    try {
+    const { createdBooks, summaries } = await processPickedFilesToIndexedDB(fileList, books.length,
+      item => setBatchItems(prev => [...prev, item]));
     setBatchItems(summaries);
     if (createdBooks.length) {
       setBooks(prev => [...createdBooks.filter(b => !prev.some(old => old.id === b.id)), ...prev]);
@@ -255,6 +262,7 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
     const duplicate = summaries.filter(item => item.status === 'duplicate').length;
     if (createdBooks.length && !failed && !duplicate) setImportModalOpen(false);
     if (summaries.length) showToast(`Đã nhập ${createdBooks.length} sách · ${duplicate} trùng · ${failed} chưa nhập`);
+    } finally { importLock.current = false; setImporting(false); }
   }, [books.length, refreshDiagnostics, showToast, updatePrefs]);
 
   const exportBackupFile = useCallback(async () => {
@@ -281,7 +289,7 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
       ready, books, prefs, effectiveLighting, diagnostics, page, shelfFilter,
       paletteMenuOpen, optionsMenuOpen, landMenuOpen, anyModalOpen,
       dossierBookId, dossierOriginRect, dossierChapters, seriesModalName, profileModalOpen,
-      importModalOpen, spotlightOpen, spotlightQuery, batchItems, toastMessage, showToast,
+      importModalOpen, spotlightOpen, spotlightQuery, batchItems, importing, toastMessage, showToast,
       setPage, setLighting, toggleLightingAuto, cycleLighting, setWeather, cycleWeather,
       setLandscapeMode, cycleLandscapeMode, setShelfFilter, setSortBy, setViewMode,
       toggleGroupSeries, setDeskBookId,

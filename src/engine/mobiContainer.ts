@@ -1,0 +1,104 @@
+// Bounded PalmDB / legacy Mobipocket extraction. KF8 reconstruction and
+// HUFF/CDIC are different formats and deliberately rejected, never guessed.
+const bad=(detail:string)=>new Error('MOBI: '+detail);
+const ascii=(b:Uint8Array)=>String.fromCharCode(...b);
+const LIMIT=16*1024*1024;
+export function palmDoc(data:Uint8Array, limit:number) {
+  const out=new Uint8Array(limit);let n=0;
+  const push=(x:number)=>{if(n>=limit)throw bad('vượt giới hạn giải nén.');out[n++]=x;};
+  for(let i=0;i<data.length;){
+    const b=data[i++];
+    if(b===0||(b>=9&&b<=127))push(b);
+    else if(b<=8){if(i+b>data.length)throw bad('PalmDOC bị cắt.');for(let j=0;j<b;j++)push(data[i++]);}
+    else if(b>=192){push(32);push(b^128);}
+    else {
+      if(i>=data.length)throw bad('PalmDOC bị cắt.');
+      const pair=(b<<8)|data[i++], distance=(pair>>3)&2047, count=(pair&7)+3;
+      if(!distance||distance>n)throw bad('tham chiếu PalmDOC không hợp lệ.');
+      for(let j=0;j<count;j++)push(out[n-distance]);
+    }
+  }
+  return out.slice(0,n);
+}
+export function stripRecordExtras(data:Uint8Array, flags:number){
+  let end=data.length;
+  for(let bits=flags>>>1;bits;bits>>>=1){
+    if(!(bits&1))continue;
+    let size=0, consumed=0, terminal=false;
+    for(let shift=0;shift<28&&end-consumed>0;shift+=7){
+      const b=data[end-1-consumed++];size+=(b&127)*2**shift;
+      if(b&128){terminal=true;break;}
+    }
+    if(!terminal||size<consumed||size>end)throw bad('dữ liệu cuối record không hợp lệ.');
+    end-=size;
+  }
+  if(flags&1){if(!end)throw bad('thiếu phần chồng ký tự.');end-=(data[end-1]&3)+1;}
+  if(end<0)throw bad('phần chồng ký tự không hợp lệ.');
+  return data.subarray(0,end);
+}
+export function readMobi(bytes:Uint8Array){
+  const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+  if(bytes.length<86||ascii(bytes.subarray(60,68))!=='BOOKMOBI')throw bad('không phải ebook Mobipocket BOOKMOBI.');
+  if(view.getUint16(32)&1||view.getUint32(72)!==0)throw bad('PalmDB dạng resource hoặc danh sách record nối chưa hỗ trợ.');
+  const count=view.getUint16(76);
+  if(count<2||count>8192||78+8*count>bytes.length)throw bad('bảng record không hợp lệ.');
+  const offsets=Array.from({length:count},(_,i)=>view.getUint32(78+8*i));
+  if(offsets.some((o,i)=>o<78+8*count||o>=bytes.length||(i>0&&o<=offsets[i-1])))throw bad('offset record không hợp lệ.');
+  const record=(i:number)=>{
+    if(!Number.isInteger(i)||i<0||i>=count)throw bad('record ngoài gói.');
+    return bytes.subarray(offsets[i],offsets[i+1]??bytes.length);
+  };
+  const head=record(0),h=new DataView(head.buffer,head.byteOffset,head.byteLength);
+  if(head.length<132||ascii(head.subarray(16,20))!=='MOBI')throw bad('thiếu header MOBI.');
+  const len=h.getUint32(20),version=h.getUint32(36),compression=h.getUint16(0);
+  if(len<116||16+len>head.length)throw bad('độ dài header không hợp lệ.');
+  if(h.getUint16(12)!==0)throw bad('ebook mã hóa/DRM không được hỗ trợ.');
+  if(version>=8)throw bad('KF8/AZW3 cần bộ dựng luồng riêng, chưa được hỗ trợ.');
+  if(version<2||version>7)throw bad('phiên bản MOBI chưa hỗ trợ.');
+  if(compression!==1&&compression!==2)throw bad('nén HUFF/CDIC hoặc định dạng nén khác chưa hỗ trợ.');
+  const length=h.getUint32(4),texts=h.getUint16(8),recordSize=h.getUint16(10);
+  if(!length||length>LIMIT||!texts||texts>=count||!recordSize||recordSize>65535)throw bad('độ dài văn bản không hợp lệ.');
+  const enc=h.getUint32(28);
+  if(enc!==65001&&enc!==1252)throw bad('bảng mã chưa hỗ trợ.');
+  const decode=(b:Uint8Array)=>new TextDecoder(enc===65001?'utf-8':'windows-1252',{fatal:true}).decode(b);
+  const flags=len>=228?h.getUint16(242):0;
+  const output=new Uint8Array(length);let at=0;
+  for(let i=1;i<=texts;i++){
+    const raw=stripRecordExtras(record(i),flags);
+    const chunk=compression===2?palmDoc(raw,recordSize):raw;
+    const remaining=length-at;
+    if(chunk.length>recordSize||chunk.length>remaining)throw bad('độ dài record không khớp header.');
+    output.set(chunk,at);at+=chunk.length;
+  }
+  if(at!==length)throw bad('văn bản bị thiếu.');
+  const titleOffset=h.getUint32(84), titleLength=h.getUint32(88);
+  let title:string|undefined,author:string|undefined,combo=false;
+  if(titleLength){
+    if(titleOffset<16+len||titleOffset+titleLength>head.length)throw bad('metadata title không hợp lệ.');
+    title=decode(head.subarray(titleOffset,titleOffset+titleLength)).trim()||undefined;
+  }
+  if(h.getUint32(128)&64){
+    const start=16+len;
+    if(start+12>head.length||ascii(head.subarray(start,start+4))!=='EXTH')throw bad('EXTH không hợp lệ.');
+    const end=start+h.getUint32(start+4),n=h.getUint32(start+8);
+    if(end>head.length||end<start+12||n>4096)throw bad('EXTH vượt giới hạn.');
+    let p=start+12;const authors:string[]=[];
+    for(let i=0;i<n;i++){
+      if(p+8>end)throw bad('EXTH bị cắt.');
+      const type=h.getUint32(p),size=h.getUint32(p+4);
+      if(size<8||p+size>end)throw bad('EXTH record không hợp lệ.');
+      if(type===100)authors.push(decode(head.subarray(p+8,p+size)));
+      if(type===503)title=decode(head.subarray(p+8,p+size)).trim()||title;
+      if(type===121&&size===12&&h.getUint32(p+8)!==0xffffffff)combo=true;
+      p+=size;
+    }
+    author=authors.filter(Boolean).join(', ')||undefined;
+  }
+  if(combo)throw bad('gói hybrid MOBI/KF8 chưa hỗ trợ; không nhập riêng một rendition.');
+  const firstImage=h.getUint32(108);
+  function image(index:number){
+    if(firstImage<=texts||firstImage>=count||!Number.isInteger(index)||index<1)throw bad('tham chiếu hình ảnh không hợp lệ.');
+    return record(firstImage+index-1);
+  }
+  return {html:decode(output),title,author,image};
+}
