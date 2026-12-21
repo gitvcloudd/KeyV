@@ -49,10 +49,13 @@ type Annotations = { notes: ReturnType<typeof notesFor>; open: (note: Note) => v
 function rich(run: KvbTextRun, i: number, actions: Annotations, text = run.text, last = true) {
   const note = last && actions.notes.get(run);
   const ruby = last && run.ruby?.trim();
-  const base = run.code ? <code>{text}</code> : text;
+  const glyph = run.code ? <code>{text}</code> : text;
+  const base = run.vertical === 'super' ? <sup>{glyph}</sup> : run.vertical === 'sub' ? <sub>{glyph}</sub> : glyph;
   // Ruby is atomic in CSS. Keep oversized bases breakable and give them
   // an inline gloss instead. Generated labels never add source characters.
-  return <span key={i} style={{ fontWeight: run.bold ? 700 : undefined, fontStyle: run.italic ? 'italic' : undefined }}>
+  return <span key={i} style={{ fontWeight: run.bold === undefined ? undefined : run.bold ? 700 : 400,
+    fontStyle: run.italic === undefined ? undefined : run.italic ? 'italic' : 'normal',
+    textDecorationLine: [run.underline && 'underline', run.strike && 'line-through'].filter(Boolean).join(' ') || undefined }}>
     {ruby && text && text.length <= 6 && ruby.length <= 12
       ? <ruby>{base}<rt aria-label={ruby} data-ruby={ruby} /></ruby>
       : <>{base}{ruby && <small aria-label={ruby} data-reader-decoration data-ruby={ruby} />}</>}

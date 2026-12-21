@@ -62,6 +62,9 @@ export interface KvbTextRun {
   bold?: boolean;
   italic?: boolean;
   code?: boolean;
+  underline?: boolean;
+  strike?: boolean;
+  vertical?: 'super' | 'sub';
   ruby?: string;
   footnote?: string;
 }

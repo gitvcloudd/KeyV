@@ -2,6 +2,7 @@ import type { KvbSemanticBlock, KvbTextRun } from '../types/keyv';
 import { blockText, graphemeStart } from '../reader/textAddress';
 import { readingToc, type EpubAnchor } from './epubToc';
 import { readerRaster } from '../reader/readerRaster';
+import { epubStyleReader } from './epubStyles';
 import { children, descendants, inspectEpub, readEpubXml, resolveEpubTarget, semantic } from './epubPackage';
 
 type Package = Awaited<ReturnType<typeof inspectEpub>>;
@@ -56,11 +57,13 @@ export async function projectEpub(pkg: Package) {
   }
   collect(publication.toc);
   const anchors=new Map<string,Map<string,EpubAnchor>>();
-  if(publication.resources.some(r=>r.mediaType==='text/css'||/font|opentype|truetype/.test(r.mediaType)))
-    warnings.add('CSS và phông gốc được giữ trong EPUB, chưa áp dụng vào trang đọc.');
+  const stylesFor=epubStyleReader(pkg,warnings);
+  if(publication.resources.some(r=>/font|opentype|truetype/.test(r.mediaType)))
+    warnings.add('Phông nhúng giữ trong EPUB, chưa áp dụng vào trang đọc.');
   const chapters=[];
   for(const [index,path] of publication.spine.entries()) {
     const doc=await docFor(path);
+    const styleFor=await stylesFor(doc,path);
     const body=descendants(doc,'body')[0];
     if(!body) throw new Error('EPUB: thiếu body XHTML.');
     const title=tocEntries.find(t=>t.path===path && !t.fragment)?.label ||
@@ -118,7 +121,6 @@ export async function projectEpub(pkg: Package) {
       }
       if(['audio','video','object','iframe','svg','math','canvas','input','form'].includes(tag))
         throw new Error('EPUB: nội dung '+tag+' cần renderer chuyên biệt.');
-      if(el.hasAttribute('style')||el.hasAttribute('class')) warnings.add('Một số kiểu trình bày nguồn chưa được áp dụng.');
       const isBlock=blockNames.has(tag)||tag==='figcaption'||tag==='img';
       if(isBlock) flush();
       mark(el,buffer.length);
@@ -144,16 +146,13 @@ export async function projectEpub(pkg: Package) {
         else if(el.textContent?.trim()) add({type:'p',text:el.textContent});
         return;
       }
+      const next=styleFor(el,style);
       if(tag==='ruby') {
         const rt=children(el,'rt').map(e=>e.textContent||'').join(' ');
         const base=Array.from(el.childNodes).filter(n=>n.nodeType!==1||!['rt','rp'].includes((n as Element).localName)).map(n=>n.textContent||'').join('');
-        if(base) buffer.push({...style,text:base,ruby:rt||undefined});
+        if(base) buffer.push({...next,text:base,ruby:rt||undefined});
         return;
       }
-      const next={...style};
-      if(['b','strong'].includes(tag)) next.bold=true;
-      if(['em','i'].includes(tag)) next.italic=true;
-      if(tag==='code') next.code=true;
       if(tag==='a' && el.hasAttribute('href')) {
         const href=el.getAttribute('href')!;
         try {
@@ -174,7 +173,6 @@ export async function projectEpub(pkg: Package) {
         } catch { /* keep visible anchor label; do not navigate */ }
         warnings.add('Liên kết thường giữ nguyên nhãn và nguồn, chưa hỗ trợ điều hướng đích.');
       }
-      if(['sup','sub'].includes(tag) && !next.footnote) warnings.add('Chỉ số trên/dưới giữ chữ, chưa giữ vị trí kiểu chữ.');
       const previous=kind;
       if(isBlock) {
         if(/^h[1-6]$/.test(tag)) kind='subhead';

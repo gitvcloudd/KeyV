@@ -17,6 +17,7 @@ async function source(page,id) {
   },id);
 }
 test('P5 EPUB: import EPUB2 and EPUB3 preserves spine, source, notes, text and illustrations',async({page})=>{
+  const network=[];page.on('request',r=>{if(r.url().includes('keyv-test.invalid'))network.push(r.url())});
   await ready(page);await expect.poll(()=>stored(page,'assets_settings','user_prefs')).not.toBeNull();
   await page.getByRole('button',{name:'Nguồn & Tệp',exact:true}).click();
   const data=[sample(),sample({version:'2.0'}),sample({fixed:true}),sample({encrypted:true}),sample({oversizedToc:true})];
@@ -36,6 +37,14 @@ test('P5 EPUB: import EPUB2 and EPUB3 preserves spine, source, notes, text and i
     expect(content(second)).toContain('Đoạn cuối còn đủ.');
     expect(first.blocks.flatMap(b=>b.runs||[]).some(r=>r.bold&&r.text==='đậm')).toBe(true);
     expect(first.blocks.flatMap(b=>b.runs||[]).some(r=>r.italic&&r.text==='nghiêng')).toBe(true);
+    const runs=first.blocks.flatMap(b=>b.runs||[]);
+    expect(runs.find(r=>r.text==='Đậm CSS')).toMatchObject({bold:true,italic:true});
+    expect(runs.find(r=>r.text==='Thường CSS')).toMatchObject({bold:false,italic:false});
+    expect(runs.find(r=>r.text==='Gạch chân')).toMatchObject({underline:true});
+    expect(runs.find(r=>r.text==='Gạch ngang')).toMatchObject({strike:true});
+    expect(runs.find(r=>r.text==='2')).toMatchObject({vertical:'sub'});
+    expect(runs.find(r=>r.text==='3')).toMatchObject({vertical:'super'});
+    expect(second.blocks.flatMap(b=>b.runs||[]).find(r=>r.text==='Không lan CSS').bold).toBeUndefined();
     expect(Object.values(first.footnotes)).toContain('Nội dung chú thích nguyên gốc.');
     expect(first.blocks.some(b=>b.type==='figure'&&b.alt==='Minh họa')).toBe(true);
     expect(first.blocks.find(b=>b.type==='table').rows).toEqual([['Ô A','Ô B']]);
@@ -48,6 +57,7 @@ test('P5 EPUB: import EPUB2 and EPUB3 preserves spine, source, notes, text and i
     expect(inner[0].target).toEqual({chapterIndex:2,anchor:{blockId:block.id,offset:'Tiền tố '.length}});
     expect(inner[1].target).toBeUndefined();
   }
+  expect(network).toEqual([]);
   for(const b of data.slice(2)) expect(await stored(page,'books',idOf(b))).toBeNull();
   if(process.env.KEYV_TEST_TRANSPORT!=='http') await page.context().setOffline(true);
   await page.reload();
@@ -77,6 +87,12 @@ test('P5 EPUB: open imported book offline, open note and visit nested source anc
   await expect(reader).toHaveAttribute('data-phase','content');
   await expect(reader).toHaveAttribute('data-reader-preview','false');
   await expect(reader).toHaveAttribute('data-mode','scroll');
+  await expect(reader.getByText('Đậm CSS',{exact:true})).toHaveCSS('font-weight','700');
+  await expect(reader.getByText('Đậm CSS',{exact:true})).toHaveCSS('font-style','italic');
+  await expect(reader.getByText('Thường CSS',{exact:true})).toHaveCSS('font-weight','400');
+  await expect(reader.getByText('Gạch chân',{exact:true})).toHaveCSS('text-decoration-line','underline');
+  await expect(reader.locator('sub').filter({hasText:/^2$/})).toBeVisible();
+  await expect(reader.locator('sup').filter({hasText:/^3$/})).toBeVisible();
   const note=reader.getByRole('button',{name:'Chú thích 1',exact:true});
   await note.click();
   await expect(reader.locator('dialog.reader-note')).toContainText('Nội dung chú thích nguyên gốc.');

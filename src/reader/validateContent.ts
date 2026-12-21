@@ -22,7 +22,9 @@ export function isReaderChapter(value: unknown): value is KvbChapterRecord {
     if (block.lines !== undefined && !stringList(block.lines)) return false;
     if (block.rows !== undefined && (!Array.isArray(block.rows) || !block.rows.every(stringList))) return false;
     if (block.runs !== undefined && (!Array.isArray(block.runs) || !block.runs.every(run =>
-      record(run) && typeof run.text === 'string' && optionalString(run.footnote) && optionalString(run.ruby)))) return false;
+      record(run) && typeof run.text === 'string' && optionalString(run.footnote) && optionalString(run.ruby) &&
+      ['bold','italic','code','underline','strike'].every(key=>run[key]===undefined||typeof run[key]==='boolean') &&
+      (run.vertical===undefined||run.vertical==='super'||run.vertical==='sub')))) return false;
     return true;
   });
 }
