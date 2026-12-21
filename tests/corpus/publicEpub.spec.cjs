@@ -14,7 +14,7 @@ const cases=[
     opening:/Call me Ishmael/i, ending:/I only am escaped alone to tell thee/i},
 ];
 const textOf=c=>c.blocks.map(b=>b.runs?.map(r=>r.text).join('')||b.text||'').join('\n');
-for(const sample of cases) test('Public EPUB: '+sample.file,async({page})=>{
+for(const sample of cases) test('Public EPUB: '+sample.file,async({page},info)=>{
   // No generated fallback: a missing download fails this test explicitly.
   const dir=process.env.KEYV_EPUB_CORPUS_DIR;
   expect(dir,'Set KEYV_EPUB_CORPUS_DIR to independently downloaded source files').toBeTruthy();
@@ -33,12 +33,14 @@ for(const sample of cases) test('Public EPUB: '+sample.file,async({page})=>{
   // The actual book is imported from a user-facing upload, never injected into IndexedDB.
   await page.context().setOffline(true);
   await page.getByRole('button',{name:'Nguồn & Tệp',exact:true}).click();
+  const timings=await require('./measure.cjs').measure(page,sample.file,buffer.length);
   await page.locator('input[type=file][accept*=".epub"]').setInputFiles({name:sample.file,mimeType:'application/epub+zip',buffer});
   await expect.poll(async()=>{
     const book=await stored(page,'books',id);
     if(!book) console.log('[corpus import state]',(await page.locator('body').innerText()).slice(-1200));
     return book;
   },{message:'Public EPUB must import into durable storage'}).not.toBeNull();
+  await timings.committed();
   const book=await stored(page,'books',id);
   expect(book.title).toMatch(sample.title);expect(book.author).toMatch(sample.author);
   expect(book.chapters).toBeGreaterThan(2);expect(book.pct).toBe(0);
@@ -73,10 +75,13 @@ for(const sample of cases) test('Public EPUB: '+sample.file,async({page})=>{
   await page.getByRole('button',{name:'Tìm kiếm',exact:true}).click();
   await page.getByRole('textbox',{name:'Tìm kiếm nhanh'}).fill(book.title);
   await page.locator('.smart-shelf-tile').filter({hasText:book.title}).click();
+  timings.opening();
   await page.locator('[data-chapter-key="'+id+':'+opening.chapterIndex+'"]').click();
   const reader=page.locator('[data-keyv-reader]');
   await expect(reader).toHaveAttribute('data-phase','content');
   await expect(reader).toHaveAttribute('data-reader-preview','false');
   await expect(reader.locator('.reader-body-scroll')).toContainText(sample.opening);
+  await timings.verified();
+  await page.screenshot({path:info.outputPath('reading-'+sample.file+'.png')});
   expect(external).toEqual([]);
 });

@@ -12,6 +12,15 @@ async function openBook(page, title) {
   await expect(reader(page)).toHaveAttribute('data-phase', 'cover');
   await page.keyboard.press('ArrowRight');
   await expect(reader(page)).toHaveAttribute('data-phase', 'title');
+  const front=reader(page).locator('.reader-right-page > .reader-title-page');
+  if(page.viewportSize().width===390){
+    await expect(reader(page).locator('.reader-book-shell')).toHaveAttribute('data-columns','1');
+    await expect(front).toHaveAttribute('data-blank','true');
+    await expect(front.locator('h1')).toBeHidden();
+    await page.keyboard.press('ArrowRight');
+    await expect(front).toHaveAttribute('data-blank','false');
+  }
+  await expect(front.locator('h1')).toBeVisible();
   await page.keyboard.press('ArrowRight');
   await expect(reader(page)).toHaveAttribute('data-phase', 'content');
   await expect(pages(page)).toHaveAttribute('data-page-first', '1');

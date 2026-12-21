@@ -15,15 +15,19 @@ for (const [width, height] of [[360, 635], [430, 691], [390, 844]]) {
     const view = page.locator('#collection-viewport');
     await view.evaluate(el => el.scrollTop = el.clientHeight);
     await expect.poll(() => view.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
+    const saved=await view.evaluate(el=>el.scrollTop);
     for (const i of [1, 2, 0, 2, 1, 0]) {
       const button = dock.locator('.dock-item-btn').nth(i);
       await button.tap();
       await expect(button).toHaveAttribute('aria-current', 'page');
       await expect(page.locator('#library-shell')).toHaveAttribute('data-page', ['shelf', 'discover', 'sources'][i]);
       expect(await dock.boundingBox()).toEqual(box);
-      await expect.poll(() => view.evaluate(el => el.scrollTop)).toBe(0);
+      await expect.poll(() => view.evaluate(el => el.scrollTop)).toBe(i===0?saved:0);
       expect(await page.evaluate(() => document.body.scrollWidth)).toBe(width);
     }
+    // Returning restores the previous shelf. Re-selecting the current tab resets it.
+    await dock.locator('.dock-item-btn').first().tap();
+    await expect.poll(() => view.evaluate(el => el.scrollTop)).toBe(0);
   });
 }
 for (const [width, height] of [[430, 691], [1440, 900]]) {

@@ -5,6 +5,8 @@ const { resolve } = require('node:path');
 // Exact case identities, not a moving substring or a list of known failures.
 // The original eight cases were observed passing on both transports in run 50650824244.
 const CORE = [
+  ['sequoia.spec.cjs', 'Điều hướng ở 430'],
+  ['navigation4d.spec.cjs', '4D: choose to resume from a hit, export, remove and restore the exact bookmark via backup v2'],
   ['personalP5.spec.cjs', 'P5 personal shelf: detach, reconnect by hash and restore on clean device'],
   ['formatsP53.spec.cjs', 'P5.3: mixed format import commits original bytes and rejects unsupported records'],
   ['ingestP5.spec.cjs', 'P5: real import persists source, chapter and reports unsupported input'],

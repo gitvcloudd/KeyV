@@ -10,7 +10,7 @@ test('P5.3: mixed format import commits original bytes and rejects unsupported r
  const network=[];page.on('request',r=>{if(r.url().includes('keyv-test.invalid'))network.push(r.url());});
  const html=Buffer.from('<html><head><title>HTML thử nghiệm</title><meta name="author" content="Tác giả HTML"><link rel="stylesheet" href="https://keyv-test.invalid/css"></head><body><h1>Mở HTML</h1><p><strong>Chữ đậm HTML</strong> còn đủ.</p><script src="https://keyv-test.invalid/js">throw Error("not executed")</script></body></html>');
  const notes=docx({notes:true}),azw=mobi({version:7});
- const kf=kf8(),d=docx(),m=mobi({compression:2}), plain=mobi(), bad=mobi({version:8}), drm=mobi({encrypted:true}), complex=docx({unsupported:true}), imageDoc=docx({image:true}), externalDoc=docx({image:true,external:true}), external=Buffer.from('<p>Ảnh</p><img src="https://keyv-test.invalid/image">');
+ const kf=kf8(),d=docx(),m=mobi({compression:2,links:true}), plain=mobi(), bad=mobi({version:8}), drm=mobi({encrypted:true}), complex=docx({unsupported:true}), imageDoc=docx({image:true}), externalDoc=docx({image:true,external:true}), external=Buffer.from('<p>Ảnh</p><img src="https://keyv-test.invalid/image">');
  const good=[['docx',notes,'DOCX ghi chú'],['azw',azw,'MOBI thử nghiệm'],['html',html,'HTML thử nghiệm'],['docx',d,'DOCX thử nghiệm'],['mobi',m,'MOBI thử nghiệm'],['prc',plain,'MOBI thử nghiệm'],['docx',imageDoc,'DOCX có ảnh'],['azw3',kf,'KF8 thử nghiệm']];
  const badFiles=[['azw3',bad],['azw',drm],['docx',complex],['html',external],['docx',externalDoc]];
  await page.addInitScript(()=>localStorage.setItem('keyv.animate','no'));
@@ -63,6 +63,13 @@ test('P5.3: mixed format import commits original bytes and rejects unsupported r
    await expect(view).toHaveAttribute('data-phase','content');
    await expect(view).toHaveAttribute('data-reader-preview','false');
    await expect(view).toContainText(format==='azw3'?'Chữ nguyên vẹn':'Chữ đậm');
+   if(format==='mobi'){
+     const jump=view.getByRole('link',{name:'Đọc đoạn cuối',exact:true});
+     await expect(jump).toBeVisible();
+     await jump.click();
+     await expect(view).toHaveAttribute('data-searching','true');
+     await expect(view.getByText('Cuối sách không mất.',{exact:true}).first()).toBeInViewport();
+   }
    await page.reload();
    await expect(page.locator('#library-shell')).toHaveAttribute('data-storage','indexeddb');
  }

@@ -9,8 +9,13 @@ function docx({notes=false,unsupported=false,image=false,external=false}={}){
   {name:'docProps/core.xml',text:'<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>'+(notes?'DOCX ghi chú':image?'DOCX có ảnh':'DOCX thử nghiệm')+'</dc:title><dc:creator>Tác giả DOCX</dc:creator></cp:coreProperties>'}
  ]);
 }
-function mobi({version=6,encrypted=false,compression=1}={}){
- const raw=Buffer.from('<html><body><h1>MOBI thử</h1><p><b>Chữ đậm MOBI</b> còn đủ.</p><mbp:pagebreak/><p>Cuối sách không mất.</p></body></html>');
+function mobi({links=false,version=6,encrypted=false,compression=1}={}){
+ let raw=Buffer.from('<html><body><h1>MOBI thử</h1><p><b>Chữ đậm MOBI</b> còn đủ.</p><mbp:pagebreak/><p>Cuối sách không mất.</p></body></html>');
+ if(links){
+   const body=raw.toString().replace('<mbp:pagebreak/>','<p><a filepos="000000">Đọc đoạn cuối</a></p><mbp:pagebreak/>');
+   const offset=Buffer.from(body).indexOf('<p>Cuối');
+   raw=Buffer.from(body.replace('000000',String(offset).padStart(6,'0')));
+ }
  const title=Buffer.from('MOBI thử nghiệm');
  const head=Buffer.alloc(244+title.length);
  head.writeUInt16BE(compression,0);head.writeUInt32BE(raw.length,4);head.writeUInt16BE(1,8);head.writeUInt16BE(4096,10);head.writeUInt16BE(encrypted?2:0,12);

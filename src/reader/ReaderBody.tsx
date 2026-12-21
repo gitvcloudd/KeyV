@@ -14,6 +14,8 @@ import { Block, notesFor, Opening, Preface } from './ReaderContent';
 import { Note, ReaderNote } from './ReaderNote';
 import '../styles/reader-content.css';
 
+const linkFormats=new Set(['EPUB','MOBI','PRC','AZW','AZW3']);
+
 type BodyProps = {
   book: BookRecord; chapter?: KvbChapterRecord; preview: boolean; active: boolean;
   previous?: () => void; next?: () => void;
@@ -60,7 +62,7 @@ const Body: React.FC<BodyProps> = ({ book, chapter, previous, next, preview, act
   const [linkError,setLinkError] = useState('');
   useLayoutEffect(() => () => request.current?.abort(), [book.id, chapter, active]);
   const visit = useCallback(async (target:KvbInternalLink) => {
-    if(!active || preview || !chapter || book.format!=='EPUB' || !chapter.revision || book.id!=='local-'+chapter.revision) return;
+    if(!active || preview || !chapter || !linkFormats.has(book.format) || !chapter.revision || book.id!=='local-'+chapter.revision) return;
     request.current?.abort();
     const {signal}=request.current=new AbortController();
     setLinkError('');
@@ -77,7 +79,7 @@ const Body: React.FC<BodyProps> = ({ book, chapter, previous, next, preview, act
   },[active,preview,chapter,book.id,book.format]);
   const content = useMemo(() => {
     if (!chapter) return;
-    const actions = { notes: notesFor(chapter), open: setNote, visit: !preview && book.format==='EPUB' ? visit : undefined };
+    const actions = { notes: notesFor(chapter), open: setNote, visit: !preview && linkFormats.has(book.format) ? visit : undefined };
     const end = chapter.role === 'volume' ? 'Hết quyển' : chapter.role === 'part' ? 'Hết phần' : 'Hết chương';
     return <>
       {columns > 0 && (chapter.chapterIndex === 1 || preview) && <Preface summary={book.summary}/>}

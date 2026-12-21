@@ -48,6 +48,15 @@ const chapter = (n, revision = 'r') => ({
 async function setup(page) {
   page.on('pageerror', e => { throw e; });
   await seed(page);
+  // This synthetic edition has exactly one leaf per chapter. Do not inherit
+  // the separate introduction from the seeded Kiếm Lai demonstration.
+  await page.evaluate(async id=>{
+    const db=await new Promise((ok,fail)=>{const r=indexedDB.open('keyv_library_v2');r.onsuccess=()=>ok(r.result);r.onerror=()=>fail(r.error)});
+    const tx=db.transaction('books','readwrite'), books=tx.objectStore('books'),book=books.get(id);
+    book.onsuccess=()=>books.put({...book.result,summary:''});
+    await new Promise((ok,fail)=>{tx.oncomplete=ok;tx.onabort=()=>fail(tx.error)});
+    db.close();
+  },BOOK);
   await write(page, [chapter(1), chapter(2), chapter(3)], true);
   await page.reload();
   await expect.poll(async () => (await meta(page, 3))?.revision).toBe('r');

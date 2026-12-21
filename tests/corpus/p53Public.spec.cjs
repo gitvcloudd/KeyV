@@ -9,7 +9,7 @@ for(const entry of [
  {file:'gutenberg-46.mobi',format:'MOBI',title:/Christmas Carol/i,markers:[/Marley was dead/i,/God bless Us, Every One/i]},
  {file:'gutenberg-46.azw3',format:'AZW3',title:/Christmas Carol/i,markers:[/Marley was dead/i,/God bless Us, Every One/i]},
  {file:'word-independent.docx',format:'DOCX',oracle:'word-independent.txt'},
-])test('P5.3 public corpus: '+entry.file,async({page})=>{
+])test('P5.3 public corpus: '+entry.file,async({page},info)=>{
  expect(corpus).toBeTruthy();
  const buffer=readFileSync(join(corpus,entry.file)),sha=createHash('sha256').update(buffer).digest('hex'),id='local-'+sha;
  console.log('[P5.3 public source]',entry.file,buffer.length,sha);
@@ -27,12 +27,14 @@ for(const entry of [
  await expect.poll(()=>stored(page,'assets_settings','user_prefs')).not.toBeNull();
  await page.context().setOffline(true);
  await page.getByRole('button',{name:'Nguồn & Tệp',exact:true}).click();
+ const timings=await require('./measure.cjs').measure(page,entry.file,buffer.length);
  await page.locator('input[type=file][accept*=".epub"]').setInputFiles({name:entry.file,mimeType:'application/octet-stream',buffer});
  await expect.poll(async()=>{
   const book=await stored(page,'books',id);
   if(!book)console.log('[P5.3 import state]',(await page.locator('body').innerText()).slice(-1200));
   return book;
  }).not.toBeNull();
+ await timings.committed();
  const book=await stored(page,'books',id), chapter=await stored(page,'chapters',id+':1');
  expect(book.format).toBe(entry.format);expect(book.pct).toBe(0);if(entry.title)expect(book.title).toMatch(entry.title);
  expect(chapter.preview).toBe(false);
@@ -68,10 +70,13 @@ for(const entry of [
  await page.getByRole('button',{name:'Tìm kiếm',exact:true}).click();
  await page.getByRole('textbox',{name:'Tìm kiếm nhanh'}).fill(book.title);
  await page.locator('.smart-shelf-tile').filter({hasText:book.title}).click();
+ timings.opening();
  await page.locator('[data-chapter-key="'+id+':'+opening.chapterIndex+'"]').click();
  const reader=page.locator('[data-keyv-reader]');
  await expect(reader).toHaveAttribute('data-phase','content');
  await expect(reader).toHaveAttribute('data-reader-preview','false');
  await expect(reader.locator('.reader-body-scroll')).toContainText(marker);
+ await timings.verified();
+  await page.screenshot({path:info.outputPath('reading-'+entry.file+'.png')});
  console.log('[P5.3 public result]',book.title,chapters.reduce((n,c)=>n+c.blocks.length,0),'blocks',text.length,'characters');
 });

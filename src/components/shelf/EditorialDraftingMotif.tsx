@@ -31,18 +31,21 @@ export const EditorialDraftingMotif: React.FC<{
     const hostEl = hostRef.current;
     const canvas = canvasRef.current;
     if (!hostEl || !canvas) return;
-    const gl = (canvas.getContext('webgl', {
+    const options:WebGLContextAttributes = {
       alpha: false,
       antialias: false,
       depth: false,
       stencil: false,
       powerPreference: 'high-performance',
       preserveDrawingBuffer: false
-    }) || canvas.getContext('experimental-webgl')) as WebGLRenderingContext | null;
+    };
+    // Let the browser flag slow WebGL before the first expensive panorama.
+    // No GPU identifiers are read or persisted. Keep slow contexts functional.
+    const accelerated=canvas.getContext('webgl',{...options,failIfMajorPerformanceCaveat:true});
+    const gl = accelerated || canvas.getContext('webgl',options) ||
+      canvas.getContext('experimental-webgl',options) as WebGLRenderingContext|null;
     if (!gl) return;
-    // A software renderer can block input for hundreds of milliseconds.
-    // Keep the poster sharp, then bound the work for animated weather.
-    let constrained = false;
+    let constrained = !accelerated;
     let slowFrames = 0;
     let lastTick = 0;
     let lastInput = -Infinity;
