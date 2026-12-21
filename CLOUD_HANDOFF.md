@@ -1,5 +1,12 @@
 # KeyV · Bàn giao Cloud · 20/12/2026
 
+## 21/12/2026 · Corpus vòng 1: Moby-Dick đạt, sửa bìa SVG của Gutenberg
+
+[Quick CI 50728285262](https://github.com/gitvcloudd/KeyV/actions/runs/50728285262), SHA `e165820`: unit/build/launch đạt, HTML 9/9, HTTP 9/9, PWA 2/2, corpus 1/2. IDPF Moby-Dick (1.628.868 byte, SHA-256 `81bc079841a38e91a02a7776d04786a2fc311cfd300064e9fc533ce7c54cf7b4`) nhập 144 spine, đầu chương 7/cuối 142; hash tính lại bản lưu, TOC và đọc ngoại tuyến đạt. Gutenberg #46 (641.217 byte, SHA-256 `8557960c8d5e62e23ebfeedacad8ad0a4ebf8d056c1ad37210b2a528c2a2d6cb`) bị từ chối vì SVG. Cả tải nguồn đều đạt. Artifact vẫn lỗi quota. Full regression [50728285311](https://github.com/gitvcloudd/KeyV/actions/runs/50728285311) đang chạy với SHA trước sửa.
+
+Sửa hẹp: SVG có đúng một image raster nội bộ và title/desc thuần chữ được chuyển thành figure từ tài nguyên gốc; không đưa cây SVG vào DOM, không CSS/mã nội dung, không URL ngoài, fragment, path, ảnh nhiều lớp hay thuộc tính ngoài danh sách cho phép. Giữ nguồn SVG nguyên byte và cảnh báo khác biệt bố cục. Fixture bổ sung wrapper hợp lệ, SVG phức tạp và URL ngoài bị từ chối; test giữ nguyên kiểm tra toàn vẹn, không nới gate. Chờ CI xác minh mẫu Gutenberg và hồi quy mới, chưa chốt P5.2. Không merge/deploy.
+
+
 ## 21/12/2026 · P5.2: gate phông đạt, mở kiểm thử EPUB độc lập
 
 [Quick CI 50725276071](https://github.com/gitvcloudd/KeyV/actions/runs/50725276071), SHA `3774e5d`: unit 81/81, build, launch, HTML 9/9, HTTP 9/9, PWA 2/2 đều đạt. Phông nhúng tải thật và fallback đạt hai transport; job chỉ đỏ ở bước upload artifact do quota, không có ảnh/trace mới. Không tuyên bố hết lỗi UI hoặc toàn bộ EPUB tương thích.

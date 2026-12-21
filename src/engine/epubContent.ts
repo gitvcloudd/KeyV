@@ -11,6 +11,37 @@ const noteKind = (el: Element) => semantic(el).some(x=>['footnote','endnote','re
   ['doc-footnote','doc-endnote'].includes(el.getAttribute('role')||'');
 const blockNames = new Set(['p','h1','h2','h3','h4','h5','h6','blockquote','pre','li','dt','dd','div','section','article','aside','nav','header','footer','main','body','ol','ul','dl','figure','table','hr']);
 
+// An EPUB cover often uses SVG solely as a scalable wrapper for a raster.
+// Never render SVG markup, CSS, event handlers or external URLs. A vector,
+// composite, transformed or interactive SVG still needs a dedicated renderer.
+function svgRaster(el:Element):{href:string;alt?:string}|undefined {
+  const svg='http://www.w3.org/2000/svg', xlink='http://www.w3.org/1999/xlink';
+  if(el.namespaceURI!==svg) return;
+  const allowedRoot=new Set(['id','class','version','width','height','viewBox','preserveAspectRatio','role','aria-label','aria-labelledby','aria-describedby']);
+  const allowedImage=new Set(['id','class','width','height','x','y','preserveAspectRatio','href','role','aria-label','aria-labelledby','aria-describedby']);
+  function attrs(node:Element,allowed:Set<string>) {
+    return Array.from(node.attributes).every(a=>
+      a.namespaceURI==='http://www.w3.org/2000/xmlns/' ||
+      (!a.namespaceURI && allowed.has(a.name)) ||
+      (node.localName==='image' && a.namespaceURI===xlink && a.localName==='href'));
+  }
+  if(!attrs(el,allowedRoot)) return;
+  const nodes=Array.from(el.children);
+  const images=nodes.filter(n=>n.namespaceURI===svg&&n.localName==='image');
+  if(images.length!==1 || nodes.some(n=>n.namespaceURI!==svg||
+    !['title','desc','image'].includes(n.localName)||n.children.length>0)) return;
+  if(Array.from(el.childNodes).some(n=>[3,4].includes(n.nodeType)&&n.textContent?.trim())) return;
+  const image=images[0];
+  if(!attrs(image,allowedImage) || image.textContent?.trim()) return;
+  if(nodes.some(n=>n!==image&& !attrs(n,new Set(['id'])))) return;
+  const href=image.getAttribute('href'), legacy=image.getAttributeNS(xlink,'href');
+  if(href&&legacy&&href!==legacy) return;
+  const src=href||legacy;
+  if(!src) return;
+  const alt=el.getAttribute('aria-label')||image.getAttribute('aria-label')||nodes.find(n=>n.localName==='title')?.textContent?.trim()||undefined;
+  return {href:src,alt};
+}
+
 export async function projectEpub(pkg: Package) {
   const {archive,publication}=pkg;
   const warnings=new Set<string>();
@@ -151,7 +182,17 @@ export async function projectEpub(pkg: Package) {
         warnings.add('Kiểu trang/mã nhúng không được thực thi; vẫn giữ trong nguồn.');
         return;
       }
-      if(['audio','video','object','iframe','svg','math','canvas','input','form'].includes(tag))
+      if(tag==='svg') {
+        const image=svgRaster(el);
+        if(!image) throw new Error('EPUB: nội dung SVG phức tạp cần renderer chuyên biệt.');
+        const target=resolveEpubTarget(path,image.href);
+        if(target.fragment) throw new Error('EPUB: SVG ảnh có đích fragment chưa hỗ trợ.');
+        flush();mark(el,0);
+        add({type:'figure',src:await raster(target.path),alt:image.alt});
+        warnings.add('SVG bọc một ảnh raster được trình bày bằng ảnh gốc; giữ nguyên SVG trong nguồn.');
+        return;
+      }
+      if(['audio','video','object','iframe','math','canvas','input','form'].includes(tag))
         throw new Error('EPUB: nội dung '+tag+' cần renderer chuyên biệt.');
       const isBlock=blockNames.has(tag)||tag==='figcaption'||tag==='img';
       if(isBlock) flush();

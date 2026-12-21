@@ -1,6 +1,6 @@
 const {zip}=require('./epubZip.cjs');
 const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p1sAAAAASUVORK5CYII=','base64');
-function sample({version='3.0',fixed=false,encrypted=false,oversizedToc=false,fonts=false}={}) {
+function sample({version='3.0',fixed=false,encrypted=false,oversizedToc=false,fonts=false,svg=null}={}) {
   const nav=version.startsWith('3')?
     {name:'OPS/nav.xhtml',text:'<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops"><body><nav epub:type="toc"><ol><li><a href="ch1.xhtml">Mở đầu</a><ol><li><a href="ch2.xhtml#second">Tiếp theo</a><ol><li><a href="ch2.xhtml#inside">Điểm giữa đoạn</a></li><li><a href="ch2.xhtml#missing">Mục mất đích</a></li></ol></li></ol></li></ol></nav></body></html>'}:
     {name:'OPS/toc.ncx',text:'<ncx xmlns="http://www.daisy.org/z3986/2005/ncx/"><navMap><navPoint id="n1"><navLabel><text>Mở đầu</text></navLabel><content src="ch1.xhtml"/><navPoint id="n2"><navLabel><text>Tiếp theo</text></navLabel><content src="ch2.xhtml#second"/><navPoint id="n3"><navLabel><text>Điểm giữa đoạn</text></navLabel><content src="ch2.xhtml#inside"/></navPoint><navPoint id="n4"><navLabel><text>Mục mất đích</text></navLabel><content src="ch2.xhtml#missing"/></navPoint></navPoint></navPoint></navMap></ncx>'};
@@ -15,6 +15,12 @@ function sample({version='3.0',fixed=false,encrypted=false,oversizedToc=false,fo
     {name:'OPS/img.png',text:png},
     {name:'OPS/style.css',text:'@import url(https://keyv-test.invalid/import.css); @font-face {font-family:bad;src:url(https://keyv-test.invalid/font.woff2)} .sample {font-weight:700; background-image:url(https://keyv-test.invalid/pic.png)}'},
   ];
+  if(svg) {
+    const img='<image width="100" height="100" xlink:href="'+(svg==='external'?'https://keyv-test.invalid/image.png':'img.png')+'"/>';
+    const wrapper='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100%" height="100%" viewBox="0 0 100 100"><title>Minh họa</title>'+img+(svg==='complex'?'<path d="M0 0L10 10"/>':'')+'</svg>';
+    const ch=items.find(i=>i.name==='OPS/ch1.xhtml');
+    ch.text=ch.text.replace('<img src="img.png" alt="Minh họa"/>',wrapper);
+  }
   if(fonts) {
     const fs=require('node:fs'), path=require('node:path');
     const root=path.resolve(__dirname,'../../node_modules/@fontsource/literata');
