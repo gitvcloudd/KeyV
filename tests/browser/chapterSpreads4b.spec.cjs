@@ -34,7 +34,7 @@ async function start(page, marker, mode) {
     });
     try {
       const tx = db.transaction(['books', 'chapters', 'assets_settings', 'progress'], 'readwrite');
-      tx.objectStore('books').put({ ...book, curCh, chapters: chapters.length });
+      tx.objectStore('books').put({ ...book, summary:'', curCh, chapters: chapters.length });
       for (const chapter of chapters) {
         tx.objectStore('chapters').put(chapter);
         tx.objectStore('assets_settings').delete(['keyv:toc:1', book.id, chapter.key]);

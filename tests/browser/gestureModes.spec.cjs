@@ -30,7 +30,7 @@ async function launch(page,motion){
 for(const motion of ['slide','none','flip']) test('center touch policy '+motion,async({page})=>{
   const {phase,room,stroke,at,rest}=await launch(page,motion);
   // On a phone, opening exposes a blank inside board before the title.
-  const title=room.locator('.reader-title-page');
+  const title=room.locator('.reader-right-page > .reader-title-page');
   await stroke(201,69);await phase('title');
   await expect(title).toHaveAttribute('data-blank','true');
   await stroke(198,51);await expect(title).toHaveAttribute('data-blank','false');
@@ -63,7 +63,7 @@ test('same controls and physical bounds across scroll and page modes',async({pag
   await room.getByRole('switch',{name:'Chạm mép trên và dưới'}).tap();
   await tap('Đóng cử chỉ');
   await page.touchscreen.tap(192,78);await phase('title');
-  const title=room.locator('.reader-title-page');
+  const title=room.locator('.reader-right-page > .reader-title-page');
   await expect(title).toHaveAttribute('data-blank','true');
   await stroke(200,54);await expect(title).toHaveAttribute('data-blank','false');
   await phase('title');await rest();
@@ -99,7 +99,7 @@ for (const [width,height] of [[1440,900],[844,390],[740,346],[320,568]]) {
         await tap('Tùy chỉnh đọc');await tap('Trang');await tap('Cuộn dọc');await tap('Đóng tùy chỉnh');
       }else if(state!=='cover'){
         const one=await room.locator('.reader-book-shell').getAttribute('data-columns')==='1';
-        const title=room.locator('.reader-title-page');
+        const title=room.locator('.reader-right-page > .reader-title-page');
         if(state==='content' && one){
           await expect(title).toHaveAttribute('data-blank','true');
           await page.keyboard.press('ArrowRight');

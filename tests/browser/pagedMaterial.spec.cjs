@@ -46,6 +46,7 @@ test('edge is wider and upper and lower pulls lift differently', async ({page}, 
   const reader = await open(page);
   await page.keyboard.press('ArrowRight');
   await expect(reader).toHaveAttribute('data-phase', 'title');
+  await require('./reader-fixture.cjs').passEndpaper(page);
   await page.keyboard.press('ArrowRight');
   await expect(reader).toHaveAttribute('data-phase', 'content');
   const layer = reader.locator('.reader-paper-turn');

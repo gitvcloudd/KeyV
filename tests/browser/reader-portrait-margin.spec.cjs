@@ -10,6 +10,7 @@ test('4B portrait paper leaves symmetric space and keeps settled text and contro
   await page.locator('.home-actions').getByRole('button', { name: /Đọc thử/ }).click();
   const reader = page.locator('[data-keyv-reader]');
   await reader.getByRole('button', { name: 'Chạm bìa để mở' }).click();
+  await require('./reader-fixture.cjs').passEndpaper(page);
   await page.keyboard.press('ArrowRight');
   const metrics = () => page.evaluate(() => {
     const shell = document.querySelector('.reader-book-shell');

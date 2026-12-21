@@ -120,7 +120,7 @@ test('quick-exit: flush a committed movement before debounce and exit from stati
 test('dossier: chapter entry returns to the same dossier and focused chapter', async ({ page }, testInfo) => {
   await seed(page);
   await expect(page.locator('.home-actions')).toContainText('Đọc tiếp');
-  await page.locator('.home-actions').getByRole('button', { name: 'Hồ sơ', exact: true }).click();
+  await page.locator('.home-actions').getByRole('button', { name: 'Hồ sơ ấn bản · Kiếm Lai', exact: true }).click();
   const dossier = page.getByRole('dialog', { name: 'Hồ sơ ấn bản', exact: true });
   await expect(dossier.locator('h2')).toHaveText('Kiếm Lai');
   const chapter = page.locator('[data-chapter-key="kiem-lai:1"]');
@@ -165,3 +165,7 @@ for (const preview of [false, true]) {
     await evidence(page, testInfo, 'returned-to-library');
   });
 }
+
+test.beforeEach(async ({page})=>{
+  await page.addInitScript(()=>localStorage.setItem('keyv.animate','no'));
+});

@@ -188,3 +188,7 @@ test('4A: aborted progress write rolls both stores back, reports failure and all
   await expect.poll(async () => (await progress(page)).location.blockId).not.toBe(original.location.blockId);
   await proof(info, { rollback: original.location, retry: (await progress(page)).location });
 });
+
+test.beforeEach(async ({page})=>{
+  await page.addInitScript(()=>localStorage.setItem('keyv.animate','no'));
+});

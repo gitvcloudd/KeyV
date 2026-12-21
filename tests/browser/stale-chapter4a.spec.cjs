@@ -204,3 +204,7 @@ for (const revision of ['r2', 'r']) {
     expect(await page.evaluate(() => window.boundary)).toEqual({ body: [key(1)], sidecars: [], progress: 0 });
   });
 }
+
+test.beforeEach(async ({page})=>{
+  await page.addInitScript(()=>localStorage.setItem('keyv.animate','no'));
+});

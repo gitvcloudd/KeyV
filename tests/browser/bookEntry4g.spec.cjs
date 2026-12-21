@@ -45,6 +45,7 @@ test('4G: touch, reverse, cancel and keyboard traverse both book leaves without 
   await phase('cover');
   await swipe(290, 90);
   await phase('title');
+  await require('./reader-fixture.cjs').passEndpaper(page,()=>swipe(290,90));
   await swipe(290, 90);
   await phase('content');
   await expect(room.locator('.reader-status')).toContainText(/[Kk]hông (lưu|ghi).*tiến độ/);
@@ -71,6 +72,8 @@ test('4G: touch, reverse, cancel and keyboard traverse both book leaves without 
   await expect(body).toHaveAttribute('data-page-first', '1');
   await body.press('ArrowLeft');
   await phase('title');
+  await page.keyboard.press('ArrowLeft');
+  await expect(room.locator('.reader-title-page')).toHaveAttribute('data-blank','true');
   await page.keyboard.press('ArrowLeft');
   await phase('cover');
   await exitReader(page);
@@ -102,6 +105,7 @@ test('4G: one touchscreen tap turns only one leaf across the first-page boundary
   await phase('cover');
   await tap(room.locator('.cover-hit'), .9);
   await phase('title');
+  await require('./reader-fixture.cjs').passEndpaper(page,()=>tap(title,.9));
   await tap(title, .9);
   await phase('content');
   await expect(body).toHaveAttribute('data-page-first', '1');
@@ -116,9 +120,12 @@ test('4G: one touchscreen tap turns only one leaf across the first-page boundary
   await tap(body, .09);
   await phase('title');
   await tap(title, .09);
+  await expect(title).toHaveAttribute('data-blank','true');
+  await tap(title, .09);
   await phase('cover');
   await page.keyboard.press('Enter');
   await phase('title');
+  await require('./reader-fixture.cjs').passEndpaper(page);
   await page.keyboard.press('ArrowRight');
   await phase('content');
 });

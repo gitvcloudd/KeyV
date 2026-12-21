@@ -145,6 +145,9 @@ test('4A: changed revision cannot resume or replace old position without visible
   await expect(reader(page)).toHaveAttribute('data-phase', 'cover');
   await expect(page.locator('.reader-status')).toContainText(/mốc/i);
   await page.getByRole('button', { name: 'Chạm bìa để mở' }).click();
+  await expect(reader(page)).toHaveAttribute('data-phase','title');
+  await page.keyboard.press('ArrowRight');
+  await expect(reader(page).locator('.reader-title-page')).toHaveAttribute('data-intro','true');
   await page.keyboard.press('ArrowRight');
   await expect(reader(page)).toHaveAttribute('data-phase', 'content');
   // At chapter start this is now a real turn back to the title sheet.

@@ -66,3 +66,7 @@ test('Điều hướng và tìm kiếm',async ({page})=>{
   await page.keyboard.press('/');
   await expect(page.locator('input:focus')).toBeVisible();
 });
+
+test.beforeEach(async ({page})=>{
+  await page.addInitScript(()=>localStorage.setItem('keyv.animate','no'));
+});

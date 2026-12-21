@@ -11,7 +11,7 @@ test('4G.1: Aa shows full named samples, preserves both tones and stays operable
   const saved = await progress(page);
   const root = page.locator('[data-keyv-reader]');
   const panel = page.locator('dialog.reading-panel');
-  const title = panel.getByRole('heading', { name: 'Chủ đề & Trình bày' });
+  const title = panel.getByRole('heading', { name: 'Chủ đề & Cài đặt' });
   const list = panel.locator('.reading-options');
   const selected = panel.locator('[data-paper-id][aria-pressed=true]');
   await button(page, 'Tùy chỉnh đọc').click();

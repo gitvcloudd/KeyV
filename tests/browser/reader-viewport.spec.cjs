@@ -10,11 +10,15 @@ test('portrait: give the chapter room without hiding the notice or shrinking tou
   await page.locator('.home-actions button').first().tap();
   const reader = page.locator('[data-keyv-reader]');
   await expect(reader).toHaveAttribute('data-phase', 'cover');
-  await reader.getByRole('button', { name: 'Chạm bìa để mở' }).tap();
+  const firstCover=reader.locator('.cover-hit');
+  const coverRect=await firstCover.boundingBox();
+  await page.touchscreen.tap(coverRect.x+coverRect.width*.91,coverRect.y+coverRect.height*.5);
   await expect(reader).toHaveAttribute('data-phase', 'title');
+  await require('./reader-fixture.cjs').passEndpaper(page);
   const title = await reader.locator('.reader-title-page').boundingBox();
-  await reader.locator('.reader-title-page').tap();
+  await page.touchscreen.tap(title.x+title.width*.91,title.y+title.height*.5);
   await expect(reader).toHaveAttribute('data-phase', 'content');
+  await page.keyboard.press('F2');
   await expect(reader).toHaveAttribute('data-focused', 'true');
   expect(await reader.locator('.reader-right-page').boundingBox()).toEqual(title);
   await page.touchscreen.tap(192, 331);

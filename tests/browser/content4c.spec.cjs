@@ -37,7 +37,10 @@ test.use({ viewport: { width: 390, height: 704 }, hasTouch: true, reducedMotion:
 async function open(page, saved = { blockId: 'line', offset: 0 }, edition = chapter) {
   page.on('pageerror', e => { throw e; });
   page.on('request', req => { if (req.url().includes('invalid.example')) throw Error('External raster request'); });
-  await page.addInitScript(() => localStorage.setItem('keyv.animate', 'no'));
+  await page.addInitScript(() => {
+    localStorage.setItem('keyv.animate', 'no');
+    localStorage.setItem('keyv.reader.book.v1.kiem-lai.mode','scroll');
+  });
   await seed(page);
   await page.evaluate(async ({ ch, saved }) => {
     const canvas = document.createElement('canvas');

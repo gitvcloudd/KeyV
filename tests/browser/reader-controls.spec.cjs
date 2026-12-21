@@ -141,7 +141,10 @@ test('4B controls: an exact chapter crossing does not silently hop over a remove
       const req = indexedDB.open('keyv_library_v2');
       req.onsuccess = () => resolve(req.result);
     });
-    const tx = db.transaction(['chapters', 'progress'], 'readwrite');
+    // The one-leaf fixture has no separate introduction.
+    const tx = db.transaction(['chapters', 'progress','books'], 'readwrite');
+    const books=tx.objectStore('books'),q=books.get(book);
+    q.onsuccess=()=>books.put({...q.result,summary:''});
     for (const i of [1, 2, 3]) tx.objectStore('chapters').put({
       ...source, key: book + ':' + i, title: 'Đích ' + i, chapterIndex: i,
       blocks: [{ id: 'p32', type: 'p', text: 'Chỉ có một trang ' + i }],
@@ -177,4 +180,8 @@ test('4B controls: an exact chapter crossing does not silently hop over a remove
   await expect(view(page).locator('h1')).toHaveText('Đích 1');
   await expect(page.locator('.reader-prose')).toHaveCount(1);
   expect(await progress(page)).toEqual(saved);
+});
+
+test.beforeEach(async ({page})=>{
+  await page.addInitScript(()=>localStorage.setItem('keyv.animate','no'));
 });

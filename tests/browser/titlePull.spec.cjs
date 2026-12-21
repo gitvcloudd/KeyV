@@ -9,6 +9,7 @@ for(const phone of [false,true]) test('physical title follows '+(phone?'finger':
   await page.waitForSelector('[data-phase=cover]');
   await page.keyboard.press('ArrowRight');
   await page.waitForSelector('[data-phase=title]');
+  if(phone) await require('./reader-fixture.cjs').passEndpaper(page);
   const shell=page.locator('.reader-book-shell'), box=await shell.boundingBox();
   const c=await page.context().newCDPSession(page);
   const x=box.x+box.width-18,y=box.y+box.height*.76;
@@ -23,7 +24,9 @@ for(const phone of [false,true]) test('physical title follows '+(phone?'finger':
     await move(.41);
     await expect(turn).toBeVisible();
     await expect(shell).toHaveAttribute('data-page-view','title');
-    await expect(turn.locator('[data-face=back] .reader-turn-ink')).toContainText('Biên giới Khoa học');
+    const back=turn.locator('[data-face=back] .reader-turn-ink');
+    await expect(back).toContainText('Giới thiệu tác phẩm');
+    await expect(back).toContainText('Từ trạm radar Hồng Ngạn');
     await expect.poll(async()=>Number(await turn.getAttribute('data-progress'))).toBeCloseTo(.41,1);
     await page.screenshot({path:test.info().outputPath(commit?'release.png':'cancel.png')});
     if(!commit){

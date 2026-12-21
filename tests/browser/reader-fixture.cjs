@@ -183,3 +183,17 @@ async function exitReader(page) {
   await expect(reader).toHaveCount(0);
 }
 module.exports.exitReader = exitReader;
+
+// The single-page inside board has no text address. Assert it explicitly
+// and wait for the moving copy to clear before interacting with the title.
+module.exports.passEndpaper=async function passEndpaper(page,advance=()=>page.keyboard.press('ArrowRight')){
+  const shell=page.locator('.reader-book-shell');
+  const title=shell.locator('.reader-right-page > .reader-title-page');
+  await expect(shell).toHaveAttribute('data-columns','1');
+  await expect(title).toHaveAttribute('data-blank','true');
+  await expect(title.locator('h1')).toBeHidden();
+  await advance();
+  await expect(title).toHaveAttribute('data-blank','false');
+  await expect(title.locator('h1')).toBeVisible();
+  await expect(shell.locator('.reader-paper-turn')).toHaveCount(0);
+};

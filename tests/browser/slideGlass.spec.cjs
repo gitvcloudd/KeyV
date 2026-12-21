@@ -13,6 +13,7 @@ for(const [width,height] of [[360,740],[980,1668],[1366,768]]) {
       await page.waitForSelector('[data-phase=cover]');
       await page.keyboard.press('ArrowRight');
       await page.waitForSelector('[data-phase=title]');
+  if(width<1200) await require('./reader-fixture.cjs').passEndpaper(page);
       const sheet=await page.locator('.reader-title-page:visible').first().boundingBox();
       const shell=page.locator('.reader-book-shell');
       const box=await shell.boundingBox();

@@ -5,7 +5,7 @@ for(const [width,height,mobile,mode] of [[390,670,true,'auto'],[390,844,true,'sc
   const context=await browser.newContext({viewport:{width,height},isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce'});
   const page=await context.newPage();
   try{
-   await page.addInitScript(mode=>{localStorage.setItem('keyv.reader.mode',mode);localStorage.setItem('keyv.animate','no')},mode);
+   await page.addInitScript(mode=>{localStorage.setItem('keyv.reader.book.v1.tam-the-1.mode',mode);localStorage.setItem('keyv.animate','no')},mode);
    await ready(page);await page.locator('.home-actions button').first().click();
    const room=page.locator('[data-keyv-reader]'),shell=room.locator('.reader-book-shell');
    await expect(room).toHaveAttribute('data-phase','cover');
@@ -15,6 +15,13 @@ for(const [width,height,mobile,mode] of [[390,670,true,'auto'],[390,844,true,'sc
    await expect.poll(async()=>Number((await art.getAttribute('viewBox')).split(' ')[3])*cover.width/cover.height).toBeCloseTo(300,1);
    await room.getByRole('button',{name:'Chạm bìa để mở'}).click();
    await expect(room).toHaveAttribute('data-phase','title');
+   if(mode==='auto') await require('./reader-fixture.cjs').passEndpaper(page);
+   else {
+     await expect(room.locator('.reader-title-page')).toHaveAttribute('data-intro','false');
+     await page.keyboard.press('ArrowRight');
+     await expect(room.locator('.reader-title-page')).toHaveAttribute('data-intro','true');
+   }
+   await page.keyboard.press('F2');
    await expect(room).toHaveAttribute('data-focused','true');
    await expect(room.locator('.reader-toolbar')).toBeHidden();
    expect(await rect()).toEqual(cover);
