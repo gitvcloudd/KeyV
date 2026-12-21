@@ -63,10 +63,15 @@ test('4G: touch, reverse, cancel and keyboard traverse both book leaves without 
   await showTools(page);
   await button('Trang trước').tap();
   await phase('title');
+  await expect(room.locator('.reader-title-page')).toHaveAttribute('data-intro','true');
+  await button('Về trang tên sách').tap();
+  await expect(room.locator('.reader-title-page')).toHaveAttribute('data-intro','false');
   await button('Về bìa sách').tap();
   await phase('cover');
   await room.locator('.flow-cover').press('Enter');
   await phase('title');
+  await page.keyboard.press('ArrowRight');
+  await expect(room.locator('.reader-title-page')).toHaveAttribute('data-intro','true');
   await page.keyboard.press('ArrowRight');
   await phase('content');
   await showTools(page);

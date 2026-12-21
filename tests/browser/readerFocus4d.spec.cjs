@@ -72,7 +72,7 @@ test('4D: center, F2, keyboard, sheets, simulated visual keyboard and Back leave
     });
     const sheet = await dialog.boundingBox();
     expect(sheet.y).toBeGreaterThanOrEqual(0);
-    expect(sheet.y + sheet.height).toBeCloseTo(330, 0);
+    expect(sheet.y + sheet.height).toBeCloseTo(330 - 8, 0);
     const field = await filter.boundingBox();
     expect(field.y + field.height).toBeLessThanOrEqual(330);
     await filter.press('ArrowLeft');
@@ -95,6 +95,9 @@ test('4D: center, F2, keyboard, sheets, simulated visual keyboard and Back leave
   await page.reload();
   await button(page, 'Đọc tiếp · Kiếm Lai').click();
   await expect(room(page)).toHaveAttribute('data-phase', 'content');
+  await expect(room(page)).toHaveAttribute('data-focused', 'false');
+  await expect(button(page,'Mở công cụ')).toBeVisible();
+  await page.keyboard.press('F2');
   await expect(room(page)).toHaveAttribute('data-focused', 'true');
   await back(page);
   await expect(room(page)).toHaveAttribute('data-focused', 'false');

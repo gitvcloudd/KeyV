@@ -57,7 +57,7 @@ html .reader-portal[data-paper] .reader-navigator .nav-tools button {border-radi
   html .reader-portal[data-paper] dialog.reading-panel {
     inset:auto 0 max(24px,4dvh);
     margin:0 auto;
-    width:min(960px, max(780px,55vw), 100vw - 48px);
+    width:min(960px, max(880px,55vw), 100vw - 48px);
     --settings-space:20px;
   }
   html .reader-portal dialog.reading-panel>div {

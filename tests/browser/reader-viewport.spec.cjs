@@ -28,7 +28,7 @@ test('portrait: give the chapter room without hiding the notice or shrinking tou
   const body = reader.locator('.reader-body-scroll');
   await expect(body.locator('[data-reader-block]').first()).toBeVisible();
 
-  for (const [width, height, paperInset] of [[320, 568, 6], [430, 691, 27.64], [384, 662, 26.48]]) {
+  for (const [width, height, paperInset] of [[320, 568, 6], [430, 691, 7.74], [384, 662, 6.912]]) {
     await page.setViewportSize({ width, height });
     await expect(notice).toBeInViewport({ ratio: 1 });
     const metrics = await reader.evaluate(async root => {
@@ -56,7 +56,9 @@ test('portrait: give the chapter room without hiding the notice or shrinking tou
     expect(metrics.paperWidth).toBeCloseTo(width - 2 * Math.max(6, .018 * width), 1);
     expect(metrics.textWidth).toBeGreaterThanOrEqual(width - 60);
     expect(metrics.paperHeight).toBeCloseTo(height - 2 * paperInset, 0);
-    expect(metrics.height).toBeGreaterThanOrEqual(height - 2 * paperInset - 25);
+    // One 24px running head and 12px at each edge of the physical leaf.
+    await expect(reader.locator('.reader-content-page > .reader-furniture')).toHaveCount(1);
+    expect(metrics.height).toBeCloseTo(metrics.paperHeight - 48, 0);
     expect(metrics.overflow).toBeLessThanOrEqual(1);
     expect(metrics.touch).toBe(true);
   }
@@ -68,10 +70,11 @@ test('portrait: give the chapter room without hiding the notice or shrinking tou
   await reader.getByRole('button', { name: 'Trang', exact: true }).tap();
   await reader.getByRole('button', { name: 'Xem bìa', exact: true }).tap();
   await expect(reader).toHaveAttribute('data-phase', 'cover');
-  await expect(reader.locator('.reader-cover-layer')).toHaveCount(0);
-  const cover = await reader.locator('.reader-static-cover').boundingBox();
+  await expect(reader.locator('.reader-static-cover')).toHaveCount(0);
+  await expect(reader.locator('.reader-cover-layer')).toHaveCount(1);
+  const cover = await reader.locator('.cover-hit').boundingBox();
   expect(cover).toEqual(await reader.locator('.reader-book-shell').boundingBox());
-  await reader.getByRole('button', { name: 'Chạm bìa để mở' }).tap();
+  await page.touchscreen.tap(cover.x+cover.width*.91,cover.y+cover.height*.5);
   await expect(reader).toHaveAttribute('data-phase', 'content');
   expect(await body.boundingBox()).toEqual(rect);
   await showTools(page);

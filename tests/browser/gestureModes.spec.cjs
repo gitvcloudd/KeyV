@@ -85,7 +85,11 @@ test('same controls and physical bounds across scroll and page modes',async({pag
   await stroke(184,182,-200);
   await page.evaluate(()=>window.stopped);
   await expect.poll(()=>room.locator('.reader-body-scroll').evaluate(e=>e.scrollTop)).toBeGreaterThan(5);
-  await tap('Trang trước');await phase('title');
+  await require('./reader-fixture.cjs').showTools(page);
+  await tap('Về trang giới thiệu');await phase('title');
+  await expect(title).toHaveAttribute('data-intro','true');
+  await tap('Về trang tên sách');
+  await expect(title).toHaveAttribute('data-intro','false');
   await tap('Về bìa sách');await phase('cover');
   expect(await bounds()).toEqual(start);
   await tap('Tùy chỉnh đọc');await tap('Trang');await tap('Phân trang');await tap('Đóng tùy chỉnh');

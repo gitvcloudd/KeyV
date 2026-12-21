@@ -10,9 +10,11 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('keyv.animate', 'no'));
 });
 
-test('4G.1: stable hinge and real paper in both directions on first desktop open', async ({ page }) => {
+test('4G.1: stable hinge and real paper in both directions on first desktop open', async ({ page }, info) => {
   await page.clock.install();
   await ready(page);
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({path:info.outputPath('shelf-desktop.jpg'), quality:82});
   await page.locator('.home-actions button').first().click();
   await phase(page, 'cover');
   await expect(shell(page)).toHaveAttribute('data-columns', '2');
@@ -197,7 +199,7 @@ test('4G.2: narrowing an open book never opts the reader into scrolling or chang
   await expect(room(page).locator('.reader-paper-turn')).toHaveCount(0);
 });
 
-test('4G.2: first phone visit opens a physical book and supports switching both ways', async ({ page }) => {
+test('4G.2: first phone visit opens a physical book and supports switching both ways', async ({ page }, info) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await ready(page);
   await page.locator('.home-actions button').first().click();
@@ -225,5 +227,6 @@ test('4G.2: first phone visit opens a physical book and supports switching both 
   await phase(page, 'content');
   await expect(room(page).locator('.reader-paper-turn')).toHaveCount(0);
   await expect(room(page).locator('.reader-pages')).toHaveAttribute('data-page-first','1');
+  await page.screenshot({path:info.outputPath('reader-preview.jpg'),quality:88});
 });
 

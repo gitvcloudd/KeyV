@@ -4,10 +4,11 @@ const { ready, seed, resume, showTools } = require('./reader-fixture.cjs');
 test.use({ reducedMotion: 'reduce', hasTouch: true });
 
 for (const [width, height] of [[360, 635], [430, 691], [390, 844]]) {
-  test('Điều hướng ở ' + width, async ({ page }) => {
+  test('Điều hướng ở ' + width, async ({ page }, info) => {
     await page.setViewportSize({ width, height });
     await ready(page);
     await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({path:info.outputPath('shelf-'+width+'.jpg'),quality:88});
     const dock = page.locator('.mobile-bottom-dock');
     const box = await dock.boundingBox();
     const hero = await page.locator('.home-trial').boundingBox();

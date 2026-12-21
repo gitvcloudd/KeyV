@@ -118,14 +118,15 @@ test('mobile home: dynamic bottom safe area moves only the dock, not the book, s
     await page.setViewportSize({ width: 384, height });
     await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom } });
     const sample = await page.evaluate(async y => {
-      scrollTo({ top: y, behavior: 'instant' });
+      const view = document.querySelector('#collection-viewport');
+      view.scrollTo({ top: y, behavior: 'instant' });
       window.dispatchEvent(new Event('resize'));
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       const rect = selector => document.querySelector(selector).getBoundingClientRect();
       return {
-        ledge: rect('.kv-plinth').top + scrollY,
-        cover: rect('.kv-hit[aria-pressed=true]').top + scrollY,
-        tray: rect('.kv-rail').height, offset: scrollY,
+        ledge: rect('.kv-plinth').top + view.scrollTop,
+        cover: rect('.kv-hit[aria-pressed=true]').top + view.scrollTop,
+        tray: rect('.kv-rail').height, offset: view.scrollTop,
         // The full-width Sequoia dock paints through the inset. Only the
         // interactive capsule needs to end above the system gesture area.
         safeBottom: innerHeight - rect('.mobile-bottom-dock .dock-glass-capsule').bottom,

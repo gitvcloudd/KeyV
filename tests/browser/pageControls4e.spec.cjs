@@ -152,12 +152,25 @@ test('4E: one slow corner drag, reversal, cancellation, pinch and back during a 
 test('4E: keyboard, Back, settings, fold and quick exit cancel only the unfinished leaf', async ({ page }) => {
   const start = await single(page);
   const saved = await progress(page);
-  await page.clock.install();
-  await page.clock.pauseAt(await page.evaluate(() => new Date(Date.now() + 1000).toISOString()));
+  // The compositor owns the fold clock. Hold the real effects half-way
+  // through each turn so input tests cannot race a 420 ms transition.
+  await showTools(page);
+  await page.evaluate(() => {
+    const observer = new MutationObserver(() => {
+      const layer = document.querySelector('.reader-paper-turn');
+      if (!layer) return;
+      for (const animation of layer.getAnimations({subtree:true})) {
+        animation.pause();
+        animation.currentTime = 194;
+      }
+    });
+    observer.observe(document.querySelector('.reader-book-shell'), {subtree:true, childList:true});
+  });
   const click = name => button(page, name).evaluate(el => el.click());
   const begin = async () => {
     await body(page).press('PageDown');
-    await page.clock.runFor(194);
+    await expect.poll(() => turn(page).evaluate(layer => layer.getAnimations({subtree:true})
+      .some(a => a.playState === 'paused' && a.currentTime === 194))).toBe(true);
     await expect(turn(page)).toHaveAttribute('data-motion', 'flip');
     expect(await first(page)).toBe(start);
   };
@@ -178,15 +191,13 @@ test('4E: keyboard, Back, settings, fold and quick exit cancel only the unfinish
   await page.keyboard.press('Alt+PageUp');
   await expect(turn(page)).toHaveCount(0);
   await expect(room(page)).toHaveAttribute('data-phase', 'closing');
-  await page.clock.runFor(700);
+  await expect(room(page)).toHaveAttribute('data-phase', 'cover');
   await click('Chạm bìa để mở');
-  await page.clock.runFor(700);
   await expect(room(page)).toHaveAttribute('data-phase', 'content');
   expect(await first(page)).toBe(start);
   await showTools(page);
   await begin();
   await click('Thoát phòng đọc');
-  await page.clock.runFor(800);
   await expect(room(page)).toHaveCount(0);
   expect(await writes(page)).toBe(0);
   expect(await progress(page)).toEqual(saved);

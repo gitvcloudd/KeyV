@@ -89,7 +89,10 @@ for(const [width,height,pages] of [[1707,944,30],[390,670,57]]){
     expect(metrics.width).toBeGreaterThan(1350);expect(metrics.height).toBeGreaterThan(850);
     expect(edge.width/metrics.width).toBeCloseTo(.021, 2);
    } else {
-    expect(metrics.width/metrics.height).toBeGreaterThan(.60);
+    // The open sheet fills a portrait display. Only the closed art is 5:7.
+    const edgeInset = Math.max(6, width * .018);
+    expect(metrics.width).toBeCloseTo(width - edgeInset * 2, 0);
+    expect(metrics.height).toBeCloseTo(height - edgeInset * 2, 0);
     expect(metrics.height).toBeGreaterThan(610);expect(metrics.margin).toBeGreaterThanOrEqual(20);
     expect(edge.x+edge.width).toBeLessThanOrEqual(width);
    }

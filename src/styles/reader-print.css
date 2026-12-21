@@ -17,7 +17,7 @@
   --edge-unread-width: calc(var(--stack) * (1 - var(--turned)));
   --gutter-radius: clamp(14px, 1.5vw, 27px);
   --gutter-shade: linear-gradient(90deg, transparent,
-    #2523210a 18%, #2523211c 32%, #25232121 42%, #25232133 47%,
+    #2523210f 18%, #2523211c 32%, #25232121 42%, #25232133 47%,
     #19171556 50%, #25232130 53%, #25232121 60%, #2523210c 73%, transparent 94%);
   --paper-surface: linear-gradient(90deg, #25232113,
     transparent var(--fore-edge), transparent calc(100% - var(--fore-edge)), #25232116);

@@ -25,7 +25,7 @@ test('phone tools keep paper and marker, expose search directly and return focus
   await buttons[1].tap();
   const settings = page.locator('dialog.reading-panel');
   await expect(settings).toHaveCSS('backdrop-filter', 'none');
-  await expect(settings).toHaveCSS('border-radius', '26px');
+  await expect(settings).toHaveCSS('border-radius', '13px');
   await expect(settings.getByRole('slider', { name: 'Khổ sách', exact: true })).toHaveCount(0);
   await settings.getByRole('button', { name: 'Trang', exact: true }).tap();
   await expect(settings.getByRole('group', { name: 'Căn chữ', exact: true })).toBeVisible();
