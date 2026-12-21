@@ -75,6 +75,7 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
       setReady(true);
       if (diag.engine.startsWith('Bộ nhớ')) showToast('Kho tạm: thay đổi sẽ mất khi đóng hoặc tải lại thẻ.');
     }).catch(error => {
+      if (mounted) console.warn('KeyV storage initialization failed:', error instanceof Error ? error.name : 'UnknownError');
       if (mounted) setToastMessage(error.name === 'BlockedError' ? error.message :
         'Không mở được kho sách. Dữ liệu cũ được giữ nguyên. Hãy kiểm tra quyền lưu rồi tải lại.');
     });

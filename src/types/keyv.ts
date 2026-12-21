@@ -236,6 +236,7 @@ export interface StorageDiagnostics {
   engine: 'IndexedDB v2 (5 kho)' | 'Bộ nhớ đệm RAM (Fallback)';
   dbName: string;
   version: number;
+  fallbackReason?: string;
   booksCount: number;
   chaptersCount: number;
   progressCount: number;

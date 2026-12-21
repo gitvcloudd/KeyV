@@ -78,3 +78,28 @@ test('P5: UTF-16 BOM and Vietnamese decomposed characters survive import', async
   assert.deepEqual(c.blocks.map(b=>b.text),['Tiếng Việt a\u0301','  Thơ xuống dòng']);
   assert.deepEqual(Buffer.from(await (await db.getOriginalSource(createdBooks[0].id)).blob.arrayBuffer()),original);
 });
+
+test('P5: Markdown projects simple headings, quotes and fenced code while preserving unsupported syntax and source', async () => {
+  const {db,ingest}=await setup();
+  const text='# Tiêu đề\r\n> Lời trích\r\n```js\r\n  let x = "<script>";\r\n```\r\n- Mục **đậm**\r\n[link](https://example.invalid)\r\n<img src="https://example.invalid/image">\r\nTiếng Việt a\u0301';
+  const r=await ingest([file('mau.md',text)],0);
+  assert.equal(r.summaries[0].status,'imported');
+  assert.match(r.summaries[0].message,/bộ nhớ tạm/);
+  assert.match(r.summaries[0].message,/MD:/);
+  const b=r.createdBooks[0];
+  assert.equal(b.format,'MD');
+  const ch=(await db.getReaderChapter(b.id)).chapter;
+  assert.deepEqual(ch.blocks.map(({type,text})=>[type,text]),[
+    ['subhead','Tiêu đề'],['quote','Lời trích'],['code','  let x = "<script>";'],
+    ['p','- Mục **đậm**'],['p','[link](https://example.invalid)'],['p','<img src="https://example.invalid/image">'],['p','Tiếng Việt a\u0301']
+  ]);
+  assert.equal(await (await db.getOriginalSource(b.id)).blob.text(),text);
+  assert.equal(await db.getReaderProgress(b.id),undefined);
+});
+test('P5: Markdown unclosed fences and nested/escaped markers stay literal',()=>{
+  const {markdownAdapter}=loadTs()('src/engine/markdownAdapter.ts');
+  const text='\\# escaped\n> > nested\n    # indentation\n~~~\n  not closed';
+  const result=markdownAdapter.parse(new TextEncoder().encode(text),'Test');
+  assert.deepEqual(result.chapters[0].blocks.map(b=>[b.type,b.text]),text.split('\n').map(line=>['p',line]));
+  assert.match(result.warnings.join(' '),/chưa đóng/);
+});

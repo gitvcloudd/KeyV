@@ -87,7 +87,9 @@ export async function processPickedFilesToIndexedDB(
         report('duplicate','Sách đã có trong tủ; giữ nguyên dữ liệu đọc.'); continue;
       }
       createdBooks.push(book);
-      report('imported',model.warnings?.length ? 'Đã nhập nội dung · '+model.warnings.join(' ') : 'Đã nhập nội dung',chapters.reduce((n,c)=>n+c.blocks.length,0));
+      const durable = storageAdapter.durableStorage;
+      const message = durable ? 'Đã nhập nội dung' : 'Đã nhập vào bộ nhớ tạm · Sẽ mất khi đóng hoặc tải lại';
+      report('imported',message + (model.warnings?.length ? ' · '+model.warnings.join(' ') : ''),chapters.reduce((n,c)=>n+c.blocks.length,0));
     } catch (e) {
       report(e instanceof UnsupportedBookError?'unsupported':'error',e instanceof Error?e.message:'Không thể nhập tệp.');
     }

@@ -4,7 +4,7 @@ import { chapterLength } from '../reader/textAddress';
 import { readerRaster } from '../reader/readerRaster';
 import type { FormatAdapter, ReflowBook } from './bookModel';
 
-function decode(bytes: Uint8Array) {
+export function decodeText(bytes: Uint8Array) {
   // Do not replace undecodable sequences with U+FFFD; keep the original
   // source intact and ask the user for a supported encoding.
   const utf16le = bytes[0] === 255 && bytes[1] === 254;
@@ -31,7 +31,7 @@ const reflow = (title: string, chapters: ReflowBook['chapters']): ReflowBook =>
 
 export const textAdapter = {
   parse(bytes: Uint8Array, title: string) {
-    const blocks: KvbSemanticBlock[] = decode(bytes).split(/\r\n|\n|\r/).map(text=>({type:'p',text}));
+    const blocks: KvbSemanticBlock[] = decodeText(bytes).split(/\r\n|\n|\r/).map(text=>({type:'p',text}));
     return reflow(title,[chapter(title,blocks)]);
   },
 } satisfies FormatAdapter;
@@ -40,7 +40,7 @@ export const kvbAdapter = {
   parse(bytes: Uint8Array, title: string) {
     let rows: unknown[];
     try {
-      rows = decode(bytes).split(/\r\n|\n|\r/).filter(line=>line.trim()).map(line=>JSON.parse(line));
+      rows = decodeText(bytes).split(/\r\n|\n|\r/).filter(line=>line.trim()).map(line=>JSON.parse(line));
     } catch { throw new Error('KVB JSONL không hợp lệ.'); }
     if (!rows.length) throw new Error('KVB không có nội dung.');
     const records = rows.every(r=>r && typeof r==='object' && 'blocks' in r);

@@ -34,26 +34,47 @@ export const DEFAULT_PREFERENCES: UserPreferencesRecord = {
  * 5-Store IndexedDB v2 StorageAdapter with O(1) Index Queries & Count Diagnostics
  * Stores: `books`, `chapters`, `progress`, `bookmarks`, `assets_settings`
  */
+type InitResult = {
+  books: BookRecord[];
+  preferences: UserPreferencesRecord;
+  diagnostics: StorageDiagnostics;
+};
+
 class KeyVStorageAdapter {
   private db: IDBDatabase | null = null;
   private useMemoryFallback = false;
+  private fallbackReason?: string;
+  private initializing?: Promise<InitResult>;
   private memBooks = new Map<string, BookRecord>();
   private memChapters = new Map<string, KvbChapterRecord>();
   private memProgress = new Map<string, ReadingProgressRecord>();
   private memBookmarks = new Map<string, BookmarkRecord>();
   private memSettings = new Map<string, unknown>();
 
-  async init(): Promise<{
-    books: BookRecord[];
-    preferences: UserPreferencesRecord;
-    diagnostics: StorageDiagnostics;
-  }> {
-    try {
-      this.db = await this.openIndexedDB();
-    } catch (error) {
-      if (error instanceof Error && (error.name === 'VersionError' || error.name === 'BlockedError')) throw error;
-      this.useMemoryFallback = true;
-      this.db = null;
+  init(): Promise<InitResult> {
+    // React StrictMode and concurrent consumers share one initialization.
+    // Do not let two opens race to change the active database/RAM state.
+    if (this.initializing) return this.initializing;
+    const pending = this.initialize();
+    this.initializing = pending;
+    const clear = () => { if (this.initializing === pending) this.initializing = undefined; };
+    pending.then(clear, clear);
+    return pending;
+  }
+
+  private async initialize(): Promise<InitResult> {
+    if (!this.db && !this.useMemoryFallback) {
+      try {
+        this.db = await this.openIndexedDB();
+      } catch (error) {
+        const name = error instanceof Error ? error.name : 'UnknownError';
+        // Only explicit unavailability may use RAM. A failed open due to
+        // corruption, quota, blocking or an unknown error is not a fresh library.
+        if (!['NotSupportedError', 'SecurityError', 'NotAllowedError'].includes(name)) throw error;
+        this.useMemoryFallback = true;
+        this.fallbackReason = name;
+        this.db = null;
+      }
     }
 
     if (this.db) {
@@ -92,7 +113,7 @@ class KeyVStorageAdapter {
   private openIndexedDB(): Promise<IDBDatabase> {
     return new Promise((resolve, reject) => {
       if (typeof indexedDB === 'undefined') {
-        reject(new Error('IndexedDB unavailable'));
+        reject(new DOMException('IndexedDB unavailable', 'NotSupportedError'));
         return;
       }
       const req = indexedDB.open(DB_NAME, DB_VERSION);
@@ -192,8 +213,12 @@ class KeyVStorageAdapter {
       withinChapterOffset, this.memChapters, mounted);
   }
 
+  get durableStorage() { return !!this.db && !this.useMemoryFallback; }
+
   async storeImportedBook(book: BookRecord, chapters: KvbChapterRecord[], source: OriginalBookSource): Promise<boolean> {
+    if (this.initializing) await this.initializing;
     if (this.db && !this.useMemoryFallback) return commitImportedBook(this.db, book, chapters, source);
+    if (!this.useMemoryFallback) throw new Error('Kho sách chưa mở; chưa lưu tệp.');
     if (this.memBooks.has(book.id)) return false;
     this.memBooks.set(book.id, book);
     chapters.forEach(chapter => this.memChapters.set(chapter.key,chapter));
@@ -279,7 +304,7 @@ class KeyVStorageAdapter {
   async getDiagnostics(): Promise<StorageDiagnostics> {
     if (this.useMemoryFallback || !this.db) {
       return {
-        engine: 'Bộ nhớ đệm RAM (Fallback)', dbName: DB_NAME, version: DB_VERSION,
+        engine: 'Bộ nhớ đệm RAM (Fallback)', dbName: DB_NAME, version: DB_VERSION, fallbackReason: this.fallbackReason,
         booksCount: this.memBooks.size, chaptersCount: this.memChapters.size,
         progressCount: this.memProgress.size, bookmarksCount: this.memBookmarks.size,
         lastSyncedAt: Date.now()
@@ -366,4 +391,3 @@ class KeyVStorageAdapter {
 }
 
 export const storageAdapter = new KeyVStorageAdapter();
-

@@ -12,6 +12,14 @@ async function ready(page) {
   await expect(page.locator('.home-actions button:enabled').first()).toBeVisible();
 }
 
+async function durableReady(page) {
+  page.on('console',msg=>{
+    if(msg.text().startsWith('KeyV storage initialization failed:')) console.log('[storage]',msg.text());
+  });
+  await ready(page);
+  await expect(page.locator('#library-shell'), 'Durable IndexedDB required; data-storage-reason identifies explicit RAM fallback').toHaveAttribute('data-storage','indexeddb');
+}
+
 async function seed(page, { progress = true, preview = false } = {}) {
   await ready(page);
   // The shelf renders from INITIAL_BOOKS before storageAdapter.init finishes.
@@ -166,7 +174,7 @@ async function evidence(page, testInfo, name) {
   await testInfo.attach(name, { path: file, contentType: 'image/png' });
 }
 
-module.exports = { setReadingMode, showTools, BOOK, transport, ready, seed, progress, stored, visibleBlock, sourceGlyphVisible, resume, evidence };
+module.exports = { setReadingMode, showTools, BOOK, transport, ready, durableReady, seed, progress, stored, visibleBlock, sourceGlyphVisible, resume, evidence };
 
 async function exitReader(page) {
   const reader = page.locator('[data-keyv-reader]');

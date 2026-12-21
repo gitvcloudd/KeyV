@@ -24,6 +24,7 @@ const QuietGalleryShell: React.FC = () => {
   const notice = usePwaNotice();
   const {
     page,
+    diagnostics,
     toastMessage,
     paletteMenuOpen,
     optionsMenuOpen,
@@ -130,7 +131,8 @@ const QuietGalleryShell: React.FC = () => {
   }, [ingestFiles, reading]);
 
   return (
-    <div id="library-shell" data-page={page} aria-hidden={reading || undefined}>
+    <div id="library-shell" data-page={page} data-storage={diagnostics.engine.startsWith('IndexedDB') ? 'indexeddb' : 'ram'}
+      data-storage-reason={diagnostics.fallbackReason} aria-hidden={reading || undefined}>
       <TopLiquidNav backgroundMotion={backgroundMotion} onMotionChange={changeBackgroundMotion} />
 
       <div id="collection-viewport">

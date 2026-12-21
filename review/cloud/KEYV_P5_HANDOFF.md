@@ -1,5 +1,14 @@
 # KeyV · Bàn giao Phiên 5 · cập nhật 20/12/2026
 
+
+## 21/12/2026 · P5.2 MD và an toàn khởi tạo kho
+
+[Quick CI 50716902026](https://github.com/gitvcloudd/KeyV/actions/runs/50716902026) của `a3d8737` kết thúc: unit 74/74, build, launch, PWA 2/2; HTML 7/8, HTTP 6/8. Cả hai ca EPUB HTML đạt, gồm mở liên kết riêng ngoài TOC, mốc trước và quay lại, lật giấy desktop cũng đạt hai transport. Hai ca EPUB HTTP dừng ở user_prefs trước nhập, ca ingest HTML timeout đọc chapter sau reload. Chưa đủ bằng chứng xác định nguyên nhân. Upload artifact vẫn đỏ do quota.
+
+Đã khắc phục rủi ro tách kết nối khi init đồng thời (StrictMode): cùng promise đang chạy, chỉ dùng RAM khi IndexedDB không có hoặc bị cấm rõ ràng; lỗi bất thường/quota/version/blocked không tự tạo tủ mới, import trước khi mở kho bị từ chối. Gắn trạng thái durable/RAM và reason vào shell, ghi tên lỗi init; thông báo nhập RAM rõ là tạm thời. Test EPUB/ingest xác minh storage durable trước thao tác và trước đọc lại sau reload, giữ tất cả assertion nguồn/mốc, không tăng timeout/retry. Chưa quy kết lỗi CI cũ đã được sửa, chờ chạy mới.
+
+MD trước đây đi qua TXT, nay có adapter riêng: ATX heading, quote một dòng, code fence đóng đúng, bảo toàn whitespace trong code và source CRLF/UTF-8/UTF-16. Các cú pháp khác (inline/bảng/link/HTML/list, fence chưa đóng) giữ literal có cảnh báo, không thực thi HTML/tải URL. Chưa phải CommonMark đầy đủ, không đổi schema/migration. Ca ingest smoke thêm MD thật bên cạnh KVB và unsupported, kiểm tra chapter đã nhập và mở lại; unit thêm 4 ca (init đồng thời, lỗi DB không fallback giả, MD projection/source, fence chưa đóng). Tổng unit 78/78, build local thành công, kiểm kê 8 ca mỗi transport giữ nguyên. Chromium local thiếu executable; CI mới chưa xác nhận. Chưa merge/deploy/P5.2 nghiệm thu. Việc tiếp theo: kiểm tra CI mới và nhóm lỗi dữ liệu, nghiên cứu font nội bộ và mẫu EPUB có quyền sử dụng; tiếp tục phần không phụ thuộc.
+
 ## 21/12/2026 · P5.2 liên kết nội bộ EPUB (bản phát triển)
  
 Đã chiếu liên kết chữ nội bộ vào đích `chapterIndex + blockId + offset` đã xác minh trong spine, kể cả fragment không nằm trong TOC (tối đa 4096 liên kết được xét, nguồn nguyên byte giữ nguyên). Các liên kết ngoài hoặc thiếu đích vẫn giữ nhãn, không mở URL; chú thích vẫn ưu tiên popup. Link nội bộ khi bấm vào dùng navigation hiện có, kiểm tra revision/catalog/chapter sống, xem tạm không ghi tiến độ đích, Về câu cũ hoặc Đọc từ đây. Không thay schema IndexedDB. Chưa hỗ trợ link ảnh/bảng, không áp dụng hồi tố cho EPUB đã nhập trước mốc này; link chia nhiều run có thể có nhiều điểm focus. Đã thêm test trường đích hợp lệ/hỏng, đổi đích cùng revision, fixture EPUB 2/3 có đích riêng ngoài TOC, link hỏng/ngoài và ca mở đích/giữ tiến độ/quay về. Unit cục bộ 74/74, build và kiểm kê 8 ca mỗi transport đạt; cần chạy Chromium theo SHA mới. Không nghiệm thu UI khi chưa thấy hành vi thực, chưa merge/deploy. 

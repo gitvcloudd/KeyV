@@ -1,5 +1,5 @@
 const {test,expect}=require('@playwright/test');
-const {ready,stored,showTools}=require('./reader-fixture.cjs');
+const {durableReady,stored,showTools}=require('./reader-fixture.cjs');
 const {sample}=require('../fixtures/epubSample.cjs');
 const {createHash}=require('node:crypto');
 test.use({viewport:{width:1440,height:900}, reducedMotion:'reduce',hasTouch:false});
@@ -18,7 +18,7 @@ async function source(page,id) {
 }
 test('P5 EPUB: import EPUB2 and EPUB3 preserves spine, source, notes, text and illustrations',async({page})=>{
   const network=[];page.on('request',r=>{if(r.url().includes('keyv-test.invalid'))network.push(r.url())});
-  await ready(page);await expect.poll(()=>stored(page,'assets_settings','user_prefs')).not.toBeNull();
+  await durableReady(page);await expect.poll(()=>stored(page,'assets_settings','user_prefs')).not.toBeNull();
   await page.getByRole('button',{name:'Nguồn & Tệp',exact:true}).click();
   const data=[sample(),sample({version:'2.0'}),sample({fixed:true}),sample({encrypted:true}),sample({oversizedToc:true})];
   await page.locator('input[type=file][accept*=".epub"]').setInputFiles(data.map((buffer,i)=>({name:'mau'+i+'.epub',mimeType:'application/epub+zip',buffer})));
@@ -65,6 +65,7 @@ test('P5 EPUB: import EPUB2 and EPUB3 preserves spine, source, notes, text and i
   for(const b of data.slice(2)) expect(await stored(page,'books',idOf(b))).toBeNull();
   if(process.env.KEYV_TEST_TRANSPORT!=='http') await page.context().setOffline(true);
   await page.reload();
+  await expect(page.locator('#library-shell')).toHaveAttribute('data-storage','indexeddb');
   await expect.poll(()=>stored(page,'chapters',idOf(data[0])+':2')).not.toBeNull();
 });
 
@@ -74,7 +75,7 @@ test('P5 EPUB: open imported book offline, open note and visit nested source anc
     localStorage.setItem('keyv.animate','no');
     localStorage.setItem('keyv.reader.book.v1.'+id+'.mode','scroll');
   },id);
-  await ready(page);
+  await durableReady(page);
   await expect.poll(()=>stored(page,'assets_settings','user_prefs')).not.toBeNull();
   await page.getByRole('button',{name:'Nguồn & Tệp',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Nguồn & Tệp',exact:true})).toBeVisible();
