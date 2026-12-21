@@ -7,7 +7,7 @@
   --edge-unread-width: clamp(4px, 1.55vw, 7px);
   --board-lip: 3px;
   --paper-surface: linear-gradient(90deg,
-    #25232117, #25232125 4px, #25232142 6px, #25232120 8px,
+    #25232117, #25232125 4px, #2523214c 6px, #25232120 8px,
     #25232111 13px, transparent 22px,
     transparent calc(100% - var(--fore-edge)), #25232110);
 }

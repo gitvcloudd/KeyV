@@ -27,7 +27,10 @@ async function launch(page,motion){
   const tap=async name=>{
     const scope = room.locator('dialog[open]');
     const parent = await scope.count() ? scope : room;
-    await parent.getByRole('button',{name,exact:true}).tap();
+    const control = parent.getByRole('button',{name,exact:true});
+    await control.tap();
+    if(name==='Tùy chỉnh đọc') await expect(room.locator('dialog.reading-panel[open]')).toBeVisible();
+    if(name.startsWith('Đóng ')) await expect(scope).toHaveCount(0);
   };
   return {phase,room,stroke,at,tap,rest};
 }
@@ -74,6 +77,8 @@ test('same controls and physical bounds across scroll and page modes',async({pag
   await stroke(200,54);await phase('content');await at(1);
   await page.touchscreen.tap(192,70);await at(2);
   await stroke(188,314);await at(1);
+  await require('./reader-fixture.cjs').showTools(page);
+  await room.locator('.page-tools-lower').evaluate(el=>Promise.all(el.getAnimations({subtree:true}).map(a=>a.finished)));
   await snap('pages');
   await tap('Tùy chỉnh đọc');await tap('Trang');await tap('Cuộn dọc');
   await snap('sheet');

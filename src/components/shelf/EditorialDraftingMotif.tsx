@@ -113,7 +113,12 @@ export const EditorialDraftingMotif: React.FC<{
       const rawW = Math.max(1, hostEl.clientWidth);
       const rawH = Math.max(1, hostEl.clientHeight);
       measureHeroUvSafeBoxes(hostEl, textBox, shelfBox);
-      if (!force && curW > 0 && rawW === curW && Math.abs(rawH - curH) < 64) return;
+      // The Android address bar and gesture inset can change together.
+      // Keep a single allocation through that motion. Compare against the
+      // allocated size so successive small resizes cannot drift indefinitely.
+      const tolerance = rawW <= 760 && rawH > rawW
+        ? Math.max(64, Math.min(160, curH * .22)) : 64;
+      if (!force && curW > 0 && rawW === curW && Math.abs(rawH - curH) < tolerance) return;
       curW = rawW;
       curH = rawH;
       const dpr = Math.min(Math.sqrt((constrained ? 540000 : 1800000)/(rawW*rawH)), window.devicePixelRatio || 1, rawW <= 640 ? 1.25 : 1.5);
@@ -171,7 +176,8 @@ export const EditorialDraftingMotif: React.FC<{
     // A late font or a new title can shift the caption by just a few pixels.
     // Keep those layout changes separate from browser chrome resize noise.
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(entries => {
-      syncSize(entries.some(entry => entry.target.matches('.kv-info, .kv-rail')));
+      if (entries.some(entry => entry.target.matches('.kv-info, .kv-rail'))) forceFboRedraw = true;
+      syncSize();
       wake.current();
     }) : null;
     ro?.observe(hostEl);

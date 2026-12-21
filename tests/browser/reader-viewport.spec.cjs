@@ -37,13 +37,22 @@ test('portrait: give the chapter room without hiding the notice or shrinking tou
       const prose = area.querySelector('.reader-prose');
       const style = getComputedStyle(prose);
       const paper = root.querySelector('.reader-right-page').getBoundingClientRect();
-      const controls = root.querySelectorAll('.reader-page-tools button:not([disabled])');
+      const controls = [...root.querySelectorAll('.reader-page-tools button:not([disabled])')]
+        .filter(button => button.checkVisibility({visibilityProperty:true}));
+      // The next CSS columns live outside the clipped viewport by design.
+      // Check the actual line boxes on this leaf and the outer scroller.
+      const bounds = area.getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(prose);
+      const lines = [...range.getClientRects()].filter(r => r.width && r.right > bounds.left && r.left < bounds.right);
+      const overflow = Math.max(document.documentElement.scrollWidth - innerWidth,
+        ...lines.map(r => Math.max(bounds.left - r.left, r.right - bounds.right)));
       return {
         textWidth: prose.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
-        font: style.fontSize, height: area.clientHeight, overflow: area.scrollWidth - area.clientWidth,
+        font: style.fontSize, height: area.clientHeight, overflow, clip:getComputedStyle(area).overflowX, lines:lines.length,
         paperWidth: paper.width,
         paperHeight: paper.height,
-        touch: controls.length > 0 && [...controls].filter(button => button.checkVisibility({visibilityProperty:true})).every(button => {
+        touch: controls.length >= 4 && controls.every(button => {
           const { x, y, width, height } = button.getBoundingClientRect();
           return width >= 44 && height >= 44 && x >= 0 && x + width <= innerWidth
             && y >= 0 && y + height <= innerHeight
@@ -59,6 +68,8 @@ test('portrait: give the chapter room without hiding the notice or shrinking tou
     // One 24px running head and 12px at each edge of the physical leaf.
     await expect(reader.locator('.reader-content-page > .reader-furniture')).toHaveCount(1);
     expect(metrics.height).toBeCloseTo(metrics.paperHeight - 48, 0);
+    expect(metrics.clip).toBe('clip');
+    expect(metrics.lines).toBeGreaterThan(0);
     expect(metrics.overflow).toBeLessThanOrEqual(1);
     expect(metrics.touch).toBe(true);
   }

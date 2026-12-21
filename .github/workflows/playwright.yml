@@ -80,10 +80,10 @@ jobs:
         run: npm run build
       - name: Offline HTML regression
         id: offline
-        run: npm run test:browser -- --shard=${{ matrix.shard }}/4
+        run: npm run test:browser -- --workers=1 --shard=${{ matrix.shard }}/4
       - name: HTTP regression
         if: ${{ !cancelled() && steps.offline.outcome != 'skipped' }}
-        run: npm run test:browser:http -- --shard=${{ matrix.shard }}/4
+        run: npm run test:browser:http -- --workers=1 --shard=${{ matrix.shard }}/4
       - name: PWA loopback update and offline reopen
         if: ${{ !cancelled() && matrix.shard == 1 && steps.keyv_build.outcome == 'success' }}
         shell: bash
