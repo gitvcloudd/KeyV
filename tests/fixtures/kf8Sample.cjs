@@ -26,4 +26,4 @@ function kf8(){
  items.forEach((b,i)=>{db.writeUInt32BE(pos,78+8*i);pos+=b.length;});
  return Buffer.concat([db,...items]);
 }
-module.exports={fixture,kf8};
+module.exports={fixture,kf8,index};

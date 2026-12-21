@@ -69,6 +69,14 @@ export function reconstructKf8(raw:Uint8Array,record:(i:number)=>Uint8Array,skel
   const sections:Uint8Array[]=[];
   const pair=(r:Row,tag:number)=>{const a=r.tags.get(tag);if(!a||a.length!==2)throw bad('thiếu cặp offset/length.');return a;};
   for(const skel of skels){
+    // Some producers repeat both fields. Only collapse identical tuples.
+    for(const [key,width] of [[1,1],[6,2]]){
+      const a=skel.tags.get(key);
+      if(a?.length===width*2){
+        if(a.slice(width).some((x,i)=>x!==a[i]))throw bad('skeleton có giá trị lặp mâu thuẫn.');
+        skel.tags.set(key,a.slice(0,width));
+      }
+    }
     const nums=skel.tags.get(1),[offset,length]=pair(skel,6);
     if(!nums||nums.length!==1||!length||offset!==previousEnd||offset+length>raw.length)throw bad('skeleton không hợp lệ.');
     const n=nums[0];if(next+n>frags.length)throw bad('thiếu fragment.');

@@ -16,3 +16,14 @@ test('P5.3 KF8 full PalmDB container routes to reconstruct',()=>{
  const data=readMobi(require('./fixtures/kf8Sample.cjs').kf8());
  assert.equal(data.title,'KF8 thử nghiệm');assert.match(data.sections[0],/Chữ nguyên vẹn/);
 });
+test('KF8 repeated skeleton tuples must agree (Calibre writer8)',()=>{
+ const {index}=require('./fixtures/kf8Sample.cjs');
+ const {records,source,expected}=fixture();
+ const n=Buffer.byteLength('<html><body></body></html>');
+ function read(second){
+   const idx=index([[1,1,3,0],[6,2,12,0],[0,0,0,1]],[['SKEL0000000000',10,[1,1,0,n,0,second]]]);
+   return i=>idx[i]??records[i];
+ }
+ assert.equal(Buffer.from(reconstructKf8(source,read(n),0,2)[0]).toString(),expected);
+ assert.throws(()=>reconstructKf8(source,read(n+1),0,2),/mâu thuẫn/);
+});
