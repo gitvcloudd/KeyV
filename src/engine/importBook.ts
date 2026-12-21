@@ -25,7 +25,7 @@ export async function prepareBook(file: File): Promise<{
   const id = 'local-'+sha256;
   const now = Date.now();
   const chapters: KvbChapterRecord[] = model.chapters.map((c,i)=>({
-    ...c, key:id+':'+(i+1), bookId:id, preview:false, revision:sha256, updatedAt:now,
+    ...c, sourceSection:!!model.publication, key:id+':'+(i+1), bookId:id, preview:false, revision:sha256, updatedAt:now,
   }));
   const source: OriginalBookSource = {name:file.name, format:adapter===kvbAdapter?'KVB':ext!.toUpperCase(),sha256,blob:file,publication:model.publication,readingToc:model.readingToc,warnings:model.warnings};
   return {id,source,model,chapters};

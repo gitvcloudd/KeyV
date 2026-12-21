@@ -5,8 +5,14 @@ const {readFileSync}=require('node:fs');
 const btn=(page,name)=>page.getByRole('button',{name,exact:true});
 test('P5 personal shelf: detach, reconnect by hash and restore on clean device',async({page,browser},info)=>{
  test.setTimeout(75000);
- await durableReady(page);
- await page.emulateMedia({reducedMotion:'reduce'});
+ // Both fresh contexts exercise the storage workflow with the same still background.
+ // The animation suite separately verifies WebGL, motion and gestures.
+ const prepare=async tab=>{
+   await tab.emulateMedia({reducedMotion:'reduce'});
+   await tab.addInitScript(()=>localStorage.setItem('keyv.animate','no'));
+   await durableReady(tab);
+ };
+ await prepare(page);
  const buffer=Buffer.from('Dòng đầu tiên\nDòng cuối cùng của sách');
  const id='local-'+createHash('sha256').update(buffer).digest('hex');
  const input={name:'Đường về Huế.txt',mimeType:'text/plain',buffer};
@@ -49,7 +55,7 @@ test('P5 personal shelf: detach, reconnect by hash and restore on clean device',
  expect(copy.originals.find(s=>s.id===id).data).toBe(buffer.toString('base64'));
  const other=await browser.newPage({viewport:{width:1440,height:900}});
  try{
-   await durableReady(other);
+   await prepare(other);
    await other.locator('.profile-chip-btn').click();
    const restore=other.locator('.backup-actions input');
    const payload={name:'sach.kvbackup.json',mimeType:'application/json',buffer:backup};
@@ -80,8 +86,8 @@ test('P5 personal shelf: detach, reconnect by hash and restore on clean device',
      other.once('dialog',d=>d.accept());
      await restore.setInputFiles({...payload,buffer:Buffer.from(JSON.stringify({...copy,originals:[],progress:[p],bookmarks:[bookmark]}))});
      await expect(other.getByText(/Đã gộp bản sao và cập nhật/).first()).toBeVisible();
-     await other.reload();
-     await expect(other.locator('#library-shell')).toHaveAttribute('data-storage','indexeddb');
+     await btn(other.getByRole('dialog',{name:'Hồ sơ và Lưu trữ'}),'Đóng').click();
+     await expect(other.getByText(/Đã gộp bản sao và cập nhật/).first()).toBeHidden();
    };
    await merge(progress);
    expect(await stored(other,'books',id)).toMatchObject({status:'reading',pct:0});
@@ -89,6 +95,10 @@ test('P5 personal shelf: detach, reconnect by hash and restore on clean device',
    expect(await stored(other,'bookmarks',bookmark.id)).toEqual(bookmark);
    await merge({...progress,pct:60,updatedAt:201,location:{...location,offset:2}});
    expect(await stored(other,'progress',id)).toEqual(progress);
+   await other.reload();
+   await expect(other.locator('#library-shell')).toHaveAttribute('data-storage','indexeddb');
+   expect(await stored(other,'progress',id)).toEqual(progress);
+   expect(await stored(other,'bookmarks',bookmark.id)).toEqual(bookmark);
    await other.getByLabel('Tìm trong tủ sách',{exact:true}).fill('duong ve hue');
    await other.locator('[data-edition-id="'+id+'"]').click();
    const detail=other.getByRole('dialog',{name:'Hồ sơ ấn bản'});

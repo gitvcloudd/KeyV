@@ -1,4 +1,4 @@
-import { chapterHeading } from './chapterHeading';
+import { chapterHeading, redundantOpening } from './chapterHeading';
 import { runTexts } from './textAddress';
 import React, { useState } from 'react';
 import type { KvbChapterRecord, KvbSemanticBlock, KvbTextRun, KvbInternalLink } from '../types/keyv';
@@ -15,6 +15,7 @@ export function Preface({summary}:{summary?:string}) {
 }
 
 export function Opening({ chapter, preview }: { chapter: KvbChapterRecord; preview: boolean }) {
+  if(redundantOpening(chapter))return null;
   const role = chapter.role ?? 'chapter';
   const { title, kicker } = chapterHeading(chapter);
   const subtitle = chapter.subtitle?.trim();

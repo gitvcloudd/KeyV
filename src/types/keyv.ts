@@ -91,6 +91,8 @@ export interface KvbSemanticBlock {
 export type ChapterRole = 'volume' | 'part' | 'chapter';
 
 export interface KvbChapterRecord {
+  /** Source reading order can include front matter, illustrations and notes. */
+  sourceSection?: boolean;
   role?: ChapterRole;
   parentKey?: string;
   preview?: boolean;

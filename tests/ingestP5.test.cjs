@@ -103,3 +103,13 @@ test('P5: Markdown unclosed fences and nested/escaped markers stay literal',()=>
   assert.deepEqual(result.chapters[0].blocks.map(b=>[b.type,b.text]),text.split('\n').map(line=>['p',line]));
   assert.match(result.warnings.join(' '),/chưa đóng/);
 });
+test('P5: EPUB spine order does not invent chapter numbers or duplicate opening text',()=>{
+  const {chapterHeading,redundantOpening}=loadTs()('src/reader/chapterHeading.ts');
+  const item={chapterIndex:7,sourceSection:true,title:'Chapter I. Loomings.',blocks:[{type:'subhead',runs:[{text:'Chapter I.\nLoomings.'}]}]};
+  assert.equal(chapterHeading(item).label,'Phần 7');
+  assert.equal(redundantOpening(item),true);
+  assert.equal(redundantOpening({...item,title:'Mở đầu'}),false);
+  assert.equal(redundantOpening({...item,title:'Ghi chú xuất bản '.repeat(14)}),true);
+  assert.equal(chapterHeading({...item,title:'Chương 1: Lên đường'}).label,'Chương 1');
+  assert.equal(redundantOpening({...item,sourceSection:false}),false);
+});
