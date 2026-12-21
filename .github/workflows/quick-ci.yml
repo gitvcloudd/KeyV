@@ -92,6 +92,9 @@ jobs:
           curl --fail --location --max-time 60 --max-filesize 33554432 \
             --output "$KEYV_EPUB_CORPUS_DIR/word-independent.docx" \
             'https://raw.githubusercontent.com/python-openxml/python-docx/master/tests/test_files/test.docx' || rm -f "$KEYV_EPUB_CORPUS_DIR/word-independent.docx"
+          curl --fail --location --max-time 60 --max-filesize 33554432 \
+            --output "$KEYV_EPUB_CORPUS_DIR/gutenberg-46.azw3" \
+            'https://www.gutenberg.org/ebooks/46.kf8.images' || rm -f "$KEYV_EPUB_CORPUS_DIR/gutenberg-46.azw3"
           # Independent standard-library XML oracle; never replace a failed download.
           if [ -f "$KEYV_EPUB_CORPUS_DIR/word-independent.docx" ]; then
             python3 - <<'PYDOCX'

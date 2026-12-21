@@ -1,0 +1,18 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {kf8Index,reconstructKf8}=require('./loadTs.cjs')()('src/engine/kf8Index.ts');
+const {fixture}=require('./fixtures/kf8Sample.cjs');
+test('P5.3 KF8 reconstructs exact skeleton+fragment bytes, rejects gaps and corrupt indices',()=>{
+ const {records,source,expected}=fixture(),read=i=>records[i];
+ assert.equal(Buffer.from(reconstructKf8(source,read,0,2)[0]).toString(),expected);
+ assert.throws(()=>reconstructKf8(Buffer.concat([source,Buffer.from('extra')]),read,0,2),/chưa dựng/);
+ const corrupt=Buffer.from(records[1]);corrupt.writeUInt16BE(0,corrupt.readUInt32BE(20)+4);
+ assert.throws(()=>kf8Index(i=>i===1?corrupt:read(i),0),/offset/);
+ assert.throws(()=>reconstructKf8(source.subarray(0,-1),read,0,2),/vượt luồng/);
+});
+
+test('P5.3 KF8 full PalmDB container routes to reconstruct',()=>{
+ const {readMobi}=require('./loadTs.cjs')()('src/engine/mobiContainer.ts');
+ const data=readMobi(require('./fixtures/kf8Sample.cjs').kf8());
+ assert.equal(data.title,'KF8 thử nghiệm');assert.match(data.sections[0],/Chữ nguyên vẹn/);
+});

@@ -5,7 +5,7 @@ import { decodeText } from './textAdapters';
 
 const blockTags = new Set(['address','article','aside','blockquote','div','dl','dt','dd','figcaption','figure','footer','header','h1','h2','h3','h4','h5','h6','li','main','nav','ol','p','pre','section','ul']);
 const metadata = new Set(['head','title','meta','link','base','style','script','noscript','template','guide','reference']);
-const unsupported = new Set(['svg','math','video','audio','iframe','frame','object','embed','canvas','form','input','select','textarea','button']);
+const unsupported = new Set(['math','video','audio','iframe','frame','object','embed','canvas','form','input','select','textarea','button']);
 type Style = Omit<KvbTextRun,'text'>;
 type ImageResolver = (element: Element) => string | undefined;
 
@@ -14,7 +14,9 @@ type ImageResolver = (element: Element) => string | undefined;
 export function projectHtml(html:string, fallback:string, resolveImage?:ImageResolver):ReflowBook {
   if(html.length>16*1024*1024) throw new Error('HTML: nội dung vượt giới hạn 16 MiB.');
   const template=document.createElement('template');
-  template.innerHTML=html;
+  // XML-style Mobipocket page breaks are not HTML void tags. Normalize only
+  // the empty marker; preserve all other source markup for inert parsing.
+  template.innerHTML=html.replace(/<mbp:pagebreak\s*\/\s*>/gi,'<mbp:pagebreak></mbp:pagebreak>');
   const root=template.content;
   const title=root.querySelector('title')?.textContent?.trim()||fallback;
   const author=root.querySelector('meta[name="author" i]')?.getAttribute('content')?.trim()||undefined;
@@ -36,6 +38,18 @@ export function projectHtml(html:string, fallback:string, resolveImage?:ImageRes
     if(node.nodeType!==1)return;
     const el=node as Element, tag=el.localName.toLowerCase();
     if(metadata.has(tag)) return;
+    if(tag==='svg'){
+      const ns='http://www.w3.org/2000/svg', kids=Array.from(el.children);
+      const images=kids.filter(c=>c.localName==='image'&&c.namespaceURI===ns);
+      const attrs=(node:Element,allowed:string[])=>Array.from(node.attributes).every(a=>a.namespaceURI==='http://www.w3.org/2000/xmlns/'||allowed.includes(a.name)||a.name==='xlink:href');
+      if(el.namespaceURI!==ns||images.length!==1||kids.some(c=>c.namespaceURI!==ns||!['image','title','desc'].includes(c.localName)||c.children.length)||
+        !attrs(el,['xmlns','xmlns:xlink','id','class','version','width','height','viewBox','preserveAspectRatio','role','aria-label'])||
+        !attrs(images[0],['id','class','width','height','x','y','href','preserveAspectRatio','aria-label']))throw new Error('HTML: SVG phức tạp chưa hỗ trợ.');
+      const image=images[0],href=image.getAttribute('href')||image.getAttributeNS('http://www.w3.org/1999/xlink','href');
+      const src=readerRaster(resolveImage?.(image)||href||undefined);
+      if(!src)throw new Error('HTML: ảnh SVG không phải raster nhúng hợp lệ.');
+      flush();add({type:'figure',src,alt:kids.find(c=>c.localName==='title')?.textContent||undefined});return;
+    }
     if(unsupported.has(tag)) throw new Error('HTML: nội dung '+tag+' chưa hỗ trợ.');
     if(tag==='img'){
       flush();
@@ -44,7 +58,10 @@ export function projectHtml(html:string, fallback:string, resolveImage?:ImageRes
       if(!src) throw new Error('HTML: ảnh nguồn không phải raster nhúng hợp lệ; chưa hỗ trợ tệp ảnh rời hoặc URL.');
       add({type:'figure',src,alt}); return;
     }
-    if(tag==='hr'||tag==='mbp:pagebreak') {flush();if(tag==='hr')add({type:'hr'});return;}
+    if(tag==='hr') {flush();add({type:'hr'});return;}
+    // HTML treats an XML-style self-closing, non-void mbp:pagebreak as
+    // an opening tag. Its following body may be nested inside it.
+    if(tag==='mbp:pagebreak'){flush();for(const child of Array.from(el.childNodes))walk(child,style,depth+1);flush();return;}
     if(tag==='br'){buffer.push({...style,text:'\n'});return;}
     if(tag==='table'){
       flush();
