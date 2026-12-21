@@ -14,9 +14,11 @@ export function commitImportedBook(db: IDBDatabase, book: BookRecord, chapters: 
     tx.onabort = () => reject(tx.error || new Error('Không thể lưu sách.'));
     const check = books.get(book.id);
     check.onsuccess = () => {
-      if (check.result) return; // Preserve any existing profile and markers.
+      if (check.result && !check.result.detached) return;
+      if(check.result && check.result.format!==book.format){tx.abort();return;}
       try {
-        books.add(book);
+        if(check.result) books.put({...check.result,detached:false,chapters:chapters.length,updatedAt:Date.now()});
+        else books.add(book);
         assets.add({key:originalSourceKey(book.id),value:source});
         for (const chapter of chapters) {
           tx.objectStore('chapters').add(chapter);

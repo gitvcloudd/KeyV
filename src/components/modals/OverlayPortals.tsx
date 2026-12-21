@@ -168,10 +168,13 @@ export const OverlayPortals: React.FC = () => {
           </div>
           <div className="backup-panel">
             <strong>Sao lưu và khôi phục</strong>
-            <p>Bản sao gồm danh sách sách, tiến độ đọc, dấu trang và tùy chọn. Hãy giữ tệp sách gốc vì bản sao không chứa nội dung chương.</p>
+            <p>Bản sao hồ sơ gồm tiến độ, dấu trang và tùy chọn. Chọn kèm tệp gốc để khôi phục cả sách đã nhập trên máy này (tối đa 64 MiB nguồn).</p>
             <div className="backup-actions">
-              <button type="button" className="btn-solid-pill compact-pill-btn" onClick={exportBackupFile}>
+              <button type="button" className="btn-solid-pill compact-pill-btn" onClick={()=>exportBackupFile()}>
                 Xuất bản sao
+              </button>
+              <button type="button" className="btn-quiet-pill compact-pill-btn" onClick={()=>exportBackupFile(true)}>
+                Kèm tệp gốc
               </button>
               <label className="btn-quiet-pill compact-pill-btn pick-file">
                 Gộp bản sao

@@ -11,7 +11,7 @@ import { Icon, SeparatedCredits } from '../common/Icons';
 export const DossierModal: React.FC<{ book: BookRecord }> = ({ book }) => {
   const { openReader } = useReader();
   const {
-    books,
+    removePersonal, books,
     dossierChapters,
     closeDossier,
     setBookBinding,
@@ -158,6 +158,13 @@ export const DossierModal: React.FC<{ book: BookRecord }> = ({ book }) => {
               )}
             </div>
 
+            {isLocalBook && <details className="storage-details">
+              <summary>Quản lý ấn bản · {book.format}</summary>
+              <div className="dossier-actions-wrap">
+                {!withoutText && !previewOnly && <button className="btn-quiet-pill compact-pill-btn" onClick={()=>removePersonal(book.id,false)}>Gỡ nội dung</button>}
+                <button className="btn-quiet-pill compact-pill-btn" onClick={()=>removePersonal(book.id,true)}>Xóa hồ sơ</button>
+              </div>
+            </details>}
             <DossierToc key={book.id} bookId={book.id} catalog={dossierChapters} />
           </div>
         </div>

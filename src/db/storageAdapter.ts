@@ -1,3 +1,4 @@
+import {removeEdition,restoreEditionSet,type Prepared} from './personalLibrary';
 import { commitImportedBook, originalSourceKey } from './importedBook';
 import type { OriginalBookSource } from '../engine/bookModel';
 import { readerBookmarks } from './readerBookmarks';
@@ -226,6 +227,24 @@ class KeyVStorageAdapter {
     return true;
   }
 
+  async offlineIds(){
+    const all=await this.getAllBooks();
+    const entries=await Promise.all(all.map(async b=>{
+      const chapters=await this.getChapterCatalog(b.id);
+      return chapters.length>0 && chapters.length===b.chapters && chapters.every(c=>c.downloaded&&!c.preview)?b.id:'';
+    }));
+    return new Set(entries.filter(Boolean));
+  }
+
+  async removePersonalBook(id:string,erase:boolean){
+    if(!this.db)throw new Error('Cần lưu trữ IndexedDB để thay đổi hồ sơ.');
+    return removeEdition(this.db,id,erase);
+  }
+  async restorePersonal(payload:LibraryBackupPayload,prepared:Map<string,Prepared>){
+    if(!this.db)throw new Error('Cần lưu trữ IndexedDB để khôi phục.');
+    const mergedCount=await restoreEditionSet(this.db,payload,prepared);
+    return {mergedCount,books:await this.getAllBooks(),preferences:(await this.getPreferences())??undefined};
+  }
   async getOriginalSource(bookId: string): Promise<OriginalBookSource | undefined> {
     const key = originalSourceKey(bookId);
     if (!this.db || this.useMemoryFallback) return this.memSettings.get(key.join(':')) as OriginalBookSource | undefined;

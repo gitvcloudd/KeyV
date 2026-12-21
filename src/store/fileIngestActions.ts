@@ -1,3 +1,5 @@
+import {packBackup} from './portableBackup';
+export {restoreBackup as parseAndMergeBackupFile} from './portableBackup';
 import { prepareBook, UnsupportedBookError } from '../engine/importBook';
 import type { ImportStatus } from '../engine/bookModel';
 import { BOOK_PALETTES } from '../data/catalog';
@@ -6,7 +8,7 @@ import {
   BookPaletteKey,
   BookRecord,
   CoverArchetype,
-  LibraryBackupPayload,
+
   UserPreferencesRecord
 } from '../types/keyv';
 import { extractSpineThemeFromCoverImage } from '../utils/bookFormatting';
@@ -15,6 +17,8 @@ export interface BatchIngestSummaryItem {
   name: string;
   size: string;
   blocksCount: number;
+  retry?: File;
+  elapsedMs: number;
   status: ImportStatus;
   message: string;
 }
@@ -57,7 +61,8 @@ function downscaleCoverToCompactDataUrl(rawUrl: string): Promise<string> {
 export async function processPickedFilesToIndexedDB(
   fileList: FileList | File[],
   existingCount: number,
-  onResult?: (item: BatchIngestSummaryItem) => void
+  onResult?: (item: BatchIngestSummaryItem) => void,
+  signal?: AbortSignal
 ): Promise<{
   createdBooks: BookRecord[];
   summaries: BatchIngestSummaryItem[];
@@ -67,15 +72,18 @@ export async function processPickedFilesToIndexedDB(
   const createdBooks: BookRecord[] = [];
   const summaries: BatchIngestSummaryItem[] = [];
   for (const [i, f] of valid.entries()) {
+    const started=performance.now();
     const size = f.size > 1048576 ? `${(f.size / 1048576).toFixed(1).replace('.', ',')} MB`
       : `${Math.max(1, Math.round(f.size / 1024))} KB`;
     const report = (status: ImportStatus, message: string, blocksCount = 0) => {
-      const item = {name:f.name,size,status,message,blocksCount};
+      const item = {name:f.name,size,status,message,blocksCount,elapsedMs:Math.round(performance.now()-started),retry:status==="error"?f:undefined};
       summaries.push(item); onResult?.(item);
     };
     if (i >= 16) { report('error','Tối đa 16 tệp mỗi lần; hãy nhập lại tệp này.'); continue; }
     try {
+      if(signal?.aborted){report('error','Đã hủy');continue;}
       const prepared = await prepareBook(f);
+      if(signal?.aborted){report('error','Đã hủy');continue;}
       const { id, source, model, chapters } = prepared;
       const path = (f as File & { webkitRelativePath?: string }).webkitRelativePath || '';
       const segments = path.split('/').filter(Boolean);
@@ -122,9 +130,8 @@ export async function readCoverFileAndExtractTheme(
   return (await storageAdapter.patchBook(target.id, patch)) || null;
 }
 
-export async function triggerBackupJsonDownload(prefs: UserPreferencesRecord): Promise<void> {
-  const payload = await storageAdapter.exportBackupPayload(prefs);
-  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+export async function triggerBackupJsonDownload(prefs: UserPreferencesRecord,includeSources=false): Promise<void> {
+  const blob=await packBackup(prefs,includeSources);
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -135,13 +142,3 @@ export async function triggerBackupJsonDownload(prefs: UserPreferencesRecord): P
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export async function parseAndMergeBackupFile(file: File): Promise<{
-  mergedCount: number;
-  books: BookRecord[];
-  preferences?: UserPreferencesRecord;
-} | null> {
-  const text = await file.text();
-  const parsed = JSON.parse(text) as LibraryBackupPayload;
-  if (!parsed || !Array.isArray(parsed.books)) return null;
-  return storageAdapter.mergeBackupPayload(parsed);
-}

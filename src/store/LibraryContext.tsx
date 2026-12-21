@@ -46,6 +46,7 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [importModalOpen, setImportModalOpen] = useState(false);
   const [spotlightOpen, setSpotlightOpen] = useState(false);
   const [spotlightQuery, setSpotlightQuery] = useState('');
+  const abortImport=useRef<AbortController|null>(null);
   const importLock = useRef(false);
   const [importing, setImporting] = useState(false);
   const [batchItems, setBatchItems] = useState<BatchIngestSummaryItem[]>([]);
@@ -105,12 +106,19 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const closePopovers = useCallback(() => { setPaletteMenuOpen(false); setOptionsMenuOpen(false); setLandMenuOpen(false); }, []);
 
+  const positions=useRef(new Map<AppPage,[number,number]>());
+  React.useLayoutEffect(()=>{
+    const [inner,outer]=positions.current.get(page)??[0,0];
+    document.getElementById('collection-viewport')?.scrollTo({top:inner,behavior:'instant'});
+    window.scrollTo({top:outer,behavior:'instant'});
+  },[page]);
   const setPage = useCallback((p: AppPage) => {
+    if(page!==p)positions.current.set(page,[document.getElementById('collection-viewport')?.scrollTop??0,window.scrollY]);
     setPageState(p);
     closePopovers();
     document.getElementById('collection-viewport')?.scrollTo({ top: 0, behavior: 'instant' });
     window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [closePopovers]);
+  }, [closePopovers,page]);
 
   const setLighting = useCallback((id: LightingPresetId) => {
     updatePrefs({ lighting: id, lightingAuto: false });
@@ -248,13 +256,14 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const ingestFiles = useCallback(async (fileList: FileList | File[]) => {
     if (importLock.current) { showToast('Đang nhập sách. Hãy chọn lại tệp sau khi hoàn tất.'); return; }
     importLock.current = true;
+    abortImport.current=new AbortController();
     setImporting(true); setBatchItems([]);
     try {
     const { createdBooks, summaries } = await processPickedFilesToIndexedDB(fileList, books.length,
-      item => setBatchItems(prev => [...prev, item]));
+      item => setBatchItems(prev => [...prev, item]),abortImport.current.signal);
     setBatchItems(summaries);
     if (createdBooks.length) {
-      setBooks(prev => [...createdBooks.filter(b => !prev.some(old => old.id === b.id)), ...prev]);
+      setBooks(await storageAdapter.getAllBooks());
       updatePrefs({ persona: 'returning', deskBookId: createdBooks[0].id });
       await refreshDiagnostics();
     }
@@ -265,15 +274,29 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
     } finally { importLock.current = false; setImporting(false); }
   }, [books.length, refreshDiagnostics, showToast, updatePrefs]);
 
-  const exportBackupFile = useCallback(async () => {
-    await triggerBackupJsonDownload(prefs);
+  const removePersonal=async(id:string,erase:boolean)=>{
+    const book=books.find(b=>b.id===id);
+    if(!book||importLock.current)return;
+    if(!window.confirm((erase?'Xóa hồ sơ, nội dung, tiến độ và dấu trang của ':'Gỡ nội dung trên máy, giữ hồ sơ, tiến độ và dấu trang của ')+book.title+'?'))return;
+    try{
+      await storageAdapter.removePersonalBook(id,erase);
+      closeAllModals();
+      setBooks(await storageAdapter.getAllBooks());
+      if(prefs.deskBookId===id)updatePrefs({deskBookId:null});
+      await refreshDiagnostics();
+      showToast(erase?'Đã xóa hồ sơ':'Đã gỡ nội dung. Nhập lại đúng tệp để đọc tiếp.');
+    }catch{showToast('Không thể thay đổi tủ sách.');}
+  };
+  const exportBackupFile = useCallback(async (includeSources=false) => {
+    try{await triggerBackupJsonDownload(prefs,includeSources);}
+    catch(e){showToast(e instanceof Error?e.message:'Không thể xuất bản sao');return;}
     showToast('Đã xuất bản sao .kvbackup.json');
   }, [prefs, showToast]);
 
   const importMergeBackupFile = useCallback(async (file: File) => {
     try {
       const res = await parseAndMergeBackupFile(file);
-      if (!res) return showToast('Tệp sao lưu không đúng định dạng .kvbackup.json');
+      if (!res) return showToast('Đã hủy khôi phục');
       setBooks(res.books);
       if (res.preferences) setPrefs(res.preferences);
       await refreshDiagnostics();
@@ -297,7 +320,7 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
       openDossier, closeDossier, setBookBinding, openSeriesModal, closeSeriesModal,
       setProfileModalOpen, setImportModalOpen, setSpotlightOpen, setSpotlightQuery, closeAllModals,
       togglePinBook, cleanDirtyBook, saveCatalogBook,
-      applyRealCoverImage, ingestFiles, exportBackupFile, importMergeBackupFile, findBookById
+      applyRealCoverImage, removePersonal,cancelImport:()=>abortImport.current?.abort(), ingestFiles, exportBackupFile, importMergeBackupFile, findBookById
     }}>
       {children}
     </LibraryContext.Provider>

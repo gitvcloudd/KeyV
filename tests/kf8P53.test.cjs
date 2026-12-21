@@ -27,3 +27,10 @@ test('KF8 repeated skeleton tuples must agree (Calibre writer8)',()=>{
  assert.equal(Buffer.from(reconstructKf8(source,read(n),0,2)[0]).toString(),expected);
  assert.throws(()=>reconstructKf8(source,read(n+1),0,2),/mâu thuẫn/);
 });
+
+test('PalmDB aligns PNG after IEND without truncating nonzero trailer',()=>{
+ const {unpadPng}=require('./loadTs.cjs')()('src/engine/mobiAdapter.ts');
+ const bytes=Buffer.from('89504e470d0a1a0a0000000049454e44ae426082','hex');
+ for(let n=0;n<=3;n++)assert.deepEqual(unpadPng(Buffer.concat([bytes,Buffer.alloc(n)])),bytes);
+ const bad=Buffer.concat([bytes,Buffer.from([1])]);assert.deepEqual(unpadPng(bad),bad);
+});

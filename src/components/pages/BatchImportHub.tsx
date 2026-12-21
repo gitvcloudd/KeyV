@@ -3,7 +3,7 @@ import { useLibrary } from '../../store/LibraryContext';
 import { Icon } from '../common/Icons';
 
 export const BatchImportHub: React.FC = () => {
-  const { ingestFiles, batchItems, diagnostics, importing } = useLibrary();
+  const { cancelImport, ingestFiles, batchItems, diagnostics, importing } = useLibrary();
   const [dragOver, setDragOver] = useState(false);
 
   const setFolderAttr = (el: HTMLInputElement | null) => {
@@ -76,11 +76,11 @@ export const BatchImportHub: React.FC = () => {
 
       <p className="file-hint">Bản nhập thử tối đa 32 MiB/tệp: EPUB văn bản, TXT, MD, KVB/JSONL, HTML và DOCX đơn giản, MOBI/PRC/AZW kiểu cũ không DRM. KF8/AZW3 đơn luồng đang thử nghiệm; không hỗ trợ DRM, gói hybrid, HUFF/CDIC, DOCX phức tạp và EPUB bố cục cố định.</p>
       {diagnostics.engine.includes('RAM') && <p role="status" className="file-hint">Lưu trữ bền vững không khả dụng. Sách chỉ nằm trong bộ nhớ phiên hiện tại.</p>}
-      {importing && <p role="status" className="file-hint">Đang nhập sách · Đã xử lý {batchItems.length} tệp.</p>}
+      {importing && <p role="status" className="file-hint">Đang nhập sách · Đã xử lý {batchItems.length} tệp. <button type="button" className="btn-quiet-pill" onClick={cancelImport}>Hủy phần còn lại</button></p>}
       {!!batchItems.length && <div className="source-list" aria-live="polite" style={{width:"100%",maxHeight:"min(40vh, 24rem)",overflowY:"auto",textAlign:"left"}}>
         <h2>Kết quả nhập</h2>
         {batchItems.map((item,i)=><div className="source-line" key={i}>
-          <span><span>{item.name}</span><small>{item.message}</small></span><small>{item.size}</small>
+          <span><span>{item.name}</span><small>{item.message}</small></span><small>{item.size} · {item.elapsedMs} ms</small>{item.retry && !importing && <button className="btn-quiet-pill" onClick={()=>ingestFiles([item.retry!])}>Thử lại</button>}
         </div>)}
       </div>}
     </div>

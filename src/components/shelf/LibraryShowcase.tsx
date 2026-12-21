@@ -9,6 +9,9 @@ import {
 import { BookObject25D } from '../books/BookObjects';
 import { Icon } from '../common/Icons';
 
+import {foldVietnamese} from '../../utils/bookFormatting';
+import {storageAdapter} from '../../db/storageAdapter';
+const shelfState={query:'',status:'',offline:'',selected:''};
 const FILTER_TABS: Array<{ id: ShelfFilter; label: string }> = [
   { id: 'all', label: 'Tất cả' },
   { id: 'reading', label: 'Đang đọc' },
@@ -19,7 +22,7 @@ const FILTER_TABS: Array<{ id: ShelfFilter; label: string }> = [
 
 export const LibraryShowcase: React.FC = () => {
   const {
-    books,
+    books, setImportModalOpen,
     prefs,
     shelfFilter,
     optionsMenuOpen,
@@ -46,10 +49,23 @@ export const LibraryShowcase: React.FC = () => {
     return () => document.removeEventListener('pointerdown', onDocDown);
   }, [optionsMenuOpen, setOptionsMenuOpen]);
 
+  const [state,setState]=React.useState({...shelfState});
+  const change=(patch:Partial<typeof shelfState>)=>{
+    Object.assign(shelfState,patch);setState({...shelfState});
+  };
+  const [offline,setOffline]=React.useState(new Set<string>());
+  useEffect(()=>{
+    let live=true;
+    storageAdapter.offlineIds().then(ids=>{if(live)setOffline(ids);}).catch(()=>{if(live)setOffline(new Set());});
+    return ()=>{live=false;};
+  },[books]);
   const rawFiltered = useMemo(() => {
     const pool = getPersonaBookPool(books, prefs.persona);
-    return filterAndSortBooks(pool, shelfFilter, prefs.sortBy);
-  }, [books, prefs.persona, prefs.sortBy, shelfFilter]);
+    const terms=foldVietnamese(state.query).split(/\s+/);
+    return filterAndSortBooks(pool, shelfFilter, prefs.sortBy).filter(b=>
+      (!state.status||state.status===b.status)&&(!state.offline||offline.has(b.id)===(state.offline==='yes'))&&
+      terms.every(q=>foldVietnamese([b.title,b.author,b.series].join(' ')).includes(q)));
+  }, [books, prefs.persona, prefs.sortBy, shelfFilter,state,offline]);
 
   const displayItems = useMemo(
     () => groupBooksIntoDisplayItems(rawFiltered, prefs.groupSeries),
@@ -57,6 +73,7 @@ export const LibraryShowcase: React.FC = () => {
   );
 
   const handleCardOpenDossier = (bookId: string, el: HTMLElement) => {
+    change({selected:bookId});
     const coverEl = el.querySelector('.book-face-front') as HTMLElement | null;
     const r = coverEl?.getBoundingClientRect();
     openDossier(
@@ -80,7 +97,7 @@ export const LibraryShowcase: React.FC = () => {
               role="tab"
               aria-selected={shelfFilter === t.id}
               className={`gallery-filter-btn ${shelfFilter === t.id ? 'active' : ''}`}
-              onClick={() => setShelfFilter(t.id)}
+              onClick={() => {setShelfFilter(t.id);if(t.id==='reading')change({status:''});}}
             >
               {t.label}
             </button>
@@ -175,16 +192,26 @@ export const LibraryShowcase: React.FC = () => {
         </div>
       </div>
 
+      <div className="personal-filters">
+        <input type="search" aria-label="Tìm trong tủ sách" placeholder="Tìm tên sách hoặc tác giả" value={state.query} onChange={e=>change({query:e.target.value})}/>
+        <select aria-label="Trạng thái đọc" value={state.status} onChange={e=>{change({status:e.target.value});if(shelfFilter==='reading')setShelfFilter('all');}}>
+          <option value="">Mọi trạng thái</option><option value="unread">Chưa đọc</option><option value="reading">Đang đọc</option><option value="completed">Đã đọc</option>
+        </select>
+        <select aria-label="Nội dung trên máy" value={state.offline} onChange={e=>change({offline:e.target.value})}>
+          <option value="">Mọi ấn bản</option><option value="yes">Có trên máy</option><option value="no">Chưa có toàn văn</option>
+        </select>
+      </div>
       {displayItems.length === 0 ? (
         <div className="empty-shelf-block">
           <p>Chưa có ấn bản nào trong nhóm lọc này.</p>
           <button
             type="button"
             className="btn-quiet-pill"
-            onClick={() => setShelfFilter('all')}
+            onClick={() => {setShelfFilter('all');change({query:'',status:'',offline:''});}}
           >
             Xem toàn bộ tủ sách
           </button>
+          <button className="btn-solid-pill compact-pill-btn" onClick={()=>setImportModalOpen(true)}>Thêm sách</button>
         </div>
       ) : prefs.viewMode === 'table' ? (
         <div className="archival-table tnum">
@@ -293,6 +320,7 @@ export const LibraryShowcase: React.FC = () => {
             return (
               <article
                 key={b.id}
+                aria-current={state.selected===b.id||undefined}
                 role="button"
                 tabIndex={0}
                 className="edition-card"
@@ -313,6 +341,7 @@ export const LibraryShowcase: React.FC = () => {
                 <div>
                   <h3 className="edition-title">{b.title}</h3>
                   <p className="edition-sub">{b.author}</p>
+                  <small className="edition-sub">{b.format} · {offline.has(b.id)?'Có trên máy':'Chưa có toàn văn'}</small>
                 </div>
               </article>
             );

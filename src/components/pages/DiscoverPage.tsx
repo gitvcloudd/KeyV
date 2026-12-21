@@ -24,13 +24,15 @@ function shuffledIds() {
   return ids;
 }
 
+let savedView={query:'',filters:initial,order:0,shuffle:[] as string[]};
 export function DiscoverPage() {
   const { books, openDossier, saveCatalogBook } = useLibrary();
-  const [query,setQuery] = useState('');
-  const [filters,setFilters] = useState(initial);
+  const [query,setQuery] = useState(savedView.query);
+  const [filters,setFilters] = useState(savedView.filters);
   const [draft,setDraft] = useState(initial);
-  const [order,setOrder] = useState(0);
-  const [shuffle,setShuffle] = useState<string[]>([]);
+  const [order,setOrder] = useState(savedView.order);
+  const [shuffle,setShuffle] = useState<string[]>(savedView.shuffle);
+  useLayoutEffect(()=>{savedView={query,filters,order,shuffle};},[query,filters,order,shuffle]);
   const [panel,setPanel] = useState<'sort'|'filter'|null>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);

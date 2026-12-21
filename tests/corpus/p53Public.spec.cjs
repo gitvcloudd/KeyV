@@ -13,6 +13,12 @@ for(const entry of [
  expect(corpus).toBeTruthy();
  const buffer=readFileSync(join(corpus,entry.file)),sha=createHash('sha256').update(buffer).digest('hex'),id='local-'+sha;
  console.log('[P5.3 public source]',entry.file,buffer.length,sha);
+ if(entry.format==='AZW3'){
+   const {readMobi}=require('../loadTs.cjs')()('src/engine/mobiContainer.ts');
+   const source=readMobi(new Uint8Array(buffer));
+   const refs=source.sections.flatMap(html=>[...html.matchAll(/<img[^>]+src=["']([^"']+)["']/gi)].map(m=>m[1]));
+   console.log('[KF8 public image references]',source.sections.length,refs.length,refs.slice(0,20).map(x=>x.slice(0,75)));
+ }
  await durableReady(page);
  await expect.poll(()=>stored(page,'assets_settings','user_prefs')).not.toBeNull();
  await page.context().setOffline(true);

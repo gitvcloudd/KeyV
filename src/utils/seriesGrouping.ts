@@ -31,7 +31,7 @@ export function selectCrystalShelfBooks(
   activeDeskId?: string | null
 ): BookRecord[] {
   const pool = getPersonaBookPool(books, persona);
-  const limit = Math.max(1, maxSlots);
+  const limit = Math.min(10,Math.max(1, maxSlots));
 
   let ordered: BookRecord[];
   if (persona === 'first_time') {

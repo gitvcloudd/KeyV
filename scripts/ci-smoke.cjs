@@ -5,6 +5,7 @@ const { resolve } = require('node:path');
 // Exact case identities, not a moving substring or a list of known failures.
 // The original eight cases were observed passing on both transports in run 50650824244.
 const CORE = [
+  ['personalP5.spec.cjs', 'P5 personal shelf: detach, reconnect by hash and restore on clean device'],
   ['formatsP53.spec.cjs', 'P5.3: mixed format import commits original bytes and rejects unsupported records'],
   ['ingestP5.spec.cjs', 'P5: real import persists source, chapter and reports unsupported input'],
   ['epubP5.spec.cjs', 'P5 EPUB: import EPUB2 and EPUB3 preserves spine, source, notes, text and illustrations'],

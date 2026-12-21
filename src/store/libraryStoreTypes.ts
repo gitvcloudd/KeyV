@@ -80,8 +80,10 @@ export interface LibraryContextValue {
   cleanDirtyBook: (bookId: string) => void;
   saveCatalogBook: (item: CloudCatalogItem) => void;
   applyRealCoverImage: (file: File, targetBookId?: string) => Promise<void>;
+  cancelImport:()=>void;
+  removePersonal:(id:string,erase:boolean)=>Promise<void>;
   ingestFiles: (files: FileList | File[]) => Promise<void>;
-  exportBackupFile: () => Promise<void>;
+  exportBackupFile: (includeSources?:boolean) => Promise<void>;
   importMergeBackupFile: (file: File) => Promise<void>;
   findBookById: (id: string | null) => BookRecord | undefined;
 }

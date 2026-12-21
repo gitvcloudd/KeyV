@@ -127,6 +127,7 @@ export interface AutoSpineTheme {
 }
 
 export interface BookRecord {
+  detached?: boolean;
   id: string;
   title: string;
   series?: string;

@@ -6,6 +6,8 @@ const {durableReady,stored}=require('../browser/reader-fixture.cjs');
 
 test.use({viewport:{width:1440,height:900},reducedMotion:'reduce',hasTouch:false});
 const cases=[
+  {file:'gutenberg-11.epub', title:/Alice/i, author:/Carroll/i,
+    opening:/Alice was beginning/i, ending:/happy summer days/i},
   {file:'gutenberg-46.epub', title:/A Christmas Carol/i, author:/Dickens/i,
     opening:/Marley was dead/i, ending:/God bless Us, Every One/i},
   {file:'idpf-moby-dick.epub', title:/Moby.Dick/i, author:/Melville/i,

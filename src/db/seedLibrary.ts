@@ -8,8 +8,11 @@ export function seedEmptyLibrary(db: IDBDatabase, books: BookRecord[], chapters:
     const tx = db.transaction(['books', 'chapters', 'progress', 'assets_settings'], 'readwrite');
     tx.oncomplete = () => resolve();
     tx.onabort = () => reject(tx.error || new Error('Library seed aborted'));
+    const initialized=tx.objectStore('assets_settings').get('keyv:initialized');
     const count = tx.objectStore('books').count();
     count.onsuccess = () => {
+      if(initialized.result)return;
+      tx.objectStore('assets_settings').put({key:'keyv:initialized',value:true});
       if (count.result) return;
       for (const book of books) {
         tx.objectStore('books').add(book);

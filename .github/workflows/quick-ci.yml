@@ -72,9 +72,9 @@ jobs:
       - name: Check browser launch
         id: browser
         run: npm run test:browser:check
-      - name: Offline HTML smoke (10 cases)
+      - name: Offline HTML smoke (11 cases)
         run: npm run test:smoke
-      - name: HTTP smoke (10 cases)
+      - name: HTTP smoke (11 cases)
         if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
         run: npm run test:smoke:http
       - name: PWA loopback update and offline reopen
@@ -94,6 +94,9 @@ jobs:
           curl --fail --location --max-time 60 --max-filesize 33554432 \
             --output "$KEYV_EPUB_CORPUS_DIR/gutenberg-46.epub" \
             'https://www.gutenberg.org/ebooks/46.epub3.images' || rm -f "$KEYV_EPUB_CORPUS_DIR/gutenberg-46.epub"
+          curl --fail --location --max-time 60 --max-filesize 33554432 \
+            --output "$KEYV_EPUB_CORPUS_DIR/gutenberg-11.epub" \
+            'https://www.gutenberg.org/ebooks/11.epub.images' || rm -f "$KEYV_EPUB_CORPUS_DIR/gutenberg-11.epub"
           curl --fail --location --max-time 60 --max-filesize 33554432 \
             --output "$KEYV_EPUB_CORPUS_DIR/idpf-moby-dick.epub" \
             'https://github.com/IDPF/epub3-samples/releases/download/20230704/moby-dick.epub' || rm -f "$KEYV_EPUB_CORPUS_DIR/idpf-moby-dick.epub"

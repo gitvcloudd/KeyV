@@ -25,14 +25,15 @@ async function inspect(id: string, progress?: ReadingProgressRecord): Promise<Ho
   return {action:'Đọc ngay', note:'Có trên thiết bị'};
 }
 
+let retainedChoice:string|null|undefined;
 export function useHomeBooks(books: BookRecord[], persona: PersonaMode, slots: number, reading: boolean) {
   const ordered = useMemo(()=>[...books].sort((a,b)=>Number(b.showcase)-Number(a.showcase) || b.updatedAt-a.updatedAt),[books]);
   const pool = useMemo(() => getPersonaBookPool(books, persona), [books, persona]);
-  const [choice, choose] = useState<string | null>();
+  const [choice, choose] = useState<string | null | undefined>(retainedChoice);
   const choiceRef = useRef(choice);
   choiceRef.current = choice;
   const [entries, setEntries] = useState(new Map<string, HomeEntry>());
-  useEffect(() => { choose(undefined); },[persona]);
+  useEffect(()=>{retainedChoice=choice;},[choice]);
   useEffect(() => {
     if (reading) return;
     let live = true;
