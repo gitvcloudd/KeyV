@@ -5,6 +5,7 @@ const { resolve } = require('node:path');
 // Exact case identities, not a moving substring or a list of known failures.
 // The original eight cases were observed passing on both transports in run 50650824244.
 const CORE = [
+  ['pagedFrontTools.spec.cjs', 'paged cover search can preview a result and return to the cover without saving'],
   ['sequoia.spec.cjs', 'Điều hướng ở 430'],
   ['navigation4d.spec.cjs', '4D: choose to resume from a hit, export, remove and restore the exact bookmark via backup v2'],
   ['personalP5.spec.cjs', 'P5 personal shelf: detach, reconnect by hash and restore on clean device'],

@@ -30,3 +30,12 @@ test('P5.5 preserves valid zero progress and rejects corrupt addresses or histor
   p.books[0].title=' ';
   assert.throws(()=>validateBackup(p));
 });
+test('P5.4: unread pinned editions keep their place and a new pin is reachable immediately',()=>{
+  const {orderHomeBooks}=load('src/utils/seriesGrouping.ts');
+  const books=structuredClone(INITIAL_BOOKS);
+  books.find(b=>b.id==='kiem-lai').status='unread';
+  const newest={...books[0],id:'new-pin',updatedAt:Date.now(),status:'unread'};
+  const ordered=orderHomeBooks([...books,newest]);
+  assert.deepEqual(ordered.slice(0,3).map(b=>b.id),['new-pin','tam-the-1','kiem-lai']);
+  assert.equal(books[0].id,'tam-the-1');
+});

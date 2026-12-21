@@ -16,14 +16,14 @@ export function getPersonaBookPool(books: BookRecord[], persona: PersonaMode): B
   return books;
 }
 
-/**
- * Responsive Crystal Shelf selector with Orphan-Proof Desk-Book Retention:
- * - Desktop (`> 640px`): 8 slots
- * - Standard Mobile (`360px–640px`): 6 wide slots (`40–42px × 140px`)
- * - Compact Narrow Mobile (`< 360px`): 5 wide slots
- * If `activeDeskId` lies outside the first `maxSlots`, swaps it into the final visible slot
- * so `Cất về kệ` always has a valid physical landing slot!
- */
+// Explicit pins share one queue regardless of reading status. An unread
+// book just pinned must not sit behind every older reading sample.
+export function orderHomeBooks(books:BookRecord[]){
+  const rank=(b:BookRecord)=>b.pinned?0:b.status==='reading'?1:b.showcase?2:3;
+  return [...books].sort((a,b)=>rank(a)-rank(b)||b.updatedAt-a.updatedAt);
+}
+
+// Leave a slot for the verified reading location even when the shelf is full.
 export function selectCrystalShelfBooks(
   books: BookRecord[],
   persona: PersonaMode,
