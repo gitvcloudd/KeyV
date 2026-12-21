@@ -1,5 +1,7 @@
 # KeyV P5 · Đối chiếu hồi quy 2b2a5aa
 
+Xem [lần chạy tiếp theo trên mã sản phẩm 4eccbee](P5_REGRESSION_20261222.md). Kết quả bên dưới thuộc 2b2a5aa.
+
 [GitHub Actions 50868241017](https://github.com/gitvcloudd/KeyV/actions/runs/50868241017). Kết quả Chromium Linux, HTML độc lập và HTTP. Mỗi môi trường tính riêng.
 
 Tổng số 384, đạt 275, lỗi 109, ngoài danh sách lịch sử 18. Lỗi ngoài danh sách chỉ là quan sát cần xác minh. Mốc so sánh giữ nguyên trong regression-baseline.json.

@@ -1,5 +1,11 @@
 # KeyV · Bàn giao Cloud · 20/12/2026
 
+## 22/12/2026 · Kết quả hồi quy P5 trên codex/keyv-p5
+
+Mã sản phẩm `4eccbee`, kiểm thử `a1fda34`, công cụ đối chiếu và chẩn đoán `35a4fe1`. [Báo cáo từng ca và bằng chứng Drive](review/testing/P5_REGRESSION_20261222.md). [Full](https://github.com/gitvcloudd/KeyV/actions/runs/50875499581) đạt 312/384, gồm 156/192 HTML và 156/192 HTTP, còn 63 lượt lỗi có trong lịch sử và 9 ngoài danh sách. So với 2b2a5aa có 49 lượt đạt lại và 12 lượt mới lỗi. Không bỏ ca, không thay baseline.
+
+[Kiểm tra riêng](https://github.com/gitvcloudd/KeyV/actions/runs/50878864977) đạt 24/24 với một worker, bao gồm 16 lượt lỗi ở Full. 56 lượt thuộc 28 kịch bản lịch sử chưa được kiểm tra riêng. [Quick](https://github.com/gitvcloudd/KeyV/actions/runs/50878864957) đạt 97 đơn vị, build, 14 HTML, 14 HTTP, 2 PWA. Chưa đạt nghiệm thu toàn bộ. Ưu tiên kệ di động, vùng an toàn, vị trí số trang, khổ giấy và công cụ đọc. Chưa merge, triển khai hoặc chuyển P6. Các mốc bên dưới lưu để tra cứu.
+
 ## 22/12/2026 · P5 tích hợp · nhánh codex/keyv-p5
 
 Mã sản phẩm `4eccbeea707c86add99bcd4b3cad3d1097dd94e2`. [Quick 50870578926](https://github.com/gitvcloudd/KeyV/actions/runs/50870578926) đạt 97 unit, build, 14 HTML, 14 HTTP, 2 PWA và 6 mẫu độc lập đọc ngoại tuyến. Bản HTML `KeyV_P5_4eccbee.html` được lưu riêng cho chủ dự án. [Báo cáo tích hợp](review/cloud/KEYV_P5_INTEGRATION.md) có thông số, phạm vi định dạng, quy trình phục hồi và bằng chứng Drive.
