@@ -5,6 +5,14 @@ const record = (value: unknown): value is Record<string, unknown> => !!value && 
 const optionalString = (value: unknown) => value === undefined || typeof value === 'string';
 const stringList = (value: unknown): boolean => Array.isArray(value) && value.every(item => typeof item === 'string');
 
+function validLink(value:unknown) {
+  return value===undefined || (record(value) && typeof value.chapterIndex==='number' &&
+    Number.isSafeInteger(value.chapterIndex) && value.chapterIndex>0 &&
+    (value.anchor===undefined || (record(value.anchor) && typeof value.anchor.blockId==='string' &&
+      !!value.anchor.blockId && typeof value.anchor.offset==='number' && Number.isSafeInteger(value.anchor.offset) &&
+      value.anchor.offset>=0)));
+}
+
 export function isReaderChapter(value: unknown): value is KvbChapterRecord {
   if (!record(value) || typeof value.key !== 'string' || typeof value.bookId !== 'string' ||
     typeof value.title !== 'string' || typeof value.chapterIndex !== 'number' || !Number.isInteger(value.chapterIndex) ||
@@ -22,7 +30,7 @@ export function isReaderChapter(value: unknown): value is KvbChapterRecord {
     if (block.lines !== undefined && !stringList(block.lines)) return false;
     if (block.rows !== undefined && (!Array.isArray(block.rows) || !block.rows.every(stringList))) return false;
     if (block.runs !== undefined && (!Array.isArray(block.runs) || !block.runs.every(run =>
-      record(run) && typeof run.text === 'string' && optionalString(run.footnote) && optionalString(run.ruby) &&
+      record(run) && typeof run.text === 'string' && optionalString(run.footnote) && optionalString(run.ruby) && validLink(run.link) && !(run.link && run.footnote) &&
       ['bold','italic','code','underline','strike'].every(key=>run[key]===undefined||typeof run[key]==='boolean') &&
       (run.vertical===undefined||run.vertical==='super'||run.vertical==='sub')))) return false;
     return true;

@@ -40,6 +40,9 @@ function sameBlock(a: KvbSemanticBlock, b: KvbSemanticBlock) {
     const left = a.runs ?? [], right = b.runs ?? [];
     if (left.length !== right.length || !left.every((run, i) => run.text === right[i].text &&
       run.ruby === right[i].ruby && run.footnote === right[i].footnote &&
+      run.link?.chapterIndex === right[i].link?.chapterIndex &&
+      run.link?.anchor?.blockId === right[i].link?.anchor?.blockId &&
+      run.link?.anchor?.offset === right[i].link?.anchor?.offset &&
       !!run.code === !!right[i].code && run.bold === right[i].bold && run.italic === right[i].italic &&
       !!run.underline === !!right[i].underline && !!run.strike === !!right[i].strike && run.vertical === right[i].vertical)) return false;
   }

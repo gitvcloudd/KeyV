@@ -274,3 +274,10 @@ dialog.reader-note::backdrop { background: #10182217 }
   border: 0;
   break-after: avoid-column;
 }
+
+/* Source labels occupy the same text coordinates and wrap with the prose. */
+.reader-prose .reader-inline-link { text-decoration: underline; text-underline-offset: .14em; }
+.reader-prose .reader-inline-link[role=link] { cursor: pointer; }
+.reader-prose .reader-inline-link:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.reader-link-error { position: absolute; bottom: 12%; left: 50%; transform: translateX(-50%); z-index: 4; max-width: 85%; padding: 10px 14px; border-radius: 10px; background: #252525; color: white; font-size: 14px; box-shadow: 0 2px 12px #0003; }
+.reader-link-error button { margin-inline-start: 8px; color: inherit; }

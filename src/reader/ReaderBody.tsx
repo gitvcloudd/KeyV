@@ -2,9 +2,10 @@ import { useTurnNeighbor } from './useTurnNeighbor';
 import { useReaderNavigation } from './ReaderNavigation';
 import { useSearchHighlight } from './useSearchHighlight';
 import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { BookRecord, KvbChapterRecord, ReadingLocation } from '../types/keyv';
+import { BookRecord, KvbChapterRecord, KvbInternalLink, ReadingLocation } from '../types/keyv';
 import { useReadingLayout } from './useReadingLayout';
 import { persistReaderPosition } from './persistence';
+import { storageAdapter } from '../db/storageAdapter';
 import { indexChapter } from './textAddress';
 import type { ReaderPagination } from './paginationTypes';
 import '../styles/reader-pagination.css';
@@ -26,7 +27,9 @@ export function ReaderBody(props: BodyProps) {
 const Body: React.FC<BodyProps> = ({ book, chapter, previous, next, preview, active, restore, error, onSaveError, pagination }) => {
   const viewport = useRef<HTMLDivElement>(null);
   const source = useMemo(() => chapter ? indexChapter(chapter) : [], [chapter]);
-  const { read, session, searching } = useReaderNavigation();
+  const { read, session, searching, go } = useReaderNavigation();
+  const navigate = useRef(go);
+  navigate.current = go;
   const { pages, measure } = useTurnNeighbor(viewport, pagination);
   const capture = useReadingLayout(viewport, active, source, restore, (point, withinChapterOffset) => {
     if (active && chapter && !preview && !searching) {
@@ -53,9 +56,28 @@ const Body: React.FC<BodyProps> = ({ book, chapter, previous, next, preview, act
   }, [active, chapter, columns]);
   const [note, setNote] = useState<Note>();
   const dismiss = useCallback(() => setNote(undefined), []);
+  const request = useRef<AbortController>();
+  const [linkError,setLinkError] = useState('');
+  useLayoutEffect(() => () => request.current?.abort(), [book.id, chapter, active]);
+  const visit = useCallback(async (target:KvbInternalLink) => {
+    if(!active || preview || !chapter || book.format!=='EPUB' || !chapter.revision || book.id!=='local-'+chapter.revision) return;
+    request.current?.abort();
+    const {signal}=request.current=new AbortController();
+    setLinkError('');
+    try {
+      const items=await storageAdapter.getChapterCatalog(book.id);
+      signal.throwIfAborted();
+      const meta=items.find(item=>item.chapterIndex===target.chapterIndex && item.revision===chapter.revision);
+      if(!meta || !meta.downloaded || meta.preview) throw new Error();
+      const location=target.anchor ? {chapterKey:meta.key,contentRevision:chapter.revision,...target.anchor} : undefined;
+      await navigate.current({meta,location,link:true},signal);
+    } catch {
+      if(!signal.aborted) setLinkError('Không thể mở liên kết trong ấn bản này. Mốc đọc được giữ nguyên.');
+    }
+  },[active,preview,chapter,book.id,book.format]);
   const content = useMemo(() => {
     if (!chapter) return;
-    const actions = { notes: notesFor(chapter), open: setNote };
+    const actions = { notes: notesFor(chapter), open: setNote, visit: !preview && book.format==='EPUB' ? visit : undefined };
     const end = chapter.role === 'volume' ? 'Hết quyển' : chapter.role === 'part' ? 'Hết phần' : 'Hết chương';
     return <>
       {columns > 0 && (chapter.chapterIndex === 1 || preview) && <Preface summary={book.summary}/>}
@@ -65,7 +87,7 @@ const Body: React.FC<BodyProps> = ({ book, chapter, previous, next, preview, act
       </div>)}
       <p className="reader-section-end">{preview ? 'Hết phần đọc thử' : end}</p>
     </>;
-  }, [chapter, source, preview, columns, book.summary]);
+  }, [chapter, source, preview, columns, book.summary, book.format, visit]);
 
   return <><div className={columns ? 'reader-body-scroll reader-pages' : 'reader-body-scroll'}
     data-columns={columns} ref={viewport} tabIndex={0} aria-label="Nội dung chương">
@@ -81,6 +103,7 @@ const Body: React.FC<BodyProps> = ({ book, chapter, previous, next, preview, act
     {!columns && next && <button type="button" className="flow-link flow-next" onClick={next}>Chương sau ↓</button>}
   </div>
   {measure}
+  {linkError && active && <div className="reader-link-error" role="alert">{linkError}<button type="button" onClick={()=>setLinkError('')}>Đóng</button></div>}
   {note && active && <ReaderNote note={note} dismiss={dismiss} />}
   </>;
 };

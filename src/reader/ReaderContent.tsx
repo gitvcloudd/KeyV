@@ -1,7 +1,7 @@
 import { chapterHeading } from './chapterHeading';
 import { runTexts } from './textAddress';
 import React, { useState } from 'react';
-import type { KvbChapterRecord, KvbSemanticBlock, KvbTextRun } from '../types/keyv';
+import type { KvbChapterRecord, KvbSemanticBlock, KvbTextRun, KvbInternalLink } from '../types/keyv';
 import type { Note } from './ReaderNote';
 import { readerRaster } from './readerRaster';
 
@@ -44,7 +44,7 @@ export function notesFor(chapter: KvbChapterRecord) {
   return entries;
 }
 
-type Annotations = { notes: ReturnType<typeof notesFor>; open: (note: Note) => void };
+type Annotations = { notes: ReturnType<typeof notesFor>; open: (note: Note) => void; visit?: (target: KvbInternalLink) => void };
 
 function rich(run: KvbTextRun, i: number, actions: Annotations, text = run.text, last = true) {
   const note = last && actions.notes.get(run);
@@ -53,9 +53,15 @@ function rich(run: KvbTextRun, i: number, actions: Annotations, text = run.text,
   const base = run.vertical === 'super' ? <sup>{glyph}</sup> : run.vertical === 'sub' ? <sub>{glyph}</sub> : glyph;
   // Ruby is atomic in CSS. Keep oversized bases breakable and give them
   // an inline gloss instead. Generated labels never add source characters.
-  return <span key={i} style={{ fontWeight: run.bold === undefined ? undefined : run.bold ? 700 : 400,
+  const link = run.link;
+  const visit = link && actions.visit ? () => actions.visit!(link) : undefined;
+  return <span key={i} className={link ? 'reader-inline-link' : undefined}
+    role={visit ? 'link' : undefined} tabIndex={visit ? 0 : undefined}
+    onClick={visit ? event => { event.stopPropagation(); if(document.getSelection()?.isCollapsed !== false) visit(); } : undefined}
+    onKeyDown={visit ? event => { if(event.key==='Enter' && !event.repeat) {event.preventDefault();event.stopPropagation();visit();} } : undefined}
+    style={{ fontWeight: run.bold === undefined ? undefined : run.bold ? 700 : 400,
     fontStyle: run.italic === undefined ? undefined : run.italic ? 'italic' : 'normal',
-    textDecorationLine: [run.underline && 'underline', run.strike && 'line-through'].filter(Boolean).join(' ') || undefined }}>
+    textDecorationLine: [(run.underline || link) && 'underline', run.strike && 'line-through'].filter(Boolean).join(' ') || undefined }}>
     {ruby && text && text.length <= 6 && ruby.length <= 12
       ? <ruby>{base}<rt aria-label={ruby} data-ruby={ruby} /></ruby>
       : <>{base}{ruby && <small aria-label={ruby} data-reader-decoration data-ruby={ruby} />}</>}

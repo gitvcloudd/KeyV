@@ -125,7 +125,7 @@ export function useReaderTools(root: RefObject<HTMLElement>, options: {
       return;
     }
     const tool = el.closest('.reader-page-tools button, .reader-toolbar button, .reader-footer button');
-    if ((!columns || tool) && !el.closest('.reader-note-ref') && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+    if ((!columns || tool) && !el.closest('.reader-note-ref,[role=link]') && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
       event.preventDefault();
       if (!event.repeat) step(event.key === 'ArrowLeft' ? -1 : 1);
       return;

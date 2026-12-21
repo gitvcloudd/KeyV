@@ -9,7 +9,7 @@ type Gesture = {
 
 const protectedTarget = [
   'a', 'button', 'input', 'textarea', 'select', 'dialog', 'pre', 'code',
-  '[contenteditable]', '[role="slider"]', '[role="button"]', '[data-reader-decoration]',
+  '[contenteditable]', '[role="slider"]', '[role="button"]', '[role="link"]', '[data-reader-decoration]',
   '.reader-table-scroll', '.reader-resize-grip',
 ].join(',');
 

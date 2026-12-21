@@ -57,6 +57,11 @@ export type KvbBlockType =
   | 'code'
   | 'figure';
 
+export interface KvbInternalLink {
+  chapterIndex: number;
+  anchor?: { blockId: string; offset: number };
+}
+
 export interface KvbTextRun {
   text: string;
   bold?: boolean;
@@ -67,6 +72,7 @@ export interface KvbTextRun {
   vertical?: 'super' | 'sub';
   ruby?: string;
   footnote?: string;
+  link?: KvbInternalLink;
 }
 
 export interface KvbSemanticBlock {

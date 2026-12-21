@@ -12,13 +12,13 @@ import { persistReaderPosition } from './persistence';
 
 type Origin = { phase?: 'cover' | 'title'; chapter: KvbChapterRecord; restore?: ReadingLocation; top?: number; notice?: string };
 export type NavigationState = {
-  excursion?: { origin: Origin; hit: Hit };
+  excursion?: { origin: Origin; hit?: Hit };
   epoch?: number;
   restoreTop?: number;
 };
 type Session = ReaderSession & NavigationState;
 type Position = { point?: VisiblePoint; opening: boolean };
-type Target = { meta: KvbChapterMeta; location?: ReadingLocation; hash?: string; hit?: Hit };
+type Target = { meta: KvbChapterMeta; location?: ReadingLocation; hash?: string; hit?: Hit; link?: true };
 export type Tool = 'toc' | 'find' | 'marks';
 type PanelMemory = {
   active: Tool; filter: string; folded: Set<string>; query: string; result?: SearchPage;
@@ -64,7 +64,7 @@ export function ReaderNavigation({ session, update, children }: {
     }, true);
   };
 
-  const go = async ({ meta, location, hash, hit }: Target, signal: AbortSignal) => {
+  const go = async ({ meta, location, hash, hit, link }: Target, signal: AbortSignal) => {
     if (!chapter || preview || meta.bookId !== book.id || meta.preview || !meta.revision) throw new Error(changed);
     const current = await liveChapter(book.id, chapter.key);
     signal.throwIfAborted();
@@ -79,7 +79,7 @@ export function ReaderNavigation({ session, update, children }: {
     if (!fresh.revision || !validItem(fresh, target) || (location && !matchesLocation(target, location)) ||
         (hash && hash !== await fingerprint(target))) throw new Error(changed);
     signal.throwIfAborted();
-    if (!hit) {
+    if (!hit && !link) {
       jump({ chapter: target, restore: location });
       return;
     }
@@ -92,7 +92,7 @@ export function ReaderNavigation({ session, update, children }: {
       chapter, phase: front, notice: session.notice, top: position?.point?.top,
       restore: position?.point && !position.opening ? sourceLocation(chapter, position.point) : undefined
     };
-    jump({ chapter: target, restore: location, notice: 'Đang xem kết quả · Chưa ghi tiến độ.' }, { origin, hit });
+    jump({ chapter: target, restore: location, notice: link ? 'Đang xem liên kết · Chưa ghi tiến độ.' : 'Đang xem kết quả · Chưa ghi tiến độ.' }, { origin, hit });
   };
 
   const finish = async (resume: boolean) => {

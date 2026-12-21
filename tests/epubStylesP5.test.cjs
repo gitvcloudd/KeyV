@@ -28,3 +28,14 @@ test('Reader accepts optional safe style fields, rejects invalid values and dete
   const moved=structuredClone(c);moved.blocks[0].runs[0].vertical='super';assert.equal(sameReaderSource(c,moved),false);
   const corrupt=structuredClone(c);corrupt.blocks[0].runs[0].vertical='url(x)';assert.equal(isReaderChapter(corrupt),false);
 });
+
+test('Reader validates structured internal links and treats target changes as source changes',()=>{
+  const c={key:'x:1',bookId:'x',chapterIndex:1,title:'Test',revision:'r',preview:false,updatedAt:1,blocks:[{id:'a',type:'p',runs:[{text:'label',link:{chapterIndex:2,anchor:{blockId:'b',offset:3}}}]}]};
+  assert.equal(isReaderChapter(c),true);
+  assert.equal(blockText(c.blocks[0]),'label');
+  const moved=structuredClone(c);moved.blocks[0].runs[0].link.anchor.offset=4;
+  assert.equal(sameReaderSource(c,moved),false);
+  for(const target of ['https://example.invalid',{chapterIndex:0},{chapterIndex:2,anchor:{blockId:'b',offset:-1}}]){
+    const corrupt=structuredClone(c);corrupt.blocks[0].runs[0].link=target;assert.equal(isReaderChapter(corrupt),false);
+  }
+});
