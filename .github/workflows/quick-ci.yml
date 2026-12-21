@@ -72,6 +72,21 @@ jobs:
         run: |
           mkdir -p test-results
           npm run test:pwa | tee test-results/pwa.tap
+      - name: Independent public EPUB corpus (milestone)
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[corpus]')) }}
+        shell: bash
+        run: |
+          export KEYV_EPUB_CORPUS_DIR="$RUNNER_TEMP/keyv-epub-corpus"
+          mkdir -p "$KEYV_EPUB_CORPUS_DIR"
+          # Independent publisher files; do not rewrite, substitute fixtures or commit ebooks.
+          # Missing downloads still produce an explicit failure for the corresponding case.
+          curl --fail --location --max-time 60 --max-filesize 33554432 \
+            --output "$KEYV_EPUB_CORPUS_DIR/gutenberg-46.epub" \
+            'https://www.gutenberg.org/ebooks/46.epub3.images' || rm -f "$KEYV_EPUB_CORPUS_DIR/gutenberg-46.epub"
+          curl --fail --location --max-time 60 --max-filesize 33554432 \
+            --output "$KEYV_EPUB_CORPUS_DIR/idpf-moby-dick.epub" \
+            'https://github.com/IDPF/epub3-samples/releases/download/20230704/moby-dick.epub' || rm -f "$KEYV_EPUB_CORPUS_DIR/idpf-moby-dick.epub"
+          npx playwright test --config=playwright.corpus.config.cjs --project=chromium
       - name: Summarize browser results and compare historical failures
         if: ${{ !cancelled() }}
         run: node scripts/ci-report.cjs

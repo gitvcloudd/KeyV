@@ -1,5 +1,12 @@
 # KeyV · Bàn giao Phiên 5 · cập nhật 20/12/2026
 
+## 21/12/2026 · P5.2: gate phông đạt, mở kiểm thử EPUB độc lập
+
+[Quick CI 50725276071](https://github.com/gitvcloudd/KeyV/actions/runs/50725276071), SHA `3774e5d`: unit 81/81, build, launch, HTML 9/9, HTTP 9/9, PWA 2/2 đều đạt. Phông nhúng tải thật và fallback đạt hai transport; job chỉ đỏ ở bước upload artifact do quota, không có ảnh/trace mới. Không tuyên bố hết lỗi UI hoặc toàn bộ EPUB tương thích.
+
+Thêm gate corpus riêng (commit chứa `[corpus]` hoặc manual Quick CI), không làm chậm Quick thông thường. Tải 2 EPUB công khai trực tiếp vào RUNNER_TEMP: [Project Gutenberg #46 (EPUB3)](https://www.gutenberg.org/ebooks/46), [IDPF Moby Dick release 20230704](https://github.com/IDPF/epub3-samples/releases/tag/20230704). Không ghi sách vào repo, không thay thế bằng fixture nếu download lỗi. Hai ca Chromium kiểm tra upload ngoại tuyến, title/author/chapter count, TOC/spine, SHA-256 tính lại từ Blob lưu, các đoạn mở/cuối, reload rồi mở chương đọc thật; không ghi progress trước khi đọc. PG là URL sống, fingerprint được in mỗi lần; IDPF pin release. Kiểm kê đúng 2 ca, chưa chạy browser ở local. Gate độc lập có thể phát hiện cấu trúc EPUB ngoài tập hỗ trợ, cần xem lỗi và phân loại trước khi chốt P5.2. Full CI chạy ở mốc này, nợ hồi quy cũ vẫn được theo dõi. Không merge/deploy; P5.3 chưa triển khai.
+
+
 
 ## 21/12/2026 · P5.2 chọn phông nhúng EPUB theo sách
 
