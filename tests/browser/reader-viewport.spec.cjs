@@ -22,6 +22,7 @@ test('portrait: give the chapter room without hiding the notice or shrinking tou
   await expect(reader).toHaveAttribute('data-focused', 'true');
   expect(await reader.locator('.reader-right-page').boundingBox()).toEqual(title);
   await page.touchscreen.tap(192, 331);
+  await showTools(page);
   const notice = reader.getByRole('status');
   await expect(notice).toContainText('Không lưu tiến độ');
   const body = reader.locator('.reader-body-scroll');
@@ -36,13 +37,13 @@ test('portrait: give the chapter room without hiding the notice or shrinking tou
       const prose = area.querySelector('.reader-prose');
       const style = getComputedStyle(prose);
       const paper = root.querySelector('.reader-right-page').getBoundingClientRect();
-      const controls = root.querySelectorAll('.reader-toolbar button, .reader-footer button');
+      const controls = root.querySelectorAll('.reader-page-tools button:not([disabled])');
       return {
         textWidth: prose.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
         font: style.fontSize, height: area.clientHeight, overflow: area.scrollWidth - area.clientWidth,
         paperWidth: paper.width,
         paperHeight: paper.height,
-        touch: [...controls].every(button => {
+        touch: controls.length > 0 && [...controls].filter(button => button.checkVisibility({visibilityProperty:true})).every(button => {
           const { x, y, width, height } = button.getBoundingClientRect();
           return width >= 44 && height >= 44 && x >= 0 && x + width <= innerWidth
             && y >= 0 && y + height <= innerHeight

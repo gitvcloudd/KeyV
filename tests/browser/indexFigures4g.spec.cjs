@@ -226,6 +226,7 @@ test('4G.0: opening from the shelf does not skip the 4F uncaptioned first plate 
   await expect(room).toHaveAttribute('data-phase', 'cover');
   await button(room, 'Chạm bìa để mở').click();
   await expect(room).toHaveAttribute('data-phase', 'title');
+  await require('./reader-fixture.cjs').passEndpaper(page);
   await page.keyboard.press('ArrowRight');
   await expect(room).toHaveAttribute('data-phase', 'content');
   await expect(chapter(page)).toHaveText('Một bức tranh');

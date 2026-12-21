@@ -1,6 +1,8 @@
 // Union of previously passing failures and nonhistorical observations in 50875499581.
 const {spawnSync} = require('node:child_process');
-const titles = [
+const group = process.env.KEYV_HISTORY_GROUP;
+if (group && !/^[1-4]$/.test(group)) throw Error('Invalid diagnostic group');
+const titles = group ? require('./p5-history.json').filter((_,i) => i % 4 === Number(group)-1) : [
   "4A: live body replacement with an unchanged sidecar preserves the old marker and requires reopening",
   "4D: 2,400 chapters, virtual TOC, title filter, jump, focus restore, bounded cancel",
   "4D: inspect an NFD match across runs, reflow, restore results and sentence without writing",

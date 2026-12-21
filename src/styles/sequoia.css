@@ -240,8 +240,17 @@ html[data-theme=night] #library-shell[data-page=shelf] .top-nav-shell .util-caps
     padding-top:calc(56px + env(safe-area-inset-top,0px));
     padding-bottom:clamp(16px,4svh,44px);
   }
-  #library-shell .kv-trial[data-home] {--height:clamp(198px,min(61vw,38svh),325px)}
-  #library-shell [data-home] .kv-display {margin-top:clamp(34px,7svh,70px)}
+  /* Keep the shelf at a stable document offset as browser chrome collapses.
+     Spare vertical space belongs below the actions, not above the books. */
+  #library-shell .kv-trial[data-home] {
+    --height:clamp(198px,61vw,325px);
+    justify-content:flex-start;
+  }
+  #library-shell [data-home] .kv-display {margin-top:clamp(48px,19vw,96px)}
+  #library-shell [data-home] .kv-plinth {
+    height:clamp(9px,2.5vw,14px);
+    bottom:calc(2px - clamp(9px,2.5vw,14px));
+  }
   #library-shell .home-trial .kv-info .home-actions button {min-height:44px;font-size:14px;padding-inline:17px}
   #library-shell .hero-colophon-bar {display:none}
   #library-shell .mobile-bottom-dock {

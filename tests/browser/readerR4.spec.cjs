@@ -3,7 +3,9 @@ const {ready}=require('./reader-fixture.cjs');
 async function preview(page){
  await ready(page);await page.locator('.home-actions button').first().click();
  await page.locator('[data-phase=cover]').waitFor();await page.locator('.cover-hit').click();
- await page.locator('[data-phase=title]').waitFor();await page.keyboard.press('ArrowRight');
+ await page.locator('[data-phase=title]').waitFor();
+ if(page.viewportSize().width<760) await require('./reader-fixture.cjs').passEndpaper(page);
+ await page.keyboard.press('ArrowRight');
  await page.locator('[data-phase=content] .reader-pages[data-page-total]').waitFor();
 }
 
@@ -45,8 +47,8 @@ test('R4 original HTML font list and paper-tinted glass',async({page})=>{
   'vollkorn','palatino','bevietnam','signika','plexmono','jetmono','georgia','times',
  ]);
  await expect(panel.getByRole('button',{name:'Phông khác',exact:true})).toHaveCount(0);
- const material=()=>panel.evaluate(p=>({base:getComputedStyle(p).getPropertyValue('--ui-surface'),filter:getComputedStyle(p).backdropFilter,border:getComputedStyle(p).borderTopColor}));
- const before=await material();expect(before.filter).toMatch(/blur\(/);
+ const material=()=>panel.evaluate(p=>({base:getComputedStyle(p).backgroundColor,filter:getComputedStyle(p).backdropFilter,border:getComputedStyle(p).borderTopColor}));
+ const before=await material();expect(before.filter).toBe('none');
  await panel.getByRole('button',{name:'Giấy cũ',exact:true}).click();
  const tinted=await material();
  expect(tinted.base).not.toEqual(before.base);

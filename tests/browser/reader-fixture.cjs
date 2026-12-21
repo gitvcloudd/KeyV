@@ -117,7 +117,8 @@ async function showTools(page) {
   await expect(room).toHaveAttribute('data-phase', 'content');
   if (await room.getAttribute('data-focused') === 'true') await page.keyboard.press('F2');
   const controls = room.locator('.reader-page-tools');
-  if (await controls.isVisible()) {
+  await expect(room.locator('.reader-page-tools, .reader-toolbar').first()).toBeVisible();
+  if (await controls.count()) {
     await expandPageTools(room);
     await expect(controls.getByRole('button', { name: 'Tùy chỉnh đọc', exact: true })).toBeVisible();
   } else {
@@ -139,6 +140,9 @@ async function setReadingMode(page, choice) {
   }
   const reader = page.locator('[data-keyv-reader]');
   await expect(reader.locator('.reader-mode,.reader-resize-grip')).toHaveCount(0);
+  await expect(reader.locator('.reader-page-tools')).toBeAttached();
+  if (await reader.getAttribute('data-focused') === 'true') await page.keyboard.press('F2');
+  await expect(reader.locator('.reader-page-tools')).toBeVisible();
   await expandPageTools(reader);
   await reader.getByRole('button', { name: 'Tùy chỉnh đọc' }).click();
   const panel = reader.locator('dialog.reading-panel');

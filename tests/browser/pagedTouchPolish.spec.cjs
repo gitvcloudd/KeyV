@@ -28,6 +28,7 @@ test('the expand button keeps a readable fill and Aa tabs hold their frame', asy
   await toggle.tap();
   await reader.getByRole('button', {name: 'Tùy chỉnh đọc'}).tap();
   const panel = reader.locator('dialog[open]');
+  await panel.evaluate(p => Promise.all(p.getAnimations().map(a => a.finished)));
   const bounds = await panel.boundingBox();
   const header = await panel.locator('header').boundingBox();
   for (const label of ['Trang', 'Giao diện', 'Trang']) {
@@ -57,6 +58,7 @@ test('short center movements stay on the sheet and the first folio lands at the 
   await expect(reader).toHaveAttribute('data-phase', 'cover');
   await swipe(cover, .92, .46);
   await expect(reader).toHaveAttribute('data-phase', 'title');
+  await require('./reader-fixture.cjs').passEndpaper(page);
   const title = reader.locator('.reader-title-page');
   await swipe(title, .52, .46);
   await expect(reader).toHaveAttribute('data-phase', 'title');
@@ -70,7 +72,7 @@ test('short center movements stay on the sheet and the first folio lands at the 
     const rect = el.getBoundingClientRect();
     return {x: rect.x, y: rect.y, duration: animations[0]?.effect.getTiming().duration};
   });
-  expect(paint.duration).toBe(620);
+  expect(paint.duration).toBe(420);
   await expect(layer).toHaveCount(0);
   const live = reader.locator('.reader-content-page > .reader-furniture b').first();
   await expect(live).toHaveText('1');

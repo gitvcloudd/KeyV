@@ -19,7 +19,8 @@ test('4G.1: Aa shows full named samples, preserves both tones and stays operable
   await expect(button(panel, 'Sáng')).toHaveAttribute('aria-pressed', 'true');
   await expect(selected).toContainText('AaGiấy cũ');
   await expect(panel.locator('[data-font-id]')).toHaveCount(17);
-  expect((await panel.boundingBox()).width).toBeGreaterThanOrEqual(880);
+  // The desktop sheet uses 55% of the viewport at this size.
+  expect((await panel.boundingBox()).width).toBeCloseTo(page.viewportSize().width * .55, 0);
   const sample = await selected.boundingBox();
   expect(sample.width).toBeGreaterThanOrEqual(115);
   expect(sample.height).toBeGreaterThanOrEqual(72);

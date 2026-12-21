@@ -284,7 +284,7 @@ export const ReaderSurface: React.FC<{
 
     <div className="reader-status" role="status" data-preview-note={previewLabel}
       data-saved={status === saved}
-      data-quiet={tools.focused && (status === saved || previewLabel || (compact && status === dismissed))}>{status}</div>
+      data-quiet={tools.focused && (status === saved || previewLabel || (compact && status === dismissed))}>{phoneControls && previewLabel && content ? 'Đọc thử · Không lưu tiến độ' : status}</div>
 
     <main className="reader-stage" aria-label="Sách đang mở">
       <div className={`reader-book-shell ${closed ? 'is-closed' : 'is-open'} ${s.phase === 'preparing' ? 'is-preparing' : ''}`}
@@ -373,7 +373,7 @@ export const ReaderSurface: React.FC<{
     {phoneControls && <PagedReaderTools
       visible={s.phase !== 'preparing' && s.phase !== 'arriving' && !tools.focused}
       disabled={busy || locked}
-      onExit={onExit} frontAction={scrollFrontAction} onGestures={show('gestures')} onContents={openContents} onSettings={show('settings')}
+      settingsMessage={options.message} onExit={onExit} frontAction={scrollFrontAction} onGestures={show('gestures')} onContents={openContents} onSettings={show('settings')}
       onSearch={shortcut('find')} onMarks={s.preview ? undefined : shortcut('marks')}
       onFull={tools.fullscreen} full={tools.full} fullLabel={fullLabel} canFull={tools.canFull}
       panel={panel} warning={tools.warning} cancelTurn={() => api.current?.cancel()}>

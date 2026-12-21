@@ -24,7 +24,9 @@ for(const phone of [false,true]) test('physical title follows '+(phone?'finger':
     await move(.41);
     await expect(turn).toBeVisible();
     await expect(shell).toHaveAttribute('data-page-view','title');
-    const back=turn.locator('[data-face=back] .reader-turn-ink');
+    // One leaf has an unprinted reverse. The incoming text is on the desk.
+    const back=turn.locator(phone ? '[data-face=base] .reader-turn-ink' : '[data-face=back] .reader-turn-ink');
+    if(phone) await expect(turn.locator('[data-face=back] .reader-turn-ink')).toHaveCount(0);
     await expect(back).toContainText('Giới thiệu tác phẩm');
     await expect(back).toContainText('Từ trạm radar Hồng Ngạn');
     await expect.poll(async()=>Number(await turn.getAttribute('data-progress'))).toBeCloseTo(.41,1);

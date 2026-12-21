@@ -109,9 +109,7 @@ html .reader-portal[data-paper] .reader-navigator .nav-tools button {border-radi
     border-radius:26px;
   }
   html .reader-portal dialog.reading-panel>div {height:min(88dvh,820px)}
-  html .reader-portal dialog.reading-panel:has(.reading-options[data-tab=page]):not(:has(.reading-motion))>div {
-    height:min(65dvh,520px);
-  }
+  /* Both tabs share the same frame. The options pane scrolls independently. */
   html .reader-portal dialog.reading-panel::backdrop {
     background:#10121642;
     backdrop-filter:none;

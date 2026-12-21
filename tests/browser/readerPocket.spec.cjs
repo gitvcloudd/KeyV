@@ -10,17 +10,22 @@ test('phone tools keep paper and marker, expose search directly and return focus
   const saved = await progress(page);
   const root = page.locator('[data-keyv-reader]');
   const paper = root.locator('.reader-right-page');
-  const dock = root.locator('.reader-pocket-tools');
+  await showTools(page);
+  const dock = root.locator('.reader-page-tools');
   const book = await paper.boundingBox();
   const buttons = ['Mục lục', 'Tùy chỉnh đọc', 'Mở tìm kiếm']
     .map(name => dock.getByRole('button', { name, exact: true }));
   const boxes = await Promise.all(buttons.map(b => b.boundingBox()));
   for (const box of boxes) expect(box.height).toBeGreaterThanOrEqual(44);
-  expect(boxes[0].x).toBeLessThan(boxes[1].x);
-  expect(boxes[1].x).toBeLessThan(boxes[2].x);
+  for (const box of boxes) expect(box.width).toBeGreaterThanOrEqual(44);
+  for (const button of buttons) {
+    await expect(button).toBeInViewport({ratio:1});
+    await button.tap({trial:true});
+  }
   await buttons[1].tap();
   const settings = page.locator('dialog.reading-panel');
-  await expect(settings).toHaveCSS('backdrop-filter', /blur\(/);
+  await expect(settings).toHaveCSS('backdrop-filter', 'none');
+  await expect(settings).toHaveCSS('border-radius', '26px');
   await expect(settings.getByRole('slider', { name: 'Khổ sách', exact: true })).toHaveCount(0);
   await settings.getByRole('button', { name: 'Trang', exact: true }).tap();
   await expect(settings.getByRole('group', { name: 'Căn chữ', exact: true })).toBeVisible();

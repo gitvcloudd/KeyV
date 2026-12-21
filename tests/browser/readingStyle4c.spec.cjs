@@ -21,6 +21,7 @@ const resolve = page => page.evaluate(async () => {
 });
 
 test('4C: switch colour, spacing, weight, running text and folio without changing the reading mark', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('keyv.reader.book.v1.kiem-lai.mode','scroll'));
   await seed(page);
   await resume(page);
   const mark = await progress(page);

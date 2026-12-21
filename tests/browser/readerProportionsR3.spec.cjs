@@ -23,9 +23,9 @@ for(const [width,height,mobile,mode] of [[390,670,true,'auto'],[390,844,true,'sc
    }
    await page.keyboard.press('F2');
    await expect(room).toHaveAttribute('data-focused','true');
-   await expect(room.locator('.reader-toolbar')).toBeHidden();
+   await expect(room.locator(mobile ? '.reader-page-tools' : '.reader-toolbar')).toBeHidden();
    expect(await rect()).toEqual(cover);
-   await page.keyboard.press('F2');await expect(room.locator('.reader-toolbar')).toBeVisible();
+   await page.keyboard.press('F2');await expect(room.locator(mobile ? '.reader-page-tools' : '.reader-toolbar')).toBeVisible();
    expect(await rect()).toEqual(cover);
    await page.keyboard.press('F2');await page.keyboard.press('ArrowRight');
    await expect(room).toHaveAttribute('data-phase','content');

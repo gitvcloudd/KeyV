@@ -57,12 +57,15 @@ test('4G: touch, reverse, cancel and keyboard traverse both book leaves without 
   await touch('touchStart', 190, 280);
   await touch('touchMove', 190, 415);
   await touch('touchEnd');
+  await phase('title');
+  await room.locator('.flow-next').click();
   await phase('content');
+  await showTools(page);
   await button('Trang trước').tap();
   await phase('title');
-  await swipe(90, 290);
+  await button('Về bìa sách').tap();
   await phase('cover');
-  await cover.press('Enter');
+  await room.locator('.flow-cover').press('Enter');
   await phase('title');
   await page.keyboard.press('ArrowRight');
   await phase('content');

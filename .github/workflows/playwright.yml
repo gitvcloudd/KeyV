@@ -130,6 +130,38 @@ jobs:
             echo "**No complete uploaded evidence.** Use logs and summary." >> "$GITHUB_STEP_SUMMARY"
           fi
 
+  p5-history:
+    # Independent diagnostic for the 28 cases still open on 47a2467.
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/codex/keyv-p5' && contains(github.event.head_commit.message, '[p5-history]') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [1, 2, 3, 4]
+    env:
+      CI: 'true'
+      KEYV_HISTORY_GROUP: ${{ matrix.group }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm run test:browser:install
+      - run: npm run build
+        id: built
+      - name: Historical cases on offline HTML
+        run: node review/testing/isolate-p5.cjs file
+      - name: Historical cases over HTTP
+        if: ${{ !cancelled() && steps.built.outcome == 'success' }}
+        run: node review/testing/isolate-p5.cjs http
+      - name: Compare historical cases
+        if: ${{ !cancelled() && steps.built.outcome == 'success' }}
+        run: node scripts/ci-report.cjs
+
   p5-isolation:
     # Diagnostic only. Never replaces the four full shards or changes their status.
     if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/codex/keyv-p5' && contains(github.event.head_commit.message, '[p5-isolate]') }}

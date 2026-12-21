@@ -24,7 +24,11 @@ async function launch(page,motion){
     await rest();
     await expect(room.locator('.reader-content-page > .reader-pages')).toHaveAttribute('data-page-first',String(n));
   };
-  const tap=name=>room.getByRole('button',{name,exact:true}).tap();
+  const tap=async name=>{
+    const scope = room.locator('dialog[open]');
+    const parent = await scope.count() ? scope : room;
+    await parent.getByRole('button',{name,exact:true}).tap();
+  };
   return {phase,room,stroke,at,tap,rest};
 }
 for(const motion of ['slide','none','flip']) test('center touch policy '+motion,async({page})=>{

@@ -126,7 +126,9 @@ test('mobile home: dynamic bottom safe area moves only the dock, not the book, s
         ledge: rect('.kv-plinth').top + scrollY,
         cover: rect('.kv-hit[aria-pressed=true]').top + scrollY,
         tray: rect('.kv-rail').height, offset: scrollY,
-        safeBottom: innerHeight - rect('.mobile-bottom-dock').bottom - 10,
+        // The full-width Sequoia dock paints through the inset. Only the
+        // interactive capsule needs to end above the system gesture area.
+        safeBottom: innerHeight - rect('.mobile-bottom-dock .dock-glass-capsule').bottom,
         resizes: window.canvasWrites,
       };
     }, offset);

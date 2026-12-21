@@ -45,16 +45,18 @@ test('4D: center, F2, keyboard, sheets, simulated visual keyboard and Back leave
       await page.touchscreen.tap(357, 301);
       expect(await stable(page)).toEqual(before);
     }
+    await require('./reader-fixture.cjs').showTools(page);
     await page.touchscreen.tap(194, 317);
     await expect(room(page)).toHaveAttribute('data-focused', 'true');
     await expect(page.locator('.reader-toolbar')).toBeHidden();
     await expect(page.locator('.reader-footer')).toBeHidden();
     expect(await stable(page)).toEqual(before);
     await page.keyboard.press('F2');
-    await expect(button(page, 'Thu công cụ')).toBeVisible();
-    await button(page, 'Thu công cụ').tap();
+    await expect(button(page, 'Mở công cụ')).toBeVisible();
+    await page.keyboard.press('F2');
     await page.keyboard.press('Tab');
     await expect(button(page, 'Thoát phòng đọc')).toBeFocused();
+    await button(page, 'Mở công cụ').tap();
     await button(page, 'Tùy chỉnh đọc').tap();
     await expect(page.locator('dialog.reading-panel')).toBeVisible();
     await page.keyboard.press('Escape');

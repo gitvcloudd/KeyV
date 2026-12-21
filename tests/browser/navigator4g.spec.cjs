@@ -4,7 +4,10 @@ const { BOOK, seed, stored, progress, resume, evidence, showTools } = require('.
 test.use({ reducedMotion: 'reduce' });
 const button = (root, name) => root.getByRole('button', { name, exact: true });
 const nav = page => page.locator('dialog.reader-navigator');
-const open = page => page.locator('.reader-nav-open').click();
+const open = async page => {
+  if (await page.locator('[data-keyv-reader]').getAttribute('data-focused') === 'true') await page.keyboard.press('F2');
+  await page.getByRole('button', {name:'Mục lục', exact:true}).click();
+};
 const row = (page, index) => nav(page).locator('[data-toc-key="' + BOOK + ':' + index + '"]');
 const key = index => ['keyv:toc:1', BOOK, BOOK + ':' + index];
 const long = 'Con đường từ bờ sông qua rừng thông và những ngôi làng mùa nước nổi';

@@ -10,6 +10,9 @@ const first = async page => Number(await body(page).getAttribute('data-page-firs
 const writes = page => page.evaluate(() => window.progressPuts);
 const single = async page => {
   await setReadingMode(page, 'single');
+  // A drag must start on paper, not on the expanded right-hand tools.
+  if (await room(page).getAttribute('data-focused') !== 'true') await page.keyboard.press('F2');
+  await expect(room(page).locator('.reader-page-tools')).toBeHidden();
   await expect(body(page)).toHaveAttribute('data-page-first', /\d+/);
   return first(page);
 };

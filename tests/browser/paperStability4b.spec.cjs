@@ -176,10 +176,11 @@ test('4B: cancel restores the in-band column choice, even if the last draft cros
 
 test('4B: legacy width stays with its previous mode after switching and reloading', async ({ page }) => {
   await page.evaluate(() => {
-    localStorage.setItem('keyv.reader.mode', 'single');
+    localStorage.setItem('keyv.reader.book.v1.kiem-lai.mode', 'single');
     localStorage.setItem('keyv.reader.paperRatio', '0.45');
   });
   await read(page);
+  await expect(mode(page)).toHaveValue('single');
   const initial = await state(page);
   expect(initial.columns).toBe(1);
   expect(initial.width).toBeGreaterThan(550);
