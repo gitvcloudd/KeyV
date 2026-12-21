@@ -87,7 +87,7 @@ export async function projectEpub(pkg: Package) {
   const pending=new WeakMap<KvbTextRun,EpubTarget>();
   const stylesFor=epubStyleReader(pkg,warnings);
   if(publication.resources.some(r=>/font|opentype|truetype/.test(r.mediaType)))
-    warnings.add('Phông nhúng giữ trong EPUB, chưa áp dụng vào trang đọc.');
+    warnings.add('Phông nhúng giữ trong EPUB. Có thể chọn tệp phông nội bộ được hỗ trợ trong tùy chỉnh đọc; CSS phông nguồn không tự áp dụng.');
   const chapters=[];
   for(const [index,path] of publication.spine.entries()) {
     const doc=await docFor(path);

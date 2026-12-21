@@ -1,6 +1,17 @@
 # KeyV · Bàn giao Cloud · 20/12/2026
 
 
+## 21/12/2026 · P5.2 chọn phông nhúng EPUB theo sách
+
+[Quick CI 50723688169](https://github.com/gitvcloudd/KeyV/actions/runs/50723688169) của `a0596ba` kết thúc: unit 78/78, build, launch, PWA 2/2; HTTP 8/8, HTML 7/8. Cả ba ca Engine EPUB/ingest (bao gồm MD) đạt trên hai transport. Ca đỏ HTML vẫn là thiếu reader-turn-ink ở test lật desktop 4G.1; HTTP đạt. Artifact quota vẫn chặn ảnh/trace mới; log và summary còn. Không nhận lỗi cũ đã hết hoặc P5 đã nghiệm thu.
+
+Thêm lựa chọn Phông nhúng trong sách trong Tùy chỉnh đọc, chỉ hiện với EPUB có tài nguyên phông manifest hỗ trợ. Mặc định dùng phông KeyV; người đọc chọn một tệp WOFF/WOFF2/TTF/OTF riêng từng sách, ghi preference theo bookId; lựa chọn phông KeyV bỏ override. Không dùng CSS @font-face nguồn, local() hoặc URL; xác nhận SHA nguồn, giới hạn EPUB 32 MiB, phông 2 MiB, WOFF/SFNT khai báo nở tối đa 8 MiB, tối đa 12 lựa chọn, CRC khi đọc ZIP, header phù hợp MIME/extension, FontFace binary để trình duyệt kiểm định. Không nạp trước khi chọn (trừ lựa chọn đã lưu); alias do KeyV tạo, dọn khi đổi/đóng sách; fallback phông thường nếu lỗi. Không hỗ trợ DRM/obfuscated/collection, không ánh xạ nhiều mặt kiểu chữ theo CSS, không bảo đảm độ phủ glyph; giữ source nguyên byte. Chọn phông là override của thân đọc, không phải tái tạo chế bản EPUB. Không đổi schema hoặc thay mặc định.
+
+Unit 81/81, build cục bộ đạt (vẫn cảnh báo chunk JS >500 kB). Bổ sung ca font đọc thực Chromium, dùng Literata từ dependency có OFL kèm trong fixture, phông hỏng fallback, kiểm tra alias, preference, không request URL ngoài. Quick giữ 8 ca cũ và thêm ca thứ 9 trên cả HTML/HTTP, đã kiểm kê đúng 9/transport, không nới assertion/retry. Chromium local vẫn thiếu binary; chưa có kết quả ca mới hoặc ảnh kiểm chứng UI. Chưa merge/deploy.
+
+P5.2 gần cuối phần triển khai: KVB/TXT/MD cơ bản, EPUB reflow, mục lục, hình raster, bảng, ruby, chú thích, CSS ngữ nghĩa, link và giờ phông riêng đã có. Không mở rộng sang tái tạo full CSS/Markdown/DRM/fixed-layout ở mốc này; các giới hạn cần giữ thông báo rõ. Còn xác minh ca phông mới hai transport và mẫu EPUB hợp pháp ngoài fixture tự tạo, điều tra lỗi dữ liệu nếu tái hiện. Sau khi gate Engine đạt có thể tiếp tục P5.3 theo lộ trình (MOBI/PRC/AZW3 không DRM, HTML/DOCX, nhập nhiều), giữ nợ hồi quy/UI để nghiệm thu tích hợp, không tự nhận toàn P5 hoặc merge/deploy.
+
+
 ## 21/12/2026 · P5.2 MD và an toàn khởi tạo kho
 
 [Quick CI 50716902026](https://github.com/gitvcloudd/KeyV/actions/runs/50716902026) của `a3d8737` kết thúc: unit 74/74, build, launch, PWA 2/2; HTML 7/8, HTTP 6/8. Cả hai ca EPUB HTML đạt, gồm mở liên kết riêng ngoài TOC, mốc trước và quay lại, lật giấy desktop cũng đạt hai transport. Hai ca EPUB HTTP dừng ở user_prefs trước nhập, ca ingest HTML timeout đọc chapter sau reload. Chưa đủ bằng chứng xác định nguyên nhân. Upload artifact vẫn đỏ do quota.

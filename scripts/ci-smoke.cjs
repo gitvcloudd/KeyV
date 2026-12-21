@@ -3,11 +3,12 @@ const { readFileSync, rmSync } = require('node:fs');
 const { resolve } = require('node:path');
 
 // Exact case identities, not a moving substring or a list of known failures.
-// Each case was observed passing on both transports in run 50650824244.
+// The original eight cases were observed passing on both transports in run 50650824244.
 const CORE = [
   ['ingestP5.spec.cjs', 'P5: real import persists source, chapter and reports unsupported input'],
   ['epubP5.spec.cjs', 'P5 EPUB: import EPUB2 and EPUB3 preserves spine, source, notes, text and illustrations'],
   ['epubP5.spec.cjs', 'P5 EPUB: open imported book offline, open note and visit nested source anchor'],
+  ['epubP5.spec.cjs', 'P5 EPUB: opt into a local embedded font offline and safely fall back'],
   ['bookSequence4g.spec.cjs', '4G.1: stable hinge and real paper in both directions on first desktop open'],
   ['bookSequence4g.spec.cjs', '4G.1: switching to scroll uses static cover and explicit navigation through front matter'],
   ['bookSequence4g.spec.cjs', '4G.2: first phone visit opens a physical book and supports switching both ways'],

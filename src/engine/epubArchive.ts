@@ -66,9 +66,10 @@ export function openEpubArchive(bytes: Uint8Array) {
   }
   spans.sort((a, b) => a[0] - b[0]);
   if (spans.some((span, i) => i > 0 && span[0] < spans[i - 1][1])) throw invalid();
-  async function read(name: string): Promise<Uint8Array<ArrayBuffer>> {
+  async function read(name: string, limit = MAX_ENTRY): Promise<Uint8Array<ArrayBuffer>> {
     const e = entries.get(name);
     if (!e) throw new Error('EPUB: thiếu tài nguyên ' + name);
+    if (e.size > limit) throw new Error('EPUB: tài nguyên vượt giới hạn đọc.');
     const start = dataOffsets.get(name)!;
     const packed = Uint8Array.from(bytes.subarray(start, start + e.packed));
     let result: Uint8Array<ArrayBuffer>;

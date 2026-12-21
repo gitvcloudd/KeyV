@@ -138,3 +138,43 @@ test('P5 EPUB: open imported book offline, open note and visit nested source anc
   await reader.getByRole('button',{name:'Các phần',exact:true}).click();
   await expect(reader.getByRole('list',{name:'Danh sách chương'})).toBeVisible();
 });
+
+test('P5 EPUB: opt into a local embedded font offline and safely fall back',async({page})=>{
+  const data=sample({fonts:true}), id=idOf(data), requests=[];
+  page.on('request',r=>{if(r.url().includes('keyv-test.invalid'))requests.push(r.url())});
+  await page.addInitScript(id=>{
+    localStorage.setItem('keyv.animate','no');
+    localStorage.setItem('keyv.reader.book.v1.'+id+'.mode','scroll');
+  },id);
+  await durableReady(page);
+  await page.getByRole('button',{name:'Nguồn & Tệp',exact:true}).click();
+  await page.locator('input[type=file][accept*=".epub"]').setInputFiles({name:'font.epub',mimeType:'application/epub+zip',buffer:data});
+  await expect.poll(()=>stored(page,'chapters',id+':2')).not.toBeNull();
+  if(process.env.KEYV_TEST_TRANSPORT!=='http') await page.context().setOffline(true);
+  await page.reload();
+  await expect(page.locator('#library-shell')).toHaveAttribute('data-storage','indexeddb');
+  await page.getByRole('button',{name:'Tìm kiếm',exact:true}).click();
+  await page.getByRole('textbox',{name:'Tìm kiếm nhanh'}).fill('Sách EPUB kiểm thử');
+  await page.locator('.smart-shelf-tile').filter({hasText:'Sách EPUB kiểm thử'}).click();
+  await page.locator('[data-chapter-key="'+id+':1"]').click();
+  const reader=page.locator('[data-keyv-reader]');
+  await expect(reader).toHaveAttribute('data-phase','content');
+  await expect(reader).not.toHaveAttribute('data-epub-font','loaded');
+  await showTools(page);
+  await reader.getByRole('button',{name:'Tùy chỉnh đọc',exact:true}).click();
+  const select=reader.getByRole('combobox',{name:'Phông nhúng trong sách'});
+  await expect(select).toHaveValue('');
+  await select.selectOption('OPS/font.woff2');
+  await expect(reader).toHaveAttribute('data-epub-font','loaded');
+  expect(await reader.evaluate(el=>getComputedStyle(el).getPropertyValue('--reading-face'))).toContain('KeyVEPUB-');
+  expect(await page.evaluate(()=>[...document.fonts].some(f=>f.family.includes('KeyVEPUB-')&&f.status==='loaded'))).toBe(true);
+  expect(await page.evaluate(id=>localStorage.getItem('keyv.reader.book.v1.'+id+'.epubFont'),id)).toBe('OPS/font.woff2');
+  await select.selectOption('OPS/broken.woff2');
+  await expect(reader).toHaveAttribute('data-epub-font','error');
+  await expect(reader.getByText('Không nạp được phông nhúng. Đang dùng phông KeyV.')).toBeVisible();
+  expect(await reader.evaluate(el=>getComputedStyle(el).getPropertyValue('--reading-face'))).not.toContain('KeyVEPUB-');
+  await select.selectOption('');
+  await expect(select).toHaveValue('');
+  expect(await page.evaluate(()=>[...document.fonts].some(f=>f.family.includes('KeyVEPUB-')))).toBe(false);
+  expect(requests).toEqual([]);
+});

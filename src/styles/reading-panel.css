@@ -241,3 +241,13 @@
   .reading-papers { gap: 6px; }
   .reading-papers button { font-size: 11px; }
 }
+
+.reading-epub-font {
+  display: grid; gap: 5px; font-size: 13px; font-weight: 600; margin-block: 8px;
+}
+.reading-epub-font select {
+  width: 100%; min-width: 0; min-height: 36px; padding: 6px 10px;
+  color: var(--settings-text); background: var(--settings-card);
+  border: 1px solid var(--settings-line); border-radius: 9px; font: inherit;
+}
+.reading-epub-font select:focus-visible { outline: 2px solid var(--settings-mark); outline-offset: 2px; }

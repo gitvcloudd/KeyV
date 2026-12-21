@@ -58,7 +58,7 @@ export const ReaderSurface: React.FC<{
   const { searching, finish, memory } = useReaderNavigation();
   const wide = useWideToolbar();
   const saved = useSavedPosition(s.book);
-  const settings = useReadingStyle(s.book.id);
+  const settings = useReadingStyle(s.book.id,s.book.format);
   const [panel, setPanel] = useState<'settings' | 'navigator' | 'gestures'>();
   const returnTool = useRef<string | null>(null);
   const paperSize = usePaperSize(s.book.id, shell, settings.style.size, s.pageView === 'content', settings.style.inset);
@@ -250,7 +250,7 @@ export const ReaderSurface: React.FC<{
       </div>;
   return <div ref={root} className={`reader-portal binding-${binding}`} role="dialog" aria-modal="true"
     aria-label={`Phòng đọc · ${s.book.title}`} aria-busy={busy} tabIndex={-1}
-    data-keyv-reader data-focused={tools.focused} data-searching={searching} aria-keyshortcuts={content ? ['Escape', 'F2', paperSize.paged && 'Space Shift+Space', viewCover && 'Alt+PageUp'].filter(Boolean).join(' ') : undefined}
+    data-keyv-reader data-epub-font={settings.epubFont.family ? "loaded" : settings.epubFont.error ? "error" : settings.epubFont.selected ? "pending" : undefined} data-focused={tools.focused} data-searching={searching} aria-keyshortcuts={content ? ['Escape', 'F2', paperSize.paged && 'Space Shift+Space', viewCover && 'Alt+PageUp'].filter(Boolean).join(' ') : undefined}
     data-paper={paper.id} data-dark-paper={!!paper.dark} data-frame={style.frame}
     data-drop-cap={style.dropCap} data-indent={style.indent}
     data-align={style.align} data-inset={style.inset || undefined} data-head={visible('head')} data-foot={visible('foot')}

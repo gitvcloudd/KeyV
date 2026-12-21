@@ -84,7 +84,7 @@ function ParagraphGap({ style, choose }: Pick<Options, 'style' | 'choose'>) {
     format={style.paragraphGap.toFixed(2).replace('.', ',') + ' em'} set={value => choose('paragraphGap', value)} />;
 }
 
-function FontSettings({ style, choose, face, weights, message, missing }: Options) {
+function FontSettings({ style, choose, face, weights, message, missing, epubFont }: Options) {
   return <>
     <section className="reading-font-choices" role="group" aria-label="Phông chữ">
       <div className="reading-font-heading">
@@ -94,13 +94,21 @@ function FontSettings({ style, choose, face, weights, message, missing }: Option
       <div className="reading-fonts">
         {readingFaces.map(f => <button key={f.id} data-font-id={f.id}
           aria-label={f.label ? f.label + (f.id === 'literata' ? ' · Literata' : '') : f.name} aria-description={f.embedded ? 'Có sẵn trong KeyV' :
-            f === face && missing ? message : 'Phông trên máy · kiểm tra khi chọn'} aria-pressed={f.id === face.id} onClick={() => choose('font', f.id)}
+            f === face && missing ? message : 'Phông trên máy · kiểm tra khi chọn'} aria-pressed={!epubFont.selected && f.id === face.id} onClick={() => choose('font', f.id)}
           title={f.embedded ? 'Có sẵn trong KeyV' : 'Phông trên máy · kiểm tra khi chọn'}
           style={{ fontFamily: readingFaceStack(f) }}>
           {f.label ?? f.name}{f.embedded && <i aria-hidden="true">●</i>}
           {f === face && missing && <small>Không có · {style.weight}</small>}
         </button>)}
       </div>
+      {!!epubFont.choices.length && <label className="reading-epub-font">
+        <span>Phông nhúng trong sách</span>
+        <select aria-label="Phông nhúng trong sách" value={epubFont.selected} onChange={e=>epubFont.select(e.target.value)}>
+          <option value="">Dùng phông KeyV</option>
+          {epubFont.choices.map(f=><option key={f.path} value={f.path}>{f.label}</option>)}
+        </select>
+      </label>}
+      {epubFont.message && <p role="status">{epubFont.message}</p>}
       {message ? <p role="status">{message}</p> :
         <p>{readingFaces.some(f => f.id === face.id) ? <><span aria-hidden="true">● </span>Phông có sẵn trong KeyV</> : "Phông đã lưu · " + face.name}</p>}
     </section>

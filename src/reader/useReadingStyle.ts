@@ -1,3 +1,4 @@
+import { useEpubFont } from './useEpubFont';
 import { useSystemDark } from '../utils/useSystemDark';
 import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
@@ -58,7 +59,8 @@ export function usePaperTone() {
   return { paper, previous, paperMode, selectPaper };
 }
 
-export function useReadingStyle(bookId: string) {
+export function useReadingStyle(bookId: string, format?: string) {
+  const epubFont = useEpubFont(bookId, format);
   const [runningChosen, setRunningChosen] = useState(hasRunningPreference);
   const [saved, setStyle] = useState(() => loadReadingStyle(bookId));
   const { paper, previous, paperMode, selectPaper } = usePaperTone();
@@ -67,6 +69,7 @@ export function useReadingStyle(bookId: string) {
   const style = { ...saved, paper: paper.id, weight: weights.includes(saved.weight) ? saved.weight : 400 };
   const { family, message, missing } = useFace(face, style.weight);
   function choose<K extends Exclude<keyof ReadingStyle, 'paper'>>(key: K, choice: ReadingStyle[K]) {
+    if (key === 'font' && epubFont.selected) epubFont.select('');
     if (style[key] === choice && (key !== 'running' || runningChosen)) return;
     if (key === 'running') setRunningChosen(true);
     if (key !== 'frame' && key !== 'motion') window.dispatchEvent(new Event('keyv:flush-reader'));
@@ -75,10 +78,10 @@ export function useReadingStyle(bookId: string) {
   }
   const variables = {
     ...paperInk(paper),
-    '--text-size': style.size + 'px', '--reading-face': family, '--reading-weight': style.weight,
+    '--text-size': style.size + 'px', '--reading-face': epubFont.family ? epubFont.family + ', ' + family : family, '--reading-weight': style.weight,
     '--reading-leading': style.leading, '--reading-align': style.align,
     '--reading-paragraph-gap': style.paragraphGap + 'em', '--reading-indent': style.indent ? '1.4em' : '0px',
     '--reading-inset': style.inset ? style.inset + 'px' : undefined,
   } as CSSProperties;
-  return { style, runningChosen, face, weights, missing, paper, previous, paperMode, selectPaper, choose, variables, message };
+  return { style, runningChosen, face, weights, missing, paper, previous, paperMode, selectPaper, choose, variables, message, epubFont };
 }
