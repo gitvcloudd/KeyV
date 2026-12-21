@@ -31,9 +31,33 @@ export const docxAdapter:FormatAdapter={
     const body=direct(doc.documentElement,'body');
     if(!word(doc.documentElement,'document')||!body)throw fail('thiếu nội dung Word.');
     const warnings=['DOCX: chiếu nội dung thân văn bản, định dạng trực tiếp và bảng đơn giản; bố cục trang, style kế thừa, đầu/chân trang và danh sách không tái tạo. Tệp nguồn giữ nguyên.'];
-    if(archive.names.some(n=>/^word\/(?:footnotes|endnotes|comments)\.xml$/.test(n)))warnings.push('DOCX: gói có tài liệu ghi chú; các tham chiếu ghi chú trong thân chưa hỗ trợ.');
+    const footnotes:Record<string,string>=Object.create(null);
+    for(const type of ['footnote','endnote']){
+      if(!body.getElementsByTagNameNS(W,type+'Reference').length)continue;
+      const path='word/'+type+'s.xml';
+      if(!archive.has(path))throw fail('thiếu phần chú thích.');
+      const docNotes=await readEpubXml(archive,path);
+      for(const note of Array.from(docNotes.getElementsByTagNameNS(W,type))){
+        const id=attr(note,'id');
+        if(attr(note,'type')&&attr(note,'type')!=='normal')continue;
+        if(!id||!/^\d+$/.test(id)||footnotes[type+id])throw fail('mã chú thích không hợp lệ.');
+        const content=Array.from(note.children).map(p=>{
+          if(!word(p,'p'))throw fail('chú thích phức tạp chưa hỗ trợ.');
+          return Array.from(p.getElementsByTagName('*')).map(el=>{
+            if(word(el,'t'))return el.textContent||'';
+            if(word(el,'br')||word(el,'cr'))return '\n';
+            if(word(el,'tab'))return '\t';
+            if(['drawing','object','pict','fldChar','del','ins','sym','oMath','instrText'].includes(el.localName))throw fail('chú thích phức tạp chưa hỗ trợ.');
+            return '';
+          }).join('');
+        }).join('\n');
+        if(!content.trim())throw fail('chú thích thiếu văn bản.');
+        footnotes[type+id]=content;
+      }
+      warnings.push('DOCX: chú thích được hiển thị dưới dạng văn bản.');
+    }
     const blocks:KvbSemanticBlock[]=[];
-    const refuse=new Set(['pict','object','altChunk','footnoteReference','endnoteReference','commentReference','ins','del','moveFrom','moveTo','fldSimple','fldChar','instrText','sdt','oMath','oMathPara','sym']);
+    const refuse=new Set(['pict','object','altChunk','commentReference','ins','del','moveFrom','moveTo','fldSimple','fldChar','instrText','sdt','oMath','oMathPara','sym']);
     for(const el of Array.from(body.getElementsByTagName('*')))if(refuse.has(el.localName))throw fail('nội dung '+el.localName+' chưa hỗ trợ.');
     const relationships=new Map<string,Element>();
     if(archive.has('word/_rels/document.xml.rels')){
@@ -94,6 +118,11 @@ export const docxAdapter:FormatAdapter={
         for(const child of Array.from(el.children)){
           if(word(child,'rPr')||word(child,'lastRenderedPageBreak'))continue;
           if(word(child,'drawing')){flush();parts.push(await drawing(child));continue;}
+          if(word(child,'footnoteReference')||word(child,'endnoteReference')){
+            const id=attr(child,'id'),key=child.localName.replace('Reference','')+id;
+            if(!id||!footnotes[key]||on(child)&&attr(child,'customMarkFollows'))throw fail('tham chiếu chú thích không hợp lệ.');
+            runs.push({...flags,text:'['+id+']',footnote:key});continue;
+          }
           let text:string;
           if(word(child,'t'))text=child.textContent||'';
           else if(word(child,'tab'))text='\t';
@@ -110,6 +139,7 @@ export const docxAdapter:FormatAdapter={
     }
     async function table(t:Element):Promise<KvbSemanticBlock>{
       if(t.getElementsByTagNameNS(W,'tbl').length||t.getElementsByTagNameNS(W,'gridSpan').length||t.getElementsByTagNameNS(W,'vMerge').length||t.getElementsByTagNameNS(W,'drawing').length)throw fail('bảng lồng, gộp ô hoặc ảnh trong bảng chưa hỗ trợ.');
+      if(['footnoteReference','endnoteReference'].some(tag=>t.getElementsByTagNameNS(W,tag).length))throw fail('chú thích trong bảng chưa hỗ trợ.');
       const rows:string[][]=[];
       for(const row of Array.from(t.children).filter(e=>word(e,'tr'))){
         const cells:string[]=[];
@@ -139,6 +169,6 @@ export const docxAdapter:FormatAdapter={
       title=core.getElementsByTagNameNS(DC,'title')[0]?.textContent?.trim()||title;
       author=core.getElementsByTagNameNS(DC,'creator')[0]?.textContent?.trim()||undefined;
     }
-    return {layout:'reflow',title,author,chapters:[{chapterIndex:1,title,blocks}],warnings:[...new Set(warnings)]};
+    return {layout:'reflow',title,author,chapters:[{chapterIndex:1,title,blocks,footnotes}],warnings:[...new Set(warnings)]};
   }
 };

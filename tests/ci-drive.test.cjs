@@ -36,3 +36,19 @@ test('Drive archives split into bounded reconstructible chunks',()=>{
   assert.deepEqual(parts.map(p=>p.length),[CHUNK,17]);
   assert.deepEqual(Buffer.concat(parts),bytes);
 });
+test('Oversized evidence preserves diagnostics and explicitly reports partial coverage',()=>{
+  const {pack}=require('../scripts/ci-drive.cjs'), fs=require('node:fs');
+  const tmp=fs.mkdtempSync(require('node:path').join(require('node:os').tmpdir(),'keyv-pack-'));
+  try{
+    const root=tmp+'/reports',archive=tmp+'/archive.tar.gz';
+    fs.mkdirSync(root);
+    fs.writeFileSync(root+'/error.md','failed');
+    fs.writeFileSync(root+'/trace.zip',require('node:crypto').randomBytes(30000));
+    fs.symlinkSync(root+'/trace.zip',root+'/side.json');
+    assert.equal(pack([root],archive).partial,false);
+    const result=pack([root],archive,10000);
+    assert.equal(result.partial,true);
+    assert.equal(result.selectedCount,1);
+    assert.match(require('node:child_process').execFileSync('tar',['-tzf',archive]).toString(),/error.md/);
+  }finally{fs.rmSync(tmp,{recursive:true,force:true});}
+});

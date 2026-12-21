@@ -27,7 +27,8 @@ async function inspect(id: string, progress?: ReadingProgressRecord): Promise<Ho
 
 let retainedChoice:string|null|undefined;
 export function useHomeBooks(books: BookRecord[], persona: PersonaMode, slots: number, reading: boolean) {
-  const ordered = useMemo(()=>[...books].sort((a,b)=>Number(b.showcase)-Number(a.showcase) || b.updatedAt-a.updatedAt),[books]);
+  const ordered = useMemo(()=>[...books].sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned) || Number(b.status==='reading')-Number(a.status==='reading') ||
+    (b.pinned||b.status==='reading'?b.updatedAt-a.updatedAt:Number(!!b.showcase)-Number(!!a.showcase)||b.updatedAt-a.updatedAt)),[books]);
   const pool = useMemo(() => getPersonaBookPool(books, persona), [books, persona]);
   const [choice, choose] = useState<string | null | undefined>(retainedChoice);
   const choiceRef = useRef(choice);

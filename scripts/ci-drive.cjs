@@ -87,6 +87,35 @@ function chunks(bytes) {
   for (let i=0;i<bytes.length;i+=CHUNK) parts.push(bytes.subarray(i,i+CHUNK));
   return parts;
 }
+// Keep text diagnostics and a bounded selection of screenshots when traces exceed quota.
+function pack(roots,archive,max=MAX){
+  const create=files=>execFileSync('tar',['-czf',archive,'--',...files],{stdio:'ignore',timeout:60000});
+  create(roots);
+  const originalBytes=fs.statSync(archive).size;
+  if(originalBytes<=max)return {partial:false,originalBytes};
+  const candidates=[];
+  function scan(dir){
+    for(const entry of fs.readdirSync(dir,{withFileTypes:true})){
+      const file=path.join(dir,entry.name);
+      if(entry.isDirectory())scan(file);
+      else if(entry.isFile()&&/\.(json|md|txt|png)$/i.test(file))
+        candidates.push({file,size:fs.statSync(file).size,rank:/\.png$/i.test(file)?(/shelf|p5/i.test(file)?1:2):0});
+    }
+  }
+  roots.forEach(scan);
+  candidates.sort((a,b)=>a.rank-b.rank||a.size-b.size||a.file.localeCompare(b.file));
+  const selected=[];
+  let budget=Math.floor(max*0.85);
+  for(const {file,size} of candidates){
+    const cost=size+1024+Buffer.byteLength(file);
+    if(cost>budget||selected.length>=400||file.length>512)continue;
+    selected.push(file);budget-=cost;
+  }
+  if(!selected.length)throw new Error('No diagnostics fit Drive limit');
+  create(selected);
+  if(fs.statSync(archive).size>max)throw new Error('Compact evidence exceeds Drive limit');
+  return {partial:true,originalBytes,selectedCount:selected.length};
+}
 async function evidence(ctx) {
   const roots=['test-results','playwright-report'].filter(p=>fs.existsSync(p) && fs.lstatSync(p).isDirectory());
   if (!roots.length) {
@@ -96,19 +125,18 @@ async function evidence(ctx) {
   const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'keyv-drive-'));
   try {
     const archive=path.join(tmp,'evidence.tar.gz');
-    execFileSync('tar',['-czf',archive,'--',...roots],{stdio:'ignore',timeout:60000});
-    const size=fs.statSync(archive).size;
-    if (size > MAX) throw new Error('Evidence archive exceeds 24 MiB per job; use fallback');
+    const coverage=pack(roots,archive);
+    if(coverage.partial)console.log('::warning::Partial evidence only. Traces and large reports omitted. See workflow logs.');
     const bytes=fs.readFileSync(archive);
     const base=ctx.prefix+'-evidence.tar.gz';
     const parts=[];
     for (const [i,part] of chunks(bytes).entries()) {
       parts.push(await upload(ctx,base+'.part'+String(i+1).padStart(2,'0'),part));
     }
-    const manifest={version:1,commit:ctx.sha,run:ctx.run,archive:base,
+    const manifest={version:1,coverage,commit:ctx.sha,run:ctx.run,archive:base,
       bytes:bytes.length,sha256:hash(bytes),parts};
     const file=await upload(ctx,ctx.prefix+'-manifest.json',Buffer.from(JSON.stringify(manifest,null,2)+'\n'));
-    summary(['### Google Drive evidence: saved', '- [Manifest]('+file.url+')',
+    summary([coverage.partial?'### Google Drive evidence: partial diagnostics only':'### Google Drive evidence: saved', '- [Manifest]('+file.url+')',
       '- '+parts.length+' part(s), '+bytes.length+' compressed bytes.',
       '- Download parts in manifest order, concatenate, verify SHA-256 and extract tar.gz.',
       ...parts.map(p=>'- ['+p.name+']('+p.url+')')]);
@@ -125,4 +153,4 @@ if (require.main===module) main().catch(err=>{
   summary(['### Google Drive storage: unavailable','Evidence upload did not complete. See fallback storage step; test exit statuses remain authoritative.']);
   process.exitCode=1;
 });
-module.exports={endpoint,responseUrl,context,validFilename,post,receipt,chunks,hash,CHUNK,MAX};
+module.exports={pack,endpoint,responseUrl,context,validFilename,post,receipt,chunks,hash,CHUNK,MAX};

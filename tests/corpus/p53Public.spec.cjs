@@ -19,6 +19,10 @@ for(const entry of [
    const refs=source.sections.flatMap(html=>[...html.matchAll(/<img[^>]+src=["']([^"']+)["']/gi)].map(m=>m[1]));
    console.log('[KF8 public image references]',source.sections.length,refs.length,refs.slice(0,20).map(x=>x.slice(0,75)));
  }
+ await page.addInitScript(id=>{
+   localStorage.setItem('keyv.animate','no');
+   localStorage.setItem('keyv.reader.book.v1.'+id+'.mode','scroll');
+ },id);
  await durableReady(page);
  await expect.poll(()=>stored(page,'assets_settings','user_prefs')).not.toBeNull();
  await page.context().setOffline(true);
@@ -55,5 +59,19 @@ for(const entry of [
  await page.reload();
  await expect(page.locator('#library-shell')).toHaveAttribute('data-storage','indexeddb');
  await expect.poll(()=>stored(page,'chapters',id+':1')).not.toBeNull();
+ const marker=entry.markers?.[0]||text.trim().split("\n")[0].split(/\s+/).slice(0,3).join(' ');
+ const opening=chapters.find(c=>c.blocks.some(b=>{
+   const value=(b.runs?.map(r=>r.text).join('')||b.text||'').replace(/\s+/g,' ');
+   return typeof marker==='string'?value.includes(marker):marker.test(value);
+ }));
+ expect(opening).toBeTruthy();
+ await page.getByRole('button',{name:'Tìm kiếm',exact:true}).click();
+ await page.getByRole('textbox',{name:'Tìm kiếm nhanh'}).fill(book.title);
+ await page.locator('.smart-shelf-tile').filter({hasText:book.title}).click();
+ await page.locator('[data-chapter-key="'+id+':'+opening.chapterIndex+'"]').click();
+ const reader=page.locator('[data-keyv-reader]');
+ await expect(reader).toHaveAttribute('data-phase','content');
+ await expect(reader).toHaveAttribute('data-reader-preview','false');
+ await expect(reader.locator('.reader-body-scroll')).toContainText(marker);
  console.log('[P5.3 public result]',book.title,chapters.reduce((n,c)=>n+c.blocks.length,0),'blocks',text.length,'characters');
 });

@@ -1,6 +1,5 @@
 import { reconstructKf8 } from './kf8Index';
-// Bounded PalmDB / legacy Mobipocket extraction. KF8 reconstruction and
-// HUFF/CDIC are different formats and deliberately rejected, never guessed.
+import {kindleIndex,type KindleEntry,type FragmentPosition} from './kindleNavigation';
 const bad=(detail:string)=>new Error('MOBI: '+detail);
 const ascii=(b:Uint8Array)=>String.fromCharCode(...b);
 const LIMIT=16*1024*1024;
@@ -102,7 +101,13 @@ export function readMobi(bytes:Uint8Array){
     if(firstImage<=texts||firstImage>=count||!Number.isInteger(index)||index<1)throw bad('tham chiếu hình ảnh không hợp lệ.');
     return record(firstImage+index-1);
   }
+  const flows:Uint8Array[]=[];
   let sections:string[]|undefined;
+  const positions=new Map<number,FragmentPosition>();
+  let sectionsRaw:Uint8Array[]=[output];
+  let toc:KindleEntry[]=[];
+  let tocError=false;
+  if(len>=232)try{toc=kindleIndex(record,h.getUint32(244),decode);}catch{tocError=true;}
   if(version===8){
     const fdst=h.getUint32(192);
     let flow=output;
@@ -115,12 +120,14 @@ export function readMobi(bytes:Uint8Array){
       for(let i=0;i<n;i++){
         const start=v.getUint32(12+8*i),stop=v.getUint32(16+8*i);
         if(start!==end||stop<start||stop>output.length)throw bad('KF8 offset flow không hợp lệ.');
+        flows.push(output.subarray(start,stop));
         end=stop;
       }
       if(end!==output.length)throw bad('KF8 bảng flow không phủ nguồn.');
       flow=output.subarray(0,v.getUint32(16));
     }
-    sections=reconstructKf8(flow,record,h.getUint32(252),h.getUint32(248)).map(decode);
+    sectionsRaw=reconstructKf8(flow,record,h.getUint32(252),h.getUint32(248),positions);
+    sections=sectionsRaw.map(decode);
   }
-  return {html:sections?sections[0]:decode(output),sections,title,author,image};
+  return {flows,sectionsRaw,positions,toc,tocError,decode,html:sections?sections[0]:decode(output),sections,title,author,image};
 }

@@ -24,6 +24,13 @@ test('P5 personal shelf: detach, reconnect by hash and restore on clean device',
  await expect(card).toHaveCount(1);
  await card.scrollIntoViewIfNeeded();
  await page.screenshot({path:info.outputPath('shelf.png')});
+ const desktop=page.viewportSize();
+ await page.setViewportSize({width:430,height:691});
+ await card.scrollIntoViewIfNeeded();
+ await expect(card).toBeInViewport();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(430);
+ await page.screenshot({path:info.outputPath('shelf-mobile.png')});
+ await page.setViewportSize(desktop);
  await card.click();
  const dialog=page.getByRole('dialog',{name:'Hồ sơ ấn bản'});
  await dialog.locator('summary').filter({hasText:'Quản lý ấn bản'}).click();

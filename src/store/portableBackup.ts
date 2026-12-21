@@ -47,6 +47,10 @@ export function validateBackup(p:Backup){
       !Object.prototype.hasOwnProperty.call(BOOK_PALETTES,b.pal)||!['prose','pdf','comic'].includes(b.kind)||
       !['reading','completed','unread'].includes(b.status)||!Number.isFinite(b.updatedAt)||
       (b.id.startsWith('local-')&&!/^local-[a-f0-9]{64}$/.test(b.id)))throw invalid();
+    if(![b.series,b.vol,b.edition,b.translator,b.size,b.coverStyle].every(s=>s===undefined||typeof s==='string')
+      ||![b.chapters,b.curCh,b.pct].every(n=>Number.isFinite(n)&&n>=0)||b.pct>100)throw invalid();
+    // Restore only data, never CSS embedded in a portable backup.
+    delete b.autoSpineTheme;
     if(b.customCoverUrl&&!readerRaster(b.customCoverUrl))delete b.customCoverUrl;
   }
   for(const r of [...p.bookmarks,...p.progress]){
@@ -59,7 +63,8 @@ export function validateBackup(p:Backup){
   if(p.bookmarks.some(r=>typeof r.label!=='string'||typeof r.excerpt!=='string'))throw invalid();
   if(p.preferences){
     const q=p.preferences;
-    if(!['day','night'].includes(q.theme)||!['morning','noon','golden','sunset','night'].includes(q.lighting)
+    if(!['grid25d','table'].includes(q.viewMode)||!['title','recent','chapters'].includes(q.sortBy)||
+      typeof q.groupSeries!=='boolean'||!['day','night'].includes(q.theme)||!['morning','noon','golden','sunset','night'].includes(q.lighting)
       ||!['clear','rain','snow'].includes(q.weather)||!['auto','xianxia','scifi','gothic','winter_town','coastal','desert','minimal'].includes(q.landscapeMode)
       ||!['returning','first_time','few_books'].includes(q.persona)||!Number.isFinite(q.updatedAt))throw invalid();
     p.preferences={theme:q.theme,lighting:q.lighting,lightingAuto:q.lightingAuto,weather:q.weather,landscapeMode:q.landscapeMode,
@@ -78,6 +83,7 @@ export async function restoreBackup(file:File){
   for(const s of p.originals??[]){
     const b=p.books.find(b=>b.id===s.id);
     if(!b||typeof s.data!=='string'||typeof s.name!=='string'||s.data.length>44739244)throw invalid();
+    if(!/^[A-Za-z0-9+/]*={0,2}$/.test(s.data))throw invalid();
     const binary=atob(s.data);
     size+=binary.length;
     if(size>limit)throw invalid();
@@ -94,8 +100,11 @@ export async function restoreBackup(file:File){
   const duplicate=p.books.filter(b=>existing.has(b.id)).length;
   const missing=p.books.filter(b=>b.id.startsWith('local-')&&!prepared.has(b.id)&&
     (!existing.has(b.id)||existing.get(b.id)?.detached)).length;
+  const current=await storageAdapter.listProgress();
+  const conflict=p.progress.filter(r=>current.some(x=>x.bookId===r.bookId&&JSON.stringify(x.location)!==JSON.stringify(r.location))).length;
   const message=['Xem trước khôi phục',p.books.length+' hồ sơ · '+prepared.size+' tệp gốc',
     duplicate+' hồ sơ trùng · '+missing+' ấn bản cần nhập lại nguồn',
+    conflict+' tiến độ khác nhau · ưu tiên mốc trên máy',
     unmatched+' mốc không khớp với nguồn đính kèm. Giữ nguyên địa chỉ cũ.',
     'Giữ hồ sơ và tiến độ hiện có khi trùng. Bổ sung dấu trang còn thiếu. Tiếp tục?'].join('\n');
   if(!window.confirm(message))return;

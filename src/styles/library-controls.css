@@ -101,10 +101,11 @@ button.source-line:hover { color:var(--signal); background:var(--surface-subtle)
   .inventory-item .book-3d-object, .folder-art b, .overlay-backdrop, .overlay-backdrop .water-bezel-shell { transition:none; animation:none }
 }
 
-.personal-filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 auto 24px;max-width:760px}
-.personal-filters input,.personal-filters select{min-width:0;border:1px solid color-mix(in srgb,currentColor 16%,transparent);background:color-mix(in srgb,Canvas 78%,transparent);color:CanvasText;border-radius:8px;padding:8px 10px;font:inherit;font-size:14px}
-.personal-filters input{flex:2 1 230px}
-.personal-filters select{flex:1 1 145px}
-.personal-filters :focus-visible,.edition-card[aria-current=true] .edition-title{text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--signal)}
+.personal-filters{display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr));gap:10px;align-items:center;margin:0 auto 24px;max-width:760px}
+.personal-filters input,.personal-filters select{min-width:0;border:1px solid color-mix(in srgb,currentColor 16%,transparent);background:var(--surface-subtle);color:inherit;border-radius:8px;padding:8px 10px;font:inherit;font-size:14px}
+.edition-card[aria-current=true] .edition-title{text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--signal)}
 .backup-actions{flex-wrap:wrap}
-@media(max-width:600px){.personal-filters input{flex-basis:100%}.personal-filters select{flex-basis:40%;min-height:40px}}
+html[data-theme=night] .personal-filters,[data-light=night] .personal-filters{color-scheme:dark}
+.personal-filters option{background:Canvas;color:CanvasText}
+.personal-filters :focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+@media(max-width:720px){.personal-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.personal-filters input{grid-column:1/-1}.personal-filters select{min-height:40px}}

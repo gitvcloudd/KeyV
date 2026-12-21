@@ -62,7 +62,8 @@ export function kf8Index(record:(i:number)=>Uint8Array,index:number):Row[]{
   if(!rows.length)throw bad('chỉ mục trống.');
   return rows;
 }
-export function reconstructKf8(raw:Uint8Array,record:(i:number)=>Uint8Array,skelIndex:number,fragIndex:number){
+export function reconstructKf8(raw:Uint8Array,record:(i:number)=>Uint8Array,skelIndex:number,fragIndex:number,
+  positions=new Map<number,import('./kindleNavigation').FragmentPosition>()){
   const skels=kf8Index(record,skelIndex),frags=kf8Index(record,fragIndex);
   if(skels.length>512)throw bad('quá 512 phần.');
   let next=0,previousEnd=0,total=0,work=0;
@@ -91,6 +92,9 @@ export function reconstructKf8(raw:Uint8Array,record:(i:number)=>Uint8Array,skel
       if(!/^\d+$/.test(f.name)||fragOffset!==partEnd||fragOffset+fragLength>fragmentLength)throw bad('fragment sai thứ tự hoặc phạm vi.');
       const insert=Number(f.name)-offset;
       if(!Number.isSafeInteger(insert)||insert<0||insert>assembled.length)throw bad('vị trí chèn fragment không hợp lệ.');
+      const fid=f.tags.get(4)?.[0]??next-n+group.indexOf(f);
+      if(positions.has(fid))throw bad('mã fragment bị lặp.');
+      positions.set(fid,{section:sections.length,start:insert,length:fragLength});
       work+=assembled.length+fragLength;
       if(work>64*1024*1024)throw bad('chi phí ghép fragment vượt giới hạn.');
       const out=new Uint8Array(assembled.length+fragLength);

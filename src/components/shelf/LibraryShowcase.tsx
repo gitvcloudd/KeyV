@@ -249,7 +249,7 @@ export const LibraryShowcase: React.FC = () => {
                 }}
               >
                 <span className="col-num">{String(i + 1).padStart(2, '0')}</span>
-                <div className="col-title">{titleLabel}</div>
+                <div className="col-title">{titleLabel}{!isSeries&&!offline.has(b.id)&&<small> · Chưa có toàn văn</small>}</div>
                 <span className="col-author">{b.author}</span>
                 <span>
                   <span className="format-pill-mini">
@@ -257,7 +257,7 @@ export const LibraryShowcase: React.FC = () => {
                   </span>
                 </span>
                 <span className="col-scale">
-                  {b.chapters || 1} {b.kind === 'prose' ? 'ch' : 'tr'}
+                  {b.chapters || '…'} {b.kind === 'prose' ? 'ch' : 'tr'}
                 </span>
                 <span className={`col-pct ${pct > 0 ? 'has-pct' : ''}`}>
                   {prefs.persona === 'first_time'
@@ -320,6 +320,7 @@ export const LibraryShowcase: React.FC = () => {
             return (
               <article
                 key={b.id}
+                data-edition-id={b.id}
                 aria-current={state.selected===b.id||undefined}
                 role="button"
                 tabIndex={0}

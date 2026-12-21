@@ -11,7 +11,8 @@ type ImageResolver = (element: Element) => string | undefined;
 
 /** Detached template contents are inert: no scripts, network, imported CSS
  * or DOM from the source are mounted in the reader. Extract typed data only. */
-export function projectHtml(html:string, fallback:string, resolveImage?:ImageResolver):ReflowBook {
+export function projectHtml(html:string, fallback:string, resolveImage?:ImageResolver,
+    nav?:{anchors:Map<string,{blockId:string;offset:number}>;link:(el:Element)=>KvbTextRun['link']}):ReflowBook {
   if(html.length>16*1024*1024) throw new Error('HTML: nội dung vượt giới hạn 16 MiB.');
   const template=document.createElement('template');
   // XML-style Mobipocket page breaks are not HTML void tags. Normalize only
@@ -75,6 +76,11 @@ export function projectHtml(html:string, fallback:string, resolveImage?:ImageRes
     const block=blockTags.has(tag), previous=kind;
     if(block){flush();kind=/^h[1-6]$/.test(tag)?'subhead':tag==='blockquote'?'quote':tag==='pre'?'code':previous==='quote'?'quote':'p';}
     const next={...style};
+    if(nav){
+      const key=el.getAttribute('data-keyv-target');
+      if(key!==null)nav.anchors.set(key,{blockId:'html-'+(blocks.length+1),offset:buffer.reduce((n,r)=>n+r.text.length,0)});
+      if(tag==='a')next.link=nav.link(el);
+    }
     if(['b','strong'].includes(tag))next.bold=true;
     if(['i','em'].includes(tag))next.italic=true;
     if(tag==='u')next.underline=true;

@@ -229,11 +229,28 @@ class KeyVStorageAdapter {
 
   async offlineIds(){
     const all=await this.getAllBooks();
-    const entries=await Promise.all(all.map(async b=>{
-      const chapters=await this.getChapterCatalog(b.id);
-      return chapters.length>0 && chapters.length===b.chapters && chapters.every(c=>c.downloaded&&!c.preview)?b.id:'';
-    }));
-    return new Set(entries.filter(Boolean));
+    if(!this.db){
+      const result=new Set<string>();
+      for(const b of all){
+        const rows=await this.getChapterCatalog(b.id);
+        if(rows.length && rows.length===b.chapters && rows.every(c=>c.downloaded&&!c.preview))result.add(b.id);
+      }
+      return result;
+    }
+    return new Promise<Set<string>>((resolve,reject)=>{
+      const tx=this.db!.transaction(['assets_settings','chapters']);
+      const keys=tx.objectStore('chapters').getAllKeys();
+      const rows=tx.objectStore('assets_settings').getAll(IDBKeyRange.bound(['keyv:toc:1'],['keyv:toc:1',[]]));
+      tx.onabort=()=>reject(tx.error);
+      tx.oncomplete=()=>{
+        const known=new Set(keys.result);
+        const counts=new Map<string,number>();
+        for(const {value:c} of rows.result){
+          if(known.has(c.key)&&c.downloaded&&!c.preview)counts.set(c.bookId,(counts.get(c.bookId)??0)+1);
+        }
+        resolve(new Set(all.filter(b=>b.chapters>0&&counts.get(b.id)===b.chapters).map(b=>b.id)));
+      };
+    });
   }
 
   async removePersonalBook(id:string,erase:boolean){
@@ -344,6 +361,16 @@ class KeyVStorageAdapter {
   }
 
   async exportBackupPayload(prefs: UserPreferencesRecord): Promise<LibraryBackupPayload> {
+    if(this.db && !this.useMemoryFallback){
+      return new Promise((resolve,reject)=>{
+        const tx=this.db!.transaction(['books','progress','bookmarks']);
+        const books=tx.objectStore('books').getAll(),progress=tx.objectStore('progress').getAll();
+        const bookmarks=tx.objectStore('bookmarks').getAll();
+        tx.onabort=()=>reject(tx.error);
+        tx.oncomplete=()=>resolve({schema:'keyv-backup-v2',exportedAt:Date.now(),preferences:prefs,
+          books:books.result,progress:progress.result,bookmarks:bookmarks.result});
+      });
+    }
     const books = await this.getAllBooks();
     const progress = this.useMemoryFallback
       ? Array.from(this.memProgress.values())

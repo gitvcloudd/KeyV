@@ -252,7 +252,7 @@ test('4D: choose to resume from a hit, export, remove and restore the exact book
   await button(page, 'Thoát phòng đọc').click();
   await page.locator('.profile-chip-btn').click();
   const file = page.waitForEvent('download');
-  await button(page, 'Xuất .kvbackup.json').click();
+  await button(page, 'Xuất bản sao').click();
   const path = await (await file).path();
   const json = JSON.parse(require('node:fs').readFileSync(path, 'utf8'));
   expect(json.schema).toBe('keyv-backup-v2');
@@ -269,7 +269,8 @@ test('4D: choose to resume from a hit, export, remove and restore the exact book
     db.close();
   }, id);
   expect(await stored(page, 'bookmarks', id)).toBeNull();
-  await page.locator('label:has-text("Khôi phục gộp") input').setInputFiles({
+  page.once("dialog", dialog => dialog.accept());
+  await page.locator('label:has-text("Gộp bản sao") input').setInputFiles({
     name: 'synthetic.kvbackup.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(json))
   });
   await expect.poll(() => stored(page, 'bookmarks', id)).toEqual(mark);
