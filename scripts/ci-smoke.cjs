@@ -51,7 +51,7 @@ function main() {
   const cli = require.resolve('@playwright/test/cli');
   const paths = [...new Set(CORE.map(([file]) => `tests/browser/${file}`))];
   const grep = `(?:${CORE.map(([, title]) => escape(title)).join('|')})$`;
-  const options = ['test', '--project=chromium', ...paths, '--grep', grep];
+  const options = ['test', '--workers=1', '--project=chromium', ...paths, '--grep', grep];
   const listing = spawnSync(process.execPath, [cli, ...options, '--list', '--reporter=json'], {encoding:'utf8', maxBuffer:4*1024*1024});
   if (listing.error || listing.status !== 0) throw new Error(listing.error?.message || listing.stderr || 'Playwright listing failed.');
   const count = verify(JSON.parse(listing.stdout));

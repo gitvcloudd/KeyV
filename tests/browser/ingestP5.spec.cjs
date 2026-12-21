@@ -3,6 +3,7 @@ const {durableReady,stored}=require('./reader-fixture.cjs');
 const crypto=require('node:crypto');
 
 test('P5: real import persists source, chapter and reports unsupported input',async({page},testInfo)=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
   await durableReady(page);
   await expect.poll(()=>stored(page,'assets_settings','user_prefs')).not.toBeNull();
   // Navigate using the visible source link.

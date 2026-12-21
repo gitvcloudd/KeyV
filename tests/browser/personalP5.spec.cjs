@@ -69,5 +69,35 @@ test('P5 personal shelf: detach, reconnect by hash and restore on clean device',
    await expect(other.locator('#library-shell')).toHaveAttribute('data-storage','indexeddb');
    expect((await stored(other,'chapters',id+':1')).blocks.at(-1).text).toContain('Dòng cuối cùng');
    expect(await stored(other,'progress',id)).toBeNull();
+   // A second profile-only merge adds a valid zero-percent mark, without replacing local content.
+   const chapter=await stored(other,'chapters',id+':1');
+   const location={chapterKey:chapter.key,contentRevision:chapter.revision,
+     blockId:chapter.blocks[0].id||chapter.key+':block-0',offset:0};
+   const progress={bookId:id,curCh:1,status:'reading',pct:0,updatedAt:101,location};
+   const bookmark={bookId:id,id:'p5-bookmark',chapterIndex:1,location,createdAt:101,label:'Dòng đầu',excerpt:'Dòng đầu tiên'};
+   const merge=async p=>{
+     await other.locator('.profile-chip-btn').click();
+     other.once('dialog',d=>d.accept());
+     await restore.setInputFiles({...payload,buffer:Buffer.from(JSON.stringify({...copy,originals:[],progress:[p],bookmarks:[bookmark]}))});
+     await expect(other.getByText(/Đã gộp bản sao và cập nhật/).first()).toBeVisible();
+     await other.reload();
+     await expect(other.locator('#library-shell')).toHaveAttribute('data-storage','indexeddb');
+   };
+   await merge(progress);
+   expect(await stored(other,'books',id)).toMatchObject({status:'reading',pct:0});
+   expect(await stored(other,'progress',id)).toEqual(progress);
+   expect(await stored(other,'bookmarks',bookmark.id)).toEqual(bookmark);
+   await merge({...progress,pct:60,updatedAt:201,location:{...location,offset:2}});
+   expect(await stored(other,'progress',id)).toEqual(progress);
+   await other.getByLabel('Tìm trong tủ sách',{exact:true}).fill('duong ve hue');
+   await other.locator('[data-edition-id="'+id+'"]').click();
+   const detail=other.getByRole('dialog',{name:'Hồ sơ ấn bản'});
+   await detail.locator('summary').filter({hasText:'Quản lý ấn bản'}).click();
+   other.once('dialog',d=>d.accept());
+   await btn(detail,'Xóa hồ sơ').click();
+   await expect.poll(()=>stored(other,'books',id)).toBeNull();
+   for(const [table,key] of [['progress',id],['bookmarks',bookmark.id],['chapters',chapter.key],['assets_settings',['keyv:source:1',id]]])
+     expect(await stored(other,table,key)).toBeNull();
+   expect(await stored(page,'books',id)).not.toBeNull();
  }finally{await other.close();}
 });

@@ -18,3 +18,15 @@ test('P5.4 caps shelf at ten and keeps the active edition',()=>{
  const books=selectCrystalShelfBooks(INITIAL_BOOKS,'returning',19,active);
  assert.equal(books.length,10);assert.ok(books.some(b=>b.id===active));
 });
+test('P5.5 preserves valid zero progress and rejects corrupt addresses or histories',()=>{
+  const p=fixture();
+  const location={chapterKey:'id:1',blockId:'b1',contentRevision:'r',offset:0};
+  const progress={bookId:p.books[0].id,updatedAt:1,pct:0,status:'reading',curCh:1,location};
+  p.progress.push(progress);
+  validateBackup(p);
+  for(const bad of [{curCh:-1},{location:{...location,offset:-1}},{location:{...location,offset:1.4}},
+    {completionHistory:{}},{completionHistory:[{curCh:1,pct:150}]}])
+    assert.throws(()=>validateBackup({...p,progress:[{...progress,...bad}]}));
+  p.books[0].title=' ';
+  assert.throws(()=>validateBackup(p));
+});

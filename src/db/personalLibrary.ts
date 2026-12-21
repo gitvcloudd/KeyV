@@ -1,4 +1,5 @@
 import type { BookRecord, LibraryBackupPayload, UserPreferencesRecord } from '../types/keyv';
+import { bookWithProgress } from './bookMutations';
 import { indexChapter, indexKey } from './chapterIndex';
 import { originalSourceKey } from './importedBook';
 import type { prepareBook } from '../engine/importBook';
@@ -50,10 +51,16 @@ export function restoreEditionSet(db:IDBDatabase,payload:LibraryBackupPayload,pr
       try{
         const known=new Map<string,BookRecord>(current.result.map(b=>[b.id,b]));
         const progressIds=new Set(oldProgress.result),markIds=new Set(oldMarks.result);
+        const incoming=new Map(payload.progress.filter(p=>!progressIds.has(p.bookId)).map(p=>[p.bookId,p]));
         for(const book of payload.books){
           const old=known.get(book.id), source=prepared.get(book.id);
-          if(old && !(old.detached && source))continue;
-          books.put({...old||book,detached:book.id.startsWith('local-')&&!source,
+          const added=incoming.get(book.id);
+          const base=added?bookWithProgress(old||book,added):(old||book);
+          if(old && !(old.detached && source)){
+            if(added)books.put(base);
+            continue;
+          }
+          books.put({...base,detached:book.id.startsWith('local-')&&!source,
             chapters:source?.chapters.length??book.chapters});
           count++;
           if(source){

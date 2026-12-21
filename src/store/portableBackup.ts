@@ -47,20 +47,27 @@ export function validateBackup(p:Backup){
       !Object.prototype.hasOwnProperty.call(BOOK_PALETTES,b.pal)||!['prose','pdf','comic'].includes(b.kind)||
       !['reading','completed','unread'].includes(b.status)||!Number.isFinite(b.updatedAt)||
       (b.id.startsWith('local-')&&!/^local-[a-f0-9]{64}$/.test(b.id)))throw invalid();
+    if(!b.title.trim()||!b.format.trim()||![b.pinned,b.detached,b.pctKnown].every(v=>v===undefined||typeof v==='boolean'))throw invalid();
     if(![b.series,b.vol,b.edition,b.translator,b.size,b.coverStyle].every(s=>s===undefined||typeof s==='string')
       ||![b.chapters,b.curCh,b.pct].every(n=>Number.isFinite(n)&&n>=0)||b.pct>100)throw invalid();
     // Restore only data, never CSS embedded in a portable backup.
     delete b.autoSpineTheme;
     if(b.customCoverUrl&&!readerRaster(b.customCoverUrl))delete b.customCoverUrl;
   }
+  const natural=(v:unknown)=>typeof v==='number'&&Number.isSafeInteger(v)&&v>=0;
+  const validAddress=(v:typeof p.progress[number]['location'])=>v===undefined||
+    (!!v&&typeof v.blockId==='string'&&typeof v.chapterKey==='string'&&typeof v.contentRevision==='string'&&
+      (v.offset===undefined||natural(v.offset)));
   for(const r of [...p.bookmarks,...p.progress]){
     if(!ids.has(r.bookId))throw invalid();
-    if(r.location && (typeof r.location.blockId!=='string'||typeof r.location.chapterKey!=='string'||
-      typeof r.location.contentRevision!=='string'))throw invalid();
+    if(!validAddress(r.location))throw invalid();
   }
-  if(p.progress.some(r=>!Number.isFinite(r.updatedAt)||!Number.isFinite(r.pct)||r.pct<0||r.pct>100||
-    !['reading','unread','completed'].includes(r.status)))throw invalid();
-  if(p.bookmarks.some(r=>typeof r.label!=='string'||typeof r.excerpt!=='string'))throw invalid();
+  if(p.progress.some(r=>!natural(r.curCh)||!Number.isFinite(r.updatedAt)||!Number.isFinite(r.pct)||r.pct<0||r.pct>100||
+    !['reading','unread','completed'].includes(r.status)||(r.completionHistory!==undefined&&
+      (!Array.isArray(r.completionHistory)||r.completionHistory.some(h=>!natural(h.curCh)||!Number.isFinite(h.pct)||
+       h.pct<0||h.pct>100||!validAddress(h.location))))))throw invalid();
+  if(p.bookmarks.some(r=>!natural(r.chapterIndex)||!Number.isFinite(r.createdAt)||
+    typeof r.label!=='string'||typeof r.excerpt!=='string'))throw invalid();
   if(p.preferences){
     const q=p.preferences;
     if(!['grid25d','table'].includes(q.viewMode)||!['title','recent','chapters'].includes(q.sortBy)||
