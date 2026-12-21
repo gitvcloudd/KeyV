@@ -129,3 +129,30 @@ jobs:
             echo "::warning::No complete uploaded evidence; use workflow logs and summary."
             echo "**No complete uploaded evidence.** Use logs and summary." >> "$GITHUB_STEP_SUMMARY"
           fi
+
+  p5-isolation:
+    # Diagnostic only. Never replaces the four full shards or changes their status.
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/codex/keyv-p5' && contains(github.event.head_commit.message, '[p5-isolate]') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm run test:browser:install
+      - run: npm run build
+        id: built
+      - name: Isolated file cases
+        run: node review/testing/isolate-p5.cjs file
+      - name: Isolated HTTP cases
+        if: ${{ !cancelled() && steps.built.outcome == 'success' }}
+        run: node review/testing/isolate-p5.cjs http
+      - name: Compare isolated results to history
+        if: ${{ !cancelled() && steps.built.outcome == 'success' }}
+        run: node scripts/ci-report.cjs
