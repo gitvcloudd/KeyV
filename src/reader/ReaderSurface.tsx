@@ -193,7 +193,7 @@ export const ReaderSurface: React.FC<{
     : tools.full ? 'Thoát toàn màn hình' : 'Toàn màn hình';
   const sample = { viewCover, title: s.chapter?.title.trim() || s.book.title.trim(), pageNumber: page?.first };
   const displayOptions = content && (!searching || wide);
-  const show = (panel: 'navigator' | 'settings' | 'gestures') => (e: React.MouseEvent<HTMLButtonElement>) => {
+  const show = (panel: 'navigator' | 'settings' | 'gestures') => (e: { currentTarget: HTMLButtonElement }) => {
     e.currentTarget.focus({ preventScroll: true });
     returnTool.current = e.currentTarget.getAttribute('aria-label');
     setPanel(panel);

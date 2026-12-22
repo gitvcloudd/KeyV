@@ -1,5 +1,10 @@
 # KeyV · Tiếp tục công việc trên Cloud
 
+## 23/12/2026 · P5, thao tác Aa sau khi lật trang
+
+Full 51090479083 trên 47df50b đạt cả bốn shard. Quick 51092850627 trên c038d87 đạt truyện 2.471 phần ở HTML và HTTP, HTTP 17/17, corpus công khai 6/6. HTML 16/17, lỗi lặp lại ở Aa sau lật trang. Hai lượt Quick ghi đúng vị trí, đủ pointerdown/touchstart/pointerup/touchend nhưng thiếu click. Nút Aa trên thanh nổi xử lý trực tiếp một chạm ngắn đứng yên kết thúc trong nút và ngăn click tương thích bằng touchend có thể hủy. Giữ click chuột, bàn phím và công nghệ hỗ trợ. Ca mới kiểm hủy, kéo ra ngoài, mở một lần và trả tiêu điểm. Không sửa ngưỡng kiểm tra cũ. Unit 99/99, build đạt. Kiểm tra Quick và Full trên commit chứa thay đổi này trước khi chốt. Giữ nguồn riêng ngoài Git, chưa merge hoặc triển khai.
+
+
 ## 22/12/2026 · Hỗ trợ truyện EPUB dài (điều tra từ corpus riêng)
 
 Sau commit `47df50b`, hai EPUB thật dung lượng 6,84 và 14,02 MB lấy từ kho riêng khớp SHA-256 Drive; có 560 và 2.471 mục spine, 566 + 2.481 tài nguyên ZIP, 19,92 và 40,72 MB giải nén. Oracle ZIP/XML độc lập kiểm toàn bộ, hash từng tài nguyên khớp lớp archive của KeyV. Phát hiện giới hạn 512 mục spine bác bỏ cả hai bản sách dù không vượt giới hạn tệp. Không chỉ nới giới hạn: EPUB projection làm hai lượt, giữ LRU tối đa 12 DOM / 16 MiB XML gốc, giới hạn 12.288 lần đọc và 384 MiB XML xử lý lại; thu thập đích link theo đường dẫn và số lượng, dựng lại map link cho mỗi DOM đang chiếu. Giới hạn spine tăng tới 4.096 (vẫn bị chặn bởi tổng số mục ZIP 4.096, 32 MiB đầu vào, 128 MiB giải nén, 8 MiB XML từng mục, giới hạn ảnh và TOC). Link nội bộ được xét tối đa 16.384 để đủ cho mẫu hơn 4.096 liên kết. Không bỏ kiểm tra CRC, định dạng, ID trùng, source hash, nguồn nguyên bản hoặc gốc mốc chữ.

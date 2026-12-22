@@ -155,3 +155,36 @@ for (const [width,height] of [[1440,900],[844,390],[740,346],[320,568]]) {
     }
   });
 }
+
+test('Aa accepts one stationary touch without a compatibility click and ignores canceled gestures', async ({page}) => {
+  const {room,tap}=await launch(page,'slide');
+  await tap('Mở công cụ');
+  const button=room.getByRole('button',{name:'Tùy chỉnh đọc',exact:true});
+  await expect(button).toBeVisible();
+  await room.locator('.page-tools-lower').evaluate(el=>Promise.all(el.getAnimations({subtree:true}).map(a=>a.finished)));
+  const box=await button.boundingBox();
+  const point={x:box.x+box.width/2,y:box.y+box.height/2};
+  const cdp=await page.context().newCDPSession(page);
+  const send=(type,...touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints});
+  const panel=room.locator('dialog.reading-panel[open]');
+  await send('touchStart',point);
+  await send('touchCancel');
+  await expect(panel).toHaveCount(0);
+  await send('touchStart',point);
+  await send('touchMove',{...point,x:point.x-80});
+  await send('touchEnd');
+  await expect(panel).toHaveCount(0);
+  await button.evaluate(el=>{
+    window.keyvAaClicks=0;
+    el.addEventListener('click',()=>window.keyvAaClicks++);
+  });
+  await button.tap();
+  await expect(panel).toBeVisible();
+  await expect(panel).toHaveCount(1);
+  expect(await page.evaluate(()=>window.keyvAaClicks)).toBe(0);
+  await tap('Đóng tùy chỉnh');
+  await expect(button).toBeFocused();
+  await button.press('Enter');
+  await expect(panel).toBeVisible();
+  expect(await page.evaluate(()=>window.keyvAaClicks)).toBe(1);
+});
