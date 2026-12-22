@@ -182,3 +182,49 @@ test('P5 EPUB: opt into a local embedded font offline and safely fall back',asyn
   expect(await page.evaluate(()=>[...document.fonts].some(f=>f.family.includes('KeyVEPUB-')))).toBe(false);
   expect(requests).toEqual([]);
 });
+
+test('P5 EPUB: skip duplicate cover and keep opening initial inline on phones',async({page})=>{
+  const data=sample({frontMatter:true}), id=idOf(data);
+  await page.addInitScript(id=>{
+    localStorage.setItem('keyv.animate','no');
+    localStorage.setItem('keyv.reader.book.v1.'+id+'.mode','scroll');
+  },id);
+  await durableReady(page);
+  await expect.poll(()=>stored(page,'assets_settings','user_prefs')).not.toBeNull();
+  await page.getByRole('button',{name:'Nguồn & Tệp',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'Nguồn & Tệp',exact:true})).toBeVisible();
+  await page.locator('input[type=file][accept*=".epub"]').setInputFiles({name:'doc-thu.epub',mimeType:'application/epub+zip',buffer:data});
+  await expect.poll(()=>stored(page,'chapters',id+':2')).not.toBeNull();
+  if(process.env.KEYV_TEST_TRANSPORT!=='http') await page.context().setOffline(true);
+  await page.reload();
+  await expect(page.locator('.home-actions button:enabled').first()).toBeVisible();
+  await page.getByRole('button',{name:'Tìm kiếm',exact:true}).click();
+  await page.getByRole('textbox',{name:'Tìm kiếm nhanh'}).fill('Sách EPUB kiểm thử');
+  await page.locator('.smart-shelf-tile').filter({hasText:'Sách EPUB kiểm thử'}).click();
+  const entry=i=>page.locator('[data-chapter-key="'+id+':'+i+'"]');
+  await expect(entry(2)).toBeVisible();
+  await expect(entry(1)).toHaveCount(0);
+  await entry(2).click();
+  const reader=page.locator('[data-keyv-reader]');
+  await expect(reader).toHaveAttribute('data-phase','content');
+  const heading=reader.locator('h2.epub-heading');
+  const prose=reader.locator('p.epub-initial');
+  for(const width of [1440,430,360]){
+    await page.setViewportSize({width,height:width>760?900:691});
+    await expect(heading).toHaveCSS('text-align','center');
+    await expect(heading).toHaveText('TIẾP THEO');
+    await expect(prose).toBeVisible();
+    expect(await prose.evaluate(p=>{
+      const first=getComputedStyle(p,'::first-letter');
+      return first.cssFloat==='none' && parseFloat(first.fontSize)>parseFloat(getComputedStyle(p).fontSize)
+        && p.getBoundingClientRect().top>=document.querySelector('h2.epub-heading').getBoundingClientRect().bottom;
+    })).toBe(true);
+  }
+  await showTools(page);
+  await reader.getByRole('button',{name:'Mục lục',exact:true}).click();
+  const list=reader.getByRole('list',{name:'Mục lục gốc EPUB'});
+  await expect(list).toBeVisible();
+  await expect(list.locator('[aria-current]')).toHaveText('Tiếp theo');
+  await expect(list).not.toContainText('Mở đầu');
+  await expect(list).not.toContainText('Đến phần');
+});

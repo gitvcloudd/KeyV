@@ -10,6 +10,7 @@ import { indexChapter } from './textAddress';
 import type { ReaderPagination } from './paginationTypes';
 import '../styles/reader-pagination.css';
 
+import { epubLayout } from './epubPresentation';
 import { Block, notesFor, Opening, Preface } from './ReaderContent';
 import { Note, ReaderNote } from './ReaderNote';
 import '../styles/reader-content.css';
@@ -80,21 +81,23 @@ const Body: React.FC<BodyProps> = ({ book, chapter, previous, next, preview, act
   const content = useMemo(() => {
     if (!chapter) return;
     const actions = { notes: notesFor(chapter), open: setNote, visit: !preview && linkFormats.has(book.format) ? visit : undefined };
+    const layout = book.format==='EPUB' ? epubLayout(chapter,book.title) : undefined;
     const end = chapter.role === 'volume' ? 'Hết quyển' : chapter.role === 'part' ? 'Hết phần' : 'Hết chương';
     return <>
-      {columns > 0 && (chapter.chapterIndex === 1 || preview) && <Preface summary={book.summary}/>}
-      <Opening chapter={chapter} preview={preview} />
+      {columns > 0 && (chapter.chapterIndex === (session.firstReadable ?? 1) || preview) && <Preface summary={book.summary}/>}
+      {!layout?.omitGenerated && <Opening epub={!!layout} chapter={chapter} preview={preview} />}
       {chapter.blocks.map((block, i) => <div key={source[i].id} data-reader-block={source[i].id}>
-        <Block block={block} source={source[i].text} actions={actions} previous={chapter.blocks[i - 1]} />
+        <Block presentation={!layout ? undefined : layout.titlePage ? (i===0?'title':'credit')
+          : layout.isHeading && i===0 ? 'heading' : i===(layout.isHeading?1:0) ? 'body' : undefined} block={block} source={source[i].text} actions={actions} previous={chapter.blocks[i - 1]} />
       </div>)}
-      <p className="reader-section-end">{preview ? 'Hết phần đọc thử' : end}</p>
+      {(!layout || preview) && <p className="reader-section-end">{preview ? 'Hết phần đọc thử' : end}</p>}
     </>;
-  }, [chapter, source, preview, columns, book.summary, book.format, visit]);
+  }, [chapter, source, preview, columns, book.summary, book.format, book.title, session.firstReadable, visit]);
 
   return <><div className={columns ? 'reader-body-scroll reader-pages' : 'reader-body-scroll'}
     data-columns={columns} ref={viewport} tabIndex={0} aria-label="Nội dung chương">
     {!columns && previous && <button type="button" className="flow-link flow-prev" onClick={previous}>
-      ↑ {preview || chapter?.chapterIndex === 1 ? book.summary?.trim() ? 'Giới thiệu' : 'Trang tên sách' : 'Chương trước'}
+      ↑ {preview || chapter?.chapterIndex === (session.firstReadable ?? 1) ? book.summary?.trim() ? 'Giới thiệu' : 'Trang tên sách' : 'Chương trước'}
     </button>}
     {chapter ? <article className="reader-prose">
       {columns ? <div className="reader-page-flow">{content}</div> : content}

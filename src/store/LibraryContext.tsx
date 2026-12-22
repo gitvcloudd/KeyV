@@ -1,3 +1,4 @@
+import { firstReadable } from '../reader/epubPresentation';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { CLOUD_CATALOG, INITIAL_BOOKS } from '../data/catalog';
 import { catalogProfile } from '../db/bookMutations';
@@ -182,8 +183,10 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
       if (dossierReqRef.current === reqId) showToast('Không đọc được mục lục. Hãy tải lại KeyV.');
       return [];
     });
-    if (dossierReqRef.current === reqId) setDossierChapters(chs);
-  }, [closePopovers, showToast]);
+    const book=books.find(b=>b.id===bookId);
+    const first=book ? await firstReadable(book).catch(()=>1) : 1;
+    if (dossierReqRef.current === reqId) setDossierChapters(first===2 ? chs.filter(c=>c.chapterIndex!==1) : chs);
+  }, [books, closePopovers, showToast]);
 
   const closeDossier = useCallback(() => { setDossierBookId(null); setDossierOriginRect(null); }, []);
 

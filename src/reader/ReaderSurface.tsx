@@ -88,7 +88,7 @@ export const ReaderSurface: React.FC<{
     if (inFlight.current || expected?.signal.aborted) return;
     // Only a committed turn past the start may go back to the title.
     // The scroll container calls this for explicit steps, never overscroll.
-    if (direction < 0 && !searching && (s.preview || s.chapter?.chapterIndex === 1)) {
+    if (direction < 0 && !searching && (s.preview || s.chapter?.chapterIndex === (s.firstReadable ?? 1))) {
       // onPhase flushes the reading position and tears down the paper layer.
       // Commit the title in that same frame, before the browser can repaint
       // the chapter that still sits underneath the last folded face.

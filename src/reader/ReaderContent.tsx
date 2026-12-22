@@ -14,16 +14,16 @@ export function Preface({summary}:{summary?:string}) {
   </section>;
 }
 
-export function Opening({ chapter, preview }: { chapter: KvbChapterRecord; preview: boolean }) {
+export function Opening({ chapter, preview, epub }: { chapter: KvbChapterRecord; preview: boolean; epub?:boolean }) {
   if(redundantOpening(chapter))return null;
   const role = chapter.role ?? 'chapter';
   const { title, kicker } = chapterHeading(chapter);
   const subtitle = chapter.subtitle?.trim();
   if (!title && !subtitle && !preview) return null;
   return <header className="reader-opening" data-role={role}>
-    {kicker && <p className="reader-page-kicker">{kicker}</p>}
-    {title && <h1>{title}</h1>}
-    {title && <span className="reader-title-rule" aria-hidden="true" />}
+    {!epub && kicker && <p className="reader-page-kicker">{kicker}</p>}
+    {title && <h1>{epub ? chapter.title : title}</h1>}
+    {!epub && title && <span className="reader-title-rule" aria-hidden="true" />}
     {subtitle && <p className="reader-subtitle">{chapter.subtitle}</p>}
   </header>;
 }
@@ -123,7 +123,8 @@ function Illustration({ block }: { block: KvbSemanticBlock }) {
   </figure>;
 }
 
-export function Block({ block, source, actions, previous }: {
+export function Block({ block, source, actions, previous, presentation }: {
+  presentation?: "heading" | "title" | "credit" | "body";
   block: KvbSemanticBlock; source: string; actions: Annotations; previous?: KvbSemanticBlock;
 }) {
   if (block.type === 'hr') return <hr />;
@@ -146,6 +147,13 @@ export function Block({ block, source, actions, previous }: {
   if (block.type === 'verse') return verse(block, source, actions);
   const pieces = block.runs?.length ? runTexts(block.runs, source) : undefined;
   const text = pieces ? block.runs!.map((run, i) => rich(run, i, actions, pieces[i])) : source;
+  if (presentation && (block.type==='p' || block.type==='subhead')) {
+    if (presentation==='heading' || presentation==='title') return <h2 className={'epub-'+presentation}>{text}</h2>;
+    if (presentation==='credit') return <p className="epub-credit">{text}</p>;
+    const initial = source.trim().length >= 36 && /^\p{L}/u.test(source) &&
+      !block.runs?.[0]?.ruby && !block.runs?.[0]?.code && !block.runs?.[0]?.link;
+    return <p className={'reader-paragraph epub-lead'+(initial?' epub-initial':'')}>{text}</p>;
+  }
   if (block.type === 'subhead') return <h2>{text}</h2>;
   if (block.type === 'quote') return <blockquote>{text}</blockquote>;
   if (block.type === 'code') return <pre>{text}</pre>;

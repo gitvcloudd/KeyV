@@ -1,5 +1,9 @@
 # KeyV · Tiếp tục công việc trên Cloud
 
+## 23/12/2026 · P5 sau phản hồi phòng đọc EPUB
+
+Bản sửa bỏ qua trang trùng ảnh bìa, tách nhan đề và đoạn mở đầu, làm gọn cây mục lục và căn đầu trang trên điện thoại. Giữ khóa nguồn, thiết lập số trang và vị trí đã lưu. Đã qua 102 unit và build. Đối chiếu run theo SHA mới cho HTML, HTTP và PWA. Kiểm tra thêm lật trang trên Android thật. Kết quả ở dưới thuộc bản trước.
+
 ## 23/12/2026 · Đã qua hồi quy tích hợp P5 trên Chromium Linux
 
 Mã ứng dụng 13fd6a9, kiểm thử bổ sung b8f6027, shell b762ba44df688c5f59443620 (282 tài nguyên). [Full 51126944222](https://github.com/gitvcloudd/KeyV/actions/runs/51126944222) đạt 194/194 HTML và 194/194 HTTP, PWA 2/2, unit 99/99. [Quick 51129506495](https://github.com/gitvcloudd/KeyV/actions/runs/51129506495) cùng shell đạt 19/19 mỗi transport, PWA 2/2, unit 99/99, 6/6 mẫu công khai. Không có lỗi, ca thử lại hay ca bỏ qua trong báo cáo Playwright. Ca mới đọc lại ba dạng văn bản chạy trong Quick sau Full. Bản giao người dùng KeyV_P5_13fd6a9.html có SHA-256 ea3ffa522770c8757e19b74032ef6fbbb50647855ba1f42811af21bf335bcf8b. [Chi tiết và giới hạn nghiệm thu](review/cloud/KEYV_P5_INTEGRATION.md). Trạng thái đang chạy phía dưới là lịch sử. Không merge, deploy hoặc tự mở P6.

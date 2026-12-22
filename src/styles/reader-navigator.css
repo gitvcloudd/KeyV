@@ -286,3 +286,17 @@ html[data-theme=night] :is(.reader-nav-inner,.reader-return) {
 .epub-toc-row .nav-chapter {flex:1;min-width:0;width:auto;min-height:52px;text-align:start}
 .epub-toc-row .epub-toc-fold {min-width:44px;flex:none;color:var(--nav-sub)}
 .epub-toc-row .nav-chapter:disabled {color:var(--nav-sub)}
+.epub-toc-row .epub-toc-space { flex:0 0 44px }
+.nav-list .epub-toc-row .nav-chapter {
+  height:auto;
+  line-height:1.5;
+  padding:10px 8px;
+  font-weight:650;
+}
+.nav-list .epub-toc-row[data-nested=true] .nav-chapter {font-weight:450;font-size:13px}
+.nav-list .epub-toc-row .nav-chapter span {
+  display:block;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  -webkit-line-clamp:unset;
+}

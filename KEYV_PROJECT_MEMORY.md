@@ -396,3 +396,6 @@ Dùng một cụm điều khiển xuyên suốt cho bìa, trang giới thiệu v
 Theo danh sách việc mở trong [START_HERE.md](START_HERE.md). Hồ sơ đối chiếu chiều sâu nằm trong [ảnh trước/sau](review/cloud/images/keyv-r4-depth-comparison.jpg).
 
 Nợ cần theo dõi: cascade CSS nhiều lớp, Android GPU chưa kiểm; paginator vẫn đo DOM/CSS columns mặc dù source/mốc lưu độc lập DOM. Chỉ hợp nhất khi có ảnh hồi quy, không viết lại vì khẩu hiệu 350 dòng.
+
+## 23/12/2026 · Trình bày EPUB
+Giữ nguyên spine, khóa chương, neo và nguồn. Chỉ bỏ trang ảnh đầu trong thứ tự đọc thông thường khi trùng ảnh bìa và có phần tiếp theo hợp lệ. Dàn trang thật và trang đo dùng chung nhận diện tiêu đề. Chữ mở đầu nằm cùng dòng với thân bài. Mục lục giữ đích con khi bỏ bìa và không ghép các neo khác nhau. Không đặt lại lựa chọn đầu hoặc chân trang của người đọc.

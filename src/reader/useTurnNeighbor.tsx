@@ -4,6 +4,7 @@ import { adjacentChapter } from './adjacentChapter';
 import { useReaderNavigation } from './ReaderNavigation';
 import { indexChapter } from './textAddress';
 import { ProsePaginator } from './ProsePaginator';
+import { epubLayout } from './epubPresentation';
 import { Block, notesFor, Opening, Preface } from './ReaderContent';
 import type { ReaderPagination, NeighborView } from './paginationTypes';
 
@@ -23,7 +24,7 @@ export function useTurnNeighbor(viewport: RefObject<HTMLElement>, pagination?: R
   const [stage, setStage] = useState<Stage>();
   const prepare = async (direction: -1 | 1, signal: AbortSignal): Promise<NeighborView> => {
     if (!columns || searching) return { blocked: 'Chọn “Đọc từ đây” để chuyển chương hoặc quay về câu cũ.' };
-    if (direction < 0 && (session.preview || chapter?.chapterIndex === 1)) {
+    if (direction < 0 && (session.preview || chapter?.chapterIndex === (session.firstReadable ?? 1))) {
       return { spread: { titleSheet: true, key: 'title', title: book.title, first: 0, leaf: () => undefined } };
     }
     const neighbor = await adjacentChapter(session, direction);
@@ -57,6 +58,8 @@ export function useTurnNeighbor(viewport: RefObject<HTMLElement>, pagination?: R
 function Measure({ stage, fallback, summary }: { stage: Stage; fallback: string; summary?:string }) {
   const ref = useRef<HTMLDivElement>(null);
   const { chapter, signal, columns, end } = stage;
+  const {session}=useReaderNavigation();
+  const layout=session.book.format==='EPUB' ? epubLayout(chapter,fallback) : undefined;
   const source = indexChapter(chapter);
   const actions = { notes: notesFor(chapter), open: () => {} };
   useLayoutEffect(() => {
@@ -79,10 +82,11 @@ function Measure({ stage, fallback, summary }: { stage: Stage; fallback: string;
   return <div ref={ref} className="reader-body-scroll reader-pages reader-turn-measure" data-columns={columns}
     aria-hidden="true" style={{ height: stage.height }}>
     <article className="reader-prose"><div className="reader-page-flow">
-      {chapter.chapterIndex === 1 && <Preface summary={summary}/>}
-      <Opening chapter={chapter} preview={false} />
+      {chapter.chapterIndex === (session.firstReadable ?? 1) && <Preface summary={summary}/>}
+      {!layout?.omitGenerated && <Opening epub={!!layout} chapter={chapter} preview={false} />}
       {chapter.blocks.map((block, i) => <div key={source[i].id} data-reader-block={source[i].id}>
-        <Block block={block} source={source[i].text} actions={actions} previous={chapter.blocks[i - 1]} />
+        <Block presentation={!layout ? undefined : layout.titlePage ? (i===0?'title':'credit')
+          : layout.isHeading && i===0 ? 'heading' : i===(layout.isHeading?1:0) ? 'body' : undefined} block={block} source={source[i].text} actions={actions} previous={chapter.blocks[i - 1]} />
       </div>)}
     </div></article>
   </div>;

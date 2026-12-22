@@ -229,7 +229,7 @@ html .reader-portal[data-keyv-reader][data-paper] .reader-title-page[data-intro=
   font-size:clamp(16px,var(--text-size),23px);color:var(--reader-ink);
 }
 @media(max-width:760px) {
-  html .reader-portal[data-keyv-reader][data-paper] .reader-furniture [data-side=right] {padding-inline:54px}
+  html .reader-portal[data-keyv-reader][data-paper] .reader-furniture [data-side=right] {padding-inline:var(--reader-auto-margin,clamp(16px,4.5%,52px))}
   html .reader-portal[data-keyv-reader][data-mode=scroll] .reader-body-scroll .flow-prev {margin-top:26px}
 }
 
@@ -256,4 +256,36 @@ html .reader-portal[data-keyv-reader][data-paper] .reader-title-page[data-intro=
   }
   @keyframes sheet-in {from {opacity:0;translate:0 var(--rise);scale:var(--initial-scale)}}
   @keyframes veil-in {from {opacity:0}}
+}
+
+@media(max-width:760px) {
+  html .reader-portal[data-keyv-reader][data-paper][data-inset] .reader-furniture [data-side=right] {
+    padding-inline:clamp(12px,var(--reading-inset),20%);
+  }
+}
+.reader-portal .reader-prose h2:is(.epub-title,.epub-heading) {
+  text-align:center;
+  text-wrap:balance;
+  font:700 1.65em/1.3 var(--reading-face);
+  color:inherit;
+  margin:0 0 1em;
+  padding-top:clamp(1em,12vh,4.5em);
+  break-after:avoid-column;
+}
+.reader-portal .reader-prose h2.epub-title {font-size:1.45em;padding-top:1em}
+.reader-portal .reader-prose p.epub-credit {
+  text-align:center;
+  text-indent:0;
+  text-wrap:balance;
+  margin:0 0 .85em;
+  line-height:1.45;
+}
+.reader-portal .reader-prose p.epub-lead {text-indent:0}
+.reader-portal[data-drop-cap=true] .reader-prose p.epub-initial::first-letter {
+  font-size:1.65em;
+  line-height:1;
+  float:none;
+  initial-letter:normal;
+  margin:0;
+  color:inherit;
 }

@@ -10,6 +10,7 @@ export interface ReaderContentData {
   restore?: ReadingProgressRecord['location'];
 }
 export interface ReaderSession extends ReaderContentData {
+  firstReadable?: number;
   book: BookRecord;
   bindingEditable: boolean;
   phase: ReaderPhase;

@@ -1,3 +1,4 @@
+import { firstReadable } from './epubPresentation';
 import { pendingReaderWrites } from './persistence';
 import { storageAdapter } from '../db/storageAdapter';
 import { BookRecord, KvbChapterRecord, ReadingProgressRecord } from '../types/keyv';
@@ -27,7 +28,10 @@ export async function loadReaderContent(book: BookRecord, requested: ReaderInten
   await pendingReaderWrites();
   const progress = await storageAdapter.getReaderProgress(book.id);
   const intent = resolveReaderIntent(book, requested, progress);
-  return { ...await loadChapterContent(book.id, intent, progress), intent };
+  const first = await firstReadable(book).catch(()=>1);
+  const target: ReaderIntent = first===2 && intent.mode==='start'
+    ? {mode:'chapter',chapterKey:book.id+':2'} : intent;
+  return { ...await loadChapterContent(book.id, target, progress), intent, firstReadable:first };
 }
 
 export async function loadChapterContent(bookId: string, intent: ReaderIntent, progress?: ReadingProgressRecord,
