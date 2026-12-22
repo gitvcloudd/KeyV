@@ -37,6 +37,15 @@ export function resolveEpubTarget(base: string, href: string): EpubTarget {
   return { path: resolved.join('/'), fragment };
 }
 
+// EPUB2 exporters may retain the XHTML named non-breaking space even
+// when their external DTD is unavailable offline. Resolve this one known
+// character locally, without evaluating declarations or touching literal
+// text inside comments, CDATA, or processing instructions.
+export function normalizeLegacyXhtml(xml: string) {
+  return xml.replace(/<!\[CDATA\[[\s\S]*?\]\]>|<!--[\s\S]*?-->|<\?[\s\S]*?\?>|&nbsp;/g,
+    token => token === '&nbsp;' ? '&#160;' : token);
+}
+
 export async function readEpubXml(archive: Archive, path: string) {
   const bytes = await archive.read(path);
   if (bytes.length > 8 * 1024 * 1024) throw error('XML vượt 8 MiB.');
@@ -48,6 +57,7 @@ export async function readEpubXml(archive: Archive, path: string) {
   if (/<!ENTITY|<!DOCTYPE[^>]*\[/i.test(xml)) throw error('DTD/entity tùy chỉnh chưa được hỗ trợ.');
   xml = xml.replace(/<!DOCTYPE\s+[^>]*>/i, '');
   if (/<!DOCTYPE/i.test(xml)) throw error('DOCTYPE không hợp lệ.');
+  if (/\.x?html?$/i.test(path)) xml = normalizeLegacyXhtml(xml);
   const doc = new DOMParser().parseFromString(xml, 'application/xml');
   if (doc.documentElement.localName === 'parsererror' || descendants(doc, 'parsererror').length)
     throw error('XML không hợp lệ: ' + path);

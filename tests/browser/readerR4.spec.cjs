@@ -21,7 +21,10 @@ async function printedDepth(page, paper, spread) {
   const context = canvas.getContext('2d');
   context.drawImage(image, 0, 0);
   const light = (x,y)=>{
-   const [r,g,b] = context.getImageData(Math.round(x), Math.round(y), 1, 1).data;
+   const px=Math.round(x),py=Math.round(y);
+   if(px<0||py<0||px>=canvas.width||py>=canvas.height)
+     throw new Error('Print-depth probe outside the screenshot: '+px+','+py);
+   const [r,g,b] = context.getImageData(px, py, 1, 1).data;
    return .2126*r + .7152*g + .0722*b;
   };
   const centre = paper.x + paper.width/2;
@@ -32,8 +35,11 @@ async function printedDepth(page, paper, spread) {
   const clearPaper = light(centre+58,y);
   const bottom = paper.y + paper.height;
   const shadowX = centre + paper.width/4;
-  const contactShadow = light(shadowX,bottom+8);
-  const falloff = light(shadowX,bottom+21);
+  // Mobile sheets use a 7px edge inset, so the 8px/21px desktop
+  // probes are outside the viewport. Sample the board's contact shadow
+  // just below its lip and the remaining visible desk on a phone.
+  const contactShadow = light(shadowX,bottom+(spread?8:3));
+  const falloff = light(shadowX,spread?bottom+21:canvas.height-1);
   return {seam,shoulder,clearPaper,contactShadow,falloff};
  },{data:screenshot.toString('base64'),paper,spread});
 }
@@ -97,8 +103,17 @@ for(const [width,height,pages] of [[1707,944,30],[390,670,57]]){
     expect(edge.x+edge.width).toBeLessThanOrEqual(width);
    }
    const toolbar=p.locator('.reader-toolbar');
-   if(await toolbar.isVisible()) await p.keyboard.press('F2');
-   await expect(toolbar).toBeHidden();
+   const pageTools=p.locator('.reader-page-tools');
+   // The mobile rail is not .reader-toolbar. Its exit button overlaps
+   // the binding shoulder probe when visible.
+   if(await pageTools.count()){
+    if(await pageTools.getAttribute('data-visible')==='true') await p.keyboard.press('F2');
+    await expect(pageTools).toHaveAttribute('data-visible','false');
+    await expect(pageTools.locator('.page-tools-exit')).toBeHidden();
+   }else{
+    if(await toolbar.isVisible()) await p.keyboard.press('F2');
+    await expect(toolbar).toBeHidden();
+   }
    const depth=await printedDepth(p,paper,width>760);
    expect(depth.clearPaper-depth.seam).toBeGreaterThan(55);
    expect(depth.shoulder-depth.seam).toBeGreaterThan(30);

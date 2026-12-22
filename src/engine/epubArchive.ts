@@ -39,9 +39,11 @@ export function openEpubArchive(bytes: Uint8Array) {
     const packed = u32(p + 20), size = u32(p + 24), offset = u32(p + 42);
     const n = u16(p + 28), extra = u16(p + 30), comment = u16(p + 32);
     const next = p + 46 + n + extra + comment;
-    // UTF-8, deflate options and data descriptor are allowed. Encryption,
-    // split volumes, ZIP64 and uncommon compression methods are rejected.
-    if (next > end || !n || flags & ~0x080e || (method !== 0 && method !== 8) ||
+    // Some valid archives set bit 4 alongside ordinary stored/deflated
+    // entries (observed on a real EPUB). Treat it as a producer hint only:
+    // the method, local flags, decoded byte count and CRC still must match.
+    // Encryption, split volumes, ZIP64 and other flags/methods stay rejected.
+    if (next > end || !n || flags & ~0x081e || (method !== 0 && method !== 8) ||
         u16(p + 34) || size > MAX_ENTRY || packed > bytes.length || offset + 30 > dirStart ||
         (method === 0 && packed !== size)) throw invalid();
     const name = decoder.decode(bytes.subarray(p + 46, p + 46 + n));

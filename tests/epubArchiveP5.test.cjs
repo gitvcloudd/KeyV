@@ -27,3 +27,21 @@ test('P5 EPUB ZIP: reject a lying deflated size and corrupt stored payload', asy
   bytes[31] ^= 1;
   await assert.rejects(openEpubArchive(bytes).read('a'));
 });
+
+test('P5 EPUB ZIP: producer bit 4 on ordinary stored and deflated records', async () => {
+  const bytes = zip([
+    {name:'mimetype',text:'application/epub+zip',method:0,flags:0x816},
+    {name:'OPS/content.xhtml',text:'<p>Chữ Việt nguyên vẹn.</p>',flags:0x816},
+  ]);
+  const archive = openEpubArchive(bytes);
+  assert.equal(Buffer.from(await archive.read('mimetype')).toString(), 'application/epub+zip');
+  assert.equal(Buffer.from(await archive.read('OPS/content.xhtml')).toString(), '<p>Chữ Việt nguyên vẹn.</p>');
+  for (const flags of [0x817,0x856,0x2816,0x1816])
+    assert.throws(() => openEpubArchive(zip([{name:'a',text:'x',flags}])));
+  const mismatch = Buffer.from(bytes);
+  mismatch.writeUInt16LE(0x806,6);
+  assert.throws(() => openEpubArchive(mismatch));
+  const corrupt = Buffer.from(bytes);
+  corrupt[30 + Buffer.byteLength('mimetype')] ^= 1;
+  await assert.rejects(openEpubArchive(corrupt).read('mimetype'));
+});

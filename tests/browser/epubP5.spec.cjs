@@ -36,6 +36,7 @@ test('P5 EPUB: import EPUB2 and EPUB3 preserves spine, source, notes, text and i
     const first=await stored(page,'chapters',id+':1'),second=await stored(page,'chapters',id+':2');
     expect(first.title).toBe('Mở đầu');expect(second.title).toBe('Tiếp theo');
     expect(first.preview).toBe(false);expect(content(first)).toContain('Tiếng Việt á');
+    if(b===data[1]) expect(content(first)).toContain('Khoảng\u00a0trắng cũ');
     expect(content(second)).toContain('Đoạn cuối còn đủ.');
     expect(first.blocks.flatMap(b=>b.runs||[]).some(r=>r.bold&&r.text==='đậm')).toBe(true);
     expect(first.blocks.flatMap(b=>b.runs||[]).some(r=>r.italic&&r.text==='nghiêng')).toBe(true);

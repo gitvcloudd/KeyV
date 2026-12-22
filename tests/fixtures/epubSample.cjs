@@ -15,6 +15,13 @@ function sample({version='3.0',fixed=false,encrypted=false,oversizedToc=false,fo
     {name:'OPS/img.png',text:png},
     {name:'OPS/style.css',text:'@import url(https://keyv-test.invalid/import.css); @font-face {font-family:bad;src:url(https://keyv-test.invalid/font.woff2)} .sample {font-weight:700; background-image:url(https://keyv-test.invalid/pic.png)}'},
   ];
+  // Reproduce an actual EPUB2 export with a legacy named XHTML entity.
+  if(version.startsWith('2')) {
+    for(const item of items) item.flags=0x816;
+    const ch=items.find(i=>i.name==='OPS/ch1.xhtml');
+    ch.text='<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">'+
+      ch.text.replace('<h1>Chương gốc</h1>','<h1>Chương gốc</h1><p>Khoảng&nbsp;trắng cũ</p>');
+  }
   if(svg) {
     const img='<image width="100" height="100" xlink:href="'+(svg==='external'?'https://keyv-test.invalid/image.png':'img.png')+'"/>';
     const wrapper='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100%" height="100%" viewBox="0 0 100 100"><title>Minh họa</title>'+img+(svg==='complex'?'<path d="M0 0L10 10"/>':'')+'</svg>';

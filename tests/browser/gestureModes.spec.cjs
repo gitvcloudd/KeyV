@@ -28,8 +28,34 @@ async function launch(page,motion){
     const scope = room.locator('dialog[open]');
     const parent = await scope.count() ? scope : room;
     const control = parent.getByRole('button',{name,exact:true});
-    await control.tap();
-    if(name==='Tùy chỉnh đọc') await expect(room.locator('dialog.reading-panel[open]')).toBeVisible();
+    if(name==='Tùy chỉnh đọc'){
+      // Preserve the touch, hit target and modal lifecycle if the intermittent
+      // setting tap fails. Do not retry it or synthesize a second click.
+      await control.evaluate(button=>{
+        const root=button.closest('[data-keyv-reader]');
+        const events=[],controller=new AbortController();
+        const label=el=>el?.closest?.('button')?.getAttribute('aria-label')||el?.tagName||null;
+        const state=()=>({phase:root.dataset.phase,focused:root.dataset.focused,
+          expanded:button.getAttribute('aria-expanded'),dialog:!!root.querySelector('dialog[open]')});
+        for(const type of ['pointerdown','pointerup','pointercancel','touchstart','touchend','click']){
+          document.addEventListener(type,e=>{
+            const p=e.changedTouches?.[0]||e;
+            events.push({type,target:label(e.target),hit:label(document.elementFromPoint(p.clientX,p.clientY)),
+              x:p.clientX,y:p.clientY,...state()});
+          },{capture:true,signal:controller.signal});
+        }
+        const observer=new MutationObserver(()=>events.push({type:'mutation',...state()}));
+        observer.observe(root,{subtree:true,childList:true,attributes:true,attributeFilter:['open','aria-expanded','data-focused']});
+        window.keyvTapDebug=()=>{controller.abort();observer.disconnect();return events.slice(-32);};
+      });
+      try{
+        await control.tap();
+        await expect(room.locator('dialog.reading-panel[open]')).toBeVisible();
+      }catch(error){
+        console.log('[settings touch diagnostic]',JSON.stringify(await page.evaluate(()=>window.keyvTapDebug())));
+        throw error;
+      }finally{await page.evaluate(()=>window.keyvTapDebug());}
+    }else await control.tap();
     if(name.startsWith('Đóng ')) await expect(scope).toHaveCount(0);
   };
   return {phase,room,stroke,at,tap,rest};

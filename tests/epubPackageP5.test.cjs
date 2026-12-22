@@ -34,3 +34,9 @@ test('P5 EPUB: oversized outline is rejected instead of producing a partial navi
   assert.equal(readingToc(Array(4096).fill(item),['a.xhtml'],new Map()).toc.length,4096);
   assert.throws(()=>readingToc(Array(4097).fill(item),['a.xhtml'],new Map()),/4096/);
 });
+
+test('P5 EPUB XML: legacy XHTML nonbreaking spaces without a network DTD',()=>{
+  const {normalizeLegacyXhtml}=require('./loadTs.cjs')()('src/engine/epubPackage.ts');
+  assert.equal(normalizeLegacyXhtml('<p title="a&nbsp;b">a&nbsp;b &amp;nbsp; &unknown;</p><!--&nbsp;--><![CDATA[&nbsp;]]><?x &nbsp;?>'),
+    '<p title="a&#160;b">a&#160;b &amp;nbsp; &unknown;</p><!--&nbsp;--><![CDATA[&nbsp;]]><?x &nbsp;?>');
+});

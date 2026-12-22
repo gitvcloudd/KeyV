@@ -6,12 +6,14 @@ Mục tiêu: không bắt chủ dự án nghiệm thu lại từng chỉnh sửa
 
 Quick dùng một worker cho các ca smoke trên từng transport. Danh sách chính xác trong `scripts/ci-smoke.cjs`. Có kiểm tra khôi phục sạch, xung đột mốc, sao lưu dấu trang, trở lại bìa sau tìm kiếm và giữ vị trí tủ ở 430 px. Khi có `[corpus]`, kiểm thêm ba EPUB, MOBI, AZW3 và DOCX. Kết quả tích hợp ở [bàn giao P5](../cloud/KEYV_P5_INTEGRATION.md).
 
+Hai ca còn đỏ trên full 50906754407 (khổ giấy 390×670 và công cụ cảm ứng chuyển chế độ) được đưa thêm vào Quick, giữ nguyên 14 ca cũ.
+
 ## Ba tuyến kiểm chứng
 
 | Tuyến | Khi nào | Nội dung | Quyết định |
 |---|---|---|---|
 | Cục bộ | Mỗi thay đổi mã | `npm test`, `npm run build`, ca browser liên quan nếu có executable | Không chờ cả suite khi sửa nhỏ; kiểm tra build và mốc dữ liệu trước khi push |
-| Quick CI | Push lên `codex/keyv-pN`, PR vào main, hoặc chạy tay | Unit, build, 14 ca cốt lõi trên HTML + 14 trên HTTP, 2 ca PWA; kiểm tra selection và trạng thái thật | Mốc phát triển: nếu đỏ, phân loại và sửa blocker, tiếp tục việc độc lập không phụ thuộc lỗi; không gọi xanh nếu chưa xong |
+| Quick CI | Push lên `codex/keyv-pN`, PR vào main, hoặc chạy tay | Unit, build, 16 ca cốt lõi trên HTML + 16 trên HTTP, 2 ca PWA; kiểm tra selection và trạng thái thật | Mốc phát triển: nếu đỏ, phân loại và sửa blocker, tiếp tục việc độc lập không phụ thuộc lỗi; không gọi xanh nếu chưa xong |
 | Full CI | Commit có `[full-ci]` trên nhánh phase, PR vào main, push main, hoặc chạy tay | Toàn bộ suite hiện có, 4 shard, HTML/HTTP và PWA, report và trace | Mốc tích hợp/hoàn tất phase, trước merge/phát hành; không bắt chờ kết quả để làm nghiên cứu/ca độc lập |
 
 Hai workflow là `quick-ci.yml` và `playwright.yml`. Quick mới thay thế quick cũ cùng nhánh; full riêng theo SHA, không bị quick hoặc một SHA tiếp theo hủy. Push bình thường không chạy full. Khi muốn chạy full mà không cần merge, dùng nút Run workflow trên GitHub hoặc commit có `[full-ci]` vào nhánh phase với cập nhật mã/test/config hoặc `START_HERE.md` (chỉ tại mốc có ý nghĩa). Không thay billing hoặc tự deploy. Runner Ubuntu/Chromium, không tự đại diện cho macOS hay điện thoại thật.

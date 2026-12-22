@@ -19,6 +19,8 @@ const CORE = [
   ['bookSequence4g.spec.cjs', '4G.2: first phone visit opens a physical book and supports switching both ways'],
   ['library4h.spec.cjs', '4H: search, compose filters, discard draft and clear an empty result'],
   ['sequoiaV8.spec.cjs', 'Header blends without shifting and search replaces the palette'],
+  ['readerR4.spec.cjs', 'R4 usable print area and capacity 390x670'],
+  ['gestureModes.spec.cjs', 'same controls and physical bounds across scroll and page modes'],
 ];
 const identity = (file, title) => `${file}\u0000${title}`;
 const escape = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

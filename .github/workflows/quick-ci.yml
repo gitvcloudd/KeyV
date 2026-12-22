@@ -72,9 +72,9 @@ jobs:
       - name: Check browser launch
         id: browser
         run: npm run test:browser:check
-      - name: Offline HTML smoke (14 cases)
+      - name: Offline HTML smoke (16 cases)
         run: npm run test:smoke
-      - name: HTTP smoke (14 cases)
+      - name: HTTP smoke (16 cases)
         if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
         run: npm run test:smoke:http
       - name: PWA loopback update and offline reopen

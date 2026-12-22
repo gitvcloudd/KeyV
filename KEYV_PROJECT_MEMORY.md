@@ -1,5 +1,14 @@
 # KeyV · ghi nhớ hiện hành · 20/12/2026
 
+## 22/12/2026 · Hồi quy P5 và corpus EPUB riêng tư
+
+Baseline `0f717c3`: [Full 50906754407](https://github.com/gitvcloudd/KeyV/actions/runs/50906754407) 389/392 (HTML 194/196, HTTP 195/196), [Quick 50906754441](https://github.com/gitvcloudd/KeyV/actions/runs/50906754441) đạt unit/build, 14+14, PWA 2 và corpus công khai 6. Drive evidence lưu cả bốn shard; shard 1/3 chỉ có chẩn đoán một phần vì giới hạn dung lượng. Đã tải và kiểm SHA-256 các phần shard 1/3 để xem ảnh lỗi. Khổ giấy 390×670: điểm đo gáy bị nút thoát che, điểm đáy cũ vượt ảnh. Sửa đúng mục tiêu đo trên giấy/giới hạn viewport, giữ nguyên ngưỡng tương phản. Ca cảm ứng mở Aa ở HTML chưa xác định nguyên nhân: ảnh lỗi cho thấy nút đã hiện nhưng dialog không mở; thêm nhật ký sự kiện chạm, không retry, không sửa đoán. Hai ca được thêm vào Quick, giữ 14 ca cũ.
+
+Corpus riêng: chủ dự án cấp quyền đọc kho Drive. Tải 5 EPUB nguyên bản (4 EPUB2, 1 EPUB3), tất cả khớp SHA-256 Drive. Trước sửa 4/5 qua lớp ZIP; một tệp có cờ 0x0816 trên bản ghi stored/deflate bị từ chối dù CRC hợp lệ. Chỉ chấp nhận bit 4 như hint khi phương thức được hỗ trợ và mọi kiểm tra header/size/CRC vẫn đúng. Hai EPUB2 có `&nbsp;` sau khi bỏ DTD; chuyển riêng ký tự XHTML đã biết sang tham chiếu số, không đọc DTD, không cho entity tùy chỉnh. Fixture hồi quy nhỏ không chứa nội dung sách thật. Sau sửa, 5/5 EPUB, 246 mục ZIP khớp SHA-256 với oracle Python độc lập; 197 mục spine được oracle đọc XML. Unit 99/99 và build local đạt. Mười ca browser corpus riêng được kiểm kê, CHƯA thực chạy vì môi trường không có binary Chromium. Không đưa ebook, ID Drive, đường dẫn tải, marker nội dung, ảnh đọc ebook hoặc oracle lên GitHub. Quick/Full tại SHA mới chưa hoàn thành; chưa đóng P5, merge/deploy hoặc chuyển P6.
+
+Xem [hướng dẫn corpus EPUB riêng](review/testing/KEYV_PRIVATE_EPUB_CORPUS.md).
+
+
 ## 22/12/2026 · Kết quả hồi quy P5 trên codex/keyv-p5
 
 Mã sản phẩm `4eccbee`, kiểm thử `a1fda34`, công cụ đối chiếu và chẩn đoán `35a4fe1`. [Báo cáo từng ca và bằng chứng Drive](review/testing/P5_REGRESSION_20261222.md). [Full](https://github.com/gitvcloudd/KeyV/actions/runs/50875499581) đạt 312/384, gồm 156/192 HTML và 156/192 HTTP, còn 63 lượt lỗi có trong lịch sử và 9 ngoài danh sách. So với 2b2a5aa có 49 lượt đạt lại và 12 lượt mới lỗi. Không bỏ ca, không thay baseline.
