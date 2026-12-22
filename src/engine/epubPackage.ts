@@ -9,6 +9,7 @@ export interface EpubPublication {
   resources: EpubResource[];
 }
 const NS = 'http://www.idpf.org/2007/ops';
+export const MAX_EPUB_SPINE = 4096;
 export const descendants = (el: Element | Document, name: string) =>
   Array.from(el.getElementsByTagNameNS('*', name));
 export const children = (el: Element, name: string) =>
@@ -46,9 +47,10 @@ export function normalizeLegacyXhtml(xml: string) {
     token => token === '&nbsp;' ? '&#160;' : token);
 }
 
-export async function readEpubXml(archive: Archive, path: string) {
+export async function readEpubXml(archive: Archive, path: string, onBytes?: (size:number)=>void) {
   const bytes = await archive.read(path);
   if (bytes.length > 8 * 1024 * 1024) throw error('XML vượt 8 MiB.');
+  onBytes?.(bytes.length);
   const encoding = bytes[0] === 255 && bytes[1] === 254 ? 'utf-16le'
     : bytes[0] === 254 && bytes[1] === 255 ? 'utf-16be' : 'utf-8';
   let xml = new TextDecoder(encoding, {fatal:true}).decode(bytes);
@@ -126,7 +128,7 @@ export async function inspectEpub(bytes: Uint8Array) {
     if (!item || item.mediaType!=='application/xhtml+xml') throw error('spine không phải XHTML hỗ trợ.');
     return item.path;
   });
-  if (!order.length || order.length>512 || new Set(order).size!==order.length) throw error('spine trống, trùng hoặc quá 512 mục.');
+  if (!order.length || order.length>MAX_EPUB_SPINE || new Set(order).size!==order.length) throw error('spine trống, trùng hoặc quá '+MAX_EPUB_SPINE+' mục.');
   const resources=[...entries.values()];
   let toc:EpubToc[]=[];
   const budget={count:0};

@@ -6,6 +6,7 @@ const samples=load();
 
 for(const s of samples) for(const viewport of [{width:1440,height:900},{width:430,height:691}]) {
   test(s.alias+' private EPUB '+viewport.width+'x'+viewport.height, async({browser})=>{
+    if(s.spineCount>512)test.setTimeout(150_000);
     const ctx=await browser.newContext({viewport,isMobile:viewport.width<760,hasTouch:viewport.width<760,reducedMotion:'reduce'});
     try {
       const page=await ctx.newPage(),id='local-'+s.sha256;
@@ -22,7 +23,7 @@ for(const s of samples) for(const viewport of [{width:1440,height:900},{width:43
       await page.locator('input[type=file][accept*=".epub"]').setInputFiles({
         name:s.alias+'.epub',mimeType:'application/epub+zip',buffer:s.buffer
       });
-      await expect.poll(async()=>!!(await stored(page,'books',id)),{message:'Private EPUB persisted'}).toBe(true);
+      await expect.poll(async()=>!!(await stored(page,'books',id)),{message:'Private EPUB persisted',timeout:s.spineCount>512?90_000:6000}).toBe(true);
       const book=await stored(page,'books',id);
       expect(book.chapters).toBe(s.spineCount);
       expect(await stored(page,'progress',id)).toBeNull();
@@ -35,14 +36,31 @@ for(const s of samples) for(const viewport of [{width:1440,height:900},{width:43
         } finally {db.close();}
       },id);
       expect(rawHash===s.sha256,'Stored original SHA-256').toBe(true);
-      for(let i=1;i<=s.spineCount;i++){
-        const chapter=await stored(page,'chapters',id+':'+i);
-        expect(!!chapter && chapter.preview===false,'Source section '+i+' persisted').toBe(true);
-        if(i===s.chapterIndex) {
-          const text=chapter.blocks.map(b=>b.runs?.map(r=>r.text).join('')||b.text||'').join(' ');
-          expect(norm(text).includes(norm(s.marker)),'Independent paragraph preserved').toBe(true);
-        }
-      }
+      const result=await page.evaluate(async ({id,expected,chapterIndex,marker})=>{
+        const db=await new Promise((res,rej)=>{const r=indexedDB.open('keyv_library_v2');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+        try{
+          return await new Promise((res,rej)=>{
+            const r=db.transaction('chapters').objectStore('chapters').index('by_bookId').openCursor(IDBKeyRange.only(id));
+            const seen=new Set();let preserved=false,valid=true;
+            const norm=s=>s.replace(/\s+/gu,' ').trim();
+            r.onerror=()=>rej(r.error);
+            r.onsuccess=()=>{
+              const cursor=r.result;
+              if(!cursor){res({inventory:seen.size===expected&&valid,preserved});return;}
+              const c=cursor.value;
+              if(c.preview!==false||c.chapterIndex<1||c.chapterIndex>expected||seen.has(c.chapterIndex))valid=false;
+              seen.add(c.chapterIndex);
+              if(c.chapterIndex===chapterIndex){
+                const text=c.blocks.map(b=>b.runs?.map(r=>r.text).join('')||b.text||'').join(' ');
+                preserved=norm(text).includes(norm(marker));
+              }
+              cursor.continue();
+            };
+          });
+        }finally{db.close();}
+      },{id,expected:s.spineCount,chapterIndex:s.chapterIndex,marker:s.marker});
+      expect(result.inventory,'All source sections persisted').toBe(true);
+      expect(result.preserved,'Independent paragraph preserved').toBe(true);
       await page.reload();
       await expect(page.locator('#library-shell')).toHaveAttribute('data-storage','indexeddb');
       await page.getByRole('button',{name:'Tìm kiếm',exact:true}).click();

@@ -21,6 +21,7 @@ const CORE = [
   ['sequoiaV8.spec.cjs', 'Header blends without shifting and search replaces the palette'],
   ['readerR4.spec.cjs', 'R4 usable print area and capacity 390x670'],
   ['gestureModes.spec.cjs', 'same controls and physical bounds across scroll and page modes'],
+  ['epubLongP5.spec.cjs', 'P5 EPUB: long novel 2471 sections retains distant links, notes and source'],
 ];
 const identity = (file, title) => `${file}\u0000${title}`;
 const escape = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

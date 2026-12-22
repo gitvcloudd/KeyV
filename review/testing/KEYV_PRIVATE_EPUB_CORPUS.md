@@ -23,3 +23,11 @@ Oracle dùng ZIP/XML Python, không dùng KeyV để sinh đáp án. Lớp archi
 - Hai kiểu tương thích tái hiện bằng fixture không chứa nội dung sách thật: cờ ZIP 0x0816 và XHTML dùng `&nbsp;`. Chưa chứng minh toàn bộ văn bản, ảnh, font hoặc mốc đọc của 5 mẫu thật ở UI.
 - `--list` xác nhận 10 ca browser riêng; executable Chromium chưa có tại môi trường Cloud hiện hành. GitHub Actions chỉ được phép đọc corpus công khai hiện nay, chưa có cơ chế cấp quyền riêng tải mẫu cá nhân. Không thay quyền hoặc chèn URL/credential riêng vào workflow.
 - Ở các lần mở rộng, ưu tiên EPUB nhiều chương, font/chú thích/ảnh và ZIP khác producer; ghi rõ lý do từ chối. PDF/CBZ và EPUB fixed-layout phụ thuộc renderer tương ứng, không gọi đạt chỉ vì ZIP hợp lệ.
+
+## Bổ sung mẫu truyện dài
+
+Hai nguồn thật khớp SHA-256 Drive, lần lượt có 560 và 2.471 mục spine; 566 và 2.481 tài nguyên ZIP khớp hash oracle. Cả hai không vượt 32 MiB đầu vào, nhưng bản cũ từ chối vì cap 512 spine. Engine mới giữ LRU nhỏ có ngân sách đọc lại, cho phép đến 4.096 spine trong mọi giới hạn ZIP cũ. Ca tổng hợp 2.471 phần kiểm lưu đúng số lượng, TOC, đích chữ xa, chú thích và mở lại; không dùng làm thay thế chứng cứ browser truyện thật.
+
+Chạy hai bộ riêng (5 sách nhỏ / 2 truyện dài) hoặc gom vào một thư mục corpus riêng ngoài checkout và tạo lại oracle. Có 14 ca browser riêng mỗi transport khi cả 7 sách được chọn. Với sách dài, đối chiếu inventory bằng cursor IndexedDB trong một transaction thay vì mở DB hàng nghìn lần. Chưa chạy browser thật do thiếu Chromium cục bộ và chưa cấp quyền đọc mẫu cá nhân cho Actions.
+
+Quick trên 47df50b đạt 6/6 ca corpus công khai độc lập và 16/16 ca HTTP; ca HTML thao tác Aa còn đỏ (15/16). Đây là bằng chứng cho commit trước mở rộng truyện dài, không phải browser đã chạy trên 7 nguồn riêng hay trên commit mới.

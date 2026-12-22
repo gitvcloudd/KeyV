@@ -6,14 +6,14 @@ Mục tiêu: không bắt chủ dự án nghiệm thu lại từng chỉnh sửa
 
 Quick dùng một worker cho các ca smoke trên từng transport. Danh sách chính xác trong `scripts/ci-smoke.cjs`. Có kiểm tra khôi phục sạch, xung đột mốc, sao lưu dấu trang, trở lại bìa sau tìm kiếm và giữ vị trí tủ ở 430 px. Khi có `[corpus]`, kiểm thêm ba EPUB, MOBI, AZW3 và DOCX. Kết quả tích hợp ở [bàn giao P5](../cloud/KEYV_P5_INTEGRATION.md).
 
-Hai ca còn đỏ trên full 50906754407 (khổ giấy 390×670 và công cụ cảm ứng chuyển chế độ) được đưa thêm vào Quick, giữ nguyên 14 ca cũ.
+Hai ca còn đỏ trên full 50906754407 (khổ giấy 390×670 và công cụ cảm ứng chuyển chế độ) được đưa thêm vào Quick, giữ nguyên 14 ca cũ. Sau phát hiện ebook dài thực tế, thêm ca 2471 mục spine có TOC, link xa, chú thích xa vào Quick (17 ca/transport).
 
 ## Ba tuyến kiểm chứng
 
 | Tuyến | Khi nào | Nội dung | Quyết định |
 |---|---|---|---|
 | Cục bộ | Mỗi thay đổi mã | `npm test`, `npm run build`, ca browser liên quan nếu có executable | Không chờ cả suite khi sửa nhỏ; kiểm tra build và mốc dữ liệu trước khi push |
-| Quick CI | Push lên `codex/keyv-pN`, PR vào main, hoặc chạy tay | Unit, build, 16 ca cốt lõi trên HTML + 16 trên HTTP, 2 ca PWA; kiểm tra selection và trạng thái thật | Mốc phát triển: nếu đỏ, phân loại và sửa blocker, tiếp tục việc độc lập không phụ thuộc lỗi; không gọi xanh nếu chưa xong |
+| Quick CI | Push lên `codex/keyv-pN`, PR vào main, hoặc chạy tay | Unit, build, 17 ca cốt lõi trên HTML + 17 trên HTTP, 2 ca PWA; kiểm tra selection và trạng thái thật | Mốc phát triển: nếu đỏ, phân loại và sửa blocker, tiếp tục việc độc lập không phụ thuộc lỗi; không gọi xanh nếu chưa xong |
 | Full CI | Commit có `[full-ci]` trên nhánh phase, PR vào main, push main, hoặc chạy tay | Toàn bộ suite hiện có, 4 shard, HTML/HTTP và PWA, report và trace | Mốc tích hợp/hoàn tất phase, trước merge/phát hành; không bắt chờ kết quả để làm nghiên cứu/ca độc lập |
 
 Hai workflow là `quick-ci.yml` và `playwright.yml`. Quick mới thay thế quick cũ cùng nhánh; full riêng theo SHA, không bị quick hoặc một SHA tiếp theo hủy. Push bình thường không chạy full. Khi muốn chạy full mà không cần merge, dùng nút Run workflow trên GitHub hoặc commit có `[full-ci]` vào nhánh phase với cập nhật mã/test/config hoặc `START_HERE.md` (chỉ tại mốc có ý nghĩa). Không thay billing hoặc tự deploy. Runner Ubuntu/Chromium, không tự đại diện cho macOS hay điện thoại thật.
@@ -40,3 +40,7 @@ Trên snapshot 04b1364: chọn đúng 8 ca mỗi transport (`--list`), 70/70 uni
 ### Kết quả Quick đầu tiên
 
 Quick CI đầu tiên trên commit `05fa79f` [run 50653247728](https://github.com/gitvcloudd/KeyV/actions/runs/50653247728) đã hoàn tất khoảng 2 phút 14 giây từ đầu log đến cuối (chưa gồm hàng đợi). Unit 70/70, build, kiểm kê 8 ca/transport, Chromium launch và báo cáo đạt. HTML 7/8, HTTP 8/8, PWA 2/2. Job đỏ đúng vì `bookSequence4g.spec.cjs` ca stable hinge/reverse desktop trên HTML: sau xác nhận hướng và mặt title, `.reader-paper-turn .reader-turn-ink` không xuất hiện trong 6 giây. HTTP đạt, ca từng đạt cả hai trong run 50650824244; chưa kết luận nguyên nhân. Summary ghi `NEW OBSERVATION`, giữ trace và screenshot; không bỏ ca này hoặc tự nới timeout. Cần audit riêng vòng lật giấy, tiếp tục Engine/CSS/font/link không phụ thuộc trong lúc triage. Full 50652503887 vẫn chạy trên SHA 04b1364, không bị quick hủy. Mốc này chỉ thay CI/tài liệu, không thay mã sản phẩm. Không nghiệm thu UI/P5 và không merge/deploy.
+
+### Quick ngày 22/12, trước mở rộng truyện dài
+
+Commit 47df50b, [run 51090478871](https://github.com/gitvcloudd/KeyV/actions/runs/51090478871): unit 99/99, build, HTML 15/16, HTTP 16/16, PWA 2/2, corpus công khai 6/6. Ca đo vật lý R4 390x670 đạt cả hai transport khi bỏ che khuất từ công cụ và lấy mẫu trong canvas. Ca touch lịch sử còn đỏ ở HTML, `gestureModes.spec.cjs` dòng 109: pointerdown, touchstart, pointerup, touchend đều đúng nút Tùy chỉnh đọc, nhưng không có click/mutation/dialog; HTTP đạt. Không xác nhận được vì sao Chromium không phát click; không nới timeout, không retry, không chuyển tap thành click giả, không đổi logic input khi chưa có bằng chứng. Ca tiếp tục bắt buộc trong smoke. Full run 51090479083 trên 47df50b độc lập, chưa chốt. Full và Quick trên SHA có sửa engine truyện dài vẫn cần chạy; không gọi P5 hoàn tất hoặc merge.

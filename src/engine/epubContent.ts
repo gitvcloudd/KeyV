@@ -3,7 +3,7 @@ import { blockText, graphemeStart } from '../reader/textAddress';
 import { readingToc, type EpubAnchor } from './epubToc';
 import { readerRaster } from '../reader/readerRaster';
 import { epubStyleReader } from './epubStyles';
-import { children, descendants, inspectEpub, readEpubXml, resolveEpubTarget, semantic, type EpubTarget } from './epubPackage';
+import { children, descendants, inspectEpub, readEpubXml, resolveEpubTarget, semantic, MAX_EPUB_SPINE, type EpubTarget } from './epubPackage';
 
 type Package = Awaited<ReturnType<typeof inspectEpub>>;
 const normal = (s: string) => s.replace(/[\t\r\n ]+/g,' ');
@@ -45,16 +45,27 @@ function svgRaster(el:Element):{href:string;alt?:string}|undefined {
 export async function projectEpub(pkg: Package) {
   const {archive,publication}=pkg;
   const warnings=new Set<string>();
-  const docs=new Map<string,Document>();
-  const ids=new Map<string,Map<string,Element>>();
+  // Most long novels contain one XHTML entry per chapter. Keep only a
+  // small working set of parsed documents, not thousands of live DOMs.
+  type CachedDoc={doc:Document;ids:Map<string,Element>;bytes:number};
+  const docs=new Map<string,CachedDoc>();
+  const maxCachedDocs=12,maxCachedBytes=16*1024*1024;
+  const maxWorkBytes=384*1024*1024,maxReads=MAX_EPUB_SPINE*3;
+  let cachedBytes=0,workBytes=0,reads=0;
+  class DocumentBudgetError extends Error {}
   const images=new Map<string,string>();
   let imageBudget=0;
   const manifest=new Map(publication.resources.map(r=>[r.path,r]));
   async function docFor(path:string) {
-    if (docs.has(path)) return docs.get(path)!;
+    const hit=docs.get(path);
+    if(hit){docs.delete(path);docs.set(path,hit);return hit;}
     if (manifest.get(path)?.mediaType!=='application/xhtml+xml') throw new Error('EPUB: mục XHTML không có trong manifest.');
-    if(docs.size>=512) throw new Error('EPUB: quá 512 tài liệu XHTML.');
-    const doc=await readEpubXml(archive,path);
+    if(++reads>maxReads) throw new DocumentBudgetError('EPUB: vượt ngân sách đọc lại XHTML.');
+    let bytes=0;
+    const doc=await readEpubXml(archive,path,size=>{
+      bytes=size;workBytes+=size;
+      if(workBytes>maxWorkBytes) throw new DocumentBudgetError('EPUB: vượt ngân sách xử lý XHTML 384 MiB.');
+    });
     const map=new Map<string,Element>();
     for(const el of Array.from(doc.getElementsByTagName('*'))) {
       const id=el.getAttribute('id') || el.getAttributeNS('http://www.w3.org/XML/1998/namespace','id');
@@ -63,8 +74,13 @@ export async function projectEpub(pkg: Package) {
         map.set(id,el);
       }
     }
-    docs.set(path,doc);ids.set(path,map);
-    return doc;
+    while(docs.size>=maxCachedDocs || cachedBytes+bytes>maxCachedBytes){
+      const oldest=docs.keys().next().value!;
+      cachedBytes-=docs.get(oldest)!.bytes;docs.delete(oldest);
+    }
+    const entry={doc,ids:map,bytes};
+    docs.set(path,entry);cachedBytes+=bytes;
+    return entry;
   }
   async function raster(path:string) {
     if(images.has(path)) return images.get(path)!;
@@ -99,21 +115,29 @@ export async function projectEpub(pkg: Package) {
   tocEntries.forEach(request);
   // Collect forward and backward references before projecting text, so a
   // fragment need not appear in the nav document to be addressable.
-  const links=new WeakMap<Element,EpubTarget>();
+  // Retain targets and a per-section link budget, never DOM element
+  // references across passes. Reconstruct the small WeakMap for the
+  // current section after it is parsed again.
+  const allowedLinks=new Map<string,number>();
+  const maxLinks=16_384;
   let linkCount=0;
-  for(const path of publication.spine) {
-    for(const el of descendants(await docFor(path),'a')) {
+  outer: for(const path of publication.spine) {
+    let sectionLinks=0;
+    for(const el of descendants((await docFor(path)).doc,'a')) {
       const href=el.getAttribute('href');
       if(!href) continue;
-      if(++linkCount>4096) {
-        warnings.add('Liên kết vượt giới hạn 4096; giữ nhãn và nguồn của các liên kết còn lại.');
-        break;
+      if(++linkCount>maxLinks) {
+        warnings.add('Liên kết vượt giới hạn '+maxLinks+'; giữ nhãn và nguồn của các liên kết còn lại.');
+        allowedLinks.set(path,sectionLinks);
+        break outer;
       }
+      sectionLinks++;
       try {
         const target=resolveEpubTarget(path,href);
-        if(spineOrder.has(target.path)) {links.set(el,target);request(target);}
+        if(spineOrder.has(target.path)) request(target);
       } catch { /* external or invalid: keep text */ }
     }
+    allowedLinks.set(path,sectionLinks);
   }
   const pending=new WeakMap<KvbTextRun,EpubTarget>();
   const stylesFor=epubStyleReader(pkg,warnings);
@@ -121,7 +145,18 @@ export async function projectEpub(pkg: Package) {
     warnings.add('Phông nhúng giữ trong EPUB. Có thể chọn tệp phông nội bộ được hỗ trợ trong tùy chỉnh đọc; CSS phông nguồn không tự áp dụng.');
   const chapters=[];
   for(const [index,path] of publication.spine.entries()) {
-    const doc=await docFor(path);
+    const {doc}=await docFor(path);
+    const links=new WeakMap<Element,EpubTarget>();
+    let remaining=allowedLinks.get(path)??0;
+    for(const el of descendants(doc,'a')){
+      const href=el.getAttribute('href');
+      if(!href)continue;
+      if(remaining--<=0)break;
+      try {
+        const target=resolveEpubTarget(path,href);
+        if(spineOrder.has(target.path)) links.set(el,target);
+      } catch { /* preserve label */ }
+    }
     const styleFor=await stylesFor(doc,path);
     const body=descendants(doc,'body')[0];
     if(!body) throw new Error('EPUB: thiếu body XHTML.');
@@ -231,8 +266,7 @@ export async function projectEpub(pkg: Package) {
         try {
           const to=resolveEpubTarget(path,href);
           if(to.fragment && manifest.get(to.path)?.mediaType==='application/xhtml+xml') {
-            await docFor(to.path);
-            const target=ids.get(to.path)?.get(to.fragment);
+            const target=(await docFor(to.path)).ids.get(to.fragment);
             if(target && (noteKind(target)||semantic(el).includes('noteref')||el.getAttribute('role')==='doc-noteref')) {
               const content=target.textContent?.trim();
               if(content && !descendants(el,'img').length) {
@@ -243,7 +277,10 @@ export async function projectEpub(pkg: Package) {
               }
             }
           }
-        } catch { /* keep visible anchor label; do not navigate */ }
+        } catch(e) {
+          if(e instanceof DocumentBudgetError)throw e;
+          /* keep visible anchor label; do not navigate */
+        }
         link=links.get(el);
         if(!link) warnings.add('Liên kết ngoài spine hoặc không hợp lệ giữ nguyên nhãn và nguồn; không mở tự động.');
       }

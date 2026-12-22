@@ -1,5 +1,11 @@
 # KeyV · Tiếp tục công việc trên Cloud
 
+## 22/12/2026 · Hỗ trợ truyện EPUB dài (điều tra từ corpus riêng)
+
+Sau commit `47df50b`, hai EPUB thật dung lượng 6,84 và 14,02 MB lấy từ kho riêng khớp SHA-256 Drive; có 560 và 2.471 mục spine, 566 + 2.481 tài nguyên ZIP, 19,92 và 40,72 MB giải nén. Oracle ZIP/XML độc lập kiểm toàn bộ, hash từng tài nguyên khớp lớp archive của KeyV. Phát hiện giới hạn 512 mục spine bác bỏ cả hai bản sách dù không vượt giới hạn tệp. Không chỉ nới giới hạn: EPUB projection làm hai lượt, giữ LRU tối đa 12 DOM / 16 MiB XML gốc, giới hạn 12.288 lần đọc và 384 MiB XML xử lý lại; thu thập đích link theo đường dẫn và số lượng, dựng lại map link cho mỗi DOM đang chiếu. Giới hạn spine tăng tới 4.096 (vẫn bị chặn bởi tổng số mục ZIP 4.096, 32 MiB đầu vào, 128 MiB giải nén, 8 MiB XML từng mục, giới hạn ảnh và TOC). Link nội bộ được xét tối đa 16.384 để đủ cho mẫu hơn 4.096 liên kết. Không bỏ kiểm tra CRC, định dạng, ID trùng, source hash, nguồn nguyên bản hoặc gốc mốc chữ.
+
+Thêm ca tổng hợp 2.471 mục spine, hơn 4.900 liên kết, TOC từng phần, đi/đến xa và chú thích xuyên chương; lưu mọi chương, mở lại và theo đích sau reload. Giữ tất cả smoke cũ, Quick 17 ca/transport. Unit 99/99 và build cục bộ đạt; ca browser mới và corpus thực chưa chạy trên Chromium. Corpus thật hiện 7 EPUB, 3.293 mục ZIP và 3.228 mục spine được oracle xác minh ở lớp archive/XML độc lập, không phải 7/7 nghiệm thu trình đọc. Không đưa sách thật, ID Drive, manifest hoặc nội dung sách vào Git. Chưa đóng P5, merge/deploy hoặc chuyển P6.
+
 ## 22/12/2026 · Hồi quy P5 và corpus EPUB riêng tư
 
 Baseline `0f717c3`: [Full 50906754407](https://github.com/gitvcloudd/KeyV/actions/runs/50906754407) 389/392 (HTML 194/196, HTTP 195/196), [Quick 50906754441](https://github.com/gitvcloudd/KeyV/actions/runs/50906754441) đạt unit/build, 14+14, PWA 2 và corpus công khai 6. Drive evidence lưu cả bốn shard; shard 1/3 chỉ có chẩn đoán một phần vì giới hạn dung lượng. Đã tải và kiểm SHA-256 các phần shard 1/3 để xem ảnh lỗi. Khổ giấy 390×670: điểm đo gáy bị nút thoát che, điểm đáy cũ vượt ảnh. Sửa đúng mục tiêu đo trên giấy/giới hạn viewport, giữ nguyên ngưỡng tương phản. Ca cảm ứng mở Aa ở HTML chưa xác định nguyên nhân: ảnh lỗi cho thấy nút đã hiện nhưng dialog không mở; thêm nhật ký sự kiện chạm, không retry, không sửa đoán. Hai ca được thêm vào Quick, giữ 14 ca cũ.
