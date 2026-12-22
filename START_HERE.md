@@ -1,5 +1,10 @@
 # KeyV · Tiếp tục công việc trên Cloud
 
+## 23/12/2026 · Đã qua hồi quy tích hợp P5 trên Chromium Linux
+
+Mã ứng dụng 13fd6a9, kiểm thử bổ sung b8f6027, shell b762ba44df688c5f59443620 (282 tài nguyên). [Full 51126944222](https://github.com/gitvcloudd/KeyV/actions/runs/51126944222) đạt 194/194 HTML và 194/194 HTTP, PWA 2/2, unit 99/99. [Quick 51129506495](https://github.com/gitvcloudd/KeyV/actions/runs/51129506495) cùng shell đạt 19/19 mỗi transport, PWA 2/2, unit 99/99, 6/6 mẫu công khai. Không có lỗi, ca thử lại hay ca bỏ qua trong báo cáo Playwright. Ca mới đọc lại ba dạng văn bản chạy trong Quick sau Full. Bản giao người dùng KeyV_P5_13fd6a9.html có SHA-256 ea3ffa522770c8757e19b74032ef6fbbb50647855ba1f42811af21bf335bcf8b. [Chi tiết và giới hạn nghiệm thu](review/cloud/KEYV_P5_INTEGRATION.md). Trạng thái đang chạy phía dưới là lịch sử. Không merge, deploy hoặc tự mở P6.
+
+
 ## 23/12/2026 · P5, mở rộng nghiệm thu nội dung
 
 Mã ứng dụng 13fd6a9, [Quick 51126944149](https://github.com/gitvcloudd/KeyV/actions/runs/51126944149) qua 99 unit, build, HTML 17/17, HTTP 17/17, PWA 2/2, corpus công khai 6/6. Ca Aa trước đây mất click đã qua cả hai. [Full 51126944222](https://github.com/gitvcloudd/KeyV/actions/runs/51126944222) trên cùng mã đã qua bốn shard HTML, đang kiểm tra HTTP tại thời điểm ghi. Bản bổ sung chỉ thay kiểm thử và tài liệu, Quick tăng lên 19 ca/transport với Aa hủy/kéo/bàn phím và đọc lại KVB/MD/TXT UTF-16.

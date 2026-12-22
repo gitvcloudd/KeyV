@@ -61,3 +61,11 @@ Gutenberg #46 có 854 khối và 179.372 ký tự trên MOBI, 855 khối và 179
 Bản tích hợp được kiểm bằng Chromium Linux. Chưa có kết quả trực tiếp trên Galaxy A57, Windows, macOS hoặc Safari. Đánh giá UI của chủ dự án và kiểm tra hồi quy diện rộng vẫn được tách riêng. Chưa có quyết định chuyển P6, merge hoặc deploy.
 
 [Full 50868241017](https://github.com/gitvcloudd/KeyV/actions/runs/50868241017) trên bản tích hợp trước hai sửa cuối `2b2a5aa` đạt 275/384, còn 109 lượt lỗi gồm 91 đã có trong danh sách lịch sử và 18 ngoài danh sách. Trên `4eccbee`, Quick đã kiểm lại thành công cả HTML và HTTP cho personalP5 và pagedFrontTools. Chưa chạy lại toàn bộ 384 lượt ở SHA cuối, chưa nghiệm thu phát hành hay thiết bị thật. [Chi tiết](../testing/P5_INTEGRATION_REGRESSION.md).
+
+## 23/12/2026 · Kết quả thay thế trạng thái hồi quy ngày 22/12
+
+[Full 51126944222](https://github.com/gitvcloudd/KeyV/actions/runs/51126944222) trên 13fd6a9. Bốn shard lần lượt chạy 52, 48, 46, 48 ca mỗi transport, tất cả đạt ở cả HTML và HTTP. Tổng 388 lượt trên Chromium Linux. Báo cáo Playwright không có ca flaky, skipped hoặc unexpected. Hai job chẩn đoán tùy chọn không được kích hoạt. PWA 2/2, unit 99/99 và build đạt. Drive lưu bằng chứng ở cả bốn shard, shard 3 chỉ có chẩn đoán một phần. Log GitHub vẫn có bảng kết quả cho cả hai transport của từng shard.
+
+[Quick mở rộng 51129506495](https://github.com/gitvcloudd/KeyV/actions/runs/51129506495) trên b8f6027 không đổi sản phẩm. Mã shell giống Full, b762ba44df688c5f59443620. Đạt unit 99/99, HTML 19/19, HTTP 19/19, PWA 2/2 và 6 mẫu công khai. Không cộng Quick vào Full như các ca độc lập. Ca đọc KVB, MD, TXT UTF-16 sau reload được bổ sung ở Quick. Ca cũ chạm Aa sau lật và ca mới ngăn kích hoạt kép đều đạt ở Full và Quick mở rộng. Đã hoàn thành vòng hồi quy P5 trong phạm vi đã kiểm chứng.
+
+Giới hạn định dạng phía trên vẫn áp dụng. [Thử nghiệm riêng](../testing/KEYV_PRIVATE_EPUB_CORPUS.md) ghi nhận 6 EPUB qua bước chuẩn bị dữ liệu, một bản có SVG nhiều lớp cần renderer chuyên biệt. Chưa nghiệm thu các mẫu cá nhân trên UI hoặc thao tác máy thật. Không đồng nhất dữ liệu mẫu PRC/AZW với mọi biến thể xuất bản. Chưa có xác nhận UI của chủ dự án, chưa chuyển phase, merge hoặc triển khai.
