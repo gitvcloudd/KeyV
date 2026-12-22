@@ -46,3 +46,36 @@ test('P5: real import persists source, chapter and reports unsupported input',as
   expect((await stored(page,'chapters',id+':1')).blocks.at(-1).text).toContain('54');
   expect((await stored(page,'chapters',mdId+':1')).blocks[2].text).toBe('  Giá trị gốc');
 });
+
+test('P5: reopen imported KVB, Markdown and UTF-16 text in the reader after reload',async({page})=>{
+  test.setTimeout(60000);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const books=[
+    ['Sổ tay mùa hạ.kvb',Buffer.from(JSON.stringify({type:'p',id:'p1',text:'Gió thổi qua vòm lá.'})),'Gió thổi qua vòm lá.'],
+    ['Dốc núi.md',Buffer.from('# Lên đường\n> Nắng rọi qua đèo.\nĐến nơi trước tối.'),'Nắng rọi qua đèo.'],
+    ['Dòng sông.txt',Buffer.from('\uFEFFNước chảy về xuôi.\r\nChiều buông trên bến.','utf16le'),'Chiều buông trên bến.']
+  ].map(([name,buffer,marker])=>({name,buffer,marker,id:'local-'+crypto.createHash('sha256').update(buffer).digest('hex')}));
+  await page.addInitScript(ids=>{
+    localStorage.setItem('keyv.animate','no');
+    for(const id of ids)localStorage.setItem('keyv.reader.book.v1.'+id+'.mode','scroll');
+  },books.map(b=>b.id));
+  await durableReady(page);
+  await expect.poll(()=>stored(page,'assets_settings','user_prefs')).not.toBeNull();
+  await page.getByRole('button',{name:'Nguồn & Tệp',exact:true}).click();
+  await page.locator('input[type=file][accept*=".kvb"]').setInputFiles(
+    books.map(({name,buffer})=>({name,buffer,mimeType:'application/octet-stream'})));
+  for(const {id} of books)await expect.poll(()=>stored(page,'chapters',id+':1')).not.toBeNull();
+  if(process.env.KEYV_TEST_TRANSPORT!=='http') await page.context().setOffline(true);
+  for(const {id,name,marker} of books){
+    await page.reload();
+    await expect(page.locator('#library-shell')).toHaveAttribute('data-storage','indexeddb');
+    await page.getByLabel('Tìm trong tủ sách',{exact:true}).fill(name.split('.')[0]);
+    await page.locator('[data-edition-id="'+id+'"]').click();
+    await page.locator('[data-chapter-key="'+id+':1"]').click();
+    const reader=page.locator('[data-keyv-reader]');
+    await expect(reader).toHaveAttribute('data-phase','content');
+    await expect(reader).toHaveAttribute('data-reader-preview','false');
+    await expect(reader.locator('.reader-body-scroll')).toContainText(marker);
+    await expect(reader.getByText(marker,{exact:true}).first()).toBeInViewport();
+  }
+});

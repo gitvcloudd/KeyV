@@ -22,6 +22,8 @@ const CORE = [
   ['readerR4.spec.cjs', 'R4 usable print area and capacity 390x670'],
   ['gestureModes.spec.cjs', 'same controls and physical bounds across scroll and page modes'],
   ['epubLongP5.spec.cjs', 'P5 EPUB: long novel 2471 sections retains distant links, notes and source'],
+  ['ingestP5.spec.cjs', 'P5: reopen imported KVB, Markdown and UTF-16 text in the reader after reload'],
+  ['gestureModes.spec.cjs', 'Aa accepts one stationary touch without a compatibility click and ignores canceled gestures'],
 ];
 const identity = (file, title) => `${file}\u0000${title}`;
 const escape = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

@@ -31,3 +31,23 @@ Hai nguồn thật khớp SHA-256 Drive, lần lượt có 560 và 2.471 mục s
 Chạy hai bộ riêng (5 sách nhỏ / 2 truyện dài) hoặc gom vào một thư mục corpus riêng ngoài checkout và tạo lại oracle. Có 14 ca browser riêng mỗi transport khi cả 7 sách được chọn. Với sách dài, đối chiếu inventory bằng cursor IndexedDB trong một transaction thay vì mở DB hàng nghìn lần. Chưa chạy browser thật do thiếu Chromium cục bộ và chưa cấp quyền đọc mẫu cá nhân cho Actions.
 
 Quick trên 47df50b đạt 6/6 ca corpus công khai độc lập và 16/16 ca HTTP; ca HTML thao tác Aa còn đỏ (15/16). Đây là bằng chứng cho commit trước mở rộng truyện dài, không phải browser đã chạy trên 7 nguồn riêng hay trên commit mới.
+
+## Kiểm tra nội dung ngày 23/12
+
+Tạo lại oracle trước khi chạy. Mỗi mục spine có đoạn văn dài hơn 30 ký tự được lấy tối đa 60 ký tự đầu và cuối từ đoạn đầu tiên và cuối cùng đủ dài. Giữ khoảng trắng tại thẻ br và nối các span liền nhau theo văn bản nguồn. Phép đo này kiểm các mốc ở từng phần, không đảm bảo khớp mọi ký tự. Các mục chỉ có hình hoặc đoạn ngắn vẫn cần có bản ghi đúng chỉ số. Bộ browser riêng kiểm các mốc qua cursor trong cùng giao dịch. Tất cả dữ liệu đối chiếu nằm bên ngoài checkout.
+
+Thử nghiệm cục bộ trên mã 13fd6a9 dùng prepareBook của sản phẩm với cây XML từ Python ElementTree thay DOMParser qua bộ chuyển đổi tạm trong scratch. CSSStyleSheet của trình duyệt không có trong phép thử này. Kiểm khóa, chỉ số, trạng thái không phải preview, SHA-256 của Blob gốc, các mốc đoạn văn và đích liên kết nội bộ đã được chiếu. Không chạy IndexedDB, giải mã ảnh bằng trình duyệt, dàn trang hoặc tương tác UI trong phép đo này.
+
+| Mẫu ẩn danh | Phần | Mốc văn bản khớp | Liên kết có đích trong dữ liệu |
+|---|---:|---:|---:|
+| Ngắn 1 | 12 | 20/20 | 398 |
+| Ngắn 2 | 36 | 70/70 | 4 |
+| Ngắn 3 | 53 | 92/92 | 210 |
+| Ngắn 4 | 53 | Chưa hỗ trợ | Chưa đo |
+| Ngắn 5 | 43 | 80/80 | 114 |
+| Dài 1 | 560 | 1118/1118 | 559 |
+| Dài 2 | 2471 | 4932/4932 | 4933 |
+
+Mẫu 4 có img trỏ đến tài nguyên image/svg+xml nhiều lớp với chữ, đường vẽ, nhóm và ảnh nền. P5 chỉ xử lý SVG nội tuyến bọc một ảnh raster an toàn. Mẫu bị từ chối trong prepareBook trước ghi DB. Không bỏ lớp hình hoặc thay bằng ảnh nền để coi như nhập thành công. Cần renderer SVG cô lập và đối chiếu hình trước khi nhận dạng này. Giữ mẫu trong danh sách giới hạn, không tự đánh dấu đạt khi chạy browser riêng.
+
+Sáu nguồn còn lại có 3175 phần và 6312 mốc đoạn văn khớp. Kiểm tra SHA-256 ở lớp archive vẫn đạt cho cả 3293 tài nguyên của 7 nguồn. Chưa có bằng chứng UI cho 7 mẫu riêng. Các phép thử Chromium CI chỉ dùng fixture và corpus công khai.

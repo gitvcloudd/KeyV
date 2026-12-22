@@ -12,6 +12,18 @@ import urllib.parse
 import zipfile
 import xml.etree.ElementTree as ET
 
+def paragraph_text(element):
+    # ElementTree.itertext() omits XHTML line breaks between adjacent words.
+    # Preserve their whitespace without adding spaces around inline spans.
+    yield element.text or ""
+    for child in element:
+        if child.tag.rsplit("}", 1)[-1] == "br":
+            yield "\n"
+        else:
+            yield from paragraph_text(child)
+        yield child.tail or ""
+
+
 root = pathlib.Path(sys.argv[1]).resolve()
 repo = pathlib.Path(__file__).resolve().parent.parent
 if root == repo or repo in root.parents:
@@ -33,6 +45,7 @@ for path in sorted(root.glob("*.epub")):
         spine = [posixpath.normpath(posixpath.join(posixpath.dirname(opf_path), urllib.parse.unquote(manifest[x.attrib["idref"]])))
                  for x in opf.findall(".//{*}spine/{*}itemref")]
         # The oracle uses an actual long paragraph, not a generated line.
+        section_markers = []
         chapter_index = 0
         marker = ""
         for i, section in enumerate(spine, 1):
@@ -44,17 +57,20 @@ for path in sorted(root.glob("*.epub")):
             xml = re.sub(rb"<!\[CDATA\[[\s\S]*?\]\]>|<!--[\s\S]*?-->|<\?[\s\S]*?\?>|&nbsp;",
                          lambda m: b"&#160;" if m.group() == b"&nbsp;" else m.group(), xml)
             doc = ET.fromstring(xml)
-            if not marker:
-                for p in doc.findall(".//{*}p"):
-                    text = " ".join("".join(p.itertext()).split())
-                    if len(text) >= 80:
-                        chapter_index, marker = i, text[:70]
-                        break
+            first = last = ""
+            for p in doc.findall(".//{*}body//{*}p"):
+                text = " ".join("".join(paragraph_text(p)).split())
+                if len(text) > 30:
+                    first = first or text[:60]
+                    last = text[-60:]
+                if not marker and len(text) >= 80:
+                    chapter_index, marker = i, text[:70]
+            section_markers.append([first, last] if first else [])
         if not marker:
             raise SystemExit("No independent readable paragraph found.")
         samples.append({"file": path.name, "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
                         "entries": files, "spineCount": len(spine), "chapterIndex": chapter_index,
-                        "marker": marker})
+                        "marker": marker, "sectionMarkers": section_markers})
 if not samples:
     raise SystemExit("No real EPUB samples found.")
 (root / "keyv-private-oracle.json").write_text(json.dumps(samples, ensure_ascii=False), encoding="utf8")

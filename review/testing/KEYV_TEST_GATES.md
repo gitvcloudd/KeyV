@@ -13,7 +13,7 @@ Hai ca còn đỏ trên full 50906754407 (khổ giấy 390×670 và công cụ c
 | Tuyến | Khi nào | Nội dung | Quyết định |
 |---|---|---|---|
 | Cục bộ | Mỗi thay đổi mã | `npm test`, `npm run build`, ca browser liên quan nếu có executable | Không chờ cả suite khi sửa nhỏ; kiểm tra build và mốc dữ liệu trước khi push |
-| Quick CI | Push lên `codex/keyv-pN`, PR vào main, hoặc chạy tay | Unit, build, 17 ca cốt lõi trên HTML + 17 trên HTTP, 2 ca PWA; kiểm tra selection và trạng thái thật | Mốc phát triển: nếu đỏ, phân loại và sửa blocker, tiếp tục việc độc lập không phụ thuộc lỗi; không gọi xanh nếu chưa xong |
+| Quick CI | Push lên `codex/keyv-pN`, PR vào main, hoặc chạy tay | Unit, build, 19 ca cốt lõi trên HTML + 19 trên HTTP, 2 ca PWA; kiểm tra selection và trạng thái thật | Mốc phát triển: nếu đỏ, phân loại và sửa blocker, tiếp tục việc độc lập không phụ thuộc lỗi; không gọi xanh nếu chưa xong |
 | Full CI | Commit có `[full-ci]` trên nhánh phase, PR vào main, push main, hoặc chạy tay | Toàn bộ suite hiện có, 4 shard, HTML/HTTP và PWA, report và trace | Mốc tích hợp/hoàn tất phase, trước merge/phát hành; không bắt chờ kết quả để làm nghiên cứu/ca độc lập |
 
 Hai workflow là `quick-ci.yml` và `playwright.yml`. Quick mới thay thế quick cũ cùng nhánh; full riêng theo SHA, không bị quick hoặc một SHA tiếp theo hủy. Push bình thường không chạy full. Khi muốn chạy full mà không cần merge, dùng nút Run workflow trên GitHub hoặc commit có `[full-ci]` vào nhánh phase với cập nhật mã/test/config hoặc `START_HERE.md` (chỉ tại mốc có ý nghĩa). Không thay billing hoặc tự deploy. Runner Ubuntu/Chromium, không tự đại diện cho macOS hay điện thoại thật.
@@ -44,3 +44,7 @@ Quick CI đầu tiên trên commit `05fa79f` [run 50653247728](https://github.co
 ### Quick ngày 22/12, trước mở rộng truyện dài
 
 Commit 47df50b, [run 51090478871](https://github.com/gitvcloudd/KeyV/actions/runs/51090478871): unit 99/99, build, HTML 15/16, HTTP 16/16, PWA 2/2, corpus công khai 6/6. Ca đo vật lý R4 390x670 đạt cả hai transport khi bỏ che khuất từ công cụ và lấy mẫu trong canvas. Ca touch lịch sử còn đỏ ở HTML, `gestureModes.spec.cjs` dòng 109: pointerdown, touchstart, pointerup, touchend đều đúng nút Tùy chỉnh đọc, nhưng không có click/mutation/dialog; HTTP đạt. Không xác nhận được vì sao Chromium không phát click; không nới timeout, không retry, không chuyển tap thành click giả, không đổi logic input khi chưa có bằng chứng. Ca tiếp tục bắt buộc trong smoke. Full run 51090479083 trên 47df50b độc lập, chưa chốt. Full và Quick trên SHA có sửa engine truyện dài vẫn cần chạy; không gọi P5 hoàn tất hoặc merge.
+
+### Bổ sung kiểm tra ngày 23/12
+
+Quick giữ 17 ca và thêm hai ca trên mỗi transport. Kiểm tra Aa bằng chuỗi chạm thật có hủy, kéo lệch, mở bảng, trả tiêu điểm và bàn phím. Kiểm tra KVB, Markdown và TXT UTF-16LE có BOM từ thao tác nhập đến văn bản hiện trong vùng nhìn sau tải lại. Bộ private corpus có thêm mốc văn bản từng phần, yêu cầu tạo lại oracle. Không đưa tệp sách thật hoặc văn bản cá nhân vào CI.

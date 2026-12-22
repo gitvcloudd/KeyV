@@ -21,6 +21,10 @@ function load() {
     assert(Number.isInteger(s.spineCount) && s.spineCount>0 &&
       Number.isInteger(s.chapterIndex) && s.chapterIndex>0 && s.chapterIndex<=s.spineCount &&
       typeof s.marker==='string' && s.marker.length>=20, alias+': invalid oracle');
+    assert(Array.isArray(s.sectionMarkers) && s.sectionMarkers.length===s.spineCount &&
+      s.sectionMarkers.every(pair=>Array.isArray(pair) && [0,2].includes(pair.length) &&
+        pair.every(t=>typeof t==='string' && t.length>30 && Array.from(t).length<=60)),
+      alias+': regenerate the local oracle with section markers');
     return {...s,alias,buffer};
   });
 }

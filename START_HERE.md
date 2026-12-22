@@ -1,5 +1,12 @@
 # KeyV · Tiếp tục công việc trên Cloud
 
+## 23/12/2026 · P5, mở rộng nghiệm thu nội dung
+
+Mã ứng dụng 13fd6a9, [Quick 51126944149](https://github.com/gitvcloudd/KeyV/actions/runs/51126944149) qua 99 unit, build, HTML 17/17, HTTP 17/17, PWA 2/2, corpus công khai 6/6. Ca Aa trước đây mất click đã qua cả hai. [Full 51126944222](https://github.com/gitvcloudd/KeyV/actions/runs/51126944222) trên cùng mã đã qua bốn shard HTML, đang kiểm tra HTTP tại thời điểm ghi. Bản bổ sung chỉ thay kiểm thử và tài liệu, Quick tăng lên 19 ca/transport với Aa hủy/kéo/bàn phím và đọc lại KVB/MD/TXT UTF-16.
+
+[Corpus riêng](review/testing/KEYV_PRIVATE_EPUB_CORPUS.md) bổ sung đối chiếu đầu và cuối từng phần, xử lý thẻ br. Tạo lại oracle trước khi chạy. Sáu EPUB qua prepareBook với XML ElementTree ở môi trường cục bộ, 3175 phần và 6312 mốc văn bản. Một EPUB có SVG nhiều lớp bị từ chối trước ghi, thuộc giới hạn ảnh đã ghi nhận. Chưa chạy giao diện trên ebook cá nhân. Không đưa nguồn vào Git. Chưa merge/deploy.
+
+
 ## 23/12/2026 · P5, thao tác Aa sau khi lật trang
 
 Full 51090479083 trên 47df50b đạt cả bốn shard. Quick 51092850627 trên c038d87 đạt truyện 2.471 phần ở HTML và HTTP, HTTP 17/17, corpus công khai 6/6. HTML 16/17, lỗi lặp lại ở Aa sau lật trang. Hai lượt Quick ghi đúng vị trí, đủ pointerdown/touchstart/pointerup/touchend nhưng thiếu click. Nút Aa trên thanh nổi xử lý trực tiếp một chạm ngắn đứng yên kết thúc trong nút và ngăn click tương thích bằng touchend có thể hủy. Giữ click chuột, bàn phím và công nghệ hỗ trợ. Ca mới kiểm hủy, kéo ra ngoài, mở một lần và trả tiêu điểm. Không sửa ngưỡng kiểm tra cũ. Unit 99/99, build đạt. Kiểm tra Quick và Full trên commit chứa thay đổi này trước khi chốt. Giữ nguồn riêng ngoài Git, chưa merge hoặc triển khai.

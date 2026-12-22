@@ -36,31 +36,35 @@ for(const s of samples) for(const viewport of [{width:1440,height:900},{width:43
         } finally {db.close();}
       },id);
       expect(rawHash===s.sha256,'Stored original SHA-256').toBe(true);
-      const result=await page.evaluate(async ({id,expected,chapterIndex,marker})=>{
+      const result=await page.evaluate(async ({id,expected,chapterIndex,marker,sectionMarkers})=>{
         const db=await new Promise((res,rej)=>{const r=indexedDB.open('keyv_library_v2');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
         try{
           return await new Promise((res,rej)=>{
             const r=db.transaction('chapters').objectStore('chapters').index('by_bookId').openCursor(IDBKeyRange.only(id));
-            const seen=new Set();let preserved=false,valid=true;
+            const seen=new Set();let preserved=false,valid=true,sectionsMatch=true;
             const norm=s=>s.replace(/\s+/gu,' ').trim();
             r.onerror=()=>rej(r.error);
             r.onsuccess=()=>{
               const cursor=r.result;
-              if(!cursor){res({inventory:seen.size===expected&&valid,preserved});return;}
+              if(!cursor){res({inventory:seen.size===expected&&valid,preserved,sectionsMatch});return;}
               const c=cursor.value;
               if(c.preview!==false||c.chapterIndex<1||c.chapterIndex>expected||seen.has(c.chapterIndex))valid=false;
               seen.add(c.chapterIndex);
-              if(c.chapterIndex===chapterIndex){
+              const pair=sectionMarkers[c.chapterIndex-1];
+              if(c.chapterIndex===chapterIndex || pair?.length){
                 const text=c.blocks.map(b=>b.runs?.map(r=>r.text).join('')||b.text||'').join(' ');
-                preserved=norm(text).includes(norm(marker));
+                const normalized=norm(text);
+                if(c.chapterIndex===chapterIndex)preserved=normalized.includes(norm(marker));
+                if(pair?.some(t=>!normalized.includes(norm(t))))sectionsMatch=false;
               }
               cursor.continue();
             };
           });
         }finally{db.close();}
-      },{id,expected:s.spineCount,chapterIndex:s.chapterIndex,marker:s.marker});
+      },{id,expected:s.spineCount,chapterIndex:s.chapterIndex,marker:s.marker,sectionMarkers:s.sectionMarkers});
       expect(result.inventory,'All source sections persisted').toBe(true);
       expect(result.preserved,'Independent paragraph preserved').toBe(true);
+      expect(result.sectionsMatch,'First and last paragraph samples preserved per section').toBe(true);
       await page.reload();
       await expect(page.locator('#library-shell')).toHaveAttribute('data-storage','indexeddb');
       await page.getByRole('button',{name:'Tìm kiếm',exact:true}).click();
