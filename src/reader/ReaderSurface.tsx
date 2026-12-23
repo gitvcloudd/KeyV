@@ -252,7 +252,7 @@ export const ReaderSurface: React.FC<{
     aria-label={`Phòng đọc · ${s.book.title}`} aria-busy={busy} tabIndex={-1}
     data-keyv-reader data-epub-font={settings.epubFont.family ? "loaded" : settings.epubFont.error ? "error" : settings.epubFont.selected ? "pending" : undefined} data-focused={tools.focused} data-searching={searching} aria-keyshortcuts={content ? ['Escape', 'F2', paperSize.paged && 'Space Shift+Space', viewCover && 'Alt+PageUp'].filter(Boolean).join(' ') : undefined}
     data-paper={paper.id} data-dark-paper={!!paper.dark} data-frame={style.frame}
-    data-drop-cap={style.dropCap} data-indent={style.indent}
+    data-typography={settings.typography} data-initial-style={style.initialStyle} data-heading-style={style.headingStyle} data-drop-cap={style.dropCap} data-indent={style.indent}
     data-align={style.align} data-inset={style.inset || undefined} data-head={visible('head')} data-foot={visible('foot')}
     data-mode={paperSize.mode} data-paging={paperSize.paged} data-resizing={paperSize.locked} style={variables} data-phase={s.phase} data-from-cover={s.origin ? 'true' : undefined} data-reader-preview={s.preview}>
     {s.phase === 'arriving' && s.origin && <div className="reader-arrival-desk" aria-hidden="true" />}

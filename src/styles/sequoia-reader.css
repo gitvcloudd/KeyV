@@ -289,3 +289,38 @@ html .reader-portal[data-keyv-reader][data-paper] .reader-title-page[data-intro=
   margin:0;
   color:inherit;
 }
+
+/* Typography is reader-owned, not executable source CSS. Inline initials
+   stay on the original text baseline in the measured and turning faces. */
+.reader-portal[data-drop-cap=true][data-initial-style=accent] .reader-prose p.epub-initial::first-letter {
+  color:var(--reader-accent);font-size:1.85em;font-weight:700;
+}
+.reader-portal[data-drop-cap=true][data-initial-style=plain] .reader-prose p.epub-initial::first-letter {
+  font-size:inherit;color:inherit;font-weight:inherit;line-height:inherit;
+}
+.reader-portal[data-heading-style=left] .reader-prose h2.epub-heading,
+.reader-portal[data-heading-style=left] .reader-prose .reader-opening h1 {text-align:start;padding-top:.5em;margin-bottom:.8em}
+.reader-portal[data-heading-style=compact] .reader-prose h2.epub-heading,
+.reader-portal[data-heading-style=compact] .reader-prose .reader-opening h1 {text-align:start;font-size:1.25em;padding-top:.4em;margin-bottom:.7em}
+.reader-portal[data-heading-style=compact] .reader-prose .reader-opening {padding-block-start:.4em}
+@media(max-width:760px) {
+  html .reader-portal[data-keyv-reader][data-paper]:not([data-inset]) .reader-furniture [data-side=right] {
+    padding-inline:var(--text-gutter,clamp(20px,5.2vw,28px));
+  }
+}
+.reader-portal .reader-prose .epub-scene {
+  text-align:center; text-indent:0; margin-block:1.1em; letter-spacing:.16em; break-after:avoid-column;
+}
+.reader-portal .reader-prose .epub-document {text-indent:0;white-space:pre-line}
+.reader-portal .reader-prose [data-epub-gap=true] {padding-block-start:.65em}
+.reader-portal[data-initial-style]:not([data-initial-style=auto])[data-drop-cap=true] .reader-paragraph.has-initial::first-letter {
+  float:none;initial-letter:normal;line-height:1;margin:0;font-size:1.65em;color:inherit;font-weight:inherit;
+}
+.reader-portal[data-drop-cap=true][data-initial-style=accent] .reader-paragraph.has-initial::first-letter {
+  font-size:1.85em;color:var(--reader-accent);font-weight:700;
+}
+.reader-portal[data-drop-cap=true][data-initial-style=plain] .reader-paragraph.has-initial::first-letter {
+  font-size:inherit;line-height:inherit;
+}
+
+.reader-portal[data-initial-style]:not([data-initial-style=auto]) {--reading-initial:initial}

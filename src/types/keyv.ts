@@ -76,6 +76,9 @@ export interface KvbTextRun {
 }
 
 export interface KvbSemanticBlock {
+  /** Presentation hints from EPUB. Do not enter text coordinates. */
+  epubGapBefore?: boolean;
+  epubHeadingLevel?: number;
   id?: string;
   type: KvbBlockType;
   text?: string;
@@ -93,6 +96,7 @@ export type ChapterRole = 'volume' | 'part' | 'chapter';
 export interface KvbChapterRecord {
   /** Source reading order can include front matter, illustrations and notes. */
   sourceSection?: boolean;
+  epubRole?: 'cover' | 'titlepage' | 'copyright-page' | 'dedication' | 'preface' | 'foreword' | 'introduction' | 'part' | 'chapter' | 'epilogue' | 'afterword' | 'appendix' | 'toc';
   role?: ChapterRole;
   parentKey?: string;
   preview?: boolean;

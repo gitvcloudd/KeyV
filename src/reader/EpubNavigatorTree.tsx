@@ -3,8 +3,8 @@ import type { EpubReadingToc } from '../engine/epubToc';
 import type { KvbChapterMeta, ReadingLocation } from '../types/keyv';
 import { foldQuery } from './navigationModel';
 
-export function EpubNavigatorTree({ items, catalog, revision, select, showSpine,current,format }: {
-  current?:number; format:string;
+export function EpubNavigatorTree({ items, catalog, revision, select, showSpine,current,format,supplemented }: {
+  current?:number; format:string; supplemented?:number;
   items: EpubReadingToc[]; catalog: KvbChapterMeta[]; revision: string;
   select: (meta: KvbChapterMeta, location?: ReadingLocation) => void; showSpine: () => void;
 }) {
@@ -32,7 +32,7 @@ export function EpubNavigatorTree({ items, catalog, revision, select, showSpine,
       <input type="search" aria-label="Lọc tiêu đề" placeholder="Lọc tiêu đề" value={filter} onChange={e=>setFilter(e.target.value)} />
       <button type="button" onClick={showSpine}>Các phần</button>
     </div>
-    <p className="nav-hint" role="status">{filter.trim()?rows.length+' tiêu đề phù hợp':'Mục lục gốc '+format}</p>
+    <p className="nav-hint" role="status">{filter.trim()?rows.length+' tiêu đề phù hợp':'Mục lục gốc '+format+(supplemented?' · '+supplemented+' phần bổ sung':'')}</p>
     <div className="nav-list" role="list" aria-label={'Mục lục gốc '+format}>
       {rows.map(({item,key,depth})=>{
         const target=item.target;

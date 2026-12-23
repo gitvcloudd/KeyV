@@ -82,12 +82,17 @@ for(const motion of ['slide','none','flip']) test('center touch policy '+motion,
   await phase('title');await rest();
   await stroke(197,325);await phase('cover');
 });
+const settleTools=room=>expect.poll(()=>room.locator('.page-tools-lower').evaluate(el=>
+  el.getAnimations({subtree:true}).filter(a=>a.pending||a.playState==='running').length
+),{message:'Page tools must reach a stable geometry'}).toBe(0);
+
 test('same controls and physical bounds across scroll and page modes',async({page},info)=>{
   const {room,tap,stroke,phase,at,rest}=await launch(page,'slide');
   const snap=name=>page.screenshot({path:info.outputPath(name+'.jpg')});
+
   await tap('Mở công cụ');
   const bounds=()=>room.locator('.page-tools-lower button').evaluateAll(nodes=>nodes.map(b=>[b.ariaLabel,b.offsetLeft,b.getBoundingClientRect().y]));
-  await room.locator(".page-tools-lower").evaluate(el=>Promise.all(el.getAnimations({subtree:true}).map(a=>a.finished)));
+  await settleTools(room);
   const start=await bounds();
   await snap('cover');
   await tap('Cử chỉ');
@@ -104,7 +109,7 @@ test('same controls and physical bounds across scroll and page modes',async({pag
   await page.touchscreen.tap(192,70);await at(2);
   await stroke(188,314);await at(1);
   await require('./reader-fixture.cjs').showTools(page);
-  await room.locator('.page-tools-lower').evaluate(el=>Promise.all(el.getAnimations({subtree:true}).map(a=>a.finished)));
+  await settleTools(room);
   await snap('pages');
   await tap('Tùy chỉnh đọc');await tap('Trang');await tap('Cuộn dọc');
   await snap('sheet');
@@ -161,7 +166,7 @@ test('Aa accepts one stationary touch without a compatibility click and ignores 
   await tap('Mở công cụ');
   const button=room.getByRole('button',{name:'Tùy chỉnh đọc',exact:true});
   await expect(button).toBeVisible();
-  await room.locator('.page-tools-lower').evaluate(el=>Promise.all(el.getAnimations({subtree:true}).map(a=>a.finished)));
+  await settleTools(room);
   const box=await button.boundingBox();
   const point={x:box.x+box.width/2,y:box.y+box.height/2};
   const cdp=await page.context().newCDPSession(page);

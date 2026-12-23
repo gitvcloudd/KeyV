@@ -13,6 +13,7 @@ const CORE = [
   ['ingestP5.spec.cjs', 'P5: real import persists source, chapter and reports unsupported input'],
   ['epubP5.spec.cjs', 'P5 EPUB: import EPUB2 and EPUB3 preserves spine, source, notes, text and illustrations'],
   ['epubP5.spec.cjs', 'P5 EPUB: skip duplicate cover and keep opening initial inline on phones'],
+  ['epubP5.spec.cjs', 'P5 EPUB: typography presets and structural recovery preserve book content'],
   ['epubP5.spec.cjs', 'P5 EPUB: open imported book offline, open note and visit nested source anchor'],
   ['epubP5.spec.cjs', 'P5 EPUB: opt into a local embedded font offline and safely fall back'],
   ['bookSequence4g.spec.cjs', '4G.1: stable hinge and real paper in both directions on first desktop open'],

@@ -1,3 +1,4 @@
+import { readingPresets } from './readingPresets';
 import { ToolsIcon } from './ReaderTools';
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import type { BindingMode } from '../types/keyv';
@@ -84,8 +85,18 @@ function ParagraphGap({ style, choose }: Pick<Options, 'style' | 'choose'>) {
     format={style.paragraphGap.toFixed(2).replace('.', ',') + ' em'} set={value => choose('paragraphGap', value)} />;
 }
 
-function FontSettings({ style, choose, face, weights, message, missing, epubFont }: Options) {
+function FontSettings({ style, choose, typography, selectTypography, face, weights, message, missing, epubFont }: Options) {
   return <>
+    <section className="reading-adjust" role="group" aria-label="Phong cách dàn trang">
+      <label className="reading-epub-font">
+        <span>Phong cách theo sách</span>
+        <select aria-label="Phong cách theo sách" value={typography} onChange={e=>selectTypography(e.target.value)}>
+          <option value="default">Thiết lập chung</option>
+          {readingPresets.map(p=><option key={p.id} value={p.id}>{p.label}</option>)}
+        </select>
+      </label>
+      {typography!=='default' && <small>{readingPresets.find(p=>p.id===typography)?.description}. Có thể tùy chỉnh bên dưới.</small>}
+    </section>
     <section className="reading-font-choices" role="group" aria-label="Phông chữ">
       <div className="reading-font-heading">
         <h3>Phông chữ</h3>
@@ -174,6 +185,14 @@ function PageSettings({ options: { style, choose }, layout }: { options: Options
             <button aria-pressed={style.align === 'justify'} onClick={() => choose('align', 'justify')}>Căn đều</button>
           </Group>
           <button role="switch" aria-checked={style.dropCap} onClick={() => choose('dropCap', !style.dropCap)}>Chữ hoa đầu chương</button>
+          {style.dropCap && <Group label="Kiểu chữ đầu">
+            {(['auto','inline','accent','plain'] as const).map((v,i)=><button key={v} aria-pressed={style.initialStyle===v}
+              onClick={()=>choose('initialStyle',v)}>{['Tự động','Lớn','Màu nhấn','Thường'][i]}</button>)}
+          </Group>}
+          <Group label="Tiêu đề chương">
+            {(['centered','left','compact'] as const).map((v,i)=><button key={v} aria-pressed={style.headingStyle===v}
+              onClick={()=>choose('headingStyle',v)}>{['Giữa','Trái','Gọn'][i]}</button>)}
+          </Group>
           <button role="switch" aria-checked={style.indent} onClick={() => choose('indent', !style.indent)}>Thụt đầu dòng</button>
         </div>
       </section>

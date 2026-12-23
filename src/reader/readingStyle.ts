@@ -1,3 +1,4 @@
+import type { InitialStyle } from './readingPresets';
 import { bookPreference } from './bookPreference';
 import type { PageMotion } from './paginationTypes';
 
@@ -118,6 +119,7 @@ export type ReadingStyle = {
   paper: string; font: string; size: number; weight: number; leading: number; inset: number;
   align: 'left' | 'justify'; frame: 'physical' | 'flat'; running: Placement; folio: Placement;
   verticalTap: boolean; wideTap: boolean; reverseTap: boolean;
+  initialStyle: InitialStyle; headingStyle: 'centered' | 'left' | 'compact';
   motion: PageMotion; dropCap: boolean; indent: boolean; paragraphGap: number;
 };
 
@@ -158,6 +160,8 @@ export function loadReadingStyle(bookId: string): ReadingStyle {
     align: value('align') === 'left' ? 'left' : 'justify',
     frame: read(bookPreference(bookId, 'frame')) === 'flat' ? 'flat' : 'physical',
     running: placement(value('running')), folio: placement(value('folio')),
+    initialStyle: value('initialStyle') === 'accent' ? 'accent' : value('initialStyle') === 'plain' ? 'plain' : value('initialStyle') === 'inline' ? 'inline' : 'auto',
+    headingStyle: value('headingStyle') === 'left' ? 'left' : value('headingStyle') === 'compact' ? 'compact' : 'centered',
     dropCap: value('dropCap') !== 'false', indent: value('indent') !== 'false',
     paragraphGap: gap && /^(?:0(?:\.\d{1,2})?|1(?:\.00?)?)$/.test(gap) ? Number(gap) : .25,
     verticalTap: value('verticalTap') === 'true', wideTap: value('wideTap') === 'true',

@@ -399,3 +399,13 @@ Nợ cần theo dõi: cascade CSS nhiều lớp, Android GPU chưa kiểm; pagin
 
 ## 23/12/2026 · Trình bày EPUB
 Giữ nguyên spine, khóa chương, neo và nguồn. Chỉ bỏ trang ảnh đầu trong thứ tự đọc thông thường khi trùng ảnh bìa và có phần tiếp theo hợp lệ. Dàn trang thật và trang đo dùng chung nhận diện tiêu đề. Chữ mở đầu nằm cùng dòng với thân bài. Mục lục giữ đích con khi bỏ bìa và không ghép các neo khác nhau. Không đặt lại lựa chọn đầu hoặc chân trang của người đọc.
+
+## 23/12/2026 · Tiêu chí bổ sung P5 theo phản hồi đọc EPUB thật
+
+P5 chưa được nghiệm thu về trải nghiệm đọc. Người dùng xác nhận các vấn đề nổi bật: bìa lặp, phân loại trang đầu/cuối sách, mục lục nguồn chất lượng thấp, dàn chữ, chữ cái đầu, khoảng ngắt đoạn và khoảng nghỉ chuyển cảnh. Lấy ebook thật từ kho Drive đã cấp quyền để khảo sát đa dạng loại sách và nguồn đóng gói, không đưa ebook cá nhân lên GitHub. Đối chiếu ảnh cùng ấn bản khi có; không coi số test là bằng chứng chất lượng dàn trang.
+
+- Nhận diện vai trò bằng metadata EPUB, nội dung thực và dấu hiệu tiêu đề. Phân biệt bìa, nhan đề, thông tin xuất bản, giới thiệu/lời tựa, phần/quyển/chương, tiểu mục, phân cảnh và đoạn văn. Bỏ qua trang bìa trùng đã xác nhận; giữ trang ảnh, trang thông tin và mọi nội dung chưa đủ căn cứ. Giữ spine, khóa, liên kết, mốc ký tự, file gốc.
+- Mục lục ưu tiên cấu trúc và thứ bậc nav/NCX có đích hợp lệ; bổ sung phần bị bỏ sót từ nội dung/spine có căn cứ, ghi rõ nguồn bổ sung. Không tự đặt chương hoặc bẻ liên kết, không xóa nhãn gốc chưa giải quyết được. Giữ khả năng xem các phần theo thứ tự nguồn.
+- Bố cục phân biệt nhan đề, trang xuất bản, tiêu đề phụ và thân bài. Chữ đầu lớn chỉ đặt ở đoạn văn phù hợp; tránh chồng ký tự, làm vỡ từ hoặc đổi dòng giữa bản đọc và mặt lật. Giữ ngắt dòng có nghĩa, đoạn riêng, ngắt cảnh, thơ, trích dẫn và ghi chú. Không chỉnh sửa văn bản gốc theo suy đoán.
+- Hỗ trợ phong cách dàn trang theo từng cuốn sách (văn học cổ điển, tiểu thuyết hiện đại, phi hư cấu, truyện mạng là nhóm khởi đầu). Bộ phong cách gồm phông, chữ đầu, căn chữ, giãn dòng, cách đoạn/thụt đầu và trình bày tiêu đề. Chữ đầu màu accent là một lựa chọn, không ép mọi thể loại. Người đọc có thể tùy chỉnh; giữ mặc định/thiết lập cũ, không nhầm lựa chọn phong cách với sửa ebook. Tính năng biên tập nguồn thuộc P8A.
+- Nghiệm thu ở desktop và Galaxy A57, cỡ 360/430 px; kiểm tra cuộn, phân trang, lật hai chiều, đổi phong cách/font/cỡ chữ, mục lục, quay về bìa và phục hồi đúng mốc. Tôn trọng cài đặt tiêu đề và số trang; mặc định cùng đầu phải trên chế độ một trang, nếu người đọc chuyển số xuống chân thì tiêu đề vẫn cùng lề chữ.

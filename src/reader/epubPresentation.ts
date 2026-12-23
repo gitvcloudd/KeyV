@@ -1,5 +1,5 @@
 import type { EpubReadingToc } from '../engine/epubToc';
-import type { BookRecord, KvbChapterRecord } from '../types/keyv';
+import type { BookRecord, KvbChapterRecord, KvbChapterMeta } from '../types/keyv';
 import { blockText } from './textAddress';
 import { storageAdapter } from '../db/storageAdapter';
 import { isReaderChapter } from './validateContent';
@@ -27,24 +27,47 @@ export function epubLayout(chapter: KvbChapterRecord, bookTitle:string) {
   const front=chapter.chapterIndex<=3 && book.length>=6 && edition(chapter.title)===book;
   const [first,second] = chapter.blocks;
   const line = first && blockText(first).trim();
-  if (!line || !['p','subhead'].includes(first.type) || line.length>160) return {omitGenerated:front};
+  if (!line || !['p','subhead'].includes(first.type) || line.length>160) return {omitGenerated:front || chapter.epubRole==='titlepage', titlePage:chapter.epubRole==='titlepage'};
   const name=normalize(line);
   const heading=normalize(chapter.title);
   const title=normalize(bookTitle);
   const matches=!!name && name===heading;
   const bold = first.runs?.some(r=>r.text.trim() && r.bold) &&
     first.runs.every(r=>!r.text.trim() || r.bold);
-  const titlePage=chapter.chapterIndex<=3 && chapter.blocks.length<=30 &&
+  const titlePage=chapter.epubRole==='titlepage' || (chapter.chapterIndex<=3 && chapter.blocks.length<=30 &&
     chapter.blocks.every(b=>blockText(b).length<180) &&
     (name===title || (front && edition(line)===book) || (title.length>=6 && name.endsWith(' '+title)) ||
-      (name.length>=6 && name!==heading && heading.replace(/\b\d+\b/g,'').replace(/ +/g,' ').trim()===name && !!bold));
+      (name.length>=6 && name!==heading && heading.replace(/\b\d+\b/g,'').replace(/ +/g,' ').trim()===name && !!bold)));
   const isHeading = titlePage || matches || first.type==='subhead' ||
     (!!bold && line.length<=90 && line===line.toLocaleUpperCase('vi') && !!second);
   return { titlePage, isHeading, omitGenerated: front || titlePage || matches || (isHeading && /^(phần|chương|section|chapter) [0-9]+$/.test(heading)) };
 }
 
 
-export function readerOutline(items:EpubReadingToc[], first=1) {
+export type BlockPresentation = 'heading' | 'title' | 'credit' | 'body' | 'scene' | 'prose';
+export function epubBlockPresentation(chapter:KvbChapterRecord, layout:ReturnType<typeof epubLayout>, index:number):BlockPresentation|undefined {
+  const block=chapter.blocks[index];
+  const text=blockText(block).trim();
+  const isScene=block.type==='p' && /^[*＊•·▪◆◇✶❋❖⁕~—–_-](?:\s*[*＊•·▪◆◇✶❋❖⁕~—–_-]){1,8}$/u.test(text);
+  if(isScene)return 'scene';
+  if(layout.titlePage)return index===0 ? 'title' : text.length<180 ? 'credit':'prose';
+  if(chapter.epubRole==='copyright-page'||chapter.epubRole==='dedication')return block.type==='subhead'?'heading':'prose';
+  if(layout.isHeading&&index===0)return 'heading';
+  if(block.type==='subhead')return undefined;
+  if(block.type==='p') {
+    // The first actual prose follows any number of headings, images, rules
+    // or short ornaments. A scene break mid-chapter does not start a new drop cap.
+    let lead=true;
+    for(let i=0;i<index;i++) {
+      const b=chapter.blocks[i];
+      if(!((i===0&&layout.isHeading)||b.type==='subhead'||b.type==='figure'||b.type==='hr'||
+        (b.type==='p'&&/^[*＊•·▪◆◇✶❋❖⁕~—–_\s-]{2,12}$/u.test(blockText(b).trim())))) {lead=false;break;}
+    }
+    return lead?'body':undefined;
+  }
+  return undefined;
+}
+export function readerOutline(items:EpubReadingToc[], first=1, catalog:KvbChapterMeta[]=[], revision?:string) {
   let count=0;
   function project(nodes:EpubReadingToc[]):EpubReadingToc[] {
     const rows:EpubReadingToc[]=[];
@@ -65,5 +88,21 @@ export function readerOutline(items:EpubReadingToc[], first=1) {
     }
     return rows;
   }
-  return {items:project(items),count};
+  const projected=project(items);
+  const covered=new Set<number>();
+  function collect(nodes:EpubReadingToc[]) {
+    for(const item of nodes) {
+      if(item.target)covered.add(item.target.chapterIndex);
+      collect(item.children);
+    }
+  }
+  collect(projected);
+  const missing=catalog.filter(m=>m.chapterIndex>=first && m.downloaded && !m.preview &&
+    m.revision===revision && !covered.has(m.chapterIndex))
+    .map(m=>({label:m.title.trim() || 'Phần '+m.chapterIndex, target:{chapterIndex:m.chapterIndex},children:[]}));
+  if(missing.length) {
+    projected.push({label:items.length?'Các phần bổ sung từ sách':'Các phần theo thứ tự sách',children:missing});
+    count+=missing.length+1;
+  }
+  return {items:projected,count,supplemented:missing.length};
 }

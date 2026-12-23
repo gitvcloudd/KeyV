@@ -1,3 +1,4 @@
+import { sectionRole, chooseSectionTitle, supplementaryHeadings } from './epubStructure';
 import type { KvbSemanticBlock, KvbTextRun } from '../types/keyv';
 import { blockText, graphemeStart } from '../reader/textAddress';
 import { readingToc, type EpubAnchor } from './epubToc';
@@ -160,13 +161,15 @@ export async function projectEpub(pkg: Package) {
     const styleFor=await stylesFor(doc,path);
     const body=descendants(doc,'body')[0];
     if(!body) throw new Error('EPUB: thiếu body XHTML.');
-    const title=tocEntries.find(t=>t.path===path && !t.fragment)?.label ||
-      tocEntries.find(t=>t.path===path)?.label ||
-      descendants(body,'h1')[0]?.textContent?.trim() || descendants(doc,'title')[0]?.textContent?.trim() ||
-      'Phần '+(index+1);
+    const navTitle=tocEntries.find(t=>t.path===path && !t.fragment)?.label ||
+      tocEntries.find(t=>t.path===path)?.label;
+    const heading=(descendants(body,'h1')[0]||descendants(body,'h2')[0])?.textContent?.trim();
+    const title=chooseSectionTitle(navTitle,heading,descendants(doc,'title')[0]?.textContent?.trim(),index+1);
+    const wrapper=body.children.length===1 ? body.children[0] : undefined;
+    const epubRole=sectionRole(semantic(body)) || (wrapper && sectionRole(semantic(wrapper)));
     const blocks:KvbSemanticBlock[]=[];
     const footnotes:Record<string,string>=Object.create(null);
-    let seq=0;
+    let seq=0, gapBefore=false, headingLevel:number|undefined;
     const requested=requests.get(path) ?? new Set();
     const chapterAnchors=new Map<string,EpubAnchor>();
     anchors.set(path,chapterAnchors);
@@ -186,7 +189,10 @@ export async function projectEpub(pkg: Package) {
           chapterAnchors.set(m.id,{blockId:id,offset:graphemeStart(text,offset)});
       }
       marks=[];
-      blocks.push({id,...block});
+      blocks.push({id,...block,
+        ...(gapBefore ? {epubGapBefore:true} : {}),
+        ...(block.type==='subhead' && headingLevel ? {epubHeadingLevel:headingLevel} : {})});
+      gapBefore=false;
     };
     let buffer:KvbTextRun[]=[];
     let kind:KvbSemanticBlock['type']='p';
@@ -197,7 +203,10 @@ export async function projectEpub(pkg: Package) {
           buffer[i].text=buffer[i].text.slice(1);
         add({type:kind,runs:buffer.filter(r=>r.text.length>0)},buffer);
       }
-      else if(buffer.length) marks=marks.map(m=>({...m,run:0}));
+      else if(buffer.length) {
+        if(buffer.some(r=>/[\n\u00a0]/u.test(r.text)))gapBefore=true;
+        marks=marks.map(m=>({...m,run:0}));
+      }
       buffer=[];
     };
     function append(run:KvbTextRun,link?:EpubTarget) {
@@ -243,7 +252,7 @@ export async function projectEpub(pkg: Package) {
         return;
       }
       if(tag==='hr') {add({type:'hr'});return;}
-      if(tag==='br') {if(kind==='p') kind='verse';append({...style,text:'\n'},link);return;}
+      if(tag==='br') {append({...style,text:'\n'},link);return;}
       if(tag==='table') {
         if(descendants(el,'table').length || descendants(el,'img').length) throw new Error('EPUB: bảng lồng/ảnh trong bảng chưa hỗ trợ.');
         if(Array.from(el.getElementsByTagName('*')).some(x=>x.hasAttribute('colspan')||x.hasAttribute('rowspan')))
@@ -284,20 +293,21 @@ export async function projectEpub(pkg: Package) {
         link=links.get(el);
         if(!link) warnings.add('Liên kết ngoài spine hoặc không hợp lệ giữ nguyên nhãn và nguồn; không mở tự động.');
       }
-      const previous=kind;
+      const previous=kind, previousHeading=headingLevel;
       if(isBlock) {
-        if(/^h[1-6]$/.test(tag)) kind='subhead';
+        if(/^h[1-6]$/.test(tag)) {kind='subhead';headingLevel=Number(tag.slice(1));}
         else if(tag==='blockquote') kind='quote';
         else if(tag==='pre') kind='code';
-        else if(tag==='p' && previous!=='quote') kind='p';
+        else if(semantic(el).some(x=>x==='poem'||x==='verse') || /(?:^|\s)(poem|poetry|verse)(?:$|\s)/i.test(el.getAttribute('class')||'')) kind='verse';
+        else if(tag==='p' && previous!=='quote' && previous!=='verse') kind='p';
       }
       for(const child of Array.from(el.childNodes)) await walk(child,next,depth+1,link);
-      if(isBlock) {flush();kind=previous;}
+      if(isBlock) {flush();kind=previous;headingLevel=previousHeading;}
     }
     await walk(body);flush();
     if(!blocks.some(b=>b.src || b.text?.trim() || b.runs?.some(r=>r.text.trim()) || b.rows?.length))
       throw new Error('EPUB: spine không có nội dung đọc: '+path);
-    chapters.push({chapterIndex:index+1,title,blocks,footnotes});
+    chapters.push({chapterIndex:index+1,title,blocks,footnotes,...(epubRole ? {epubRole} : {})});
   }
   for(const chapter of chapters) for(const block of chapter.blocks) for(const run of block.runs??[]) {
     const target=pending.get(run);
@@ -314,5 +324,10 @@ export async function projectEpub(pkg: Package) {
     try {cover=await raster(pkg.cover.path);}
     catch {warnings.add('Bìa gốc giữ trong EPUB; chưa thể hiển thị ảnh bìa.');}
   }
-  return {chapters, warnings:[...warnings], cover, readingToc:projected.toc};
+  // Explicit body cover semantics are sufficient only for a pure raster
+  // page; never absorb an illustration or discard a caption by inference.
+  const first=chapters[0];
+  if(!cover&&first?.epubRole==='cover'&&first.blocks.length===1&&first.blocks[0].type==='figure'&&
+    !first.blocks[0].caption?.trim())cover=first.blocks[0].src;
+  return {chapters, warnings:[...warnings], cover, readingToc:projected.toc, supplementalToc:supplementaryHeadings(chapters,projected.toc)};
 }

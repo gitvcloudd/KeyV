@@ -37,3 +37,42 @@ test('EPUB outline promotes children, preserves distinct anchors and missing tar
   assert.equal(items[1].target.anchor.offset,3);
   assert.equal(tree[0].children.length,4);
 });
+test('EPUB: use the first actual prose after consecutive headings, preserve scene text and credits',()=>{
+  const {epubLayout,epubBlockPresentation}=load();
+  const subhead={type:'subhead',text:'Đoạn thứ nhất'};
+  const scene={type:'p',text:'* * *'};
+  const c=chapter(4,[bold('MỞ ĐẦU'),subhead,scene,body,scene,body]);
+  const layout=epubLayout(c,'Tên sách');
+  assert.equal(epubBlockPresentation(c,layout,0),'heading');
+  assert.equal(epubBlockPresentation(c,layout,2),'scene');
+  assert.equal(epubBlockPresentation(c,layout,3),'body');
+  assert.equal(epubBlockPresentation(c,layout,5),undefined);
+  const credits={...chapter(4,[body]),epubRole:'copyright-page'};
+  assert.equal(epubBlockPresentation(credits,epubLayout(credits,'Tên sách'),0),'prose');
+});
+test('EPUB: incomplete outline supplements only verified omitted chapters',()=>{
+  const original=[{label:'Mở đầu',children:[],target:{chapterIndex:2,anchor:{blockId:'b1',offset:0}}}];
+  const row=(chapterIndex,revision='abc')=>({chapterIndex,revision,title:'Phần '+chapterIndex,downloaded:true,preview:false});
+  const {items,count,supplemented}=load().readerOutline(original,2,[row(1),row(2),row(3),row(4,'old')],'abc');
+  assert.equal(count,3);assert.equal(supplemented,1);
+  assert.deepEqual(items[0],original[0]);assert.deepEqual(items[1].children.map(c=>c.target.chapterIndex),[3]);
+});
+test('EPUB: roles and heading fallback require evidence',()=>{
+  const {sectionRole,chooseSectionTitle}=require('./loadTs.cjs')()('src/engine/epubStructure.ts');
+  assert.equal(sectionRole(['frontmatter','titlepage']),'titlepage');
+  assert.equal(sectionRole(['titlepage','chapter']),undefined);
+  assert.equal(chooseSectionTitle('Phần 2','Lời tựa','Sách',2),'Lời tựa');
+  assert.equal(chooseSectionTitle('Tiết 2','Lời tựa','Sách',2),'Tiết 2');
+});
+test('EPUB: supplemental nested headings target actual block IDs and leave the original outline alone',()=>{
+  const {supplementaryHeadings}=require('./loadTs.cjs')()('src/engine/epubStructure.ts');
+  const heading=(id,text,epubHeadingLevel)=>({type:'subhead',id,text,epubHeadingLevel});
+  const chapters=[{chapterIndex:2,title:'Chương 2',blocks:[heading('a','Chương 2',1),body,
+    heading('b','Mục A',2),heading('c','Mục A.1',3),heading('d','Mục B',2)]}];
+  const toc=[{label:'Mục B',target:{chapterIndex:2,anchor:{blockId:'d',offset:0}},children:[]}];
+  const result=supplementaryHeadings(chapters,toc);
+  assert.equal(result[0].children.length,1);
+  assert.equal(result[0].children[0].target.anchor.blockId,'b');
+  assert.equal(result[0].children[0].children[0].target.anchor.blockId,'c');
+  assert.equal(toc.length,1);
+});

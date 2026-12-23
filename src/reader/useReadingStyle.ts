@@ -1,3 +1,4 @@
+import { loadTypography, saveTypography, readingPresets, presetFields, type PresetField } from './readingPresets';
 import { useEpubFont } from './useEpubFont';
 import { useSystemDark } from '../utils/useSystemDark';
 import { useEffect, useState } from 'react';
@@ -62,7 +63,18 @@ export function usePaperTone() {
 export function useReadingStyle(bookId: string, format?: string) {
   const epubFont = useEpubFont(bookId, format);
   const [runningChosen, setRunningChosen] = useState(hasRunningPreference);
-  const [saved, setStyle] = useState(() => loadReadingStyle(bookId));
+  const [base, setStyle] = useState(() => loadReadingStyle(bookId));
+  const [typography, setTypography] = useState(() => loadTypography(bookId));
+  const saved = {...base,...typography.overrides};
+  function selectTypography(id:string) {
+    const preset=readingPresets.find(p=>p.id===id);
+    if(!preset && id!=='default')return;
+    window.dispatchEvent(new Event('keyv:flush-reader'));
+    if(epubFont.selected)epubFont.select('');
+    const next={id,overrides:preset ? {...preset.style} : {}};
+    saveTypography(bookId,next.id,next.overrides);
+    setTypography(next);
+  }
   const { paper, previous, paperMode, selectPaper } = usePaperTone();
   const face = typefaces.find(f => f.id === saved.font) ?? typefaces[0];
   const weights = weightsOf(face);
@@ -73,15 +85,22 @@ export function useReadingStyle(bookId: string, format?: string) {
     if (style[key] === choice && (key !== 'running' || runningChosen)) return;
     if (key === 'running') setRunningChosen(true);
     if (key !== 'frame' && key !== 'motion') window.dispatchEvent(new Event('keyv:flush-reader'));
+    if(typography.id!=='default' && (presetFields as readonly string[]).includes(key)) {
+      const next={...typography,overrides:{...typography.overrides,[key as PresetField]:choice}};
+      saveTypography(bookId,next.id,next.overrides);
+      setTypography(next);
+      return;
+    }
     saveStyleChoice(key, choice, bookId);
     setStyle(current => ({ ...current, [key]: choice }));
   }
   const variables = {
     ...paperInk(paper),
     '--text-size': style.size + 'px', '--reading-face': epubFont.family ? epubFont.family + ', ' + family : family, '--reading-weight': style.weight,
+    '--keyv-initial-style':style.initialStyle,'--keyv-heading-style':style.headingStyle,'--keyv-drop-cap':String(style.dropCap),
     '--reading-leading': style.leading, '--reading-align': style.align,
     '--reading-paragraph-gap': style.paragraphGap + 'em', '--reading-indent': style.indent ? '1.4em' : '0px',
     '--reading-inset': style.inset ? style.inset + 'px' : undefined,
   } as CSSProperties;
-  return { style, runningChosen, face, weights, missing, paper, previous, paperMode, selectPaper, choose, variables, message, epubFont };
+  return { style, typography:typography.id, selectTypography, runningChosen, face, weights, missing, paper, previous, paperMode, selectPaper, choose, variables, message, epubFont };
 }

@@ -11,6 +11,7 @@ export interface OriginalBookSource {
   blob: Blob;
   publication?: EpubPublication;
   readingToc?: EpubReadingToc[];
+  supplementalToc?: EpubReadingToc[];
   warnings?: string[];
 }
 
@@ -21,6 +22,7 @@ export interface ReflowBook {
   cover?: string;
   publication?: EpubPublication;
   readingToc?: EpubReadingToc[];
+  supplementalToc?: EpubReadingToc[];
   warnings?: string[];
   chapters: Omit<KvbChapterRecord, 'key' | 'bookId' | 'updatedAt' | 'revision' | 'preview'>[];
 }

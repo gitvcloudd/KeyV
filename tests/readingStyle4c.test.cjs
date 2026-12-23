@@ -23,7 +23,7 @@ test('4C: 15 distinct papers, two full 3 × 5 groups; explicit default for a new
   assert.deepEqual(faceGroups.map(g => g.length), [15, 15]);
   assert.deepEqual(loadReadingStyle('a'), { paper: 'crisp', font: 'literata', size: 19, weight: 400,
     verticalTap: false, wideTap: false, reverseTap: false,
-    dropCap: true, indent: true, paragraphGap: .25, leading: 1.6, inset: 0, align: 'justify', frame: 'physical', motion: 'flip', running: 'head', folio: 'head' });
+    initialStyle: 'auto', headingStyle: 'centered', dropCap: true, indent: true, paragraphGap: .25, leading: 1.6, inset: 0, align: 'justify', frame: 'physical', motion: 'flip', running: 'head', folio: 'head' });
   assert.equal(values.size, 0);
 });
 
@@ -124,3 +124,26 @@ test('4G: deliberate left alignment and hidden folios survive the refreshed defa
   assert.deepEqual([align, running, folio], ['left', 'off', 'off']);
 });
 
+
+test('P5: typography choices and edits are scoped to the selected book and restore common defaults',t=>{
+  const values=storage(t,{'keyv.reader.style.v1.font':'lora','keyv.reader.style.v1.folio':'foot'});
+  localStorage.removeItem=k=>values.delete(k);
+  const {loadTypography,saveTypography,presetPreference,readingPresets}=load('src/reader/readingPresets.ts');
+  assert.equal(readingPresets.length,4);
+  assert.equal(loadTypography('a').id,'default');
+  saveTypography('a','classic',{leading:1.9,font:'literata',initialStyle:'accent'});
+  const a=loadTypography('a');
+  assert.equal(a.overrides.leading,1.9);
+  assert.equal(a.overrides.font,'literata');
+  assert.equal(a.overrides.initialStyle,'accent');
+  assert.equal(loadTypography('b').id,'default');
+  assert.equal(loadReadingStyle('b').font,'lora');
+  assert.equal(loadReadingStyle('a').folio,'foot');
+  values.set(presetPreference('a'),JSON.stringify({id:'webnovel',overrides:{font:'unknown',leading:99,initialStyle:'invalid'}}));
+  assert.equal(loadTypography('a').overrides.font,'bevietnam');
+  assert.equal(loadTypography('a').overrides.leading,1.8);
+  assert.equal(loadTypography('a').overrides.initialStyle,'plain');
+  saveTypography('a','default',{});
+  assert.equal(loadTypography('a').id,'default');
+  assert.equal(values.size,2);
+});

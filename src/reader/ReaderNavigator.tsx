@@ -50,7 +50,7 @@ export function ReaderNavigator({ onClose }: { onClose: () => void }) {
     }).catch(()=>{ /* keep the verified spine available */ });
     return()=>{mounted=false};
   },[book.id,book.format,preview]);
-  const outline=useMemo(()=>readerOutline(source?.readingToc ?? [],session.firstReadable),[source,session.firstReadable]);
+  const outline=useMemo(()=>readerOutline([...(source?.readingToc ?? []),...(source?.supplementalToc?.length ? [{label:'Tiêu đề bổ sung từ nội dung',children:source.supplementalToc}] : [])],session.firstReadable,source?.format==='EPUB' ? catalog : undefined,source?.sha256),[source,session.firstReadable,catalog]);
   const epub=outline.items.length ? outline.items : undefined;
   const sections=useMemo(()=>session.firstReadable===2 ? catalog?.filter(m=>m.chapterIndex!==1) : catalog,[catalog,session.firstReadable]);
 
@@ -107,7 +107,7 @@ export function ReaderNavigator({ onClose }: { onClose: () => void }) {
     </div>
     {error && <p className="nav-hint" role="alert">{error}</p>}
     {!catalog && !error && <p className="nav-hint" role="status">Đang đọc mục lục…</p>}
-    {catalog && active === 'toc' && epub && !spine && <EpubNavigatorTree current={chapter?.chapterIndex} format={book.format} items={epub} catalog={catalog}
+    {catalog && active === 'toc' && epub && !spine && <EpubNavigatorTree supplemented={outline.supplemented} current={chapter?.chapterIndex} format={book.format} items={epub} catalog={catalog}
       revision={source!.sha256} select={(meta,location)=>visit({meta,location})} showSpine={()=>setSpine(true)} />}
     {catalog && active === 'toc' && (!epub || spine) && <>
       {epub && <div className="nav-form"><button type="button" onClick={()=>setSpine(false)}>Mục lục gốc {book.format}</button></div>}

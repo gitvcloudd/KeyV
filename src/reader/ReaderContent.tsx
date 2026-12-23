@@ -1,3 +1,4 @@
+import type { BlockPresentation } from "./epubPresentation";
 import { chapterHeading, redundantOpening } from './chapterHeading';
 import { runTexts } from './textAddress';
 import React, { useState } from 'react';
@@ -124,7 +125,7 @@ function Illustration({ block }: { block: KvbSemanticBlock }) {
 }
 
 export function Block({ block, source, actions, previous, presentation }: {
-  presentation?: "heading" | "title" | "credit" | "body";
+  presentation?: BlockPresentation;
   block: KvbSemanticBlock; source: string; actions: Annotations; previous?: KvbSemanticBlock;
 }) {
   if (block.type === 'hr') return <hr />;
@@ -149,6 +150,8 @@ export function Block({ block, source, actions, previous, presentation }: {
   const text = pieces ? block.runs!.map((run, i) => rich(run, i, actions, pieces[i])) : source;
   if (presentation && (block.type==='p' || block.type==='subhead')) {
     if (presentation==='heading' || presentation==='title') return <h2 className={'epub-'+presentation}>{text}</h2>;
+    if (presentation==='scene') return <p className="epub-scene">{text}</p>;
+    if (presentation==='prose') return <p className="reader-paragraph epub-document">{text}</p>;
     if (presentation==='credit') return <p className="epub-credit">{text}</p>;
     const initial = source.trim().length >= 36 && /^\p{L}/u.test(source) &&
       !block.runs?.[0]?.ruby && !block.runs?.[0]?.code && !block.runs?.[0]?.link;
