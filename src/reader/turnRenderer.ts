@@ -99,10 +99,19 @@ export function turnRenderer(root: HTMLElement, columns: 1 | 2, direction: TurnD
       transformOrigin: pivot + 'px 50%',
     });
     const front = make('front', current, slot.front, 0);
-    // On one leaf the destination is already printed on the desk. Its
-    // duplicate on the moving verso used to sweep over the same glyphs.
+    // One-page view exposes the paper's reverse, not a second copy of the
+    // destination. A faint mirrored impression of the current leaf (including
+    // running head and folio) travels with the bend.
     const back = columns === 2 ? make('back', destination, slot.back, 0) : div('reader-turn-face');
     back.dataset.face = 'back';
+    if (columns === 1 && !current.titleSheet && front.dataset.range) {
+      const ghost = div('reader-verso-ghost');
+      ghost.append(...Array.from(front.children, child => child.cloneNode(true)));
+      back.append(ghost);
+    }
+    // On a single leaf the verso is off the sheet at both endpoints. A
+    // fixed curved free edge avoids animating a polygon on mobile GPUs.
+    if(columns===1) back.style.clipPath=freeEdge(directionOfFold,.5,.8);
     const cast = div('reader-turn-cast');
     for (const face of [front, cast, back]) {
       Object.assign(face.style, { left: pivot + 'px', top: extent - height / 2 + 'px',
@@ -120,7 +129,7 @@ export function turnRenderer(root: HTMLElement, columns: 1 | 2, direction: TurnD
       const t = rewind ? 1 - progress : progress;
       // Mirror around the fold, including the width lost to foreshortening.
       // Keep the crease on the lower side for both taps and keyboard turns.
-      const grip = columns === 1 ? .74 + .13 * corner : .69 + .09 * corner;
+      const grip = .12 + .76 * corner;
       const { x, angle, lift } = foldAt(width, height, directionOfFold, grip, t);
       const breadth = 1 - .07 * lift;
       const bow = columns === 1 ? .17 * width * lift : 0;
@@ -131,7 +140,7 @@ export function turnRenderer(root: HTMLElement, columns: 1 | 2, direction: TurnD
       return [
         [mask, { transform: 'translateX(' + x + 'px) rotate(' + angle + 'rad)' }],
         [front, { transform: 'rotate(' + -angle + 'rad) translateX(' + -x + 'px)' }],
-        [back, { transform: curled, clipPath: freeEdge(directionOfFold, grip, lift) }],
+        [back, { transform: curled, ...(columns===2 ? {clipPath:freeEdge(directionOfFold,grip,lift)} : {}) }],
         [cast, { transform: curled, opacity: lift * .51 }],
         [curl, { opacity: lift }],
         [hinge, { opacity: Math.max(0, (t - .76) / .24) ** 2 * .72 }],

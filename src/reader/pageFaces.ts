@@ -52,14 +52,24 @@ export function putInk(face: HTMLElement, leaf: LeafSlice, top: number, height: 
     if (!r) return;
     const split = el.getClientRects().length > 1;
     const node = split && item ? sliceRun(el, leaf, item) : el.cloneNode(true) as HTMLElement;
+    const style = getComputedStyle(el);
+    // Preserve the measured typography instead of inheriting a differently
+    // sized heading or line spacing from the temporary face.
     Object.assign(node.style, {
+      fontFamily: style.fontFamily, fontSize: style.fontSize,
+      fontWeight: style.fontWeight, lineHeight: style.lineHeight,
+      letterSpacing: style.letterSpacing, wordSpacing: style.wordSpacing,
+      textAlign: style.textAlign, textWrap: style.textWrap,
+      paddingBlockStart: split && item && leaf.range.from>item.start ? '0px' : style.paddingBlockStart,
+      paddingBlockEnd: split && item && leaf.range.to<item.start+item.text.length ? '0px' : style.paddingBlockEnd,
+      textIndent: split && item && leaf.range.from > item.start ? '0px' : style.textIndent,
       position: 'absolute', margin: '0', left: r.left - leaf.x + leaf.margin + 'px',
       top: r.top - leaf.top + 'px', width: r.width + 'px'
     });
     if (split && item && leaf.range.from > item.start) {
       node.classList.remove('has-initial', 'epub-initial', 'is-indented', 'inset-initial', 'inline-initial');
     }
-    if (split && item && leaf.range.to < item.start + item.text.length && getComputedStyle(el).textAlign === 'justify') {
+    if (split && item && leaf.range.to < item.start + item.text.length && style.textAlign === 'justify') {
       node.style.textAlignLast = 'justify';
     }
     sheet.append(node);

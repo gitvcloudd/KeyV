@@ -26,6 +26,20 @@ export function epubLayout(chapter: KvbChapterRecord, bookTitle:string) {
   const book=edition(bookTitle);
   const front=chapter.chapterIndex<=3 && book.length>=6 && edition(chapter.title)===book;
   const [first,second] = chapter.blocks;
+  const information = /^(thông tin (?:ebook|sách|ấn bản)|thông tin xuất bản|copyright|ebook information|publication information)$/u;
+  const label = /^(tên (?:sách|tác phẩm)|tác giả|dịch giả|người dịch|thể loại|phát hành|nhà xuất bản|xuất bản|ebook|biên tập|hiệu đính|ấn bản|isbn)(?: |$)/u;
+  const frontLines = chapter.blocks.slice(0, 48).map(b => blockText(b).trim());
+  const explicitInfo = chapter.chapterIndex<=6 && (information.test(normalize(chapter.title)) ||
+    frontLines.slice(0,3).some(t=>information.test(normalize(t))));
+  const metadataLabels = new Set(frontLines.filter(t=>t.length<=100).map(t=>label.exec(normalize(t))?.[1]).filter(Boolean)).size;
+  const metadataPage = chapter.chapterIndex<=6 && chapter.blocks.length<=48 &&
+    frontLines.every(t=>t.length<180) && (explicitInfo || metadataLabels>=3);
+  if (metadataPage && chapter.epubRole!=='chapter') {
+    const headingIndex = frontLines.findIndex(t=>information.test(normalize(t)));
+    const firstText = chapter.blocks.findIndex(b=>['p','subhead'].includes(b.type)&&!!blockText(b).trim());
+    const titleIndex = headingIndex>=0 ? headingIndex : firstText>=0 && normalize(frontLines[firstText])===normalize(bookTitle) ? firstText : -1;
+    return {titlePage:false,isHeading:false,omitGenerated:titleIndex>=0,metadataPage:true,metadataHeading:titleIndex};
+  }
   const line = first && blockText(first).trim();
   if (!line || !['p','subhead'].includes(first.type) || line.length>160) return {omitGenerated:front || chapter.epubRole==='titlepage', titlePage:chapter.epubRole==='titlepage'};
   const name=normalize(line);
@@ -44,14 +58,28 @@ export function epubLayout(chapter: KvbChapterRecord, bookTitle:string) {
 }
 
 
+
+// Some older exports insert an empty NBSP paragraph after nearly every
+// ordinary paragraph. Treat that as the book's baseline rhythm rather
+// than adding a second scene-sized gap on top of the reader's paragraph gap.
+export function regularEpubSpacing(chapter:KvbChapterRecord) {
+  const prose=chapter.blocks.filter(b=>b.type==='p' && blockText(b).trim().length>=36);
+  return prose.length>=5 && prose.filter(b=>b.epubGapBefore).length/prose.length>=.75;
+}
+
 export type BlockPresentation = 'heading' | 'title' | 'credit' | 'body' | 'scene' | 'prose';
 export function epubBlockPresentation(chapter:KvbChapterRecord, layout:ReturnType<typeof epubLayout>, index:number):BlockPresentation|undefined {
   const block=chapter.blocks[index];
   const text=blockText(block).trim();
-  const isScene=block.type==='p' && /^[*＊•·▪◆◇✶❋❖⁕~—–_-](?:\s*[*＊•·▪◆◇✶❋❖⁕~—–_-]){1,8}$/u.test(text);
+  const isScene=block.type==='p' && /^[*＊•·▪◆◇★☆✶❋❖⁕~—–_-](?:\s*[*＊•·▪◆◇★☆✶❋❖⁕~—–_-]){1,8}$/u.test(text);
   if(isScene)return 'scene';
+  if(layout.metadataPage) {
+    if(index===layout.metadataHeading)return 'title';
+    if(block.type==='p'||block.type==='subhead')return 'credit';
+    return undefined;
+  }
   if(layout.titlePage)return index===0 ? 'title' : text.length<180 ? 'credit':'prose';
-  if(chapter.epubRole==='copyright-page'||chapter.epubRole==='dedication')return block.type==='subhead'?'heading':'prose';
+  if(chapter.epubRole==='copyright-page'||chapter.epubRole==='dedication')return block.type==='subhead'||(layout.isHeading&&index===0)?'heading':'prose';
   if(layout.isHeading&&index===0)return 'heading';
   if(block.type==='subhead')return undefined;
   if(block.type==='p') {
@@ -61,7 +89,7 @@ export function epubBlockPresentation(chapter:KvbChapterRecord, layout:ReturnTyp
     for(let i=0;i<index;i++) {
       const b=chapter.blocks[i];
       if(!((i===0&&layout.isHeading)||b.type==='subhead'||b.type==='figure'||b.type==='hr'||
-        (b.type==='p'&&/^[*＊•·▪◆◇✶❋❖⁕~—–_\s-]{2,12}$/u.test(blockText(b).trim())))) {lead=false;break;}
+        (b.type==='p'&&/^[*＊•·▪◆◇★☆✶❋❖⁕~—–_\s-]{2,12}$/u.test(blockText(b).trim())))) {lead=false;break;}
     }
     return lead?'body':undefined;
   }

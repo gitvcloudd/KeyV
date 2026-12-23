@@ -82,7 +82,8 @@ test.describe('Lật giấy', () => {
           window.turnSamples.push({
             direction: layer.dataset.direction,
             colors: faces.map(face => getComputedStyle(face).backgroundColor),
-            printed: !!layer.querySelector('[data-face=back]').textContent,
+            printed: !!layer.querySelector('[data-face=back][data-range]'),
+            ghost: !!layer.querySelector('[data-face=back] .reader-verso-ghost'),
             front: layer.querySelector('[data-face=front]').dataset.page,
             base: layer.querySelector('[data-face=base]').dataset.page,
           });
@@ -97,6 +98,7 @@ test.describe('Lật giấy', () => {
       expect(samples.map(s => s.direction)).toEqual(['1','-1']);
       for (const sample of samples) {
         expect(sample.printed).toBe(columns===2);
+        expect(sample.ghost).toBe(columns===1);
         expect(sample.colors).toHaveLength(sample.direction === '-1' && columns === 2 ? 4 : 3);
         for (const color of sample.colors) expect(color).toMatch(/^rgb\(/);
       }

@@ -76,3 +76,18 @@ test('EPUB: supplemental nested headings target actual block IDs and leave the o
   assert.equal(result[0].children[0].children[0].target.anchor.blockId,'c');
   assert.equal(toc.length,1);
 });
+
+test('EPUB: early metadata with alternating labels and values uses a single alignment, not prose indents',()=>{
+  const {epubLayout,epubBlockPresentation,regularEpubSpacing}=load();
+  const c=chapter(2,[bold('THÔNG TIN EBOOK'),figure,{type:'p',text:'Tên sách'},bold('Mùa xuân'),
+    {type:'p',text:'Tác giả'},bold('Người viết'),{type:'p',text:'Dịch giả'},bold('Người dịch')]);
+  const layout=epubLayout(c,'Mùa xuân');
+  assert.equal(layout.metadataPage,true);
+  assert.equal(layout.omitGenerated,true);
+  assert.deepEqual(c.blocks.map((_,i)=>epubBlockPresentation(c,layout,i)),['title',undefined,'credit','credit','credit','credit','credit','credit']);
+  assert.equal(epubLayout({...c,chapterIndex:9},'Mùa xuân').metadataPage,undefined);
+  assert.equal(epubLayout({...c,epubRole:'chapter'},'Mùa xuân').metadataPage,undefined);
+  const p={type:'p',text:body.text,epubGapBefore:true};
+  assert.equal(regularEpubSpacing(chapter(8,[body,p,p,p,p,p])),true);
+  assert.equal(regularEpubSpacing(chapter(8,[body,body,body,body,p])),false);
+});

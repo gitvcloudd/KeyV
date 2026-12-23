@@ -1,5 +1,9 @@
 # KeyV · Tiếp tục công việc trên Cloud
 
+## 24/12/2026 · P5 chỉnh dàn trang, mặt giấy lật và bìa import
+
+Phản hồi Tam Thể: metadata không căn thống nhất, khoảng cách đoạn bị cộng dồn, lật giấy chưa tự nhiên, bìa cứng/mềm không rõ. Phân loại metadata có căn cứ, quy về lề nhất quán; giảm khoảng nghỉ lặp dày, không sửa block gốc; lớp lật lấy typography đã đo và bóng chữ/header in lật trên verso một trang, cong theo điểm chạm trên/dưới; clip verso một trang cố định để giảm công việc vẽ. Tách viền cứng/mềm với cùng độ ưu tiên CSS. Unit 109/109, build đạt, Quick chọn chính xác 27 ca/transport. Mẫu EPUB riêng 42 spine, SHA nguồn khớp, metadata phần 2 và 38 phần có khoảng nghỉ lặp; kiểm bằng DOM XML thay thế, không phải Chromium. Quick 51225535317 của 92cbc6e đã pass; Full 51225535375 còn một ca/transport vì test cũ đòi lề khung vật lý khi chuyển cuộn dọc, sửa tiêu chí thành trang phẳng sát mép và không tràn, không bỏ ca. Chưa xác nhận độ mượt trên Android thật, chưa merge/deploy.
+
 ## 23/12/2026 · Ràng buộc chế độ đọc P5
 
 Cuộn dọc luôn Trang phẳng, hiệu ứng phân trang tắt; khi quay lại Phân trang đặt Khung sách và khôi phục hiệu ứng đã chọn. Vẫn chọn được Trang phẳng trong Phân trang. Quy tắc chi tiết cuối KEYV_PROJECT_MEMORY.md. Unit 108/108 và build đạt; danh sách Quick 23 ca mỗi transport, bổ sung hai ca kiểm chế độ đọc và lưu cấu hình sách. Mã 92cbc6e; Chromium cục bộ thiếu binary. [Quick 51225535317](https://github.com/gitvcloudd/KeyV/actions/runs/51225535317) và [Full 51225535375](https://github.com/gitvcloudd/KeyV/actions/runs/51225535375) đang chạy tại thời điểm bàn giao. [HTML độc lập KeyV_v2.3.9_P5_ReadingMode_92cbc6e_2026-12-23.html](https://drive.google.com/file/d/1lO8wPrlRV7jfRZe4GMzx12rcp_7mi4B2/view?usp=drivesdk), 6284202 byte, SHA-256 291bd3c13365465895212a8f904969efceccef8fa1a42b3bf96c8dd18bb014b5. Chưa nghiệm thu Android thật, chưa merge/deploy.

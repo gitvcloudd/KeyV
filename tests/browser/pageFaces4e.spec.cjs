@@ -97,7 +97,8 @@ for (const [mode, columns, width, height] of [['single',1,390,704], ['double',2,
         const probe = await page.locator(stack).evaluate(el => ({
           hidden: el.inert && el.getAttribute('aria-hidden') === 'true',
           progress: Number(el.dataset.progress), ids: el.querySelectorAll('[id]').length,
-          blank: [...el.querySelectorAll('[data-face]:not([data-range])')].map(f => [f.dataset.face, f.textContent]),
+          blank: [...el.querySelectorAll('[data-face]:not([data-range])')].map(f => [f.dataset.face, f.dataset.page ?? null]),
+          ghost: el.querySelector('[data-face=back] .reader-verso-ghost .reader-turn-ink')?.textContent,
           faces: [...el.querySelectorAll('[data-face][data-range]')].map(f => ({
             role: f.dataset.face, page: Number(f.dataset.page), ...JSON.parse(f.dataset.range),
             ink: f.querySelector('.reader-turn-ink').textContent,
@@ -110,7 +111,9 @@ for (const [mode, columns, width, height] of [['single',1,390,704], ['double',2,
         // Reversing reuses the same physical sheet and moves the crease back.
         const left = Math.min(start, target);
         const right = Math.max(start, target);
-        expect(probe.blank).toEqual(columns === 1 ? [['back', '']] : []);
+        expect(probe.blank).toEqual(columns === 1 ? [['back', null]] : []);
+        if(columns===1) expect(probe.ghost).toBe(probe.faces.find(f=>f.role==='front').ink);
+        else expect(probe.ghost).toBeUndefined();
         const expected = columns === 1 ? {front:left, base:right}
           : {front:left+1, back:right, base:right+1, ...(direction < 0 ? {still:left} : {})};
         expect(probe.faces).toHaveLength(Object.keys(expected).length);

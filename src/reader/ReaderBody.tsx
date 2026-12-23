@@ -10,7 +10,7 @@ import { indexChapter } from './textAddress';
 import type { ReaderPagination } from './paginationTypes';
 import '../styles/reader-pagination.css';
 
-import { epubLayout, epubBlockPresentation } from './epubPresentation';
+import { epubLayout, epubBlockPresentation, regularEpubSpacing } from './epubPresentation';
 import { Block, notesFor, Opening, Preface } from './ReaderContent';
 import { Note, ReaderNote } from './ReaderNote';
 import '../styles/reader-content.css';
@@ -82,11 +82,12 @@ const Body: React.FC<BodyProps> = ({ book, chapter, previous, next, preview, act
     if (!chapter) return;
     const actions = { notes: notesFor(chapter), open: setNote, visit: !preview && linkFormats.has(book.format) ? visit : undefined };
     const layout = book.format==='EPUB' ? epubLayout(chapter,book.title) : undefined;
+    const regularGaps=!!layout && regularEpubSpacing(chapter);
     const end = chapter.role === 'volume' ? 'Hết quyển' : chapter.role === 'part' ? 'Hết phần' : 'Hết chương';
     return <>
       {columns > 0 && (chapter.chapterIndex === (session.firstReadable ?? 1) || preview) && <Preface summary={book.summary}/>}
       {!layout?.omitGenerated && <Opening epub={!!layout} chapter={chapter} preview={preview} />}
-      {chapter.blocks.map((block, i) => <div key={source[i].id} data-epub-gap={block.epubGapBefore || undefined} data-reader-block={source[i].id}>
+      {chapter.blocks.map((block, i) => <div key={source[i].id} data-epub-metadata={layout?.metadataPage || undefined} data-epub-gap={block.epubGapBefore && !regularGaps || undefined} data-reader-block={source[i].id}>
         <Block presentation={layout ? epubBlockPresentation(chapter,layout,i) : undefined} block={block} source={source[i].text} actions={actions} previous={chapter.blocks[i - 1]} />
       </div>)}
       {(!layout || preview) && <p className="reader-section-end">{preview ? 'Hết phần đọc thử' : end}</p>}

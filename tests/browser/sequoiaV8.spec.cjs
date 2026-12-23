@@ -55,6 +55,8 @@ for(const width of [1440,390]){
       return {live:pos([...row.querySelectorAll('b')].at(-1)),front:pos(front),
         base:pos(document.querySelector('[data-face=base] .printed-row b')),
         back:document.querySelector('[data-face=back] .printed-row b')?.textContent,
+        ghostHeader:document.querySelector('[data-face=back] .reader-verso-ghost .printed-row[data-position=head]')?.textContent,
+        frontHeader:document.querySelector('[data-face=front] .printed-row[data-position=head]')?.textContent,
         z:getComputedStyle(row).zIndex};
     });
     const r=await read();
@@ -63,6 +65,7 @@ for(const width of [1440,390]){
     for(const i of [1,2])expect(Math.abs(r.front[i]-r.live[i])).toBeLessThan(1);
     expect(+r.base[0]).toBe(+r.live[0]+(width===390?1:2));
     if(width!==390)expect(+r.back).toBe(+r.live[0]+1);
+    else expect(r.ghostHeader).toBe(r.frontHeader);
     await page.evaluate(()=>window.effects.forEach(a=>a.currentTime=a.effect.getTiming().duration*.55));
     if(process.env.KEYV_FRAME)await page.screenshot({path:process.env.KEYV_FRAME+width+edge+'.png'});
     await page.evaluate(()=>window.effects.forEach(a=>a.finish()));

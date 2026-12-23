@@ -287,3 +287,54 @@ test('P5 EPUB: typography presets and structural recovery preserve book content'
   await expect(reader.getByText('Khép lại',{exact:true}).last()).toBeInViewport();
   expect(await stored(page,'chapters',id+':2')).toEqual(chapter);
 });
+
+
+test('P5 EPUB: publication credits and imported hard/soft boards keep the same reading geometry',async({page},info)=>{
+  const data=sample({metadata:true}),id=idOf(data);
+  await page.addInitScript(()=>localStorage.setItem('keyv.animate','no'));
+  await durableReady(page);
+  await page.getByRole('button',{name:'Nguồn & Tệp',exact:true}).click();
+  await page.locator('input[type=file][accept*=".epub"]').setInputFiles({name:'publication.epub',mimeType:'application/epub+zip',buffer:data});
+  await expect.poll(()=>stored(page,'chapters',id+':1')).not.toBeNull();
+  const chapter=await stored(page,'chapters',id+':1');
+  await page.reload();
+  await page.getByRole('button',{name:'Tìm kiếm',exact:true}).click();
+  await page.getByRole('textbox',{name:'Tìm kiếm nhanh'}).fill('Sách EPUB kiểm thử');
+  await page.locator('.smart-shelf-tile').filter({hasText:'Sách EPUB kiểm thử'}).click();
+  await page.locator('[data-chapter-key="'+id+':1"]').click();
+  const reader=page.locator('[data-keyv-reader]');
+  await expect(reader).toHaveAttribute('data-phase','content');
+  await page.setViewportSize({width:430,height:691});
+  const credits=reader.locator('.reader-pages:not(.reader-turn-measure) .epub-credit');
+  await expect(credits).toHaveCount(6);
+  for(const p of await credits.all()){
+    await expect(p).toHaveCSS('text-align','center');
+    await expect(p).toHaveCSS('text-indent','0px');
+  }
+  await expect(reader.locator('.epub-title')).toHaveText('THÔNG TIN EBOOK');
+  await expect(reader.locator('.epub-scene')).toHaveText('—★—');
+  await showTools(page);
+  const choose=async name=>{
+    await reader.getByRole('button',{name:'Tùy chỉnh đọc',exact:true}).click();
+    await reader.getByRole('button',{name:'Trang',exact:true}).click();
+    await reader.getByRole('button',{name,exact:true}).click();
+    await expect.poll(async()=> (await stored(page,'books',id)).bindingMode).toBe(name==='Bìa cứng'?'hardcover':'paperback');
+    await reader.getByRole('button',{name:'Đóng tùy chỉnh'}).click();
+  };
+  const geometry=()=>reader.locator('.reader-pages:not(.reader-turn-measure)').boundingBox();
+  const print=()=>reader.locator('.reader-case').evaluate(el=>{
+    const s=getComputedStyle(el); return {border:s.borderTopWidth,color:s.borderTopColor,background:s.backgroundColor};
+  });
+  await choose('Bìa cứng');
+  await expect(reader).toHaveClass(/binding-hardcover/);
+  const hard=await print(),original=await geometry();
+  await require('./reader-fixture.cjs').evidence(page,info,'import-hardcover-430');
+  await choose('Bìa mềm');
+  await expect(reader).toHaveClass(/binding-paperback/);
+  const soft=await print();
+  expect(parseFloat(hard.border)).toBeGreaterThan(parseFloat(soft.border));
+  expect(hard.color).not.toBe(soft.color);
+  expect(await geometry()).toEqual(original);
+  await require('./reader-fixture.cjs').evidence(page,info,'import-paperback-430');
+  expect(await stored(page,'chapters',id+':1')).toEqual(chapter);
+});

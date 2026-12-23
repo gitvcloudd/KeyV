@@ -74,9 +74,9 @@ test('edge is wider and upper and lower pulls lift differently', async ({page}, 
     await touch('touchCancel');
     await expect(layer).toHaveCount(0);
   }
-  // The crease stays below the centre on both passes. The grip controls its slope.
-  expect(angles[0]).toBeGreaterThan(.055);
-  expect(angles[1]).toBeGreaterThan(angles[0]);
-  expect(angles[1]).toBeGreaterThan(.055);
-  expect(angles[2]).toBeGreaterThan(.055);
+  // Top and bottom grabs now produce opposite slopes on the same physical
+  // fold. Rewinding an upper grab must have the same sign.
+  expect(angles[0]).toBeLessThan(-.04);
+  expect(angles[1]).toBeGreaterThan(.04);
+  expect(angles[2]).toBeLessThan(-.04);
 });

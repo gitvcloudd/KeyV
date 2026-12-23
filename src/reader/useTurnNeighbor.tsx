@@ -4,7 +4,7 @@ import { adjacentChapter } from './adjacentChapter';
 import { useReaderNavigation } from './ReaderNavigation';
 import { indexChapter } from './textAddress';
 import { ProsePaginator } from './ProsePaginator';
-import { epubLayout, epubBlockPresentation } from './epubPresentation';
+import { epubLayout, epubBlockPresentation, regularEpubSpacing } from './epubPresentation';
 import { Block, notesFor, Opening, Preface } from './ReaderContent';
 import type { ReaderPagination, NeighborView } from './paginationTypes';
 
@@ -60,6 +60,7 @@ function Measure({ stage, fallback, summary }: { stage: Stage; fallback: string;
   const { chapter, signal, columns, end } = stage;
   const {session}=useReaderNavigation();
   const layout=session.book.format==='EPUB' ? epubLayout(chapter,fallback) : undefined;
+  const regularGaps=!!layout && regularEpubSpacing(chapter);
   const source = indexChapter(chapter);
   const actions = { notes: notesFor(chapter), open: () => {} };
   useLayoutEffect(() => {
@@ -84,7 +85,7 @@ function Measure({ stage, fallback, summary }: { stage: Stage; fallback: string;
     <article className="reader-prose"><div className="reader-page-flow">
       {chapter.chapterIndex === (session.firstReadable ?? 1) && <Preface summary={summary}/>}
       {!layout?.omitGenerated && <Opening epub={!!layout} chapter={chapter} preview={false} />}
-      {chapter.blocks.map((block, i) => <div key={source[i].id} data-epub-gap={block.epubGapBefore || undefined} data-reader-block={source[i].id}>
+      {chapter.blocks.map((block, i) => <div key={source[i].id} data-epub-metadata={layout?.metadataPage || undefined} data-epub-gap={block.epubGapBefore && !regularGaps || undefined} data-reader-block={source[i].id}>
         <Block presentation={layout ? epubBlockPresentation(chapter,layout,i) : undefined} block={block} source={source[i].text} actions={actions} previous={chapter.blocks[i - 1]} />
       </div>)}
     </div></article>

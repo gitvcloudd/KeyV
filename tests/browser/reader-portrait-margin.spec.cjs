@@ -66,6 +66,8 @@ test('4B portrait paper leaves symmetric space and keeps settled text and contro
   await page.setViewportSize({ width: 390, height: 844 });
   await showTools(page);
   await setReadingMode(page, 'scroll');
-  expect((await metrics()).outer).toEqual(untouched.outer);
+  await expect(reader).toHaveAttribute('data-frame','flat');
+  expect((await metrics()).outer).toEqual([0,0]);
+  expect((await metrics()).overflow).toBe(0);
   await info.attach('portrait-paper-insets', {body: JSON.stringify(proof),contentType:'application/json'});
 });

@@ -417,3 +417,9 @@ P5 chưa được nghiệm thu về trải nghiệm đọc. Người dùng xác 
 - Cuộn dọc bắt buộc Trang phẳng, tắt hiệu ứng chuyển trang kể cả với thiết lập cũ lưu Khung sách/Lật giấy. Khóa nút Khung sách; ẩn nhóm hiệu ứng lật và lựa chọn bìa/cử chỉ phân trang. Cuộn dọc vẫn có đường về thông tin và bìa sách.
 - Mỗi lần chuyển từ Cuộn dọc sang Phân trang, mặc định Khung sách. Trong Phân trang có thể chọn Trang phẳng và dùng Lật giấy, Trượt hoặc Tắt. Giữ lựa chọn hiệu ứng phân trang trước đó; không ghi đè thành Tắt khi cuộn dọc. Đổi số cột hoặc mở lại sách đang ở Phân trang không đặt lại khung đã chọn. Hiệu ứng phóng từ kệ tới bìa là hiệu ứng riêng, giữ như trước.
 - Giữ mốc đọc và cài đặt khác. Áp dụng chung cho nút chọn chế độ trên thanh công cụ và trong bảng tùy chỉnh. Kiểm thử hồi quy yêu cầu trạng thái hiển thị, lựa chọn bị khóa, lưu theo sách và mở lại, không chỉ kiểm tra nút.
+
+## 24/12/2026 · Tiêu chí P5 sau ảnh Tam Thể
+
+Trang thông tin xuất bản/ebook cần có bố cục riêng, không thụt lề luân phiên giữa nhãn và giá trị. Phân biệt khoảng trắng lặp lại do cách xuất ebook với ngắt cảnh có nghĩa. Phần chữ đầu, tiêu đề, đoạn và mốc ký tự phải đồng nhất giữa bản đọc, bản đo và mặt giấy lật. Lật giấy cần có vùng cong theo vị trí chạm, đầu trang/chân trang in trên mặt giấy và di chuyển cùng mặt đó, không cố định phía trên lớp lật; mặt sau một trang thể hiện bóng chữ nhẹ của tờ hiện tại, không phải nội dung trang đích lặp lại. Gáy, viền, mép bìa cứng/bìa mềm phải nhìn khác rõ ngay trên sách import, giữ khổ và mốc đọc khi đổi kiểu. Giữ quyền lựa chọn Trang phẳng và hiệu ứng trên Phân trang; Cuộn dọc vẫn bắt buộc phẳng.
+
+Mẫu Tam Thể lấy từ Drive riêng (không xác nhận cùng ấn bản ảnh) chạy prepareBook với DOM XML thay thế, 42 mục spine và SHA-256 nguồn khớp; nhận diện phần 2 gồm 32 block ngắn là thông tin, 38 mục có khoảng nghỉ lặp dày. Không đưa ebook, văn bản, ảnh hoặc ID nguồn vào GitHub. Không coi đây là kiểm thử trực quan.

@@ -84,3 +84,13 @@
 html .reader-portal[data-keyv-reader][data-zooming] { background: transparent !important; }
 .reader-arrival-desk { position:absolute; inset:0; z-index:-1; pointer-events:none; }
 body:has(.reader-portal[data-zooming]) .kv-hit[aria-pressed=true] + .kv-pose { visibility:hidden; }
+
+
+/* The reverse is a paper impression: never an accessible page or another
+   destination. The header travels in exactly the same transform as its ink. */
+.reader-verso-ghost {
+  position:absolute; inset:0; overflow:hidden; transform:scaleX(-1);
+  opacity:.10; pointer-events:none;
+}
+.reader-portal[data-dark-paper=true] .reader-verso-ghost {opacity:.065}
+.reader-turn-face[data-face=back] {background-color:var(--reader-paper)}

@@ -25,6 +25,9 @@
 .reader-portal[data-paper][data-frame=physical].binding-paperback .reader-book-shell {
   --board-lip: 1px;
 }
+.reader-portal[data-dark-paper=false][data-frame=physical].binding-paperback .reader-book-shell:not([data-columns="2"]) {
+  --paper-surface: linear-gradient(90deg,#25232112,#25232128 4px,#2523210d 8px,transparent 16px,transparent calc(100% - var(--fore-edge)),#2523210b);
+}
 .reader-portal[data-dark-paper=true][data-frame=physical] .reader-book-shell {
   --paper-slope: #080808;
   --paper-surface: linear-gradient(90deg, #0003, #0006 6px, #0004 10px, transparent 22px,
@@ -46,8 +49,17 @@
   .reader-stage .reader-book-shell .reader-case {
   box-shadow: none;
 }
-.reader-portal[data-frame=physical].binding-paperback .reader-stage .reader-book-shell .reader-case {
-  inset: 0 -1px; border-width: 0 1px; background: var(--reader-paper);
+/* Binding is a real material choice, including imported books with generic art.
+   Use the same selector depth as the base board (the former paperback rule
+   lost the cascade). The board extends behind the page without moving ink. */
+.reader-portal[data-keyv-reader][data-paper][data-frame=physical].binding-hardcover .reader-stage .reader-book-shell .reader-case {
+  inset: -2px -3px; border: 2px solid color-mix(in srgb, var(--reader-case) 62%, #20232c);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--reader-case) 76%, #15191f);
+}
+.reader-portal[data-keyv-reader][data-paper][data-frame=physical].binding-paperback .reader-stage .reader-book-shell .reader-case {
+  inset: 0 -1px; border: 1px solid color-mix(in srgb, var(--reader-paper) 82%, var(--reader-ink));
+  border-radius: 1px; background: var(--reader-paper);
 }
 .reader-portal[data-keyv-reader][data-paper] .reader-stage .reader-book-shell .reader-case::after { display: none; }
 

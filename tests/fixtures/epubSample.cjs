@@ -1,6 +1,6 @@
 const {zip}=require('./epubZip.cjs');
 const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p1sAAAAASUVORK5CYII=','base64');
-function sample({version='3.0',fixed=false,encrypted=false,oversizedToc=false,fonts=false,frontMatter=false,structured=false,svg=null}={}) {
+function sample({version='3.0',fixed=false,encrypted=false,oversizedToc=false,fonts=false,frontMatter=false,structured=false,metadata=false,svg=null}={}) {
   const nav=version.startsWith('3')?
     {name:'OPS/nav.xhtml',text:'<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops"><body><nav epub:type="toc"><ol><li><a href="ch1.xhtml">Mở đầu</a><ol><li><a href="ch2.xhtml#second">Tiếp theo</a><ol><li><a href="ch2.xhtml#inside">Điểm giữa đoạn</a></li><li><a href="ch2.xhtml#missing">Mục mất đích</a></li></ol></li></ol></li></ol></nav></body></html>'}:
     {name:'OPS/toc.ncx',text:'<ncx xmlns="http://www.daisy.org/z3986/2005/ncx/"><navMap><navPoint id="n1"><navLabel><text>Mở đầu</text></navLabel><content src="ch1.xhtml"/><navPoint id="n2"><navLabel><text>Tiếp theo</text></navLabel><content src="ch2.xhtml#second"/><navPoint id="n3"><navLabel><text>Điểm giữa đoạn</text></navLabel><content src="ch2.xhtml#inside"/></navPoint><navPoint id="n4"><navLabel><text>Mục mất đích</text></navLabel><content src="ch2.xhtml#missing"/></navPoint></navPoint></navPoint></navMap></ncx>'};
@@ -48,6 +48,12 @@ function sample({version='3.0',fixed=false,encrypted=false,oversizedToc=false,fo
     items.find(x=>x.name==='OPS/ch2.xhtml').text=page('<body epub:type="chapter"><h1>Mở đầu</h1><h2>Lời dẫn</h2>'+
       '<p>Ngày đầu tiên của mùa xuân, con đường rợp bóng cây và nắng vàng.</p><p><br/></p><p>* * *</p>'+
       '<p>Chữ vẫn đầy đủ.<br/>Dòng tiếp theo.</p><h2>Khép lại</h2><p>Đoạn kết.</p></body>');
+  }
+  if(metadata) {
+    items.find(x=>x.name==='OPS/ch1.xhtml').text='<html xmlns="http://www.w3.org/1999/xhtml"><body>'+
+      '<p><strong>THÔNG TIN EBOOK</strong></p><p><img src="img.png"/></p>'+
+      '<p>Tên sách</p><p><strong>Mùa xuân</strong></p><p> </p><p>Tác giả</p><p><strong>Người viết</strong></p>'+
+      '<p>Dịch giả</p><p><strong>Người dịch</strong></p><p>—★—</p></body></html>';
   }
   return zip(items);
 }
