@@ -2,7 +2,7 @@
 
 ## 23/12/2026 · Ràng buộc chế độ đọc P5
 
-Cuộn dọc luôn Trang phẳng, hiệu ứng phân trang tắt; khi quay lại Phân trang đặt Khung sách và khôi phục hiệu ứng đã chọn. Vẫn chọn được Trang phẳng trong Phân trang. Quy tắc chi tiết cuối KEYV_PROJECT_MEMORY.md. Unit 108/108 và build đạt; danh sách Quick 23 ca mỗi transport, bổ sung hai ca kiểm chế độ đọc và lưu cấu hình sách. Chromium cục bộ thiếu binary; chờ kết quả Actions trên mã mới. Chưa nghiệm thu Android thật, chưa merge/deploy.
+Cuộn dọc luôn Trang phẳng, hiệu ứng phân trang tắt; khi quay lại Phân trang đặt Khung sách và khôi phục hiệu ứng đã chọn. Vẫn chọn được Trang phẳng trong Phân trang. Quy tắc chi tiết cuối KEYV_PROJECT_MEMORY.md. Unit 108/108 và build đạt; danh sách Quick 23 ca mỗi transport, bổ sung hai ca kiểm chế độ đọc và lưu cấu hình sách. Mã 92cbc6e; Chromium cục bộ thiếu binary. [Quick 51225535317](https://github.com/gitvcloudd/KeyV/actions/runs/51225535317) và [Full 51225535375](https://github.com/gitvcloudd/KeyV/actions/runs/51225535375) đang chạy tại thời điểm bàn giao. [HTML độc lập KeyV_v2.3.9_P5_ReadingMode_92cbc6e_2026-12-23.html](https://drive.google.com/file/d/1lO8wPrlRV7jfRZe4GMzx12rcp_7mi4B2/view?usp=drivesdk), 6284202 byte, SHA-256 291bd3c13365465895212a8f904969efceccef8fa1a42b3bf96c8dd18bb014b5. Chưa nghiệm thu Android thật, chưa merge/deploy.
 
 ## 23/12/2026 · P5 mở rộng cấu trúc EPUB và phong cách dàn trang
 
