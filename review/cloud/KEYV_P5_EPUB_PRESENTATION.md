@@ -13,3 +13,11 @@ Xem KEYV_PROJECT_MEMORY.md, mục 23/12/2026. Cần nghiệm thu trực quan tr�
 
 ## Nghiệm thu
 Unit 107/107; build standalone/PWA shell. Smoke 21 ca/transport, có ca mới nguồn EPUB có phần thiếu, hai cấp tiêu đề, khoảng ngắt, bìa/nhan đề và tùy chỉnh per-book. Full theo SHA mới. Kiểm tra corpus riêng bằng XML ElementTree và marker độc lập; Chromium cục bộ chưa có binary. Không gọi đây là nghiệm thu Android. Còn phải đánh giá các ấn bản EPUB đóng gói lỗi, CSS nguồn có ý nghĩa nhưng chưa được projector hỗ trợ, SVG nhiều lớp, nhận diện tiểu mục khi source không cung cấp heading, cải thiện lựa chọn phong cách và phân trang lật hai chiều bằng ảnh thực.
+
+## Kết quả theo mã sản phẩm 1323055
+- Quick 51211103709: 107/107 unit, build, 21/21 HTML, 21/21 HTTP, PWA 2/2, corpus công khai 6/6. JSON xác nhận zero skipped / unexpected / flaky cho ba bộ Playwright. Lỗi AbortError trước đây đã qua.
+- Full 51211103723: bốn shard lần lượt 54, 46, 48, 49 ca trên mỗi transport; 394/394 lượt đều đạt. PWA 2/2; Drive đã lưu bằng chứng cả bốn shard.
+- Corpus riêng cục bộ với XML ElementTree: 6 mẫu đọc được, 3175 phần, 6312 mốc đầu/cuối khớp oracle; một mẫu SVG phức tạp vẫn bị từ chối trước ghi. Thử thêm bản Khu Rừng Đen Tối trên Drive (khác ấn bản ảnh anh gửi) nhận diện cover trùng và bắt đầu phần 2. Đây là đối chiếu bộ nhập, không phải chạy browser trên ebook cá nhân.
+- [Quick manifest](https://drive.google.com/open?id=1ltuZL12e-r2MTO5L8rFFRUQUqgdqP7Uj): 3.771.027 byte, SHA-256 406d70649dc4cab628cddc508f1c136099e20a0398f362547314e7788aac50b6, tải về và kiểm tra đúng hash. Đã xem ảnh 430×691 ở cả hai transport. Mở đầu/tiểu mục, chữ cái N cùng dòng thân bài, dấu * * * có khoảng nghỉ, br của đoạn văn được giữ. Ca thử dùng EPUB tự tạo có cấu trúc tương ứng. Công cụ nổi hiện trong ảnh; chưa duyệt trên Samsung thật.
+- [HTML độc lập phiên bản 1323055](https://drive.google.com/file/d/1ZzpJJGR0evJ7yySSDiZ64T6wbt4XnTmv/view?usp=drivesdk), 6.283.980 byte, SHA-256 3ff2dac73ad854504f325733e19bb062889f7b42f0aaad63f0333a59d457205e. Link và kích thước đã xác nhận trong thư mục đích. Không chứa corpus thử riêng.
+- Chốt kỹ thuật của đợt bổ sung; P5 vẫn mở chờ đánh giá cấu trúc và kiểu dàn của nhiều ấn bản trên thiết bị thật. Không mở P6, merge hoặc deploy.

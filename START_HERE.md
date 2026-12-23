@@ -2,7 +2,7 @@
 
 ## 23/12/2026 · P5 mở rộng cấu trúc EPUB và phong cách dàn trang
 
-Theo phản hồi người dùng, chưa chốt P5. Tiêu chí nằm cuối KEYV_PROJECT_MEMORY.md. Bản kế tiếp bổ sung metadata vai trò và cấp tiêu đề, phục hồi mục lục từ phần/tiêu đề thực có đích, phân biệt ngắt dòng văn xuôi và thơ, giữ khoảng nghỉ và phân cảnh, bốn phong cách tự chọn theo sách. Đã qua 107 unit và build; ca trình duyệt mới chạy cùng smoke/full. Chi tiết ở [review/cloud/KEYV_P5_EPUB_PRESENTATION.md](review/cloud/KEYV_P5_EPUB_PRESENTATION.md). Bản trước 19d5541: Full thành công, Quick lỗi một ca HTML do promise animation bị hủy trước kiểm tra hình học; HTTP thành công. Bản mới chờ kết quả theo SHA, không merge/deploy.
+Theo phản hồi người dùng, chưa chốt P5. Tiêu chí nằm cuối KEYV_PROJECT_MEMORY.md. Bản kế tiếp bổ sung metadata vai trò và cấp tiêu đề, phục hồi mục lục từ phần/tiêu đề thực có đích, phân biệt ngắt dòng văn xuôi và thơ, giữ khoảng nghỉ và phân cảnh, bốn phong cách tự chọn theo sách. Mã 1323055: 107 unit, build; [Quick 51211103709](https://github.com/gitvcloudd/KeyV/actions/runs/51211103709) đạt 21/21 HTML, 21/21 HTTP, PWA 2/2 và corpus công khai 6/6; [Full 51211103723](https://github.com/gitvcloudd/KeyV/actions/runs/51211103723) đạt 197/197 HTML, 197/197 HTTP. Chi tiết ở [review/cloud/KEYV_P5_EPUB_PRESENTATION.md](review/cloud/KEYV_P5_EPUB_PRESENTATION.md). Bản trước 19d5541: Full thành công, Quick lỗi một ca HTML do promise animation bị hủy trước kiểm tra hình học; HTTP thành công. Ảnh 430 px ca mới đã được xem từ bằng chứng Quick (HTML và HTTP); chưa nghiệm thu máy thật. Đã gửi KeyV_v2.3.9_P5_EPUB_1323055_2026-12-23.html lên Drive, không merge/deploy.
 
 ## 23/12/2026 · P5 sau phản hồi phòng đọc EPUB
 
