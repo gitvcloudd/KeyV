@@ -25,7 +25,7 @@ import { ReaderFurniture } from './ReaderFurniture';
 import { PagedReaderTools } from './PagedReaderTools';
 import { ReaderGlass } from './ReaderGlass';
 import { useReadingStyle } from './useReadingStyle';
-import { lastPageMode, rememberPageMode } from './readingStyle';
+import { lastPageMode, rememberPageMode, styleForReadingMode, type ReadingStyle } from './readingStyle';
 import { PageNavigation, ReadingModePicker } from './PageNavigation';
 import type { ChapterEntry } from './adjacentChapter';
 import type { TextPoint } from './textAddress';
@@ -62,9 +62,14 @@ export const ReaderSurface: React.FC<{
   const [panel, setPanel] = useState<'settings' | 'navigator' | 'gestures'>();
   const returnTool = useRef<string | null>(null);
   const paperSize = usePaperSize(s.book.id, shell, settings.style.size, s.pageView === 'content', settings.style.inset);
-  // A continuous chapter needs no header until the reader explicitly requests one.
-  const options = settings.runningChosen || paperSize.mode !== 'scroll' ? settings
-    : { ...settings, style: { ...settings.style, running: 'off' as const } };
+  const options = {
+    ...settings,
+    style: styleForReadingMode(settings.style, paperSize.paged, settings.runningChosen),
+    choose<K extends Exclude<keyof ReadingStyle, 'paper'>>(key: K, choice: ReadingStyle[K]) {
+      if (!paperSize.paged && (key === 'frame' || key === 'motion')) return;
+      settings.choose(key, choice);
+    },
+  };
   const { style, paper, variables } = options;
   const [priorMode, setPriorMode] = useState(() => paperSize.mode === 'scroll' ? lastPageMode(s.book.id) : paperSize.mode);
   const api = useRef<ReaderPaginationApi | null>(null);
@@ -120,6 +125,9 @@ export const ReaderSurface: React.FC<{
     api.current?.cancel();
     setBoundaryMessage(undefined);
     if (mode !== 'scroll') {
+      // Returning to pagination starts with the book frame. Changing only
+      // the number of pages must not override a deliberate flat choice.
+      if (paperSize.mode === 'scroll') settings.choose('frame', 'physical');
       setPriorMode(mode);
       rememberPageMode(mode, s.book.id);
     }
@@ -251,7 +259,7 @@ export const ReaderSurface: React.FC<{
   return <div ref={root} className={`reader-portal binding-${binding}`} role="dialog" aria-modal="true"
     aria-label={`Phòng đọc · ${s.book.title}`} aria-busy={busy} tabIndex={-1}
     data-keyv-reader data-epub-font={settings.epubFont.family ? "loaded" : settings.epubFont.error ? "error" : settings.epubFont.selected ? "pending" : undefined} data-focused={tools.focused} data-searching={searching} aria-keyshortcuts={content ? ['Escape', 'F2', paperSize.paged && 'Space Shift+Space', viewCover && 'Alt+PageUp'].filter(Boolean).join(' ') : undefined}
-    data-paper={paper.id} data-dark-paper={!!paper.dark} data-frame={style.frame}
+    data-paper={paper.id} data-dark-paper={!!paper.dark} data-frame={style.frame} data-page-motion={style.motion}
     data-typography={settings.typography} data-initial-style={style.initialStyle} data-heading-style={style.headingStyle} data-drop-cap={style.dropCap} data-indent={style.indent}
     data-align={style.align} data-inset={style.inset || undefined} data-head={visible('head')} data-foot={visible('foot')}
     data-mode={paperSize.mode} data-paging={paperSize.paged} data-resizing={paperSize.locked} style={variables} data-phase={s.phase} data-from-cover={s.origin ? 'true' : undefined} data-reader-preview={s.preview}>
@@ -343,7 +351,7 @@ export const ReaderSurface: React.FC<{
           <button type="button" className="flow-link flow-cover" onClick={()=>onPhase('title')}>Trang tên sách ↓</button>}
         {content && paperSize.canDrag && !loading && ([-1, 1] as const).map(side =>
           <div key={side} className="reader-resize-grip" data-side={side} {...paperSize.handle(side)} />)}
-        <CoverMotion inside={coverInside.current} paged={paperSize.paged} animate={style.motion !== 'none'} book={s.book} phase={s.phase} origin={s.origin} shell={shell} onDone={onMotionEnd} />
+        <CoverMotion inside={coverInside.current} paged={paperSize.paged} animate={settings.style.motion !== 'none'} book={s.book} phase={s.phase} origin={s.origin} shell={shell} onDone={onMotionEnd} />
       </div>
     </main>
 

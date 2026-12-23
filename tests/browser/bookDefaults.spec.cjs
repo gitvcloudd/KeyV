@@ -43,7 +43,11 @@ test('book preferences survive reload and do not leak to another title',async({p
   await enter(page);
   await expect(room).toHaveAttribute('data-frame','flat');
   await expect(room).toHaveAttribute('data-mode','scroll');
-  await settings(page);await tap(page,'Phân trang');
+  await expect(room).toHaveAttribute('data-page-motion','none');
+  await settings(page);
+  await expect(button(page,'Khung sách')).toBeDisabled();
+  await tap(page,'Phân trang');
+  await expect(room).toHaveAttribute('data-frame','physical');
   await expect(button(page,'Trượt')).toHaveAttribute('aria-pressed','true');
 });
 test('launcher fans out, survives Aa and resets when the overlay is hidden',async({page},info)=>{

@@ -147,3 +147,18 @@ test('P5: typography choices and edits are scoped to the selected book and resto
   assert.equal(loadTypography('a').id,'default');
   assert.equal(values.size,2);
 });
+
+
+test('P5: effective scroll presentation cannot inherit a physical frame or turn animation', t => {
+  const { styleForReadingMode } = load('src/reader/readingStyle.ts');
+  const values = storage(t, {'keyv.reader.book.v1.a.frame':'physical','keyv.reader.book.v1.a.motion':'slide'});
+  const saved = loadReadingStyle('a');
+  for (const frame of ['physical','flat']) for (const motion of ['flip','slide','none']) {
+    const input = {...saved,frame,motion};
+    assert.equal(styleForReadingMode(input,true,false),input);
+    assert.deepEqual(styleForReadingMode(input,false,false),{...input,frame:'flat',motion:'none',running:'off'});
+    assert.deepEqual(styleForReadingMode(input,false,true),{...input,frame:'flat',motion:'none'});
+  }
+  assert.deepEqual(loadReadingStyle('a'),saved);
+  assert.equal(values.size,2);
+});

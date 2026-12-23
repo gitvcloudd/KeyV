@@ -411,3 +411,9 @@ P5 chưa được nghiệm thu về trải nghiệm đọc. Người dùng xác 
 - Nghiệm thu ở desktop và Galaxy A57, cỡ 360/430 px; kiểm tra cuộn, phân trang, lật hai chiều, đổi phong cách/font/cỡ chữ, mục lục, quay về bìa và phục hồi đúng mốc. Tôn trọng cài đặt tiêu đề và số trang; mặc định cùng đầu phải trên chế độ một trang, nếu người đọc chuyển số xuống chân thì tiêu đề vẫn cùng lề chữ.
 
 Đợt triển khai 1323055 đã qua 107 kiểm thử đơn vị, Quick 21/21 mỗi transport, Full 197/197 mỗi transport, PWA 2/2, 6 mẫu công khai; 6 mẫu EPUB riêng đối chiếu 6312 mốc không mất và một mẫu SVG phức tạp vẫn chưa hỗ trợ. Không nghiệm thu UI thay người dùng. Chi tiết và link HTML đúng phiên bản trong review/cloud/KEYV_P5_EPUB_PRESENTATION.md.
+
+## 23/12/2026 · Quy tắc chuyển chế độ phòng đọc P5
+
+- Cuộn dọc bắt buộc Trang phẳng, tắt hiệu ứng chuyển trang kể cả với thiết lập cũ lưu Khung sách/Lật giấy. Khóa nút Khung sách; ẩn nhóm hiệu ứng lật và lựa chọn bìa/cử chỉ phân trang. Cuộn dọc vẫn có đường về thông tin và bìa sách.
+- Mỗi lần chuyển từ Cuộn dọc sang Phân trang, mặc định Khung sách. Trong Phân trang có thể chọn Trang phẳng và dùng Lật giấy, Trượt hoặc Tắt. Giữ lựa chọn hiệu ứng phân trang trước đó; không ghi đè thành Tắt khi cuộn dọc. Đổi số cột hoặc mở lại sách đang ở Phân trang không đặt lại khung đã chọn. Hiệu ứng phóng từ kệ tới bìa là hiệu ứng riêng, giữ như trước.
+- Giữ mốc đọc và cài đặt khác. Áp dụng chung cho nút chọn chế độ trên thanh công cụ và trong bảng tùy chỉnh. Kiểm thử hồi quy yêu cầu trạng thái hiển thị, lựa chọn bị khóa, lưu theo sách và mở lại, không chỉ kiểm tra nút.

@@ -123,6 +123,14 @@ export type ReadingStyle = {
   motion: PageMotion; dropCap: boolean; indent: boolean; paragraphGap: number;
 };
 
+// Continuous reading has no book frame or page-turn animation. Keep the
+// saved paged choices intact so an older preference cannot leak into scroll.
+export function styleForReadingMode(style: ReadingStyle, paged: boolean, runningChosen: boolean): ReadingStyle {
+  return paged ? style : {
+    ...style, frame: 'flat', motion: 'none', running: runningChosen ? style.running : 'off',
+  };
+}
+
 const prefix = 'keyv.reader.style.v1.';
 function read(key: string) {
   try { return localStorage.getItem(key); } catch { return null; }

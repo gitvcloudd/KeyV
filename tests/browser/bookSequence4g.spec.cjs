@@ -66,6 +66,8 @@ test('4G.1: switching to scroll uses static cover and explicit navigation throug
   await page.getByRole('button',{name:'Cuộn dọc',exact:true}).click();
   await page.getByRole('button',{name:'Đóng tùy chỉnh'}).click();
   await expect(room(page)).toHaveAttribute('data-mode','scroll');
+  await expect(room(page)).toHaveAttribute('data-frame','flat');
+  await expect(room(page)).toHaveAttribute('data-page-motion','none');
   const box = await shell(page).boundingBox();
   const art = await page.locator('.reader-static-cover').boundingBox();
   expect(art.height).toBeLessThan(box.height);

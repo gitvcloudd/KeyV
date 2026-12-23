@@ -25,6 +25,8 @@ const CORE = [
   ['gestureModes.spec.cjs', 'same controls and physical bounds across scroll and page modes'],
   ['epubLongP5.spec.cjs', 'P5 EPUB: long novel 2471 sections retains distant links, notes and source'],
   ['ingestP5.spec.cjs', 'P5: reopen imported KVB, Markdown and UTF-16 text in the reader after reload'],
+  ['pageControls4e.spec.cjs', '4E: page effects belong to pagination only; preserve choices, frame and paged default'],
+  ['bookDefaults.spec.cjs', 'book preferences survive reload and do not leak to another title'],
   ['gestureModes.spec.cjs', 'Aa accepts one stationary touch without a compatibility click and ignores canceled gestures'],
 ];
 const identity = (file, title) => `${file}\u0000${title}`;

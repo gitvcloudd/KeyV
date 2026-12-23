@@ -217,7 +217,7 @@ function PageSettings({ options: { style, choose }, layout }: { options: Options
       <h3>Quyển sách</h3>
       <div className="reading-binding">
         <Group label="Khung trang">
-          <button aria-pressed={style.frame === 'physical'} onClick={() => choose('frame', 'physical')}>Khung sách</button>
+          <button aria-pressed={style.frame === 'physical'} disabled={!paged} onClick={() => choose('frame', 'physical')}>Khung sách</button>
           <button aria-pressed={style.frame === 'flat'} onClick={() => choose('frame', 'flat')}>Trang phẳng</button>
         </Group>
         {paged && layout.bindingEditable && <Group label="Kiểu bìa">
