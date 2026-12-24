@@ -434,3 +434,7 @@ Mẫu Tam Thể lấy từ Drive riêng (không xác nhận cùng ấn bản ả
 - Ba hạng mục còn chưa đạt theo đánh giá người dùng: bảo toàn thiết kế EPUB/dàn trang, hiệu ứng lật giấy, giả lập bìa cứng/mềm. Đầu/chân trang phải lật cùng giấy, tiến/lùi nhất quán, vùng cong và bóng hợp lý, không khựng khi thả tay. Bìa cứng và mềm khác rõ ở gáy/viền/mép, màu có thể lấy từ bìa sách, lựa chọn lưu theo sách; giữ bố cục và mốc đọc. Giữ toàn bộ quy tắc phân trang và cuộn dọc ngày 23/12. Nghiệm thu thực tế trên mobile (Galaxy A57) và desktop, chưa coi P5 đạt.
 
 - Phân nhóm cài đặt đã chốt: **Trang** giữ phong cách dàn trang và loại bìa (cứng/mềm), cùng các tùy chỉnh trình bày hiện có. **Sách này** đặt lựa chọn Định dạng KeyV (mặc định) / Nguyên bản EPUB và các tùy chọn riêng liên quan đến dữ liệu sách. Không chuyển phong cách dàn trang hoặc loại bìa sang Sách này; vị trí điều khiển không đổi quy tắc ghi nhớ theo từng sách.
+
+## 25/12/2026 · UI và hình học bìa
+
+Phản hồi độc giả về UI P5 chưa tích cực. Chủ dự án yêu cầu nghiên cứu LiquidGlassTabBars, xử lý header chìm vào cảnh nền, cải thiện hình học bìa/mặt cắt như chất lượng tham chiếu LaziBook/Khoaverse, giữ nguyên tỉ lệ bìa import và không cắt lẹm. Nghiên cứu và tiêu chí thử A/B/C ở [KEYV_P5_UI_RESEARCH.md](review/cloud/KEYV_P5_UI_RESEARCH.md). Chưa duyệt hướng UI mới, chưa triển khai mã. Giữ P5 Engine và quy tắc Trang/Sách này đã chốt.

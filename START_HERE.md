@@ -1,5 +1,9 @@
 # KeyV · Tiếp tục công việc trên Cloud
 
+## 25/12/2026 · Nghiên cứu UI P5 và bìa
+
+[KEYV_P5_UI_RESEARCH.md](review/cloud/KEYV_P5_UI_RESEARCH.md) ghi kết quả đối chiếu repo LiquidGlassTabBars, CSS KeyV, hình học bìa và Khoaverse, tiêu chí thử nghiệm UI trên nhánh riêng. Chưa thay mã hoặc nghiệm thu; tiếp tục các việc Engine P5 đã mở.
+
 ## 24/12/2026 · Quyết định P5 về hai chế độ trình bày EPUB
 
 Chủ dự án chốt **Định dạng KeyV là mặc định**, ưu tiên nhận diện cấu trúc và dàn sách tốt cho EPUB thô/tạp nham, giữ điểm nhấn có chủ đích của ấn bản đã biên tập. Người dùng có thể chọn Nguyên bản EPUB trong cài đặt riêng “Sách này”, lưu theo từng sách, không nhập lại hay mất mốc. Phong cách dàn trang và loại bìa vẫn thuộc cài đặt Trang. Đây là quyết định thiết kế, chưa triển khai hai chế độ trong mã. Các tiêu chí cập nhật ở cuối KEYV_PROJECT_MEMORY.md. Mẫu Tam Thể Yêu Kindle đã xác nhận nền tiêu đề xanh/chữ trắng và chữ đầu đen kích thước 5em đến từ CSS của EPUB; không nhầm với ấn bản EFF. Mở tiếp các việc dàn trang/nhận diện, bảo toàn CSS an toàn, điều hướng “Về chỗ cũ”, chống vuốt nhầm liên kết, cải thiện lật giấy và khác biệt bìa cứng/mềm. P5 chưa được nghiệm thu.
