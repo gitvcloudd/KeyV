@@ -1,5 +1,9 @@
 # KeyV · Tiếp tục công việc trên Cloud
 
+## 25/12/2026 · P5 chưa nghiệm thu trực quan
+
+[Xem tổng hợp Engine Core và tiêu chí nghiệm thu](review/cloud/KEYV_P5_CORE_AUDIT.md). Mã 788516a qua Quick, Full còn lệch kích thước khung trên HTML và HTTP. Đã xem ảnh mẫu và kiểm tra cấu trúc bản Yêu Kindle riêng. Chưa vận hành trực quan bản này trong trình duyệt ở lượt rà soát. Ưu tiên bảo toàn dữ liệu, nhận diện cấu trúc, dàn trang và thao tác, sau đó đánh giá lại trên cùng ấn bản bằng ảnh và video. Tách thiết kế lại UI chung khỏi P5.
+
 ## 25/12/2026 · Nghiên cứu UI P5 và bìa
 
 [KEYV_P5_UI_RESEARCH.md](review/cloud/KEYV_P5_UI_RESEARCH.md) ghi kết quả đối chiếu repo LiquidGlassTabBars, CSS KeyV, hình học bìa và Khoaverse, tiêu chí thử nghiệm UI trên nhánh riêng. Chưa thay mã hoặc nghiệm thu; tiếp tục các việc Engine P5 đã mở.
