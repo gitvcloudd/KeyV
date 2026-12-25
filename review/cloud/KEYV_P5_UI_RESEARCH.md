@@ -20,7 +20,7 @@ Trạng thái: nghiên cứu và tiêu chí thử nghiệm; chưa thay CSS/Engin
 
 ## Hướng thử nghiệm UI
 
-A: Sequoia được tinh chỉnh đồng bộ về bo góc, đường viền, chiều sâu, trạng thái và chuyển động; giữ thanh điều hướng ổn định, làm rõ cấu trúc trang.
+A (chỉ đối chiếu lịch sử, đã loại khỏi hướng phát triển): Sequoia được tinh chỉnh đồng bộ về bo góc, đường viền, chiều sâu, trạng thái và chuyển động; giữ thanh điều hướng ổn định, làm rõ cấu trúc trang.
 
 B: Floating Glass có vùng chọn trượt, logo và cụm tiện ích rõ và tách cảnh theo từng vị trí. Một capsule nhóm các nút liên quan; lớp glass thích nghi nền; desktop giữ bố cục rộng, mobile nổi phía dưới với safe-area và vùng chạm đầy đủ. Phương án ưu tiên thử.
 
@@ -36,4 +36,4 @@ Thử header hai trạng thái: khi ở đầu trang, để cảnh hiện diện
 
 Chốt một thang bo góc theo loại điều khiển: capsule cho cụm điều hướng, nút biểu tượng tròn, panel có bo góc tương thích hình học, trường nhập và nút thao tác có hình dạng theo chức năng. Không dùng một kiểu nút cho mọi thứ. Dùng token chung cho màu chữ, viền, bóng, độ trong, focus, active và motion; giữ lớp kính riêng trên nội dung. Hiệu ứng khúc xạ chỉ dùng tại vùng nhỏ khi có hỗ trợ và hiệu năng ổn định; fallback nền mờ/đục chủ đích. Chuyển động có giảm chuyển động, giảm trong suốt, tương thích input bàn phím/cảm ứng. Tránh filter lồng nhau trên background chuyển động; đo hiệu năng thay vì tăng blur.
 
-So sánh A/B/C trên desktop 1440×900, 2560×1600 và mobile 360/390/430 px, Galaxy A57 thật nếu có. Kiểm đủ năm trạng thái ánh sáng, nền động bật/tắt, chữ tương phản cả cảnh sáng/tối, header khi cuộn, thanh địa chỉ di động thay đổi, chuyển tab, hover/drag sách, mở từ trang chủ/kho, popup phòng đọc, bìa nhiều tỉ lệ. Nghiệm thu bằng ảnh/video cùng kích cỡ, tốc độ khung hình/thời gian xử lý thao tác, và phản hồi độc giả về khả năng tìm nút, cảm nhận vật liệu và khả năng đọc. Không khẳng định đạt trước các thử nghiệm này. Chỉ đưa hướng được duyệt vào P5.
+So sánh A/B/C trên desktop 1440×900, 2560×1600 và mobile 360/390/430 px, Galaxy A57 thật nếu có. Kiểm đủ năm trạng thái ánh sáng, nền động bật/tắt, chữ tương phản cả cảnh sáng/tối, header khi cuộn, thanh địa chỉ di động thay đổi, chuyển tab, hover/drag sách, mở từ trang chủ/kho, popup phòng đọc, bìa nhiều tỉ lệ. Nghiệm thu bằng ảnh/video cùng kích cỡ, tốc độ khung hình/thời gian xử lý thao tác, và phản hồi độc giả về khả năng tìm nút, cảm nhận vật liệu và khả năng đọc. Không khẳng định đạt trước các thử nghiệm này. Theo [quyết định cập nhật](KEYV_P5_NEXT.md), tách thiết kế lại UI sang nhánh riêng sau P5.

@@ -1,5 +1,9 @@
 # KeyV · Bàn giao Cloud · 20/12/2026
 
+## 25/12/2026 · Đọc trước khi tiếp tục
+
+[Bàn giao P5 và UI](review/cloud/KEYV_P5_NEXT.md) tổng hợp quyết định, lý do, bằng chứng còn thiếu và ca đầu tiên cần tái hiện. P5 chưa nghiệm thu. Ưu tiên Engine và phòng đọc. Sau P5, thiết kế lại UI theo hướng Liquid Glass trên nhánh riêng. Sequoia là tài liệu lịch sử. Các mốc cũ bên dưới chỉ có giá trị theo từng phiên bản.
+
 ## 22/12/2026 · Kết quả hồi quy P5 trên codex/keyv-p5
 
 Mã sản phẩm `4eccbee`, kiểm thử `a1fda34`, công cụ đối chiếu và chẩn đoán `35a4fe1`. [Báo cáo từng ca và bằng chứng Drive](review/testing/P5_REGRESSION_20261222.md). [Full](https://github.com/gitvcloudd/KeyV/actions/runs/50875499581) đạt 312/384, gồm 156/192 HTML và 156/192 HTTP, còn 63 lượt lỗi có trong lịch sử và 9 ngoài danh sách. So với 2b2a5aa có 49 lượt đạt lại và 12 lượt mới lỗi. Không bỏ ca, không thay baseline.

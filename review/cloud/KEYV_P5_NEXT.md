@@ -1,0 +1,29 @@
+# Bàn giao KeyV cho phiên tiếp theo | 25/12/2026
+
+Repo gitvcloudd/KeyV, nhánh codex/keyv-p5. Lấy đầu nhánh mới nhất. Mốc rà soát b35d909 chỉ cập nhật tài liệu, mã ứng dụng được đánh giá là 788516a. Các kết quả xanh cũ chỉ áp dụng cho bản đã chạy. P5 còn mở. Chưa phát hành bản sửa mới từ lần rà soát. Không cần đọc lại chat để bắt đầu.
+
+## Vì sao ưu tiên P5
+
+Nếu lúc nhập đã làm phẳng cấu trúc và bỏ thông tin về thiết kế, đổi CSS trong phòng đọc không thể khôi phục chính xác ấn bản. Hơn nữa, một thay đổi dàn trang có thể dịch vị trí đọc, đích liên kết và điểm lật. Vì vậy ưu tiên sửa đường đi của dữ liệu tới trang sách, kiểm chứng trên cùng ấn bản rồi mới thay toàn bộ giao diện. Giữ P5 đủ phạm vi để sửa lỗi hiển thị, cử chỉ và bìa ngay trong phòng đọc.
+
+Đọc [kiểm kê đã triển khai](KEYV_P5_EPUB_PRESENTATION.md) cùng [lỗi và tiêu chí nghiệm thu](KEYV_P5_CORE_AUDIT.md). Một số cơ chế như bỏ bìa trùng đã có. Tái hiện lỗi rồi sửa tiếp, tránh viết lại phần đang hoạt động. Giữ tệp gốc, mốc ký tự, tương thích sách cũ và dữ liệu IndexedDB. KVB là lựa chọn tối ưu nội bộ. Không ép chuyển đổi.
+
+## Bắt đầu ở đâu khi được giao triển khai
+
+1. Dùng Tam The - Luu Tu Han.epub của Yêu Kindle trong Library hoặc kho ebook Drive riêng đã cấp quyền. Xác minh đúng ấn bản qua trang thông tin, mục lục 36 liên kết và chương 1 có nền xanh, chữ trắng, chữ U lớn bên trái. Không thay bằng bản khác cùng tên. Dùng tập 2 Khu Rừng Đen Tối cho trang tên, tác giả, mở đầu và mục lục phân cấp. Nếu thiếu đúng tệp, ghi rõ và tiếp tục ca độc lập. Không đưa sách, ảnh trang riêng hoặc thông tin truy cập lên Git hay artifact CI.
+2. Trước khi sửa, nhập bằng giao diện, chụp trạng thái đọc ẩn công cụ và hiện công cụ, kiểm tra đích mục lục và mở lại sách. Theo dấu từ importBook.ts qua bộ đọc EPUB, epubStyles.ts, dữ liệu lưu, khâu đo trang và hiển thị. So sánh với ảnh cùng đoạn ở LaziBook. Kiểm song song một EPUB thô để tránh tối ưu riêng cho một cuốn. Kiểm riêng lỗi khung 6 px so với 4 px trong bookWheel4g.spec.cjs. Không sửa kỳ vọng chỉ để qua kiểm thử.
+3. Thứ tự đề xuất A đến F cho đợt sửa này gồm toàn vẹn dữ liệu, cấu trúc, dàn trang, điều hướng, mô phỏng sách, sau cùng là lưu trữ, hiệu năng và hồi quy. Đây là nhóm việc, giữ nguyên các mốc phiên bản P5 đã có. Mỗi nhóm phải có kết quả trước và sau, phần chưa thử và lỗi còn mở. Một ca đổi màu viền đạt không chứng minh bìa đẹp. Ảnh tĩnh không chứng minh lật mượt. Xem lại video kéo chậm, nhanh, đảo chiều và hủy, cả đầu trang lẫn thân bài. Phân biệt máy thật và mô phỏng. Giao HTML độc lập ghi rõ phiên bản vào thư mục Drive thử nghiệm đã dùng khi có bản cần test.
+
+## Quyết định sản phẩm và phần còn mở
+
+KeyV mặc định cho mọi EPUB. Nhận diện chất lượng biên tập để giữ điểm nhấn nhất quán trong chế độ mặc định, không tự đổi chế độ vì thấy nhiều CSS. “Sách này” lưu lựa chọn Nguyên bản EPUB theo cuốn. “Trang” giữ phong cách dàn trang và loại bìa. Không gán đồng loạt chữ đầu đỏ đô. Phân trang khởi đầu với khung sách, cho phép trang phẳng và lật giấy. Cuộn dọc dùng trang phẳng, khóa khung và hiệu ứng. Giữ tên chương và số trang cùng góc phải, di chuyển cùng giấy. “Về chỗ cũ” là đề xuất gọn cho liên kết, cần thử với mục lục và chú thích. Phải phân biệt chạm với vuốt trước khi điều hướng.
+
+## UI sau P5
+
+Đọc [nghiên cứu UI, tài liệu tham chiếu và tiêu chí thử](KEYV_P5_UI_RESEARCH.md). Chủ dự án muốn bỏ ràng buộc Sequoia. Giữ những tương tác 4H đã được chấp nhận và làm lại hệ thống điều khiển theo hướng Liquid Glass trên nhánh riêng. Phản hồi độc giả về UI chưa tích cực. Giả thuyết thiết kế cần kiểm chứng là nút bo góc, vật liệu và trạng thái chọn thiếu nhất quán, header chìm vào cảnh sáng. Giữ cảnh nền và sách làm trọng tâm. Phân biệt kính điều khiển với giấy, bìa và gáy. Tránh thêm lớp mờ khắp nơi gây giảm tương phản và giật nền.
+
+Đề xuất thử trước cụm điều hướng nổi với một vùng chọn di chuyển giữa ba nhãn Trang chủ, Kho sách, Nguồn & tệp. Dùng biến hình có chọn lọc cho công cụ phụ. Ở đầu trang, tách logo và cụm nút khỏi nền theo độ sáng từng vùng. Khi cuộn, tăng độ ổn định của nền thanh công cụ mà không dịch vùng chạm. Kiểm trên nền sáng lẫn tối, thanh địa chỉ mobile co giãn và desktop rộng. Đây là phương án thử, chưa được duyệt thẩm mỹ.
+
+Giữ kệ cuộn ngang vô cực, đưa sách về giữa, tương tác nghiêng, nhô, tách sách lân cận và tiêu đề một dòng. Học Khoaverse về hình khối, LaziBook về trải nghiệm đọc. Tính mặt trước theo tỉ lệ ảnh thực rồi dựng gáy, cạnh và mặt cắt tương ứng ở kệ, kho, chi tiết và phòng đọc. Thử bìa ngang, vuông, dài, thiếu ảnh, không cắt chữ hay ép méo. Phân biệt bìa mềm và cứng cả khi đứng yên và lúc mở.
+
+Khi báo cáo cho chủ dự án, dùng tiếng Việt, xưng em gọi anh. Ưu tiên văn bản đơn giản và ảnh thật vì ứng dụng chat từng hiển thị mã minh họa thô. Không gộp nhánh hay triển khai công khai khi chưa được phép.

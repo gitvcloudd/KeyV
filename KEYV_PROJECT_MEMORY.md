@@ -1,5 +1,9 @@
 # KeyV · ghi nhớ hiện hành · 20/12/2026
 
+## 25/12/2026 · Đọc trước khi tiếp tục
+
+[Bàn giao P5 và UI](review/cloud/KEYV_P5_NEXT.md) tổng hợp quyết định, lý do, bằng chứng còn thiếu và ca đầu tiên cần tái hiện. P5 chưa nghiệm thu. Ưu tiên Engine và phòng đọc. Sau P5, thiết kế lại UI theo hướng Liquid Glass trên nhánh riêng. Sequoia là tài liệu lịch sử. Các mốc cũ bên dưới chỉ có giá trị theo từng phiên bản.
+
 ## 25/12/2026 · P5 chưa nghiệm thu trực quan
 
 [Xem tổng hợp Engine Core và tiêu chí nghiệm thu](review/cloud/KEYV_P5_CORE_AUDIT.md). Mã 788516a qua Quick, Full còn lệch kích thước khung trên HTML và HTTP. Đã xem ảnh mẫu và kiểm tra cấu trúc bản Yêu Kindle riêng. Chưa vận hành trực quan bản này trong trình duyệt ở lượt rà soát. Ưu tiên bảo toàn dữ liệu, nhận diện cấu trúc, dàn trang và thao tác, sau đó đánh giá lại trên cùng ấn bản bằng ảnh và video. Tách thiết kế lại UI chung khỏi P5.
