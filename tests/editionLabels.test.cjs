@@ -41,3 +41,10 @@ test('Only repeated book titles get neutral spine labels, without renumbering',(
   assert.equal(items[0].title,'Mùa hè 2');
   assert.equal(api.editionCatalog(items,'Mùa hè tập 1'),items);
 });
+
+test('Section sign and printed chapter agree only with equal number and full caption',()=>{
+  assert.ok(sameOpening('§VI. Mùa đông','CHƯƠNG VI. MÙA ĐÔNG'));
+  assert.ok(sameOpening('Chương 12: Về nhà','§ 12. Về nhà'));
+  assert.ok(!sameOpening('§VI. Mùa đông','Chương IV. Mùa đông'));
+  assert.ok(!sameOpening('§VI. Mùa đông','Chương VI. Mùa đông năm ấy'));
+});

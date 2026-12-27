@@ -24,6 +24,13 @@ export function sameOpening(a: string, b: string) {
   const left = editionLabel(a).toLocaleLowerCase('vi');
   const right = editionLabel(b).toLocaleLowerCase('vi');
   if (left === right) return true;
+  // The navigation may abbreviate "Chương VI." to "§VI.".
+  // Require both the printed ordinal and the complete trailing label.
+  const numbered=(s:string)=>/^(?:§\s*|chương\s+|chapter\s+)([ivxlcdm]+|\d+)[.:]?\s+(.+)$/u.exec(s);
+  if(left.startsWith('§')!==right.startsWith('§')) {
+    const l=numbered(left), r=numbered(right);
+    if(l && r && l[1]===r[1] && l[2]===r[2]) return true;
+  }
   const x = split(left), y = split(right);
   if (!x || !y || x[1] !== y[1]) return false;
   const suffix = (full: string, short: string) =>
