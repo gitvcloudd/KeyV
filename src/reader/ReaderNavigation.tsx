@@ -1,3 +1,4 @@
+import { useNavigationPress } from './useNavigationPress';
 import { withEditionPaint } from './editionPaint';
 import { createContext, useContext, useRef, type ReactNode, type MutableRefObject } from 'react';
 import { chapterMeta } from '../db/chapterCatalog';
@@ -12,8 +13,9 @@ import { isReaderChapter } from './validateContent';
 import { persistReaderPosition } from './persistence';
 
 type Origin = { phase?: 'cover' | 'title'; chapter: KvbChapterRecord; restore?: ReadingLocation; top?: number; notice?: string };
+type Visit = { origin: Origin; hit?: Hit; contents: boolean };
 export type NavigationState = {
-  excursion?: { origin: Origin; hit?: Hit };
+  excursion?: Visit & { previous: Visit[] };
   epoch?: number;
   restoreTop?: number;
 };
@@ -22,6 +24,8 @@ type Position = { point?: VisiblePoint; opening: boolean };
 type Target = { meta: KvbChapterMeta; location?: ReadingLocation; hash?: string; hit?: Hit; link?: true };
 export type Tool = 'toc' | 'find' | 'marks';
 type PanelMemory = {
+  spine?: boolean;
+  epub: { filter: string; folded: Set<string>; top: number; focus?: string };
   active: Tool; filter: string; folded: Set<string>; query: string; result?: SearchPage;
   scroll: Partial<Record<Tool, number>>; focus?: string;
 };
@@ -52,8 +56,9 @@ export function ReaderNavigation({ session, update, children }: {
   session: Session; children: ReactNode;
   update: (from: Session, patch: Partial<Session>, jump: boolean) => void;
 }) {
+  useNavigationPress();
   const read = useRef<() => Position>();
-  const memory = useRef<PanelMemory>({ active: 'toc', filter: '', folded: new Set(), query: '', scroll: {} });
+  const memory = useRef<PanelMemory>({ active: 'toc', filter: '', folded: new Set(), query: '', scroll: {}, epub: { filter: '', folded: new Set(), top: 0 } });
   const { book, chapter, preview, excursion } = session;
   const jump = (target: Origin, next?: Session['excursion']) => {
     window.dispatchEvent(new Event('keyv:flush-reader'));
@@ -80,20 +85,29 @@ export function ReaderNavigation({ session, update, children }: {
     if (!fresh.revision || !validItem(fresh, target) || (location && !matchesLocation(target, location)) ||
         (hash && hash !== await fingerprint(target))) throw new Error(changed);
     signal.throwIfAborted();
-    if (!hit && !link) {
+    if (!hit && !link && !excursion) {
       jump({ chapter: target, restore: location });
       return;
     }
     const position = read.current?.();
     const front = session.phase === 'cover' || session.phase === 'title' ? session.phase : undefined;
-    if (!excursion && !front && !position?.point && !position?.opening) {
+    if (!front && !position?.point && !position?.opening) {
       throw new Error('Trang này chưa có mốc chữ để quay lại. Hãy chuyển đến trang có chữ.');
     }
-    const origin = excursion?.origin ?? {
+    const origin = {
       chapter, phase: front, notice: session.notice, top: position?.point?.top,
       restore: position?.point && !position.opening ? sourceLocation(chapter, position.point) : undefined
     };
-    jump({ chapter: target, restore: location, notice: link ? 'Đang xem liên kết · Chưa ghi tiến độ.' : 'Đang xem kết quả · Chưa ghi tiến độ.' }, { origin, hit });
+    const contents = !!link && (chapter.epubRole === 'toc' ||
+      /^(mục lục|contents|table of contents)$/iu.test(chapter.title.normalize('NFC').trim()));
+    // Bound retained chapter snapshots, always keeping the original reading point.
+    const previous = excursion ? [...excursion.previous, {
+      origin: excursion.origin, hit: excursion.hit, contents: excursion.contents
+    }] : [];
+    if (previous.length > 7) previous.splice(1, 1);
+    const notice = hit ? 'Đang xem kết quả · Chưa ghi tiến độ.' :
+      link ? 'Đang xem liên kết · Chưa ghi tiến độ.' : 'Đang xem tạm · Chưa ghi tiến độ.';
+    jump({ chapter: target, restore: location, notice }, { origin, hit, contents, previous });
   };
 
   const finish = async (resume: boolean) => {
@@ -102,7 +116,9 @@ export function ReaderNavigation({ session, update, children }: {
     try {
       if (!resume) {
         if (!sameReaderSource(origin.chapter, await liveChapter(book.id, origin.chapter.key))) throw new Error(changed);
-        jump(origin);
+        const previous = excursion.previous.slice();
+        const last = previous.pop();
+        jump(origin, last && { ...last, previous });
         return;
       }
       window.dispatchEvent(new Event('keyv:flush-reader'));

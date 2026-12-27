@@ -11,7 +11,7 @@ export function ReaderSearchReturn() {
     try { await finish(resume); } finally { setBusy(false); }
   };
   return <div className="reader-return" role="group" aria-label={session.excursion?.hit ? "Xem kết quả" : "Xem liên kết"}>
-    <button type="button" disabled={busy} onClick={() => leave(false)}>Về câu cũ</button>
+    <button type="button" disabled={busy} onClick={() => leave(false)}>{session.excursion?.contents ? 'Về mục lục' : 'Về chỗ cũ'}</button>
     <button type="button" disabled={busy} onClick={() => leave(true)}>Đọc từ đây</button>
   </div>;
 }

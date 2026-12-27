@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useReaderNavigation } from './ReaderNavigation';
+import { useMemo, useState, useLayoutEffect, useRef } from 'react';
 import type { EpubReadingToc } from '../engine/epubToc';
 import type { KvbChapterMeta, ReadingLocation } from '../types/keyv';
 import { foldQuery } from './navigationModel';
@@ -8,8 +9,18 @@ export function EpubNavigatorTree({ items, catalog, revision, select, showSpine,
   items: EpubReadingToc[]; catalog: KvbChapterMeta[]; revision: string;
   select: (meta: KvbChapterMeta, location?: ReadingLocation) => void; showSpine: () => void;
 }) {
-  const [filter,setFilter]=useState('');
-  const [folded,setFolded]=useState<Set<string>>(new Set());
+  const { memory: { epub } } = useReaderNavigation();
+  const [filter,setFilter]=useState(epub.filter);
+  const [folded,setFolded]=useState(epub.folded);
+  const list = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = list.current!;
+    el.scrollTop = epub.top;
+    if (epub.focus) el.querySelector<HTMLElement>(`[data-epub-toc-key="${epub.focus}"]`)?.focus({ preventScroll: true });
+  }, [epub]);
+  useLayoutEffect(() => {
+    epub.folded = folded;
+  }, [epub, folded]);
   const byIndex=useMemo(()=>new Map(catalog.map(m=>[m.chapterIndex,m])),[catalog]);
   const rows=useMemo(()=>{
     const result: {item:EpubReadingToc; key:string; depth:number}[]=[];
@@ -29,11 +40,15 @@ export function EpubNavigatorTree({ items, catalog, revision, select, showSpine,
     ?? rows.find(r=>r.item.target?.chapterIndex===current))?.key;
   return <>
     <div className="nav-form">
-      <input type="search" aria-label="Lọc tiêu đề" placeholder="Lọc tiêu đề" value={filter} onChange={e=>setFilter(e.target.value)} />
+      <input type="search" aria-label="Lọc tiêu đề" placeholder="Lọc tiêu đề" value={filter} onChange={e=>{
+        epub.focus = undefined;
+        list.current!.scrollTop = epub.top = 0;
+        setFilter(epub.filter = e.target.value);
+      }} />
       <button type="button" onClick={showSpine}>Các phần</button>
     </div>
     <p className="nav-hint" role="status">{filter.trim()?rows.length+' tiêu đề phù hợp':'Mục lục gốc '+format+(supplemented?' · '+supplemented+' phần bổ sung':'')}</p>
-    <div className="nav-list" role="list" aria-label={'Mục lục gốc '+format}>
+    <div ref={list} onScroll={e=>{ epub.top = e.currentTarget.scrollTop; }} className="nav-list" role="list" aria-label={'Mục lục gốc '+format}>
       {rows.map(({item,key,depth})=>{
         const target=item.target;
         const meta=target && byIndex.get(target.chapterIndex);
@@ -50,6 +65,8 @@ export function EpubNavigatorTree({ items, catalog, revision, select, showSpine,
             aria-current={key===active ? 'location' : undefined} disabled={!available} title={label} onClick={()=>{
               if(!available || !meta || !target)return;
               const location=target.anchor ? {chapterKey:meta.key,contentRevision:revision,...target.anchor} : undefined;
+              epub.focus = key;
+              epub.top = list.current!.scrollTop;
               select(meta,location);
             }}><span>{label}</span>
             {!available && !item.children.length && <small>Chưa có đích</small>}

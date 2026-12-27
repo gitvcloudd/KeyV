@@ -207,7 +207,7 @@ export const ReaderProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const changeChapter = useCallback(async (direction: -1 | 1, preferred?: TextPoint, expected?: BoundaryGuard) => {
     const from = current.current;
     if (!from || from.phase !== 'content') return;
-    if (from.excursion) return 'Chọn “Đọc từ đây” để chuyển chương hoặc quay về câu cũ.';
+    if (from.excursion) return 'Chọn “Đọc từ đây” để chuyển chương hoặc quay về chỗ cũ.';
     const ticket = request.current;
     if (expected?.blocked) return expected.blocked;
     if (!expected) window.dispatchEvent(new Event('keyv:flush-reader'));

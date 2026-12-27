@@ -24,7 +24,7 @@ test('paged cover search can preview a result and return to the cover without sa
   await dialog.locator('[data-hit]').first().tap();
   await expect(room).toHaveAttribute('data-phase', 'content');
   await expect(room).toHaveAttribute('data-searching', 'true');
-  await room.getByRole('button', { name: 'Về câu cũ', exact: true }).tap();
+  await room.getByRole('button', { name: 'Về chỗ cũ', exact: true }).tap();
   await expect(room).toHaveAttribute('data-phase', 'cover');
   await expect(room).toHaveAttribute('data-searching', 'false');
   expect(await progress(page)).toEqual(before);

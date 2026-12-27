@@ -18,7 +18,8 @@ export function ReaderNavigator({ onClose }: { onClose: () => void }) {
   const [active, setActive] = useState<Tool>(memory.active);
   const [catalog, setCatalog] = useState<KvbChapterMeta[]>();
   const [source,setSource] = useState<OriginalBookSource>();
-  const [spine,setSpine] = useState(false);
+  const [spine,setSpine] = useState(!!memory.spine);
+  const [ready,setReady] = useState(false);
   const [error, setError] = useState('');
   const [generation, setGeneration] = useState(0);
   const [markCount, setMarkCount] = useState<number>();
@@ -45,10 +46,11 @@ export function ReaderNavigator({ onClose }: { onClose: () => void }) {
   useLayoutEffect(()=>{
     let mounted=true;
     setSource(undefined);
-    setSpine(false);
+
     if(!preview && ['EPUB','MOBI','AZW','PRC','AZW3','HTML','HTM','DOCX'].includes(book.format)) storageAdapter.getOriginalSource(book.id).then(value=>{
       if(mounted && value?.format===book.format && book.id==='local-'+value.sha256) setSource(value);
-    }).catch(()=>{ /* keep the verified spine available */ });
+    }).catch(()=>{ /* keep the verified spine available */ }).finally(()=>{ if(mounted) setReady(true); });
+    else setReady(true);
     return()=>{mounted=false};
   },[book.id,book.format,preview]);
   const outline = useMemo(() => readerOutline(
@@ -112,9 +114,9 @@ export function ReaderNavigator({ onClose }: { onClose: () => void }) {
     {error && <p className="nav-hint" role="alert">{error}</p>}
     {!catalog && !error && <p className="nav-hint" role="status">Đang đọc mục lục…</p>}
     {catalog && active === 'toc' && epub && !spine && <EpubNavigatorTree supplemented={outline.supplemented} current={chapter?.chapterIndex} format={book.format} items={epub} catalog={catalog}
-      revision={source!.sha256} select={(meta,location)=>visit({meta,location})} showSpine={()=>setSpine(true)} />}
-    {catalog && active === 'toc' && (!epub || spine) && <>
-      {epub && <div className="nav-form"><button type="button" onClick={()=>setSpine(false)}>Mục lục gốc {book.format}</button></div>}
+      revision={source!.sha256} select={(meta,location)=>visit({meta,location})} showSpine={()=>setSpine(memory.spine = true)} />}
+    {catalog && active === 'toc' && ready && (!epub || spine) && <>
+      {epub && <div className="nav-form"><button type="button" onClick={()=>setSpine(memory.spine = false)}>Mục lục gốc {book.format}</button></div>}
       <NavigatorTree items={sections!} select={meta => visit({ meta })} />
     </>}
     {catalog && active === 'find' && <NavigatorSearch items={catalog} refresh={() => setGeneration(g => g + 1)}

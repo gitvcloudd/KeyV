@@ -3,7 +3,7 @@ import { turnEdge, startsDrag, completesDrag, type TouchPolicy } from './turnEdg
 import type { ReaderPagination, ReaderPaginationApi } from './paginationTypes';
 
 type Gesture = {
-  pointer: number; x: number; y: number; peak: number; time: number;
+  link: boolean; pointer: number; x: number; y: number; peak: number; time: number;
   paper: HTMLElement; rect: DOMRect; first?: string; drag?: ReaderPaginationApi;
 };
 
@@ -41,10 +41,13 @@ export function useReaderGestures(ref: RefObject<HTMLElement>, enabled: boolean,
     interrupt.current = cancel;
     const available = () => !document.hidden && !hasSelection() && !root.querySelector('dialog[open]');
     const allowed = (el: Element | null) => !!el && !el.closest(protectedTarget);
+    const swipeLink = (e: PointerEvent, el: Element | null) =>
+      e.pointerType === 'touch' && columns && el?.closest('.reader-inline-link[role=link]') &&
+      !el.closest('button,dialog,.reader-table-scroll,pre,code');
     const down = (e: PointerEvent) => {
       cancel();
       if (!e.isPrimary || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey ||
-          !(e.target instanceof Element) || !root.contains(e.target) || !allowed(e.target) ||
+          !(e.target instanceof Element) || !root.contains(e.target) || (!allowed(e.target) && !swipeLink(e, e.target)) ||
           !available() || api.current?.busy()) return;
       const paper = e.target.closest<HTMLElement>('.reader-content-page');
       if (!paper) return;
@@ -58,7 +61,7 @@ export function useReaderGestures(ref: RefObject<HTMLElement>, enabled: boolean,
         e.preventDefault();
         text.focus({ preventScroll: true });
       }
-      active = { pointer: e.pointerId, x: e.clientX, y: e.clientY, time: e.timeStamp, peak: 0,
+      active = { link: !!swipeLink(e, e.target), pointer: e.pointerId, x: e.clientX, y: e.clientY, time: e.timeStamp, peak: 0,
         rect, paper, first: text.dataset.pageFirst };
     };
     const nearEdge = (g: Gesture, direction: number) =>
@@ -91,7 +94,7 @@ export function useReaderGestures(ref: RefObject<HTMLElement>, enabled: boolean,
       // screen edge. Only accept it on the desk, never on controls.
       const pastEdge = g.drag && hit?.closest('.reader-stage') && Math.abs(dx) >= g.rect.width / 4 &&
         e.clientY >= g.rect.top && e.clientY <= g.rect.bottom;
-      if (!allowed(hit) || (!g.paper.contains(hit) && !pastEdge)) return cancel();
+      if ((!allowed(hit) && !swipeLink(e, hit)) || (!g.paper.contains(hit) && !pastEdge)) return cancel();
       const duration = e.timeStamp - g.time;
       const same = () => {
         const r = g.paper.getBoundingClientRect();
@@ -107,7 +110,7 @@ export function useReaderGestures(ref: RefObject<HTMLElement>, enabled: boolean,
         g.drag.release(completesDrag(dx, dy, g.rect.width, duration, preferences.current, nearEdge(g, dx < 0 ? 1 : -1)));
         return;
       }
-      if (Math.max(Math.abs(g.peak), dy) > 9 || duration > 420) return;
+      if (g.link || !allowed(hit) || Math.max(Math.abs(g.peak), dy) > 9 || duration > 420) return;
       const edge = columns ? turnEdge(g.x, g.y, g.rect, preferences.current) : 0;
       const tap = () => {
         if (!same() || api.current?.busy()) return;

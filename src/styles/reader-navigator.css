@@ -300,3 +300,13 @@ html[data-theme=night] :is(.reader-nav-inner,.reader-return) {
   overflow-wrap:anywhere;
   -webkit-line-clamp:unset;
 }
+
+/* Temporary visits keep controls visible. Fit the paper between them so
+   neither the destination nor its last line is under a floating toolbar. */
+@media (max-width: 760px), (max-height: 520px) {
+  html .reader-portal[data-keyv-reader][data-searching=true] .reader-stage {
+    position: relative;
+    inset: auto;
+    padding-block: 0;
+  }
+}

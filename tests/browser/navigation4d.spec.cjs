@@ -109,7 +109,7 @@ test('4D: inspect an NFD match across runs, reflow, restore results and sentence
   await open(page);
   await expect(nav(page).locator('[data-hit]')).toBeFocused();
   await page.keyboard.press('Escape');
-  await button(page, 'Về câu cũ').click();
+  await button(page, 'Về chỗ cũ').click();
   await expect(chapterTitle(page)).toHaveText('Mốc kiểm tra 2.3.9');
   await setReadingMode(page, 'scroll');
   await expect.poll(() => visibleBlock(page)).toBe('p32');
