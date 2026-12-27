@@ -1,5 +1,9 @@
 # KeyV · Tiếp tục công việc trên Cloud
 
+## 27/12/2026 · Kế hoạch sửa P5 sau kiểm thử sách thật
+
+Đọc [kế hoạch 10 phiên và điều kiện nghiệm thu](review/cloud/KEYV_P5_REPAIR_PLAN.md) trước khi sửa. Bắt đầu A1 trên kho thử, kiểm riêng nhãn chương, mốc ký tự và đích mục lục. Mỗi phiên có kiểm tra trực tiếp trước/sau trên sách thật. Chưa triển khai đợt sửa, chưa nghiệm thu P5. Các mã A1 đến F2 là nhóm công việc, giữ nguyên phiên bản sản phẩm.
+
 ## 25/12/2026 · Đọc trước khi tiếp tục
 
 [Bàn giao P5 và UI](review/cloud/KEYV_P5_NEXT.md) tổng hợp quyết định, lý do, bằng chứng còn thiếu và ca đầu tiên cần tái hiện. P5 chưa nghiệm thu. Ưu tiên Engine và phòng đọc. Sau P5, thiết kế lại UI theo hướng Liquid Glass trên nhánh riêng. Sequoia là tài liệu lịch sử. Các mốc cũ bên dưới chỉ có giá trị theo từng phiên bản.

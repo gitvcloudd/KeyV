@@ -1,0 +1,89 @@
+# KeyV P5 | Kế hoạch sửa và kiểm thử trực tiếp
+
+Ngày 27/12/2026 · Nhánh `codex/keyv-p5` · Bàn giao `5dcb930` · HTML đã thử `788516a`. P5 còn mở. Tài liệu này lập kế hoạch, chưa sửa sản phẩm. A1 đến F2 là phiên làm việc trong P5, giữ nguyên cách đánh phiên bản hiện có.
+
+Đọc cùng [bàn giao](KEYV_P5_NEXT.md), [kiểm kê EPUB](KEYV_P5_EPUB_PRESENTATION.md), [tiêu chí Engine](KEYV_P5_CORE_AUDIT.md), [kiểm thử theo tầng](../testing/KEYV_TEST_GATES.md) và [nghiên cứu giao diện sau P5](KEYV_P5_UI_RESEARCH.md). Nếu đầu nhánh đổi, xác định lại bản chạy và tái hiện trước khi sửa.
+
+## Bằng chứng xuất phát
+
+Lượt thử trước dùng Chromium 143 Linux, HTML độc lập và HTTP cục bộ, có desktop 1440 × 900 và mô phỏng cảm ứng 360 × 740, 390 × 780, 430 × 691. Phạm vi thử khác nhau theo sách. Chưa có kết luận về A57 vật lý, Windows, PWA hoặc độ mượt. Nhập qua giao diện được 9/11 EPUB. Hai ZIP bị từ chối cũng lỗi khi kiểm độc lập. PDF báo chưa hỗ trợ, thuộc P7.
+
+- Tam Thể Yêu Kindle có 41 phần nguồn, 36 liên kết nhúng đã mở đúng số chương và quay lại. Hồ sơ ghi 41/40, bảng mục lục có 44 mục, trang chủ báo chương 5 khi đọc chương 1. Chương 16 có hai nhãn nguồn khác nhau. Bản EFF là mẫu đối chứng độc lập.
+- Kiếm Lai có 560 mục NCX, giao diện hiện 1.679 mục. Tìm 102 hoặc 500 ra ba kết quả. Ba lựa chọn 500 cho cùng ảnh trang. NCX mã hóa kép khoảng trắng, XHTML có tiêu đề hợp lệ. Phải so đích thực trước khi gộp.
+- Phàm Nhân Tu Tiên có 2.471 phần nguồn. Chương 2400 lặp tiêu đề dù thân bài nguồn chỉ có một. Sau tải lại, trang chủ ghi 2398 nhưng đọc tiếp đúng trang 2 chương 2400. Không dịch neo để bù chênh số.
+- Tập 2 Khu Rừng Đen Tối có mục con mở được nhưng hồ sơ lặp tên sách. Dế Mèn Phiêu Lưu Ký có nút che chữ ở 360 px. Để Hiểu Văn Phạm Việt Nam có nhãn mục lục trước nhan đề. Socrates tự biện có nhãn Phần 2 và dòng biên tập đứng riêng. Chuyện Thật Như Đùa! dùng đối chiếu trang ảnh. Xác minh ngắt trang nguồn trước khi kết luận lỗi.
+- Trên kệ, bìa 461 × 751 vào khung 187 × 262 bị cắt. Full trước đó dừng ở bookWheel4g.spec.cjs với chênh rộng khung và giấy 6 px so với 4 px trên HTML và HTTP. Chưa kết luận nguyên nhân.
+
+## Từng phiên và điều kiện hoàn tất
+
+Tất cả phiên dưới đây chưa bắt đầu. Trình tự mặc định là từ trên xuống. Nếu vướng mẫu hay thiết bị, ghi ca chưa kiểm và tiếp tục phần độc lập. Không đưa thay đổi phụ thuộc vào một bước đang làm sai dữ liệu.
+
+### A1 · Bảo toàn dữ liệu và tạo mốc đối chiếu
+
+Dùng hồ sơ trình duyệt thử riêng. Mở kho đã nhập bằng bản cũ, tạo dấu trang và mốc 0% hợp lệ, sao lưu rồi thử bản mới trên bản sao. Chuẩn bị một kho trống để kiểm nhập mới. Đối chiếu byte nguồn, thứ tự, dấu tiếng Việt, ảnh, chú thích, vị trí đầu/giữa/cuối và ranh giới tệp. Đo thời gian nhập ban đầu. Tái hiện ba lỗi chính ở B1, B2 và lỗi khung ở E1 trước khi sửa các phần liên quan.
+
+Thử nhập hỗn hợp có sách tốt, trùng, lỗi, hủy giữa hàng đợi và mở lại ngoại tuyến. Dùng Tiệm Café Bên Rìa Thế Giới và 1001 Chuyện Kể Về Các Danh Nhân cho ca từ chối an toàn. Không hạ kiểm tra ZIP. Đạt khi không ghi dở, không làm mất sách đã lưu, không đổi tệp gốc, mốc, dấu trang hoặc ID. Chặn mọi sửa phụ thuộc nếu phát hiện mất dữ liệu.
+
+### B1 · Phân biệt chương đọc với vị trí trong EPUB
+
+Theo dõi từ bộ nhập tới hồ sơ, kệ, thanh tiến độ và đầu trang. Dùng vai trò nội dung, thứ tự đọc và đích đã xác minh để chọn nhãn. Giữ khóa và mốc ký tự cũ. Khi chưa đủ căn cứ, dùng tên mục hoặc nhãn phần trung tính. Không suy số chương từ thứ tự tệp hoặc trừ một hằng số.
+
+Mở chương 1 Tam Thể và chương 2400 Phàm Nhân, lật, thoát, tải lại, đọc tiếp. Đạt khi kệ và phòng đọc cùng nhận đúng chương, đúng đoạn cả hai kho, mục trước truyện không bị tính là chương. Kiểm thêm sách không đánh số, nhiều quyển và tập 2 có nhiều cấp. Số mục điều hướng có thể khác số chương nếu nhãn giải thích đúng.
+
+### B2 · Mục lục, liên kết và tiêu đề trùng
+
+Đối chiếu nav, NCX, nhãn XHTML, đích tệp, fragment, block và offset. Chuẩn hóa khoảng trắng và mã hóa cho nhãn hiển thị an toàn. Bảo toàn nguồn, phân cấp và các đích khác nhau dù tên giống nhau. Không đưa HTML giải mã vào DOM. Phân biệt tiêu đề do KeyV tạo với tiêu đề thật, không xóa đoạn gốc.
+
+Thử tìm 102 và 500 trong Kiếm Lai. Mỗi đích trùng chỉ còn một lựa chọn hữu ích, không lộ mã ký tự, trang mở chỉ có một tiêu đề chương. Kiểm chương 2400, chương 16 Tam Thể, mục lục nhiều cấp tập 2 và hai fragment cùng tệp. Chạm lại đủ 36 liên kết Tam Thể, đối chiếu nơi đến và quay lại. Không ép tổng số mục bằng số chương. Chạy Full tích hợp lần đầu sau B2.
+
+### C1 · Giữ phong cách nguồn và đổi chế độ theo sách
+
+Theo dấu từ importBook.ts qua epubStyles.ts, dữ liệu lưu, bộ đo và trang hiển thị. Giữ kiểu có ý nghĩa, không chạy mã hay tải ngoài. Định dạng KeyV luôn mặc định. Nguyên bản EPUB trong Sách này ưu tiên nguồn an toàn, không tự trang trí. Trang giữ phong cách và loại bìa. Không tự nhập lại kho cũ. Khi thiếu dữ liệu, kiểm khả năng đọc bổ sung từ nguồn còn lưu và báo rõ giới hạn.
+
+So cùng đoạn Tam Thể Yêu Kindle với CSS gốc và ảnh LaziBook đúng ấn bản khi có. Kiểm nền xanh #3C8DBC, chữ trắng, chữ U nổi trái 5em ở nguồn. Kiểm riêng EFF, EPUB thô và sách nhiều ảnh. Đạt khi giữ điểm nhấn trong KeyV, chế độ nguyên bản bám nguồn an toàn, đổi qua lại rồi mở lại vẫn đúng sách, mốc, tùy chỉnh, tìm kiếm và liên kết.
+
+### C2 · Dàn trang và vùng đọc
+
+Kiểm trang trắng sau bìa, nhan đề, thông tin, đoạn đầu, đối thoại, thơ, bảng, ảnh, ngắt cảnh, dòng lẻ và tiêu đề cuối trang. Phân biệt khoảng trắng do xuất tệp với ngắt có ý nghĩa. Kiểm Dế Mèn ở 360 px, Văn Phạm và Socrates ở 390 px, tập 2 và sách có minh họa ở 430 px, dàn hai trang trên desktop. Thay phông, cỡ, giãn dòng, hướng và số cột.
+
+Đạt khi không nhân đôi bìa hoặc chữ đầu, không tách dấu, không áp nhãn giả, công cụ không che mất nội dung cần đọc, ẩn/hiện không đổi mốc. Đối chiếu trang đo, trang đứng yên và trang lật. Không dùng khoảng trống cố định để bù lớp công cụ nổi.
+
+### D1 · Cử chỉ, quay lại và chế độ đọc
+
+Thử chạm, vuốt trên liên kết, kéo rồi trả về, chọn chữ, bàn phím, Esc. Nhảy nhiều lần từ mục lục nhúng, bảng KeyV, chú thích và tìm kiếm. Thử nhãn Về chỗ cũ hoặc Về mục lục tùy nguồn và Đọc từ đây. Đạt khi khôi phục đúng câu, vị trí cuộn, nhánh mở và bộ lọc. Xem tạm không ghi tiến độ thật.
+
+Kiểm cả hai đường đổi chế độ. Cuộn dọc phẳng, khóa khung, tắt lật và có đường về bìa. Quay lại phân trang mặc định khung sách, khôi phục hiệu ứng đã chọn. Cho phép phẳng kèm lật. Mở lại hoặc đổi cột không tự đặt lại lựa chọn hợp lệ. Chạy Full sau D1.
+
+### E1 · Hình học bìa và khung
+
+Đo lại ca 6/4 px khi tắt chuyển động với cả hai loại bìa, trước và sau hai nấc lăn. Ghi kích thước khung, giấy, vùng chữ và CSS thực. Chỉ sửa kỳ vọng nếu chứng minh hợp đồng hình học đã thay đổi, vẫn kiểm bất biến vùng chữ.
+
+Đối chiếu bìa dọc, ngang, vuông, rất dài, thiếu ảnh và ảnh đánh dấu bốn cạnh. Kiểm trên kệ ở giữa và rìa, kho, chi tiết, lúc mở và phòng đọc. Đạt khi ảnh đủ cạnh, không méo, không lệch tâm hay vùng chạm. Bìa cứng và mềm khác rõ ở gáy, bản lề, mặt cắt, độ dày và cách mở. Không đổi khổ chữ hoặc neo theo tỉ lệ bìa.
+
+### E2 · Chuyển động lật giấy
+
+Quay và trực tiếp xem lại video kéo chậm, vuốt nhanh, đảo hướng, hủy giữa chừng, chuyển chương hai chiều tại mép và góc trên/dưới. Thử một và hai trang, cả trang mở chương lẫn thân bài. So vị trí chữ, tên chương và số trang ở đầu, giữa, cuối chuyển động. Xem lại hiệu ứng từ kệ và Đọc thử.
+
+Đạt khi hai chiều nhất quán, đầu trang đi cùng giấy, mặt sau không lặp trang đích, số không nhảy và hủy không đổi mốc. Đo thời gian phản hồi và khung hình trên cùng môi trường trước khi kết luận độ mượt. Kiểm giảm chuyển động riêng. Chạy Full sau E2.
+
+### F1 · Hiệu năng và các bộ nhập khác
+
+Đo ít nhất ba lượt cùng điều kiện trên Kiếm Lai và Phàm Nhân. Báo trung vị, khoảng dao động, thời gian nhập, mở, lọc, nhảy xa, hủy và phản hồi giao diện. Các số 6,87 giây và 28,03 giây chỉ là quan sát đơn lẻ. Kiểm nhập nhiều, tệp lỗi, dung lượng thiếu, sao lưu và phục hồi. Xác nhận thông báo phản ánh tiến độ thật.
+
+Thử riêng KVB/JSONL, TXT, MD, HTML, DOCX, MOBI/PRC/AZW/AZW3 trong phạm vi hỗ trợ. Ưu tiên mẫu thật có quyền dùng, tách mẫu tự tạo, ghi rõ biến thể chưa có. Không nhận đạt định dạng chỉ qua một tệp. CBZ và PDF theo đường riêng P6 và P7.
+
+### F2 · Nghiệm thu tích hợp
+
+Chạy lại 11 EPUB và ca PDF báo chưa hỗ trợ, cả kho cũ lẫn nhập mới. Lặp các ca B1, B2, C1 và D1 trên bản cuối. Kiểm HTML, HTTP, PWA ngoại tuyến riêng. Đọc từng shard Full đúng SHA, phân loại mọi lỗi, kiểm lại ảnh và video. Không dùng kết quả xanh của SHA trước. Giao HTML độc lập có phiên bản qua thư mục Drive thử nghiệm. Tách kết quả Chromium Linux, Windows và Galaxy A57 thật. Chưa có thiết bị thì để mở phần nghiệm thu đó.
+
+## Cách làm trong từng phiên
+
+Người thực hiện trực tiếp nhập và đọc qua giao diện, xem ảnh trước/sau cùng ấn bản, đoạn, cỡ chữ, ánh sáng và kích thước. Phiên liên quan bố cục phải xem cả desktop và mobile, ẩn và hiện công cụ. Dùng 430 × 691 và 1440 × 900 làm cặp chính, thêm 360 × 740, 390 × 780 và 2560 × 1600 cho hồi quy tích hợp. Tự động hóa thao tác lặp để dành thời gian xem kết quả. Không kết luận cảm giác chuyển động bằng ảnh tĩnh.
+
+Sau sửa mã chạy unit, build và ca liên quan trên HTML/HTTP. Quick theo push và Full theo mốc trên hoặc sớm hơn nếu cần. Không retry để che lỗi hay nới kiểm tra mốc. Tiếp tục việc độc lập khi chờ. Nếu lỗi hồi quy do phiên hiện tại, sửa hoặc tách hoàn tác thay đổi gây lỗi rồi chạy lại. Không đụng kho cá nhân.
+
+Chỉ dùng mẫu tự tạo hoặc công khai hợp lệ trong CI. Giữ EPUB, đường dẫn riêng, ảnh trang, video và tiến độ cá nhân ngoài Git và artifact CI. Ghi kết quả đã lược bỏ nội dung riêng vào hồ sơ bàn giao. Sau từng mốc cập nhật START_HERE và quyết định mới trong KEYV_PROJECT_MEMORY. Không tự chuyển P6, merge hoặc deploy. Liquid Glass tổng thể dành cho nhánh riêng sau P5.
+
+| Phiên và SHA | Tệp/ấn bản, môi trường | Thao tác và lỗi trước sửa | Kết quả sau sửa và bằng chứng đã xem | Hồi quy, phần chưa kiểm, bước kế |
+|---|---|---|---|---|
+| Chuẩn bị · 788516a | Chromium Linux, 11 EPUB và 1 PDF | Xem bằng chứng xuất phát | Chưa sửa | Bắt đầu A1 |

@@ -1,5 +1,9 @@
 # Bàn giao KeyV cho phiên tiếp theo | 25/12/2026
 
+## 27/12/2026 · Kế hoạch sửa P5 sau kiểm thử sách thật
+
+Đọc [kế hoạch 10 phiên và điều kiện nghiệm thu](KEYV_P5_REPAIR_PLAN.md) trước khi sửa. Bắt đầu A1 trên kho thử, kiểm riêng nhãn chương, mốc ký tự và đích mục lục. Mỗi phiên có kiểm tra trực tiếp trước/sau trên sách thật. Chưa triển khai đợt sửa, chưa nghiệm thu P5. Các mã A1 đến F2 là nhóm công việc, giữ nguyên phiên bản sản phẩm.
+
 Repo gitvcloudd/KeyV, nhánh codex/keyv-p5. Lấy đầu nhánh mới nhất. Mốc rà soát b35d909 chỉ cập nhật tài liệu, mã ứng dụng được đánh giá là 788516a. Các kết quả xanh cũ chỉ áp dụng cho bản đã chạy. P5 còn mở. Chưa phát hành bản sửa mới từ lần rà soát. Không cần đọc lại chat để bắt đầu.
 
 ## Vì sao ưu tiên P5
