@@ -262,6 +262,13 @@ test('P5 EPUB: typography presets and structural recovery preserve book content'
   await expect(reader.locator('.epub-scene')).toHaveText('* * *');
   await expect(reader.locator('p.epub-initial')).toContainText('Ngày đầu tiên');
   await showTools(page);
+  // The scroll-mode return control shares the exit row, clear of the
+  // first lines of prose. Keep the full touch surface for both.
+  const exitBox=await reader.locator('.page-tools-exit').boundingBox();
+  const backBox=await reader.locator('.page-tools-front-back').boundingBox();
+  expect(backBox.y).toBeCloseTo(exitBox.y,0);
+  expect(backBox.x).toBeGreaterThanOrEqual(exitBox.x+exitBox.width);
+  expect(backBox.width).toBeGreaterThanOrEqual(44);
   await reader.getByRole('button',{name:'Tùy chỉnh đọc',exact:true}).click();
   await expect(reader).toHaveAttribute('data-edition','keyv');
   const band=reader.locator('[data-source-band] h2');

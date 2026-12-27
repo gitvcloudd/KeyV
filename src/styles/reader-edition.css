@@ -61,3 +61,16 @@
     padding-inline:56px 106px;
   }
 }
+@media (max-width:760px), (max-height:520px) {
+  html .reader-portal[data-edition][data-phase=content][data-mode=scroll][data-paper] .reader-page-tools .page-tools-front-back {
+    top:var(--tool-top);
+    left:calc(var(--tool-left) + 46px);
+    background:transparent;
+    box-shadow:none;
+    border-color:transparent;
+    backdrop-filter:none;
+  }
+  html .reader-portal[data-keyv-reader][data-edition][data-phase=content][data-mode=scroll][data-paper]:has(.reader-page-tools[data-visible=true]) .reader-furniture[data-position=head] [data-side=right] {
+    padding-inline-start:106px;
+  }
+}
