@@ -1,5 +1,11 @@
 # KeyV P5 | Kế hoạch sửa và kiểm thử trực tiếp
 
+## 27/12/2026 · P5 đợt đầu A1/B1/B2 tại f7d2d27, chưa nghiệm thu
+
+Nhãn chương và mục lục được dẫn xuất khi hiển thị. Giữ nguyên cấu trúc IndexedDB, khóa, mốc, nội dung nguồn. Không suy số chương bằng cách trừ hằng số. Giữ đích con khác nhau và nhãn trung tính khi chưa rõ chương. Kiểm tra khung theo kích thước từng loại bìa trong CSS.
+
+GitHub qua 112 ca đơn vị. [Quick](https://github.com/gitvcloudd/KeyV/actions/runs/52087877678) HTTP 27/27, HTML 26/27. bookDefaults nhận khung sách sau tải lại. Kiểm tên sách và trạng thái sau từng thao tác. [Full](https://github.com/gitvcloudd/KeyV/actions/runs/52087877626) mỗi bên 197/198. bookDefaults qua nhưng coverMotion dừng ở lift trước phép đo viền kép. Cặp ảnh từ results.json của CI đổi sáng toàn dải 768 × 22. Phân lập chuyển cảnh và đồng hồ hoạt ảnh, giữ nguyên tiêu chí kiểm tra. Kiểm tiếp nhãn thiếu tên và phân cấp trước C1. Chưa chuyển sang Liquid Glass. Ghi chú cũ bên dưới theo thời điểm lập kế hoạch.
+
 Ngày 27/12/2026 · Nhánh `codex/keyv-p5` · Bàn giao `5dcb930` · HTML đã thử `788516a`. P5 còn mở. Tài liệu này lập kế hoạch, chưa sửa sản phẩm. A1 đến F2 là phiên làm việc trong P5, giữ nguyên cách đánh phiên bản hiện có.
 
 Đọc cùng [bàn giao](KEYV_P5_NEXT.md), [kiểm kê EPUB](KEYV_P5_EPUB_PRESENTATION.md), [tiêu chí Engine](KEYV_P5_CORE_AUDIT.md), [kiểm thử theo tầng](../testing/KEYV_TEST_GATES.md) và [nghiên cứu giao diện sau P5](KEYV_P5_UI_RESEARCH.md). Nếu đầu nhánh đổi, xác định lại bản chạy và tái hiện trước khi sửa.
@@ -16,7 +22,7 @@ Lượt thử trước dùng Chromium 143 Linux, HTML độc lập và HTTP cụ
 
 ## Từng phiên và điều kiện hoàn tất
 
-Tất cả phiên dưới đây chưa bắt đầu. Trình tự mặc định là từ trên xuống. Nếu vướng mẫu hay thiết bị, ghi ca chưa kiểm và tiếp tục phần độc lập. Không đưa thay đổi phụ thuộc vào một bước đang làm sai dữ liệu.
+Xem trạng thái ở đầu trang. Trình tự mặc định là từ trên xuống. Nếu vướng mẫu hay thiết bị, ghi ca chưa kiểm và tiếp tục phần độc lập. Không đưa thay đổi phụ thuộc vào một bước đang làm sai dữ liệu.
 
 ### A1 · Bảo toàn dữ liệu và tạo mốc đối chiếu
 

@@ -1,5 +1,11 @@
 # KeyV · Tiếp tục công việc trên Cloud
 
+## 27/12/2026 · P5 đợt đầu A1/B1/B2 tại f7d2d27, chưa nghiệm thu
+
+Nhãn chương và mục lục được dẫn xuất khi hiển thị. Giữ nguyên cấu trúc IndexedDB, khóa, mốc, nội dung nguồn. Không suy số chương bằng cách trừ hằng số. Giữ đích con khác nhau và nhãn trung tính khi chưa rõ chương. Kiểm tra khung theo kích thước từng loại bìa trong CSS.
+
+GitHub qua 112 ca đơn vị. [Quick](https://github.com/gitvcloudd/KeyV/actions/runs/52087877678) HTTP 27/27, HTML 26/27. bookDefaults nhận khung sách sau tải lại. Kiểm tên sách và trạng thái sau từng thao tác. [Full](https://github.com/gitvcloudd/KeyV/actions/runs/52087877626) mỗi bên 197/198. bookDefaults qua nhưng coverMotion dừng ở lift trước phép đo viền kép. Cặp ảnh từ results.json của CI đổi sáng toàn dải 768 × 22. Phân lập chuyển cảnh và đồng hồ hoạt ảnh, giữ nguyên tiêu chí kiểm tra. Kiểm tiếp nhãn thiếu tên và phân cấp trước C1. Chưa chuyển sang Liquid Glass. Ghi chú cũ bên dưới theo thời điểm lập kế hoạch.
+
 ## 27/12/2026 · Kế hoạch sửa P5 sau kiểm thử sách thật
 
 Đọc [kế hoạch 10 phiên và điều kiện nghiệm thu](review/cloud/KEYV_P5_REPAIR_PLAN.md) trước khi sửa. Bắt đầu A1 trên kho thử, kiểm riêng nhãn chương, mốc ký tự và đích mục lục. Mỗi phiên có kiểm tra trực tiếp trước/sau trên sách thật. Chưa triển khai đợt sửa, chưa nghiệm thu P5. Các mã A1 đến F2 là nhóm công việc, giữ nguyên phiên bản sản phẩm.
