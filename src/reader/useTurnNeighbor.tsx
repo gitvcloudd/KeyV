@@ -25,7 +25,7 @@ export function useTurnNeighbor(viewport: RefObject<HTMLElement>, pagination?: R
   const columns = pagination?.columns;
   const [stage, setStage] = useState<Stage>();
   const prepare = async (direction: -1 | 1, signal: AbortSignal): Promise<NeighborView> => {
-    if (!columns || searching) return { blocked: 'Chọn “Đọc từ đây” để chuyển chương hoặc quay về câu cũ.' };
+    if (!columns || searching) return { blocked: 'Chọn “Đọc từ đây” để chuyển chương hoặc quay về chỗ cũ.' };
     if (direction < 0 && (session.preview || chapter?.chapterIndex === (session.firstReadable ?? 1))) {
       return { spread: { titleSheet: true, key: 'title', title: book.title, first: 0, leaf: () => undefined } };
     }

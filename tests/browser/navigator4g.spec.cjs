@@ -167,7 +167,7 @@ test('4G.6: keep a highlighted phrase and jump to its exact bookmark after font 
     expect(saved.location).toMatchObject({ chapterKey: BOOK + ':3', blockId: 'b23', offset: 'Ngang bờ, '.length });
     await button(nav(page), 'Đóng mục lục').click();
     // A phone offers return/resume instead of Aa during a temporary visit.
-    await button(page, 'Về câu cũ').click();
+    await button(page, 'Về chỗ cũ').click();
     await expect(page.locator('.reader-prose h1')).toHaveText('Mốc kiểm tra 2.3.9');
     await showTools(page);
     await button(page, 'Tùy chỉnh đọc').click();
@@ -181,7 +181,7 @@ test('4G.6: keep a highlighted phrase and jump to its exact bookmark after font 
     await button(nav(page), 'Tìm trong sách').click();
     await nav(page).locator('[data-hit]').click();
     await expect.poll(selected).toBe('ngọc lan');
-    await button(page, 'Về câu cũ').click();
+    await button(page, 'Về chỗ cũ').click();
     await expect(page.locator('.reader-prose h1')).toHaveText('Mốc kiểm tra 2.3.9');
     await open(page);
     await button(nav(page), 'Dấu trang').click();
@@ -204,4 +204,3 @@ test('4G.6: keep a highlighted phrase and jump to its exact bookmark after font 
     expect(await stored(page, 'bookmarks', id)).toBeNull();
     expect(await progress(page)).toEqual(before);
   });
-
