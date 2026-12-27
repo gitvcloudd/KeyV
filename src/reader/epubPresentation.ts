@@ -1,3 +1,4 @@
+import { editionLabel } from './editionLabels';
 import type { EpubReadingToc } from '../engine/epubToc';
 import type { BookRecord, KvbChapterRecord, KvbChapterMeta } from '../types/keyv';
 import { blockText } from './textAddress';
@@ -43,7 +44,7 @@ export function epubLayout(chapter: KvbChapterRecord, bookTitle:string) {
   const line = first && blockText(first).trim();
   if (!line || !['p','subhead'].includes(first.type) || line.length>160) return {omitGenerated:front || chapter.epubRole==='titlepage', titlePage:chapter.epubRole==='titlepage'};
   const name=normalize(line);
-  const heading=normalize(chapter.title);
+  const heading=normalize(editionLabel(chapter.title));
   const title=normalize(bookTitle);
   const matches=!!name && name===heading;
   const bold = first.runs?.some(r=>r.text.trim() && r.bold) &&
@@ -105,7 +106,7 @@ export function readerOutline(items:EpubReadingToc[], first=1, catalog:KvbChapte
         rows.push(...children);
         continue;
       }
-      const label=item.label.replace(/\s+/gu,' ').trim();
+      const label=editionLabel(item.label);
       const prev=rows[rows.length-1];
       if(prev && item.target && prev.label===label && !children.length && !prev.children.length &&
         prev.target?.chapterIndex===item.target.chapterIndex &&
@@ -127,7 +128,7 @@ export function readerOutline(items:EpubReadingToc[], first=1, catalog:KvbChapte
   collect(projected);
   const missing=catalog.filter(m=>m.chapterIndex>=first && m.downloaded && !m.preview &&
     m.revision===revision && !covered.has(m.chapterIndex))
-    .map(m=>({label:m.title.trim() || 'Phần '+m.chapterIndex, target:{chapterIndex:m.chapterIndex},children:[]}));
+    .map(m=>({label:editionLabel(m.title) || 'Phần '+m.chapterIndex, target:{chapterIndex:m.chapterIndex},children:[]}));
   if(missing.length) {
     projected.push({label:items.length?'Các phần bổ sung từ sách':'Các phần theo thứ tự sách',children:missing});
     count+=missing.length+1;

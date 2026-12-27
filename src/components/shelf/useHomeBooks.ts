@@ -1,3 +1,4 @@
+import { sectionLabel } from '../../reader/editionLabels';
 import { useEffect, useMemo, useState, useRef } from 'react';
 import { storageAdapter } from '../../db/storageAdapter';
 import { loadChapterContent } from '../../reader/contentBridge';
@@ -10,6 +11,7 @@ export type HomeEntry = {
   phoneAction?: string;
   phoneNote?: string;
   progress?: ReadingProgressRecord;
+  progressLabel?: string;
 };
 const unavailable = { action: 'Mở sách', phoneAction: 'Xem bìa', note: 'Chưa có nội dung trên thiết bị' };
 
@@ -20,7 +22,8 @@ async function inspect(id: string, progress?: ReadingProgressRecord): Promise<Ho
   if (data.preview) return {action:'Đọc thử', note:'Bản trích đọc · Không lưu tiến độ', phoneNote:'Không lưu tiến độ'};
   if (progress?.status === 'completed') return {action:'Đọc lại', note:'Đã đọc xong'};
   if (data.restore && progress?.status === 'reading' && Number.isFinite(progress.updatedAt))
-    return {action:'Đọc tiếp', note:'Đang đọc', progress};
+    return {action:'Đọc tiếp', note:'Đang đọc', progress,
+      progressLabel: data.chapter.sourceSection ? sectionLabel(data.chapter.title) : undefined};
   if (progress?.location) return {action:'Đọc ngay', note:'Mốc đọc cũ không còn khớp', phoneNote:'Mốc cũ không khớp'};
   return {action:'Đọc ngay', note:'Có trên thiết bị'};
 }

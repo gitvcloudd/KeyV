@@ -1,3 +1,4 @@
+import { displayedToc } from './editionLabels';
 import { readerOutline } from "./epubPresentation";
 import { useMemo, useLayoutEffect, useRef, useState } from 'react';
 import { storageAdapter } from '../db/storageAdapter';
@@ -50,7 +51,10 @@ export function ReaderNavigator({ onClose }: { onClose: () => void }) {
     }).catch(()=>{ /* keep the verified spine available */ });
     return()=>{mounted=false};
   },[book.id,book.format,preview]);
-  const outline=useMemo(()=>readerOutline([...(source?.readingToc ?? []),...(source?.supplementalToc?.length ? [{label:'Tiêu đề bổ sung từ nội dung',children:source.supplementalToc}] : [])],session.firstReadable,source?.format==='EPUB' ? catalog : undefined,source?.sha256),[source,session.firstReadable,catalog]);
+  const outline = useMemo(() => readerOutline(
+    displayedToc(source?.readingToc ?? [], source?.supplementalToc),
+    session.firstReadable, source?.format === 'EPUB' ? catalog : undefined, source?.sha256
+  ), [source, session.firstReadable, catalog]);
   const epub=outline.items.length ? outline.items : undefined;
   const sections=useMemo(()=>session.firstReadable===2 ? catalog?.filter(m=>m.chapterIndex!==1) : catalog,[catalog,session.firstReadable]);
 

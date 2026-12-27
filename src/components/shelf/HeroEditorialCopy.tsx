@@ -22,7 +22,7 @@ export function HeroEditorialCopy({book,entry,onRead,onInfo,onReturn,empty}: Pro
     <div className="home-note" data-compact={Boolean(p || entry?.phoneNote)}>
       <span className="home-full">{entry?.note || 'Đang kiểm tra nội dung…'}{p && ' · '}</span>
       {entry?.phoneNote && <span className="home-phone">{entry.phoneNote}</span>}
-      {p && <>Chương {p.curCh}
+      {p && <>{entry?.progressLabel ?? ('Chương ' + p.curCh)}
         {p.pctKnown !== false && <> · {p.pct}%<progress aria-label="Tiến độ đọc" max="100" value={p.pct}/></>}
       </>}
     </div>

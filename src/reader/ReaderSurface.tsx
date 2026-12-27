@@ -1,3 +1,4 @@
+import { runningTitle } from './editionLabels';
 import { dismissReaderDialog } from './dialogMotion';
 import { useEndpaper } from './useEndpaper';
 import { flushSync } from 'react-dom';
@@ -135,7 +136,7 @@ export const ReaderSurface: React.FC<{
   };
   const furniture = (position: 'head' | 'foot') => ({
     position, page, columns: paperSize.columns, book: s.book.title.trim(),
-    title: style.running === position ? s.chapter?.title.trim() || s.book.title.trim() : undefined,
+    title: style.running === position ? runningTitle(s.chapter) || s.book.title.trim() : undefined,
     numbered: paperSize.paged && style.folio === position,
   });
   const visible = (position: 'head' | 'foot') => !!(furniture(position).title || furniture(position).numbered);
@@ -199,7 +200,7 @@ export const ReaderSurface: React.FC<{
     (!s.notice || s.notice === SAMPLE_NOTICE);
   const fullLabel = !tools.canFull ? 'Trình duyệt không hỗ trợ toàn màn hình'
     : tools.full ? 'Thoát toàn màn hình' : 'Toàn màn hình';
-  const sample = { viewCover, title: s.chapter?.title.trim() || s.book.title.trim(), pageNumber: page?.first };
+  const sample = { viewCover, title: runningTitle(s.chapter) || s.book.title.trim(), pageNumber: page?.first };
   const displayOptions = content && (!searching || wide);
   const show = (panel: 'navigator' | 'settings' | 'gestures') => (e: { currentTarget: HTMLButtonElement }) => {
     e.currentTarget.focus({ preventScroll: true });
@@ -325,7 +326,7 @@ export const ReaderSurface: React.FC<{
             {!paperSize.paged && (s.chapter || (summary && !intro)) &&
               <button type="button" className="flow-link flow-next" onPointerDown={e=>e.stopPropagation()}
                 onClick={e=>{e.stopPropagation();entry.turn(true);}}>
-                {!intro && summary ? 'Giới thiệu' : s.chapter?.title || 'Bắt đầu đọc'} ↓</button>}
+                {!intro && summary ? 'Giới thiệu' : runningTitle(s.chapter) || 'Bắt đầu đọc'} ↓</button>}
           </div>
           <div className="reader-content-page" hidden={s.pageView !== 'content'}
             onClickCapture={e => {
@@ -362,7 +363,7 @@ export const ReaderSurface: React.FC<{
         <button type="button" className="reader-tool" title="Bìa sách" aria-label="Trang trước" onClick={() => entry.turn(false)}>
           <span aria-hidden="true">←</span><span className="reader-control-text"> Bìa sách</span>
         </button>
-        {(s.chapter || board.blank) && <button type="button" className="reader-tool" title={s.chapter?.title || "Bắt đầu đọc"} aria-label="Trang sau" onClick={() => entry.turn(true)}>
+        {(s.chapter || board.blank) && <button type="button" className="reader-tool" title={runningTitle(s.chapter) || "Bắt đầu đọc"} aria-label="Trang sau" onClick={() => entry.turn(true)}>
           <span className="reader-control-text">{s.preview ? 'Đọc thử' : 'Bắt đầu đọc'}</span> <span aria-hidden="true">→</span>
         </button>}
       </nav>}
@@ -395,6 +396,6 @@ export const ReaderSurface: React.FC<{
     {panel === 'gestures' && <GesturePanel options={options} paged={paperSize.paged} dismiss={dismissPanel}/>}
     {panel === 'settings' && !busy && <ReadingPanel options={options} dismiss={dismissPanel}
       layout={{ ...paperSize, ...sample, select: selectMode, binding, onBinding, bindingEditable: s.bindingEditable,
-        resumeMode: priorMode, hasTitle: !!(s.chapter?.title.trim() || s.book.title.trim()) }}/>}
+        resumeMode: priorMode, hasTitle: !!(runningTitle(s.chapter) || s.book.title.trim()) }}/>}
   </div>;
 };

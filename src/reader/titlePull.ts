@@ -1,3 +1,4 @@
+import { runningTitle } from './editionLabels';
 import type { KvbChapterRecord } from '../types/keyv';
 import { indexChapter } from './textAddress';
 import { ProsePaginator } from './ProsePaginator';
@@ -23,7 +24,7 @@ export function titlePull(sheet: HTMLElement, chapter: KvbChapterRecord, startY:
     if (!map) return;
     layer = turnRenderer(body, columns, 1, motion,
       { titleSheet:true, key:'title', title:'', first:0, leaf:()=>undefined },
-      { key:chapter.key, title:chapter.title.trim(), first:0, leaf:map.leaf }, shell);
+      { key:chapter.key, title:runningTitle(chapter), first:0, leaf:map.leaf }, shell);
   } finally {
     delete paper.dataset.prepareTitle;
   }

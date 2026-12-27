@@ -1,3 +1,4 @@
+import { runningTitle } from './editionLabels';
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import type { KvbChapterRecord } from '../types/keyv';
 import { adjacentChapter } from './adjacentChapter';
@@ -49,7 +50,7 @@ export function useTurnNeighbor(viewport: RefObject<HTMLElement>, pagination?: R
     });
   };
   const pages = pagination && chapter && {
-    ...pagination, faces: { key: chapter.key, title: chapter.title.trim() || book.title.trim(), prepare },
+    ...pagination, faces: { key: chapter.key, title: runningTitle(chapter) || book.title.trim(), prepare },
   };
   const measure = stage && <Measure summary={book.summary} stage={stage} fallback={book.title.trim()} />;
   return { pages: pages || pagination, measure };
@@ -71,7 +72,7 @@ function Measure({ stage, fallback, summary }: { stage: Stage; fallback: string;
       const map = source.length && ProsePaginator(root, root.querySelector('article')!, source, columns);
       if (!map) return stage.ready({ blocked: unavailable });
       stage.ready({ chapter, spread: {
-        key: chapter.key, title: chapter.title.trim() || fallback, first: end ? map.end : 0, leaf: map.leaf,
+        key: chapter.key, title: runningTitle(chapter) || fallback, first: end ? map.end : 0, leaf: map.leaf,
       } });
     };
     const pending = [...root.querySelectorAll('img')].filter(image => !image.complete);

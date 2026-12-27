@@ -1,3 +1,4 @@
+import { editionLabel } from '../../reader/editionLabels';
 import { treeRows } from '../../reader/navigationModel';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { KvbChapterMeta } from '../../types/keyv';
@@ -16,7 +17,7 @@ export function dossierItems(bookId: string, rows: KvbChapterMeta[]) {
 }
 
 const PAGE = 12;
-export function DossierToc({ bookId, catalog }: { bookId: string; catalog: KvbChapterMeta[] | null }) {
+export function DossierToc({ bookId, catalog, epub }: { epub?: boolean; bookId: string; catalog: KvbChapterMeta[] | null }) {
   const { openReader, returnChapter } = useReader();
   const [folded, setFolded] = useState(new Set<string>());
   const [page, setPage] = useState(0);
@@ -46,15 +47,15 @@ export function DossierToc({ bookId, catalog }: { bookId: string; catalog: KvbCh
   return <div className="kvb-preview-box">
     <div className="kvb-preview-head">
       <strong>Mục lục</strong>
-      <span>{!catalog ? 'Đang đọc mục lục…' : count ? count + ' chương trên thiết bị' : 'Chưa có chương trên thiết bị'}</span>
+      <span>{!catalog ? 'Đang đọc mục lục…' : count ? count + (epub ? ' phần đọc được' : ' chương trên thiết bị') : 'Chưa có chương trên thiết bị'}</span>
     </div>
     <div ref={grid} className="toc-mini-grid">
       {rows.slice(start, start + PAGE).map(({ item, depth, group }) => (
         <button key={item.key} type="button" data-chapter-key={group ? undefined : item.key}
-          className="toc-chip-btn" title={item.title} aria-expanded={group ? !folded.has(item.key) : undefined}
+          className="toc-chip-btn" title={epub ? editionLabel(item.title) : item.title} aria-expanded={group ? !folded.has(item.key) : undefined}
           style={{ paddingInlineStart: 11 + 12 * depth, gridColumn: group ? '1 / -1' : undefined }}
           onClick={() => group ? toggle(item.key) : openReader(bookId, { mode: 'chapter', chapterKey: item.key })}>
-          <span className="toc-chip-txt">{item.title || 'Chương ' + item.chapterIndex}</span>
+          <span className="toc-chip-txt">{epub ? editionLabel(item.title) || 'Phần ' + item.chapterIndex : item.title || 'Chương ' + item.chapterIndex}</span>
           <span>{group ? (folded.has(item.key) ? 'Mở rộng' : 'Thu gọn') : item.preview ? 'Đọc thử' : '→'}</span>
         </button>
       ))}

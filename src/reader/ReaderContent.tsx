@@ -1,3 +1,4 @@
+import { editionLabel } from './editionLabels';
 import type { BlockPresentation } from "./epubPresentation";
 import { chapterHeading, redundantOpening } from './chapterHeading';
 import { runTexts } from './textAddress';
@@ -23,7 +24,7 @@ export function Opening({ chapter, preview, epub }: { chapter: KvbChapterRecord;
   if (!title && !subtitle && !preview) return null;
   return <header className="reader-opening" data-role={role}>
     {!epub && kicker && <p className="reader-page-kicker">{kicker}</p>}
-    {title && <h1>{epub ? chapter.title : title}</h1>}
+    {title && <h1>{epub ? editionLabel(chapter.title) : title}</h1>}
     {!epub && title && <span className="reader-title-rule" aria-hidden="true" />}
     {subtitle && <p className="reader-subtitle">{chapter.subtitle}</p>}
   </header>;

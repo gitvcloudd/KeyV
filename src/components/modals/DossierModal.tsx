@@ -88,7 +88,7 @@ export const DossierModal: React.FC<{ book: BookRecord }> = ({ book }) => {
             <div>
               <div className="editorial-soft-kicker" style={{ marginBottom: 4 }}>
                 {book.format} · {book.genre || 'Ấn bản'} · {book.chapters || 1}{' '}
-                {book.kind === 'prose' ? 'chương' : 'trang'}
+                {book.format === 'EPUB' ? 'phần nguồn' : book.kind === 'prose' ? 'chương' : 'trang'}
               </div>
               <h2 className="modal-serif-title">{book.title}</h2>
               <SeparatedCredits book={book} />
@@ -165,7 +165,7 @@ export const DossierModal: React.FC<{ book: BookRecord }> = ({ book }) => {
                 <button className="btn-quiet-pill compact-pill-btn" onClick={()=>removePersonal(book.id,true)}>Xóa hồ sơ</button>
               </div>
             </details>}
-            <DossierToc key={book.id} bookId={book.id} catalog={dossierChapters} />
+            <DossierToc epub={book.format === 'EPUB'} key={book.id} bookId={book.id} catalog={dossierChapters} />
           </div>
         </div>
       </div>
