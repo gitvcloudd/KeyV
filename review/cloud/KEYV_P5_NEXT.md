@@ -1,5 +1,11 @@
 # Bàn giao KeyV cho phiên tiếp theo | 25/12/2026
 
+## 27/12/2026 · Nghiệm thu A1, B1, B2 và triển khai C1, C2
+
+Đọc [kết quả và quyết định kỹ thuật](KEYV_P5_REPAIR_PLAN.md) ở đầu kế hoạch. Mã hiện hành d4f0632. Giữ khóa nguồn và mốc ký tự, nhãn và kiểu trình bày là lớp hiển thị. KeyV mặc định, Nguyên bản EPUB riêng từng sách. Nghiệm thu kỹ thuật trong phạm vi Chromium Linux và mô phỏng. D1 là bước kế tiếp. Chưa duyệt toàn bộ P5, chưa merge hoặc deploy. Các mục dưới là lịch sử.
+
+Bản d4f0632 đã qua [Quick](https://github.com/gitvcloudd/KeyV/actions/runs/52092851762) và [Full](https://github.com/gitvcloudd/KeyV/actions/runs/52092851774). Đã đối chiếu log 114 unit, smoke 27/27 mỗi giao thức, Full 55 + 46 + 48 + 49 = 198/198 cho cả HTML độc lập và HTTP, PWA 2/2. Máy thử qua 15/15 ca bookDefaults, coverMotion và epubP5 trên mỗi giao thức. Bản HTML thử nghiệm d4f0632 dài 6.297.127 byte, SHA-256 `38615ef7f155314ce5fefa9bdaabac45abf7b2389eba1ec970eb49329913168e`.
+
 ## 27/12/2026 · P5 đợt đầu A1/B1/B2 tại f7d2d27, chưa nghiệm thu
 
 Nhãn chương và mục lục được dẫn xuất khi hiển thị. Giữ nguyên cấu trúc IndexedDB, khóa, mốc, nội dung nguồn. Không suy số chương bằng cách trừ hằng số. Giữ đích con khác nhau và nhãn trung tính khi chưa rõ chương. Kiểm tra khung theo kích thước từng loại bìa trong CSS.

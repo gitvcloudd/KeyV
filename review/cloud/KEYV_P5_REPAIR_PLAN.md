@@ -1,5 +1,26 @@
 # KeyV P5 | Kế hoạch sửa và kiểm thử trực tiếp
 
+## 27/12/2026 · P5 sau A1, B1, B2 và triển khai C1, C2
+
+Mã hiện hành d4f0632 trên codex/keyv-p5, sau 76d1b0f, 23b5498 và 893e576. Tiếp tục từ bản này. Các mục bên dưới là nhật ký lịch sử. Chưa đóng toàn bộ P5, chưa gộp hoặc triển khai.
+
+### Hai ca hồi quy và kết quả kỹ thuật
+
+Ở 76d1b0f, [Quick](https://github.com/gitvcloudd/KeyV/actions/runs/52090298415) và [Full](https://github.com/gitvcloudd/KeyV/actions/runs/52090298417) đã qua, gồm 112 unit, 27 smoke và 198 browser trên từng giao thức. bookDefaults xác minh đúng sách, đợi hoạt ảnh hộp mở, đưa từng nút vào vùng chạm và kiểm ngay trạng thái trước khi đổi sách. Vẫn giữ kiểm tra sau tải lại. coverMotion đợi lớp reader-departure rời DOM vì đồng hồ mô phỏng không dừng hoạt ảnh compositor. Vẫn so khớp từng byte của cặp ảnh và đo viền thật sau khi ẩn tấm bìa. Không thêm retry hoặc nới mốc.
+
+### Quyết định cần giữ
+
+- A1 giữ IndexedDB v2. Không ghi lại kho cũ để đổi kiểu trình bày. Đối chiếu byte gốc, thứ tự, ID, dấu trang và vị trí trước khi sửa bất kỳ phần phụ thuộc nào. Chỉ ghi mốc mới khi người đọc thực sự di chuyển.
+- B1 và B2 tách nhãn hiển thị khỏi khóa phần và số thứ tự spine. Hồ sơ dùng nhãn trung tính khi nhiều tệp trùng tên tác phẩm. Tìm kiếm EPUB dùng tên phần, không gắn số chương giả. Chỉ nhận § và Chương tương đương nếu cùng số và đầy đủ tên. Không gộp đích khác block hoặc offset. Giữ cây nav và NCX gốc.
+- C1 mặc định KeyV. Giao diện → Sách này → Nguyên bản EPUB lưu riêng từng sách. Chỉ nhận kiểu đã giới hạn từ CSSOM tách rời. Không nhúng CSS nguồn, không thực thi mã, không tự tải phông hoặc tài nguyên ngoài. Đây là trình bày reflow có chọn lọc, không cam kết đồng nhất mọi CSS. Với kho cũ, xác minh SHA-256 và đối chiếu kiểu khối, số đoạn chữ nhỏ và nội dung từng đoạn trước khi bổ sung kiểu trong bộ nhớ cho phần đang đọc. Thiếu nguồn hay không khớp thì dùng nội dung cũ. Không thay liên kết hoặc tọa độ văn bản.
+- C2 dùng cùng giá trị trình bày trong trang đo, trang đang đọc và mặt giấy khi lật. Không nhân đôi chữ đầu hoặc mang nó sang đoạn tiếp trang. Tùy chỉnh phông và đổi chế độ phải kích hoạt đo lại. Gom nút góc lên một hàng ở EPUB trên màn hình hẹp hoặc thấp, giữ vùng chạm 44 px. Khi kiểm cuộn dọc, thử chuyển từ bảng dài rồi về trang tên sách. Không chèn khoảng trống giả vào vùng chữ.
+
+### Bàn giao kiểm thử
+
+Dùng HTML độc lập và HTTP, kiểm riêng PWA. Trên máy thử Linux đã xem trang đứng, khung hình giữa lượt lật, một và hai cột, thay phông/cỡ/giãn dòng, đổi hướng và tìm rồi quay lại. Kiểm màn hình 360 × 740, 390 × 780, 430 × 691, 800 × 390, 1440 × 900, 2560 × 1600 theo ca. Chỉ đưa mẫu tự tạo vào CI. Không đưa hồ sơ, sách, nội dung riêng hoặc ảnh trang thật lên Git. Không suy ra độ mượt, Galaxy A57 thật hoặc Windows từ kết quả Linux.
+
+Bản d4f0632 đã qua [Quick](https://github.com/gitvcloudd/KeyV/actions/runs/52092851762) và [Full](https://github.com/gitvcloudd/KeyV/actions/runs/52092851774). Đã đối chiếu log 114 unit, smoke 27/27 mỗi giao thức, Full 55 + 46 + 48 + 49 = 198/198 cho cả HTML độc lập và HTTP, PWA 2/2. Máy thử qua 15/15 ca bookDefaults, coverMotion và epubP5 trên mỗi giao thức. Bản HTML thử nghiệm d4f0632 dài 6.297.127 byte, SHA-256 `38615ef7f155314ce5fefa9bdaabac45abf7b2389eba1ec970eb49329913168e`.
+
 ## 27/12/2026 · P5 đợt đầu A1/B1/B2 tại f7d2d27, chưa nghiệm thu
 
 Nhãn chương và mục lục được dẫn xuất khi hiển thị. Giữ nguyên cấu trúc IndexedDB, khóa, mốc, nội dung nguồn. Không suy số chương bằng cách trừ hằng số. Giữ đích con khác nhau và nhãn trung tính khi chưa rõ chương. Kiểm tra khung theo kích thước từng loại bìa trong CSS.
@@ -93,3 +114,5 @@ Chỉ dùng mẫu tự tạo hoặc công khai hợp lệ trong CI. Giữ EPUB, 
 | Phiên và SHA | Tệp/ấn bản, môi trường | Thao tác và lỗi trước sửa | Kết quả sau sửa và bằng chứng đã xem | Hồi quy, phần chưa kiểm, bước kế |
 |---|---|---|---|---|
 | Chuẩn bị · 788516a | Chromium Linux, 11 EPUB và 1 PDF | Xem bằng chứng xuất phát | Chưa sửa | Bắt đầu A1 |
+| A1, B1, B2 · d4f0632 | Kho thử cũ và mới, Chromium Linux | Kiểm nguồn, mốc, nhãn, tiêu đề và các đích cùng tệp | Đã nghiệm thu trong phạm vi kiểm thử. Giữ bằng chứng riêng ngoài Git. | Quick và Full qua |
+| C1, C2 · d4f0632 | EPUB trên HTML và HTTP | Đổi kiểu theo sách, đo và lật trang, tìm và quay lại, xoay màn hình, xem bảng, thơ, chỉ số và ảnh | Đã triển khai, kiểm trực quan các ca mẫu. Chỉ hỗ trợ tập kiểu an toàn. | Tiếp D1. Chưa kết luận trên thiết bị thật |
