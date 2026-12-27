@@ -327,11 +327,21 @@ test('P5 EPUB: publication credits and imported hard/soft boards keep the same r
   });
   await choose('Bìa cứng');
   await expect(reader).toHaveClass(/binding-hardcover/);
+  async function checkBoard(horizontal,vertical) {
+    const board=await reader.locator('.reader-case').boundingBox();
+    const paper=await reader.locator('.reader-right-page').boundingBox();
+    expect(paper.x-board.x).toBeCloseTo(horizontal,1);
+    expect(paper.y-board.y).toBeCloseTo(vertical,1);
+    expect(board.width-paper.width).toBeCloseTo(2*horizontal,1);
+    expect(board.height-paper.height).toBeCloseTo(2*vertical,1);
+  }
   const hard=await print(),original=await geometry();
+  await checkBoard(3,2);
   await require('./reader-fixture.cjs').evidence(page,info,'import-hardcover-430');
   await choose('Bìa mềm');
   await expect(reader).toHaveClass(/binding-paperback/);
   const soft=await print();
+  await checkBoard(1,0);
   expect(parseFloat(hard.border)).toBeGreaterThan(parseFloat(soft.border));
   expect(hard.color).not.toBe(soft.color);
   expect(await geometry()).toEqual(original);

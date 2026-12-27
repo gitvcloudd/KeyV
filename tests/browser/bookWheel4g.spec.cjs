@@ -22,8 +22,12 @@ test('4G.3: one spread per wheel gesture from cover through text and back',async
   await first(1);
   const box=await page.locator('.reader-case').boundingBox();
   const paper = await page.locator(".reader-right-page").boundingBox();
-  expect(box.width - paper.width).toBeCloseTo(4,0);
-  expect(box.height - paper.height).toBeCloseTo(2,0);
+  // The default spread has hardcover boards extending 3px per side and 2px vertically.
+  await expect(room).toHaveClass(/binding-hardcover/);
+  expect(paper.x - box.x).toBeCloseTo(3,1);
+  expect(paper.y - box.y).toBeCloseTo(2,1);
+  expect(box.width - paper.width).toBeCloseTo(6,1);
+  expect(box.height - paper.height).toBeCloseTo(4,1);
   expect(paper.width).toBeGreaterThan(1350);
   await expect(page.locator('.reader-focus-toggle')).toHaveCount(0);
   const arrow=page.locator('.reader-page-navigation button').last();

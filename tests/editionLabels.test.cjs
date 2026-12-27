@@ -1,12 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {readFileSync} = require('node:fs');
-const ts = require('typescript');
-const source = readFileSync(require.resolve('../src/reader/editionLabels.ts'), 'utf8');
-const api = {};
-new Function('exports', ts.transpileModule(source, {
-  compilerOptions: {module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020}
-}).outputText)(api);
+const api = require('./loadTs.cjs')()('src/reader/editionLabels.ts');
 const {sectionLabel, editionLabel, displayedToc, sameOpening} = api;
 
 test('Progress follows printed numbers, not the spine ordinal', () => {
@@ -20,6 +14,7 @@ test('Repair only space entities in labels', () => {
   assert.equal(editionLabel('Chương 32&#160;:&#xA0;Mây'), 'Chương 32: Mây');
   assert.equal(editionLabel('&lt;img&gt;'), '&lt;img&gt;');
   assert.equal(sameOpening('16. Trăng: Đêm dài', '16. Đêm dài'), true);
+  assert.equal(sameOpening('16. Trăng: Mây, một mùa hè dài', '16. Một mùa hè dài'), true);
   assert.equal(sameOpening('16. Trăng: Đêm dài', '17. Đêm dài'), false);
 });
 

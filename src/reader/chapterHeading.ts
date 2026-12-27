@@ -10,7 +10,8 @@ export function chapterHeading(chapter: HeadingSource) {
   const title = chapter.sourceSection ? editionLabel(chapter.title) : chapter.title.trim();
   const match = /^(Chương|Phần|Quyển)\s+([0-9]+|[ivxlcdm]+)(?:\s*[:.·–—-]\s+(.+))?$/iu.exec(title);
   const printed = match?.[1].toLocaleLowerCase('vi') === kind.toLocaleLowerCase('vi') ? match : null;
-  const label = !printed && chapter.sourceSection ? sectionLabel(title) : printed ? kind + ' ' + printed[2] : role === 'chapter' ? kind + ' ' + chapter.chapterIndex : kind;
+  const sourceLabel = /^\d{1,5}[.)]\s+\S/u.test(title) ? sectionLabel(title) : 'Phần ' + chapter.chapterIndex;
+  const label = !printed && chapter.sourceSection ? sourceLabel : printed ? kind + ' ' + printed[2] : role === 'chapter' ? kind + ' ' + chapter.chapterIndex : kind;
   // Keep an explicit title intact if it already supplies a heading without a parseable delimiter.
   const alreadyLabeled = title.toLocaleLowerCase('vi').startsWith(kind.toLocaleLowerCase('vi') + ' ');
   return {

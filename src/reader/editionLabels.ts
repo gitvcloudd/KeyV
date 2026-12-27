@@ -26,7 +26,9 @@ export function sameOpening(a: string, b: string) {
   if (left === right) return true;
   const x = split(left), y = split(right);
   if (!x || !y || x[1] !== y[1]) return false;
-  return x[2].endsWith(': ' + y[2]) || y[2].endsWith(': ' + x[2]);
+  const suffix = (full: string, short: string) =>
+    full.endsWith(': ' + short) || (short.split(' ').length >= 4 && full.endsWith(', ' + short));
+  return suffix(x[2], y[2]) || suffix(y[2], x[2]);
 }
 
 // Older imports may have a synthetic group and a redundant heading at
