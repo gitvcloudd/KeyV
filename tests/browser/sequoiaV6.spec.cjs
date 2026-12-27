@@ -30,21 +30,30 @@ test('Lăn dọc qua kệ theo cả hai chiều, lăn ngang và Shift để ch�
 
 test('Tùy chọn lăn để đổi sách được lưu và có thể tắt',async ({page})=>{
   await ready(page);
-  const toggle=async ()=>{
+  const toggle=async (enabled)=>{
     await page.locator('.theme-nav-chip-btn').click();
-    await page.locator('.shelf-wheel-choice').click();
+    const choice=page.locator('.shelf-wheel-choice');
+    await expect(choice).toHaveAttribute('aria-checked',String(!enabled));
+    await choice.click();
+    await expect(choice).toHaveAttribute('aria-checked',String(enabled));
+    await expect.poll(()=>page.evaluate(()=>localStorage.getItem('keyv.shelf.wheel')))
+      .toBe(enabled ? 'books' : 'page');
     await page.keyboard.press('Escape');
     await overShelf(page);
   };
-  await toggle();
+  await toggle(true);
   await page.reload();
-  await page.locator('.kv-hit').first().waitFor();
+  // The initial shelf is already visible while the library is being loaded.
+  // Wait for the selected book's read action and verify the restored preference.
+  await expect(page.locator('.home-actions button').first()).toBeEnabled();
+  expect(await page.evaluate(()=>localStorage.getItem('keyv.shelf.wheel'))).toBe('books');
+  await page.locator('.kv-rail').hover();
   await overShelf(page);
   const first=await selected(page);
   await page.mouse.wheel(0,110);
   await expect.poll(()=>selected(page)).not.toBe(first);
   expect(await scroll(page)).toBe(0);
-  await toggle();
+  await toggle(false);
   await page.mouse.wheel(0,110);
   await expect.poll(()=>scroll(page)).toBeGreaterThan(0);
 });
