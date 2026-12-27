@@ -1,5 +1,17 @@
 # KeyV P5 | Kế hoạch sửa và kiểm thử trực tiếp
 
+## 27/12/2026 · D1 đã qua kiểm thử trên Chromium Linux
+
+Mốc đã kiểm 1548081 trên codex/keyv-p5. Mã sản phẩm d44410b sau 93a51e0. 1548081 chỉ bổ sung kiểm thử kệ sách. Tiếp theo là E1 về hình học bìa và khung. Chưa đóng P5, chưa merge, chưa deploy. Các ghi chú bên dưới về việc bắt đầu D1 là lịch sử.
+
+Giữ thao tác chọn chữ và kích hoạt bàn phím. Kéo ra rồi trả về phải hủy nhấn. Trong phiên xem tạm, quay lại từng bước, tối đa tám mốc kể cả điểm gốc. Giữ điểm gốc khi vượt giới hạn. Kiểm lại nguồn trước khi quay về. Chỉ “Đọc từ đây” chuyển phiên xem tạm thành mốc đọc thật. Chọn chương trực tiếp ngoài phiên xem tạm vẫn là điều hướng thường. Bảng EPUB giữ bộ lọc, nhánh, vị trí và lựa chọn Các phần theo phiên. Trên điện thoại chừa chỗ cho thanh điều khiển khi xem tạm để không che đầu và cuối trang.
+
+[Quick](https://github.com/gitvcloudd/KeyV/actions/runs/52128859016) đạt 114 unit, 27 smoke trên mỗi giao thức và 2 PWA. [Full](https://github.com/gitvcloudd/KeyV/actions/runs/52128858998) đạt 55 + 46 + 48 + 49 = 198 ca trên từng giao thức HTML và HTTP. Hai job tùy chọn history và isolation không chạy. Không suy diễn kết quả này sang Windows hoặc Galaxy A57 thật.
+
+Đã đồng bộ hai selector của navigator4g với nhãn mới. Ca lăn kệ trên HTML từng không đổi sách sau reload. Kiểm thử nay kiểm công tắc, localStorage và chờ nút đọc đầu tiên khả dụng trước khi lăn. Không đổi hành vi kệ và chưa chứng minh nguyên nhân lần trượt. Theo dõi thêm bookDefaults trên HTML vì một lượt phát triển cục bộ mở lại sai khung. Không bật retry. Giữ sách và bằng chứng riêng ngoài Git.
+
+HTML độc lập 6.299.250 byte, SHA-256 6a9d769c9eddfc825bf294ccc0f789392527d6bdbe5d51d146b3a0a4f5d07cf6. Đã giao trong thư viện riêng, chưa tải bản HTML lên Drive.
+
 ## 27/12/2026 · P5 sau A1, B1, B2 và triển khai C1, C2
 
 Mã hiện hành d4f0632 trên codex/keyv-p5, sau 76d1b0f, 23b5498 và 893e576. Tiếp tục từ bản này. Các mục bên dưới là nhật ký lịch sử. Chưa đóng toàn bộ P5, chưa gộp hoặc triển khai.

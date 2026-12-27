@@ -1,5 +1,11 @@
 # Bàn giao KeyV cho phiên tiếp theo | 25/12/2026
 
+## 27/12/2026 · D1 đã qua kiểm thử trên Chromium Linux
+
+Mốc đã kiểm 1548081 trên codex/keyv-p5. Mã sản phẩm d44410b sau 93a51e0. 1548081 chỉ bổ sung kiểm thử kệ sách. Tiếp theo là E1 về hình học bìa và khung. Chưa đóng P5, chưa merge, chưa deploy. Các ghi chú bên dưới về việc bắt đầu D1 là lịch sử.
+
+Xem [kết quả D1](KEYV_P5_REPAIR_PLAN.md) trước khi tiếp tục.
+
 ## 27/12/2026 · Nghiệm thu A1, B1, B2 và triển khai C1, C2
 
 Đọc [kết quả và quyết định kỹ thuật](KEYV_P5_REPAIR_PLAN.md) ở đầu kế hoạch. Mã hiện hành d4f0632. Giữ khóa nguồn và mốc ký tự, nhãn và kiểu trình bày là lớp hiển thị. KeyV mặc định, Nguyên bản EPUB riêng từng sách. Nghiệm thu kỹ thuật trong phạm vi Chromium Linux và mô phỏng. D1 là bước kế tiếp. Chưa duyệt toàn bộ P5, chưa merge hoặc deploy. Các mục dưới là lịch sử.
