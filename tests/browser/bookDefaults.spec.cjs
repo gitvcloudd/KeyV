@@ -12,6 +12,9 @@ async function settings(page){
   await tap(page,'Mở công cụ');
   await tap(page,'Tùy chỉnh đọc');
   await tap(page,'Trang');
+  await page.locator('dialog.reading-panel[open]').evaluate(async panel => {
+    await Promise.all(panel.getAnimations().map(animation => animation.finished));
+  });
 }
 test('book preferences survive reload and do not leak to another title',async({page})=>{
   await page.addInitScript(()=>{
@@ -29,8 +32,17 @@ test('book preferences survive reload and do not leak to another title',async({p
     await settings(page);
     await expect(button(page,'Lật giấy')).toHaveAttribute('aria-pressed','true');
   };
+  await expect(page.locator('.home-trial h1')).toContainText('Tam Thể 1');
   await enter(page);await defaults();
-  await tap(page,'Trượt');await tap(page,'Trang phẳng');await tap(page,'Cuộn dọc');
+  await expect(room).toHaveAccessibleName(/Tam Thể 1/);
+  for (const name of ['Trượt','Trang phẳng','Cuộn dọc']) {
+    const control = button(page,name);
+    await control.evaluate(el => el.scrollIntoView({block:'center',behavior:'instant'}));
+    await control.tap();
+    await expect(control).toHaveAttribute('aria-pressed','true');
+  }
+  await expect(room).toHaveAttribute('data-mode','scroll');
+  await expect(room).toHaveAttribute('data-frame','flat');
   await tap(page,'Đóng tùy chỉnh');await tap(page,'Thoát phòng đọc');
   await page.locator('.kv-hit[aria-label="Kiếm Lai"]').tap();
   await expect(page.locator('.home-trial h1')).toHaveText('Kiếm Lai');

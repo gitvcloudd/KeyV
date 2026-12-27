@@ -34,6 +34,9 @@ async function chooseBinding(page, binding) {
 
 async function prepare(page, binding) {
   await chooseBinding(page, binding);
+  // The modal's inert exit veil uses the compositor clock, independent
+  // of page.clock. Its backdrop changes every pixel in the rim sample.
+  await expect(page.locator('.reader-departure')).toHaveCount(0);
   await page.clock.pauseAt(await page.evaluate(() => new Date(Date.now() + 1000).toISOString()));
 }
 
@@ -274,4 +277,5 @@ test('4G.2: blank inside cover and stable title proportions during the next turn
   await expect(title).toBeVisible();
   expect(during).toBeCloseTo(await proportions(),2);
 });
+
 
