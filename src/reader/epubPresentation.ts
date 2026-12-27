@@ -27,6 +27,12 @@ export function epubLayout(chapter: KvbChapterRecord, bookTitle:string) {
   const book=edition(bookTitle);
   const front=chapter.chapterIndex<=3 && book.length>=6 && edition(chapter.title)===book;
   const [first,second] = chapter.blocks;
+  const generic=/^(phần|section) \d+$/u.test(normalize(chapter.title));
+  // Keep the printed title and embedded contents. A navigation label is
+  // not an additional chapter heading on a mixed credits/contents page.
+  const contents=chapter.chapterIndex<=6 && /^(mục lục|contents|table of contents)$/u.test(normalize(chapter.title))
+    && chapter.blocks.some(b=>b.runs?.some(r=>r.link));
+  const suppress=front || generic || contents || chapter.epubRole==='toc';
   const information = /^(thông tin (?:ebook|sách|ấn bản)|thông tin xuất bản|copyright|ebook information|publication information)$/u;
   const label = /^(tên (?:sách|tác phẩm)|tác giả|dịch giả|người dịch|thể loại|phát hành|nhà xuất bản|xuất bản|ebook|biên tập|hiệu đính|ấn bản|isbn)(?: |$)/u;
   const frontLines = chapter.blocks.slice(0, 48).map(b => blockText(b).trim());
@@ -39,10 +45,10 @@ export function epubLayout(chapter: KvbChapterRecord, bookTitle:string) {
     const headingIndex = frontLines.findIndex(t=>information.test(normalize(t)));
     const firstText = chapter.blocks.findIndex(b=>['p','subhead'].includes(b.type)&&!!blockText(b).trim());
     const titleIndex = headingIndex>=0 ? headingIndex : firstText>=0 && normalize(frontLines[firstText])===normalize(bookTitle) ? firstText : -1;
-    return {titlePage:false,isHeading:false,omitGenerated:titleIndex>=0,metadataPage:true,metadataHeading:titleIndex};
+    return {titlePage:false,isHeading:false,omitGenerated:suppress || titleIndex>=0,metadataPage:true,metadataHeading:titleIndex};
   }
   const line = first && blockText(first).trim();
-  if (!line || !['p','subhead'].includes(first.type) || line.length>160) return {omitGenerated:front || chapter.epubRole==='titlepage', titlePage:chapter.epubRole==='titlepage'};
+  if (!line || !['p','subhead'].includes(first.type) || line.length>160) return {omitGenerated:suppress || chapter.epubRole==='titlepage', titlePage:chapter.epubRole==='titlepage'};
   const name=normalize(line);
   const heading=normalize(editionLabel(chapter.title));
   const title=normalize(bookTitle);
@@ -55,7 +61,7 @@ export function epubLayout(chapter: KvbChapterRecord, bookTitle:string) {
       (name.length>=6 && name!==heading && heading.replace(/\b\d+\b/g,'').replace(/ +/g,' ').trim()===name && !!bold)));
   const isHeading = titlePage || matches || first.type==='subhead' ||
     (!!bold && line.length<=90 && line===line.toLocaleUpperCase('vi') && !!second);
-  return { titlePage, isHeading, omitGenerated: front || titlePage || matches || (isHeading && /^(phần|chương|section|chapter) [0-9]+$/.test(heading)) };
+  return { titlePage, isHeading, omitGenerated: suppress || titlePage || matches || (isHeading && /^(phần|chương|section|chapter) [0-9]+$/.test(heading)) };
 }
 
 

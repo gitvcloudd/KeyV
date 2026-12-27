@@ -1,3 +1,4 @@
+import { withEditionPaint } from './editionPaint';
 import { firstReadable } from './epubPresentation';
 import { pendingReaderWrites } from './persistence';
 import { storageAdapter } from '../db/storageAdapter';
@@ -73,5 +74,5 @@ export async function loadChapterContent(bookId: string, intent: ReaderIntent, p
     : !valid && (intent.mode === 'resume' || linked && location?.chapterKey === key)
       ? 'Chưa có mốc đọc chính xác phù hợp với bản nội dung này. Đang mở chương khả dụng; mốc cũ được giữ cho tới khi bạn đọc tiếp.'
       : undefined;
-  return { chapter, preview, notice, restore: valid ? location : undefined };
+  return { chapter:mode==='open' ? await withEditionPaint(chapter) : chapter, preview, notice, restore: valid ? location : undefined };
 }

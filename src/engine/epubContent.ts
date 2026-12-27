@@ -307,7 +307,7 @@ export async function projectEpub(pkg: Package) {
     await walk(body);flush();
     if(!blocks.some(b=>b.src || b.text?.trim() || b.runs?.some(r=>r.text.trim()) || b.rows?.length))
       throw new Error('EPUB: spine không có nội dung đọc: '+path);
-    chapters.push({chapterIndex:index+1,title,blocks,footnotes,...(epubRole ? {epubRole} : {})});
+    chapters.push({epubPaintVersion:1 as const,chapterIndex:index+1,title,blocks,footnotes,...(epubRole ? {epubRole} : {})});
   }
   for(const chapter of chapters) for(const block of chapter.blocks) for(const run of block.runs??[]) {
     const target=pending.get(run);

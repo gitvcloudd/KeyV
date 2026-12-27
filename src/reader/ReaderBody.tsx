@@ -1,3 +1,4 @@
+import { editionPaint } from './editionPaint';
 import { useTurnNeighbor } from './useTurnNeighbor';
 import { useReaderNavigation } from './ReaderNavigation';
 import { useSearchHighlight } from './useSearchHighlight';
@@ -87,7 +88,7 @@ const Body: React.FC<BodyProps> = ({ book, chapter, previous, next, preview, act
     return <>
       {columns > 0 && (chapter.chapterIndex === (session.firstReadable ?? 1) || preview) && <Preface summary={book.summary}/>}
       {!layout?.omitGenerated && <Opening epub={!!layout} chapter={chapter} preview={preview} />}
-      {chapter.blocks.map((block, i) => <div key={source[i].id} data-epub-metadata={layout?.metadataPage || undefined} data-epub-gap={block.epubGapBefore && !regularGaps || undefined} data-reader-block={source[i].id}>
+      {chapter.blocks.map((block, i) => <div key={source[i].id} {...(layout ? editionPaint(block) : {})} data-epub-metadata={layout?.metadataPage || undefined} data-epub-gap={block.epubGapBefore && !regularGaps || undefined} data-reader-block={source[i].id}>
         <Block presentation={layout ? epubBlockPresentation(chapter,layout,i) : undefined} block={block} source={source[i].text} actions={actions} previous={chapter.blocks[i - 1]} />
       </div>)}
       {(!layout || preview) && <p className="reader-section-end">{preview ? 'Hết phần đọc thử' : end}</p>}

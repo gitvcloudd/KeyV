@@ -72,7 +72,22 @@ export function putInk(face: HTMLElement, leaf: LeafSlice, top: number, height: 
     if (split && item && leaf.range.to < item.start + item.text.length && style.textAlign === 'justify') {
       node.style.textAlignLast = 'justify';
     }
-    sheet.append(node);
+    // Temporary faces clone the child without its semantic wrapper.
+    // Carry only the paint, never source addresses or a second initial.
+    const parent=el.parentElement;
+    if(parent?.hasAttribute('data-source-band') ||
+      (parent?.hasAttribute('data-source-initial') && item && leaf.range.from<=item.start)) {
+      const scope=document.createElement('div');
+      scope.style.display='contents';
+      for(const attr of ['data-source-band','data-source-initial']) {
+        if(parent.hasAttribute(attr)) scope.setAttribute(attr,'true');
+      }
+      for(const name of ['--edition-bg','--edition-ink','--edition-size','--edition-align']) {
+        scope.style.setProperty(name,parent.style.getPropertyValue(name));
+      }
+      scope.append(node);
+      sheet.append(scope);
+    } else sheet.append(node);
     if (el.classList.contains('reader-table-scroll')) {
       scrolls.push(() => { node.scrollLeft = el.scrollLeft; node.scrollTop = el.scrollTop; });
     }

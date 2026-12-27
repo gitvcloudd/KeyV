@@ -62,7 +62,17 @@ export interface KvbInternalLink {
   anchor?: { blockId: string; offset: number };
 }
 
+export interface EpubPaint {
+  ink?: string;
+  paper?: string;
+  align?: 'left' | 'right' | 'center' | 'justify';
+  indent?: number;
+  scale?: number;
+  floated?: boolean;
+}
+
 export interface KvbTextRun {
+  epubPaint?: EpubPaint;
   text: string;
   bold?: boolean;
   italic?: boolean;
@@ -96,6 +106,7 @@ export type ChapterRole = 'volume' | 'part' | 'chapter';
 export interface KvbChapterRecord {
   /** Source reading order can include front matter, illustrations and notes. */
   sourceSection?: boolean;
+  epubPaintVersion?: 1;
   epubRole?: 'cover' | 'titlepage' | 'copyright-page' | 'dedication' | 'preface' | 'foreword' | 'introduction' | 'part' | 'chapter' | 'epilogue' | 'afterword' | 'appendix' | 'toc';
   role?: ChapterRole;
   parentKey?: string;

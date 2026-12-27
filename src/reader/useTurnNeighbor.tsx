@@ -1,3 +1,4 @@
+import { editionPaint } from './editionPaint';
 import { runningTitle } from './editionLabels';
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import type { KvbChapterRecord } from '../types/keyv';
@@ -86,7 +87,7 @@ function Measure({ stage, fallback, summary }: { stage: Stage; fallback: string;
     <article className="reader-prose"><div className="reader-page-flow">
       {chapter.chapterIndex === (session.firstReadable ?? 1) && <Preface summary={summary}/>}
       {!layout?.omitGenerated && <Opening epub={!!layout} chapter={chapter} preview={false} />}
-      {chapter.blocks.map((block, i) => <div key={source[i].id} data-epub-metadata={layout?.metadataPage || undefined} data-epub-gap={block.epubGapBefore && !regularGaps || undefined} data-reader-block={source[i].id}>
+      {chapter.blocks.map((block, i) => <div key={source[i].id} {...(layout ? editionPaint(block) : {})} data-epub-metadata={layout?.metadataPage || undefined} data-epub-gap={block.epubGapBefore && !regularGaps || undefined} data-reader-block={source[i].id}>
         <Block presentation={layout ? epubBlockPresentation(chapter,layout,i) : undefined} block={block} source={source[i].text} actions={actions} previous={chapter.blocks[i - 1]} />
       </div>)}
     </div></article>

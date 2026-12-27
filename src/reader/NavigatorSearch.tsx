@@ -1,3 +1,4 @@
+import { editionLabel } from './editionLabels';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { KvbChapterMeta } from '../types/keyv';
 import { chapterExtent } from '../db/chapterCatalog';
@@ -94,9 +95,11 @@ export function NavigatorSearch({ items, select, refresh }: {
           memory.focus = String(i);
           select(hit);
         }}>
-        <small>{hit.meta.role === 'chapter' && hit.meta.title.trim() &&
+        <small>{session.book.format==='EPUB' && session.book.id.startsWith('local-')
+          ? editionLabel(hit.meta.title) || 'Phần ' + hit.meta.chapterIndex
+          : <>{hit.meta.role === 'chapter' && hit.meta.title.trim() &&
           !/^chương\s/iu.test(hit.meta.title.trim()) ? 'Chương ' + hit.meta.chapterIndex + ' · ' : ''}
-          {chapterLabel(hit.meta)}</small>
+          {chapterLabel(hit.meta)}</>}</small>
         <span>{hit.before}<mark>{hit.match}</mark>{hit.after}</span>
       </button>)}
       {result?.next && <button type="button" className="nav-action" disabled={running}

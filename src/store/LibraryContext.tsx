@@ -1,3 +1,4 @@
+import { editionCatalog } from '../reader/editionLabels';
 import { firstReadable } from '../reader/epubPresentation';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { CLOUD_CATALOG, INITIAL_BOOKS } from '../data/catalog';
@@ -185,7 +186,8 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
     });
     const book=books.find(b=>b.id===bookId);
     const first=book ? await firstReadable(book).catch(()=>1) : 1;
-    if (dossierReqRef.current === reqId) setDossierChapters(first===2 ? chs.filter(c=>c.chapterIndex!==1) : chs);
+    const rows=book?.format==='EPUB' ? editionCatalog(chs, book.title) : chs;
+    if (dossierReqRef.current === reqId) setDossierChapters(first===2 ? rows.filter(c=>c.chapterIndex!==1) : rows);
   }, [books, closePopovers, showToast]);
 
   const closeDossier = useCallback(() => { setDossierBookId(null); setDossierOriginRect(null); }, []);

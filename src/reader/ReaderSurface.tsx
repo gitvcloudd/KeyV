@@ -46,6 +46,7 @@ import '../styles/reader-chrome.css';
 import '../styles/reader-proportions.css';
 import '../styles/reader-glass.css';
 import '../styles/reader-print.css';
+import '../styles/reader-edition.css';
 
 export const ReaderSurface: React.FC<{
   session: ReaderSession & { enter?: ChapterEntry };
@@ -259,9 +260,9 @@ export const ReaderSurface: React.FC<{
       </div>;
   return <div ref={root} className={`reader-portal binding-${binding}`} role="dialog" aria-modal="true"
     aria-label={`Phòng đọc · ${s.book.title}`} aria-busy={busy} tabIndex={-1}
-    data-keyv-reader data-epub-font={settings.epubFont.family ? "loaded" : settings.epubFont.error ? "error" : settings.epubFont.selected ? "pending" : undefined} data-focused={tools.focused} data-searching={searching} aria-keyshortcuts={content ? ['Escape', 'F2', paperSize.paged && 'Space Shift+Space', viewCover && 'Alt+PageUp'].filter(Boolean).join(' ') : undefined}
+    data-keyv-reader data-edition={settings.epubBook ? settings.original ? "original" : "keyv" : undefined} data-epub-font={settings.epubFont.family ? "loaded" : settings.epubFont.error ? "error" : settings.epubFont.selected ? "pending" : undefined} data-focused={tools.focused} data-searching={searching} aria-keyshortcuts={content ? ['Escape', 'F2', paperSize.paged && 'Space Shift+Space', viewCover && 'Alt+PageUp'].filter(Boolean).join(' ') : undefined}
     data-paper={paper.id} data-dark-paper={!!paper.dark} data-frame={style.frame} data-page-motion={style.motion}
-    data-typography={settings.typography} data-initial-style={style.initialStyle} data-heading-style={style.headingStyle} data-drop-cap={style.dropCap} data-indent={style.indent}
+    data-typography={settings.typography} data-initial-style={style.initialStyle} data-heading-style={style.headingStyle} data-drop-cap={style.dropCap && !settings.original} data-indent={style.indent}
     data-align={style.align} data-inset={style.inset || undefined} data-head={visible('head')} data-foot={visible('foot')}
     data-mode={paperSize.mode} data-paging={paperSize.paged} data-resizing={paperSize.locked} style={variables} data-phase={s.phase} data-from-cover={s.origin ? 'true' : undefined} data-reader-preview={s.preview}>
     {s.phase === 'arriving' && s.origin && <div className="reader-arrival-desk" aria-hidden="true" />}

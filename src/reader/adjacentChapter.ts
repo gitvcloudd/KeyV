@@ -1,3 +1,4 @@
+import { withEditionPaint } from './editionPaint';
 import { storageAdapter } from '../db/storageAdapter';
 import type { ReaderSession } from './types';
 import { chapterRevision } from './textAddress';
@@ -34,5 +35,5 @@ export async function adjacentChapter(session: ReaderSession, direction: -1 | 1)
   if (!chapter || chapter.preview !== false || chapter.bookId !== book.id ||
     chapter.key !== target.key || chapter.chapterIndex !== index ||
     chapterRevision(chapter) !== target.revision) return invalid;
-  return { chapter, enter: direction === 1 ? 'start' : 'end' };
+  return { chapter:await withEditionPaint(chapter), enter: direction === 1 ? 'start' : 'end' };
 }

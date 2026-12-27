@@ -1,3 +1,4 @@
+import { withEditionPaint } from './editionPaint';
 import { createContext, useContext, useRef, type ReactNode, type MutableRefObject } from 'react';
 import { chapterMeta } from '../db/chapterCatalog';
 import { storageAdapter } from '../db/storageAdapter';
@@ -44,7 +45,7 @@ export function useReaderNavigation() {
 async function liveChapter(bookId: string, key: string) {
   const { chapter } = await storageAdapter.getReaderChapter(bookId, key);
   if (!isReaderChapter(chapter) || chapter.preview !== false) throw new Error(changed);
-  return chapter;
+  return withEditionPaint(chapter);
 }
 
 export function ReaderNavigation({ session, update, children }: {

@@ -45,8 +45,8 @@ function sample({version='3.0',fixed=false,encrypted=false,oversizedToc=false,fo
     const page=body=>'<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops">'+body+'</html>';
     nav.text=page('<body><nav epub:type="toc"><ol><li><a href="ch1.xhtml">Tên sách</a></li></ol></nav></body>');
     items.find(x=>x.name==='OPS/ch1.xhtml').text=page('<body epub:type="titlepage"><h1>Sách EPUB kiểm thử</h1><p>Tác giả thử</p></body>');
-    items.find(x=>x.name==='OPS/ch2.xhtml').text=page('<body epub:type="chapter"><h1>Mở đầu</h1><h2>Lời dẫn</h2>'+
-      '<p>Ngày đầu tiên của mùa xuân, con đường rợp bóng cây và nắng vàng.</p><p><br/></p><p>* * *</p>'+
+    items.find(x=>x.name==='OPS/ch2.xhtml').text=page('<body epub:type="chapter"><div style="background-color:#3465ab"><h1 style="color:white">Mở đầu</h1></div><h2>Lời dẫn</h2>'+
+      '<p><span style="float:left;font-size:5em">N</span>gày đầu tiên của mùa xuân, con đường rợp bóng cây và nắng vàng.</p><p><br/></p><p>* * *</p>'+
       '<p>Chữ vẫn đầy đủ.<br/>Dòng tiếp theo.</p><h2>Khép lại</h2><p>Đoạn kết.</p></body>');
   }
   if(metadata) {

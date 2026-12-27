@@ -34,3 +34,10 @@ test('Old supplemental headings merge only at a matching opening, preserving des
   assert.equal(displayedToc([row('b2')],extra).length,2);
   assert.equal(displayedToc([{...root,target:undefined}],extra).length,2);
 });
+
+test('Only repeated book titles get neutral spine labels, without renumbering',()=>{
+  const items=[{title:'Mùa hè 2',chapterIndex:3},{title:'Lời dẫn',chapterIndex:4},{title:'Mùa hè 2',chapterIndex:9}];
+  assert.deepEqual(api.editionCatalog(items,'Mùa hè tập 2').map(i=>i.title),['Phần 3','Lời dẫn','Phần 9']);
+  assert.equal(items[0].title,'Mùa hè 2');
+  assert.equal(api.editionCatalog(items,'Mùa hè tập 1'),items);
+});

@@ -85,8 +85,16 @@ function ParagraphGap({ style, choose }: Pick<Options, 'style' | 'choose'>) {
     format={style.paragraphGap.toFixed(2).replace('.', ',') + ' em'} set={value => choose('paragraphGap', value)} />;
 }
 
-function FontSettings({ style, choose, typography, selectTypography, face, weights, message, missing, epubFont }: Options) {
+function FontSettings({ epubBook, original, selectEdition, style, choose, typography, selectTypography, face, weights, message, missing, epubFont }: Options) {
   return <>
+    <div className="reading-edition-controls">
+    {epubBook && <section className="reading-adjust">
+      <Group label="Sách này">
+        <button aria-pressed={!original} onClick={()=>selectEdition(false)}>KeyV</button>
+        <button aria-pressed={original} onClick={()=>selectEdition(true)}>Nguyên bản EPUB</button>
+      </Group>
+      <small>{original ? 'Ưu tiên màu, chữ đầu và căn đoạn an toàn từ tệp. Nếu thiếu kiểu nguồn, trang dùng chữ đọc hiện tại.' : 'Dàn trang theo tùy chỉnh đang chọn, giữ điểm nhấn của sách.'}</small>
+    </section>}
     <section className="reading-adjust" role="group" aria-label="Phong cách dàn trang">
       <label className="reading-epub-font">
         <span>Phong cách theo sách</span>
@@ -123,6 +131,7 @@ function FontSettings({ style, choose, typography, selectTypography, face, weigh
       {message ? <p role="status">{message}</p> :
         <p>{readingFaces.some(f => f.id === face.id) ? <><span aria-hidden="true">● </span>Phông có sẵn trong KeyV</> : "Phông đã lưu · " + face.name}</p>}
     </section>
+    </div>
     <div className="reading-adjust">
       <Group label="Độ đậm">
         {weights.map(w => <button key={w} aria-pressed={style.weight === w}

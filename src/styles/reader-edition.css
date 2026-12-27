@@ -1,0 +1,63 @@
+/* Source values are bounded scalars. The same selectors apply to measured,
+   visible and turning content. Never inject an EPUB stylesheet. */
+.reader-portal[data-edition] .reader-prose [data-source-band] > h2 {
+  background-color: var(--edition-bg);
+  color: var(--edition-ink, white);
+  padding: .5em;
+  margin: 0 0 .95em;
+  border-radius: .24em;
+  line-height: 1.28;
+  text-indent: 0;
+  break-inside: avoid;
+}
+.reader-portal[data-edition=original] .reader-prose [data-source-band] > h2 {
+  font-size: var(--edition-size, 1.25em);
+  text-align: var(--edition-align, center);
+}
+.reader-portal[data-edition=original] .reader-prose [data-source-paragraph] > p.reader-paragraph {
+  text-indent: var(--edition-indent, 0);
+  text-align: var(--edition-align, start);
+}
+.reader-portal[data-edition=original] .reader-prose [data-source-initial] > p {
+  display: flow-root;
+  text-indent: 0;
+}
+.reader-portal[data-edition=original] .reader-prose [data-source-initial] > p > span:first-child {
+  float: left;
+  font-size: min(var(--edition-size, 3em), 24vw);
+  line-height: .94;
+  margin: .025em .065em 0 0;
+  font-weight: inherit;
+  text-indent: 0;
+}
+.reader-portal[data-edition=original] .reader-prose .reader-opening,
+.reader-portal[data-edition=original] .reader-prose .reader-title-rule { display: none }
+
+.reading-edition-controls {grid-area:faces; min-width:0; display:flex; flex-direction:column; gap:14px}
+.reading-edition-controls small {display:block; font-size:12px; line-height:1.5; padding:6px 4px}
+.reading-edition-controls .reading-segments button {white-space:normal}
+
+/* Keep the 44px hit targets. Only their ink occupies the paper margin.
+   Moving the bookmark into the header frees the first printed lines. */
+@media (max-width:760px), (max-height:520px) {
+  .reader-portal[data-edition][data-phase=content] .reader-page-tools {
+    --tool-top:max(0px,env(safe-area-inset-top));
+    --tool-bottom:max(0px,env(safe-area-inset-bottom));
+  }
+  .reader-portal[data-edition][data-phase=content] .page-tools-upper {
+    display:flex;
+    flex-direction:row-reverse;
+    gap:2px;
+  }
+  html .reader-portal[data-edition][data-phase=content][data-paper] .reader-page-tools
+  :is(.page-tools-upper button.reader-tool,.page-tools-exit.reader-tool,.page-tools-expand.reader-tool) {
+    background:transparent;
+    box-shadow:none;
+    border-color:transparent;
+    backdrop-filter:none;
+  }
+  html .reader-portal[data-keyv-reader][data-edition][data-phase=content][data-paper]:has(.reader-page-tools[data-visible=true])
+  .reader-furniture[data-position=head] [data-side=right] {
+    padding-inline:56px 106px;
+  }
+}

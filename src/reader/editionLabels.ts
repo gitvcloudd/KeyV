@@ -65,3 +65,14 @@ export function displayedToc(source: EpubReadingToc[], extra: EpubReadingToc[] =
 export function runningTitle(chapter?: {title: string; sourceSection?: boolean} | null) {
   return chapter?.sourceSection ? editionLabel(chapter.title) : chapter?.title.trim() ?? '';
 }
+
+// Some exports repeat the book's <title> on every unlabelled spine item.
+// Preserve named sections and all destination keys, including fragments.
+export function editionCatalog<T extends {title:string;chapterIndex:number}>(items:T[], bookTitle:string):T[] {
+  const normalize=(s:string)=>editionLabel(s).toLocaleLowerCase('vi')
+    .replace(/\b(?:tập|quyển)\s+(?=\d)/gu,'').replace(/[^\p{L}\p{N}]/gu,'');
+  const book=normalize(bookTitle);
+  const repeats=(item:T)=>normalize(item.title)===book;
+  if(!book || items.filter(repeats).length<2) return items;
+  return items.map(item=>repeats(item) ? {...item,title:'Phần '+item.chapterIndex} : item);
+}

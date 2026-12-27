@@ -1,13 +1,14 @@
-import type { KvbTextRun } from '../types/keyv';
+import type { EpubPaint, KvbTextRun } from '../types/keyv';
 import { descendants, resolveEpubTarget, tokens, type inspectEpub } from './epubPackage';
 
 type Package = Awaited<ReturnType<typeof inspectEpub>>;
 export type RunStyle = Omit<KvbTextRun, 'text'>;
-type Key = 'bold' | 'italic' | 'underline' | 'strike' | 'vertical';
-type Value = boolean | 'super' | 'sub' | 'baseline';
+type Key = keyof EpubPaint | 'bold' | 'italic' | 'underline' | 'strike' | 'vertical';
+type Value = boolean | string | number;
 type Declaration = { key: Key; value: Value; important: boolean };
 type Rule = { selector: string; specificity: number; declarations: Declaration[] };
-const supported = new Set(['font-weight','font-style','text-decoration','text-decoration-line','vertical-align']);
+const paintProperties = ['color','background-color','text-align','text-indent','float','font-size'];
+const supported = new Set([...paintProperties,'font-weight','font-style','text-decoration','text-decoration-line','vertical-align']);
 const MAX_SHEET = 256 * 1024, MAX_TOTAL = 1024 * 1024, MAX_RULES = 512;
 // Simple compound selectors only. No pseudo, escaping, combinators, attributes,
 // universal, namespaces or CSS-generated content. Source sheets are NEVER adopted.
@@ -19,6 +20,18 @@ export function selectorSpecificity(selector: string) {
 export function safeDeclaration(property: string, raw: string, important = false): Declaration[] {
   const v=raw.trim().toLowerCase();
   const make=(key:Key,value:Value):Declaration=>({key,value,important});
+  // CSSOM canonicalizes hex colours. Only opaque numeric channels survive.
+  if(property==='color'||property==='background-color') {
+    const rgb=/^rgb\((\d{1,3}), (\d{1,3}), (\d{1,3})\)$/.exec(v);
+    if(rgb && rgb.slice(1).every(x=>+x<=255)) return [make(property==='color'?'ink':'paper',v)];
+    if(v==='white'||v==='black') return [make(property==='color'?'ink':'paper',v==='white'?'rgb(255, 255, 255)':'rgb(0, 0, 0)')];
+  }
+  if(property==='text-align' && /^(center|left|right|justify)$/.test(v)) return [make('align',v)];
+  if(property==='float' && /^(none|left)$/.test(v)) return [make('floated',v==='left')];
+  if(property==='text-indent' && (v==='0px'||/^\d(\.\d+)?em$/.test(v)))
+    return [make('indent',Math.min(3,parseFloat(v)))];
+  if(property==='font-size' && /^\d(\.\d+)?em$/.test(v) && parseFloat(v)>=.8)
+    return [make('scale',Math.min(5,parseFloat(v)))];
   if(property==='font-weight') {
     if(v==='normal'||v==='bold') return [make('bold',v==='bold')];
     if(/^\d{1,4}$/.test(v) && +v>=1 && +v<=1000) return [make('bold',+v>=600)];
@@ -31,7 +44,7 @@ export function safeDeclaration(property: string, raw: string, important = false
 }
 function declarations(style: CSSStyleDeclaration, limited:()=>void) {
   const result:Declaration[]=[];
-  for(const property of ['font-weight','font-style','text-decoration-line','vertical-align']) {
+  for(const property of [...paintProperties,'font-weight','font-style','text-decoration-line','vertical-align']) {
     const value=style.getPropertyValue(property);
     if(value) {
       const entries=safeDeclaration(property,value,style.getPropertyPriority(property)==='important');
@@ -94,14 +107,15 @@ export function applyCascade(base:RunStyle, matched:{specificity:number;declarat
   const next={...base};
   for(const [key,{value}] of winners) {
     if(key==='vertical') next.vertical=value==='baseline'?undefined:value as 'super'|'sub';
-    else next[key]=value as boolean;
+    else if(key==='bold'||key==='italic'||key==='underline'||key==='strike') next[key]=value as boolean;
+    else next.epubPaint={...next.epubPaint,[key]:value};
   }
   return next;
 }
 export function epubStyleReader(pkg:Package, warnings:Set<string>) {
   const manifest=new Map(pkg.publication.resources.map(r=>[r.path,r.mediaType]));
   const cache=new Map<string,Rule[]>();let budget=0;
-  const limited=()=>warnings.add('CSS nguồn chỉ áp dụng kiểu chữ an toàn (đậm, nghiêng, gạch, chỉ số); bố cục/phông/màu và quy tắc khác giữ trong EPUB.');
+  const limited=()=>warnings.add('KeyV chỉ dùng kiểu chữ và màu an toàn. Một số quy tắc dàn trang chỉ có trong tệp EPUB gốc.');
   async function stylesheet(path:string) {
     if(cache.has(path)) return cache.get(path)!;
     let rules:Rule[]=[];

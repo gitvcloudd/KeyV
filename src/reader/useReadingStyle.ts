@@ -61,6 +61,17 @@ export function usePaperTone() {
 }
 
 export function useReadingStyle(bookId: string, format?: string) {
+  const epubBook = format==='EPUB' && bookId.startsWith('local-');
+  const sourceKey='keyv.reader.book.v1.'+bookId+'.edition';
+  const [original,setOriginal]=useState(()=>{
+    try { return epubBook && localStorage.getItem(sourceKey)==='original'; } catch { return false; }
+  });
+  function selectEdition(value:boolean) {
+    if(!epubBook || original===value) return;
+    window.dispatchEvent(new Event('keyv:flush-reader'));
+    setOriginal(value);
+    try { localStorage.setItem(sourceKey,value?'original':'keyv'); } catch { /* session only */ }
+  }
   const epubFont = useEpubFont(bookId, format);
   const [runningChosen, setRunningChosen] = useState(hasRunningPreference);
   const [base, setStyle] = useState(() => loadReadingStyle(bookId));
@@ -97,10 +108,10 @@ export function useReadingStyle(bookId: string, format?: string) {
   const variables = {
     ...paperInk(paper),
     '--text-size': style.size + 'px', '--reading-face': epubFont.family ? epubFont.family + ', ' + family : family, '--reading-weight': style.weight,
-    '--keyv-initial-style':style.initialStyle,'--keyv-heading-style':style.headingStyle,'--keyv-drop-cap':String(style.dropCap),
+    '--keyv-edition':original?'original':'keyv', '--keyv-initial-style':style.initialStyle,'--keyv-heading-style':style.headingStyle,'--keyv-drop-cap':String(style.dropCap),
     '--reading-leading': style.leading, '--reading-align': style.align,
     '--reading-paragraph-gap': style.paragraphGap + 'em', '--reading-indent': style.indent ? '1.4em' : '0px',
     '--reading-inset': style.inset ? style.inset + 'px' : undefined,
   } as CSSProperties;
-  return { style, typography:typography.id, selectTypography, runningChosen, face, weights, missing, paper, previous, paperMode, selectPaper, choose, variables, message, epubFont };
+  return { epubBook, original, selectEdition, style, typography:typography.id, selectTypography, runningChosen, face, weights, missing, paper, previous, paperMode, selectPaper, choose, variables, message, epubFont };
 }
