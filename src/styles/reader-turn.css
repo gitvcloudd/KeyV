@@ -52,8 +52,8 @@
   background:linear-gradient(90deg,transparent,#231d1710 55%,#211b1630);
 }
 .reader-turn-curl {
-  width:25%;
-  background:linear-gradient(90deg,#251a1130,#261e170b 28%,#fff3 63%,transparent);
+  width:38%;
+  background:linear-gradient(90deg,#251a1138,#261e1714 23%,#fff5 51%,#fff1 74%,transparent);
 }
 
 .reader-turn-shade {
@@ -90,7 +90,7 @@ body:has(.reader-portal[data-zooming]) .kv-hit[aria-pressed=true] + .kv-pose { v
    destination. The header travels in exactly the same transform as its ink. */
 .reader-verso-ghost {
   position:absolute; inset:0; overflow:hidden; transform:scaleX(-1);
-  opacity:.10; pointer-events:none;
+  opacity:.055; pointer-events:none;
 }
-.reader-portal[data-dark-paper=true] .reader-verso-ghost {opacity:.065}
+.reader-portal[data-dark-paper=true] .reader-verso-ghost {opacity:.04}
 .reader-turn-face[data-face=back] {background-color:var(--reader-paper)}

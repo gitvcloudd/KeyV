@@ -25,3 +25,12 @@ export function completesDrag(dx: number, dy: number, width: number, duration: n
     : Math.min(56, Math.max(32, width * .095));
   return Math.abs(dx) >= (duration > 1200 ? width / 4 : distance) && Math.abs(dx) >= 1.65 * Math.abs(dy);
 }
+
+// A deliberate retreat vetoes the turn for this pointer. Keep the original
+// direction so crossing the starting point cannot open the opposite leaf.
+export function trackPull(g: { peak: number; returning?: boolean }, dx: number) {
+  if (g.returning) return;
+  if (Math.abs(g.peak) > 12 && (dx * g.peak < 0 || Math.abs(g.peak) - Math.abs(dx) > 14)) {
+    g.returning = true;
+  } else if (Math.abs(dx) > Math.abs(g.peak)) g.peak = dx;
+}

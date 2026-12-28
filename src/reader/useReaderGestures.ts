@@ -1,9 +1,9 @@
 import { RefObject, useLayoutEffect, useRef } from 'react';
-import { turnEdge, startsDrag, completesDrag, type TouchPolicy } from './turnEdge';
+import { turnEdge, trackPull, startsDrag, completesDrag, type TouchPolicy } from './turnEdge';
 import type { ReaderPagination, ReaderPaginationApi } from './paginationTypes';
 
 type Gesture = {
-  link: boolean; pointer: number; x: number; y: number; peak: number; time: number;
+  link: boolean; pointer: number; x: number; y: number; peak: number; returning?: boolean; time: number;
   paper: HTMLElement; rect: DOMRect; first?: string; drag?: ReaderPaginationApi;
 };
 
@@ -70,9 +70,14 @@ export function useReaderGestures(ref: RefObject<HTMLElement>, enabled: boolean,
       const g = active;
       if (!g || g.pointer !== e.pointerId) return;
       const dx = e.clientX - g.x, dy = Math.abs(e.clientY - g.y);
-      if ((dy > 10 && dy > Math.abs(dx) * .6) || (Math.abs(g.peak) > 12 &&
-          (g.peak * dx < 0 || Math.abs(g.peak) - Math.abs(dx) > 14))) return cancel();
-      if (Math.abs(dx) > Math.abs(g.peak)) g.peak = dx;
+      if (dy > 10 && dy > Math.abs(dx) * .6) return cancel();
+      trackPull(g, dx);
+      if (g.returning) {
+        if (!g.drag || g.drag !== api.current || !g.drag.busy() || !available()) return cancel();
+        const distance = Math.max(0, dx * Math.sign(g.peak));
+        g.drag.drag(g.peak < 0 ? 1 : -1, distance / g.rect.width, (g.y - g.rect.top) / g.rect.height);
+        return;
+      }
       const direction = dx < 0 ? 1 : -1;
       if (!columns || !startsDrag(dx, dy, preferences.current, nearEdge(g, direction))) return;
       const driver = api.current;
@@ -107,7 +112,7 @@ export function useReaderGestures(ref: RefObject<HTMLElement>, enabled: boolean,
       if (g.drag) {
         // Preserve the flick threshold. A slow, deliberate drag can also
         // turn the page; a hand left resting near the edge cannot.
-        g.drag.release(completesDrag(dx, dy, g.rect.width, duration, preferences.current, nearEdge(g, dx < 0 ? 1 : -1)));
+        g.drag.release(!g.returning && completesDrag(dx, dy, g.rect.width, duration, preferences.current, nearEdge(g, dx < 0 ? 1 : -1)));
         return;
       }
       if (g.link || !allowed(hit) || Math.max(Math.abs(g.peak), dy) > 9 || duration > 420) return;

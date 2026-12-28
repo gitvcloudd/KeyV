@@ -18,12 +18,11 @@ export function animatePaper(pose: Pose, from: number, to: number, corner: numbe
     }
   }
   try {
-    // Start on a common timeline, even on a slow first raster.
-    const origin = performance.now();
+    // Let the document start the batch on its next animation frame.
+    // Backdating to JS time skips part of the fold after a slow layout.
     for (const [node, samples] of frames) {
       const animation = node.animate(samples, { duration, fill: 'both', easing: 'linear' });
       running.push(animation);
-      animation.startTime = origin;
     }
     // Finish the transaction with the actual fold, even if initial paint
     // took more than one frame. Cancellation never fires this callback.

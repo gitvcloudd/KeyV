@@ -1,11 +1,11 @@
-import { turnEdge, startsDrag, completesDrag, type TouchPolicy } from './turnEdge';
+import { turnEdge, trackPull, startsDrag, completesDrag, type TouchPolicy } from './turnEdge';
 import { titlePull } from './titlePull';
 import type { KvbChapterRecord } from '../types/keyv';
 import { useLayoutEffect, useRef, type MouseEvent, type PointerEvent } from 'react';
 import { hasSelection } from './useReaderGestures';
 import type { ReaderPhase } from './types';
 
-type Touch = { id: number; x: number; y: number; peak: number; time: number; box: DOMRect };
+type Touch = { id: number; x: number; y: number; peak: number; returning?: boolean; time: number; box: DOMRect };
 
 /** Only the front cover and title sheet own these gestures. Scroll and
  * text selection in the chapter remain the responsibility of the reader. */
@@ -66,9 +66,12 @@ export function useBookEntry(phase: ReaderPhase, policy: TouchPolicy, readable: 
     const g = touch.current;
     if (!g || g.id !== e.pointerId) return;
     const dx = e.clientX - g.x;
-    if (hasSelection() || Math.abs(e.clientY - g.y) > Math.max(10, Math.abs(dx) * .6) ||
-      (Math.abs(g.peak) > 12 && (dx * g.peak < 0 || Math.abs(g.peak) - Math.abs(dx) > 14))) return cancel();
-    if (Math.abs(dx) > Math.abs(g.peak)) g.peak = dx;
+    if (hasSelection() || Math.abs(e.clientY - g.y) > Math.max(10, Math.abs(dx) * .6)) return cancel();
+    trackPull(g, dx);
+    if (g.returning) {
+      leaf.current?.move(Math.max(0, -dx));
+      return;
+    }
     if (pull && dx < 0 && phase === 'title' && startsDrag(dx, e.clientY - g.y, policy, nearEdge(g, dx))) {
       leaf.current ??= titlePull(e.currentTarget, pull.chapter, g.y, policy.motion === 'slide' ? 'slide' : 'flip');
       leaf.current?.move(-dx);
@@ -98,7 +101,7 @@ export function useBookEntry(phase: ReaderPhase, policy: TouchPolicy, readable: 
         return;
       }
       const dx = e.clientX - g.x;
-      const commit = completesDrag(dx, e.clientY - g.y, g.box.width, e.timeStamp - g.time, policy, nearEdge(g, dx));
+      const commit = !g.returning && completesDrag(dx, e.clientY - g.y, g.box.width, e.timeStamp - g.time, policy, nearEdge(g, dx));
       if (leaf.current && pull) {
         leaf.current.settle(commit, () => {
           leaf.current = undefined;
