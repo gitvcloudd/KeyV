@@ -28,6 +28,22 @@ test('4G.1: stable hinge and real paper in both directions on first desktop open
   expect(await shell(page).boundingBox()).toEqual(rect);
   await page.clock.pauseAt(await page.evaluate(() => new Date(Date.now()+800).toISOString()));
   for (const [arrow, direction, end] of [['ArrowRight','1','content'],['ArrowLeft','-1','title']]) {
+    // page.clock controls JS frames, but the compositor keeps running.
+    // Hold the real fold at the sample time before assertions cross the wire.
+    await page.evaluate(() => {
+      const watch = new MutationObserver(() => {
+        const fold = document.querySelector('.reader-paper-turn');
+        if (!fold) return;
+        const effects = fold.getAnimations({subtree:true});
+        if (!effects.length) return;
+        watch.disconnect();
+        for (const effect of effects) {
+          effect.pause();
+          effect.currentTime = 140;
+        }
+      });
+      watch.observe(document.querySelector('[data-keyv-reader]'), {childList:true,subtree:true});
+    });
     await key(page,arrow);
     await page.clock.runFor(140);
     const turn = page.locator('.reader-paper-turn');
@@ -46,6 +62,14 @@ test('4G.1: stable hinge and real paper in both directions on first desktop open
       throw error;
     }
     await expect(turn.locator('.reader-turn-ink').first()).toBeVisible();
+    const sample = await turn.evaluate(fold => {
+      const effects = fold.getAnimations({subtree:true});
+      const times = effects.map(effect => effect.currentTime);
+      for (const effect of effects) effect.play();
+      return times;
+    });
+    expect(sample.length).toBeGreaterThan(0);
+    for (const time of sample) expect(time).toBeCloseTo(140, 1);
     await page.clock.runFor(600);
     await phase(page,end);
     await expect(turn).toHaveCount(0);
@@ -231,4 +255,3 @@ test('4G.2: first phone visit opens a physical book and supports switching both 
   await expect(room(page).locator('.reader-pages')).toHaveAttribute('data-page-first','1');
   await page.screenshot({path:info.outputPath('reader-preview.jpg'),quality:88});
 });
-

@@ -12,7 +12,13 @@ for(const [width,height,mobile,mode] of [[390,670,true,'auto'],[390,844,true,'sc
    const rect=()=>shell.boundingBox();const cover=await rect();
    if(!mobile){expect(cover.height/cover.width).toBeGreaterThan(1.35);expect(cover.width).toBeLessThanOrEqual(780)}
    const art=room.locator('.reader-cover-art').first();
-   await expect.poll(async()=>Number((await art.getAttribute('viewBox')).split(' ')[3])*cover.width/cover.height).toBeCloseTo(300,1);
+   // Measure the printed SVG, including the board overhang or the scroll
+   // layout's navigation space. The paper rectangle is checked separately.
+   await expect(art).toBeVisible();
+   await expect.poll(()=>art.evaluate(svg=>{
+     const box=svg.viewBox.baseVal;
+     return box.height*svg.width.baseVal.value/svg.height.baseVal.value;
+   })).toBeCloseTo(300,1);
    await room.getByRole('button',{name:'Chạm bìa để mở'}).click();
    await expect(room).toHaveAttribute('data-phase','title');
    if(mode==='auto') await require('./reader-fixture.cjs').passEndpaper(page);
@@ -44,4 +50,3 @@ for(const [width,height,mobile,mode] of [[390,670,true,'auto'],[390,844,true,'sc
   }finally{await context.close()}
  });
 }
-

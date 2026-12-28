@@ -15,10 +15,13 @@ export function useCoverArtwork(book: BookRecord, paged: boolean) {
     // have their own reserved space and may be narrower than the paper.
     const compact = matchMedia('(max-width:760px),(max-height:520px)');
     const measure = () => {
-      if (!face.offsetWidth || !face.offsetHeight) return;
-      const unit = 300 / face.offsetWidth;
-      const height = face.offsetHeight * unit;
-      const vertical = face.offsetHeight >= face.offsetWidth;
+      // offsetWidth/Height round fractional CSS pixels, distorting the print.
+      const style = getComputedStyle(face);
+      const width = parseFloat(style.width), faceHeight = parseFloat(style.height);
+      if (!(width > 0 && faceHeight > 0)) return;
+      const unit = 300 / width;
+      const height = faceHeight * unit;
+      const vertical = faceHeight >= width;
       const clearance = compact.matches && vertical ? Math.min(height * .16, 53 * unit) : 0;
       const side = compact.matches && !vertical ? Math.min(60, 102 * unit) : 0;
       setCanvas(old => old.height === height && old.clearance === clearance && old.side === side
