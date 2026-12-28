@@ -1,5 +1,25 @@
 # KeyV · ghi nhớ hiện hành · 20/12/2026
 
+## 28/12/2026 · P5 F1, nhập sách dài và phòng đọc cảm ứng
+
+Mốc sản phẩm `fe54657` trên `codex/keyv-p5`, sau `389dcbc`, `43e849d` và `d43ea76`. [Quick](https://github.com/gitvcloudd/KeyV/actions/runs/52265679742) và [Full](https://github.com/gitvcloudd/KeyV/actions/runs/52265679637) trên Chromium Linux. Cả hai lượt đã thành công. Đã đọc log đúng SHA, 114 ca đơn vị, 27 ca nhanh mỗi chế độ, 209 ca Full trên HTML và 209 trên HTTP (58 + 48 + 51 + 52), 2 ca PWA. Bắt đầu F2 từ mã này. Chưa đóng P5, chưa hợp nhất main, chưa triển khai. Chỉ dẫn bắt đầu F1 ở dưới là lịch sử. Chưa kiểm Windows hoặc Android thật.
+
+### Những quyết định cần giữ
+
+- Khi nhập, báo tên tệp, thứ tự và giai đoạn. Hai lượt quét spine có bộ đếm phần riêng. Không suy tiến độ tổng từ số tệp. Nhường luồng chính trong cả phần XHTML dài có nhiều liên kết. Luồng giải nén dùng lát đầu vào giới hạn, giữ kiểm tra kích thước và CRC. Kiểm tra hủy ở các điểm chờ, không hứa dừng ngay mọi bộ phân tích.
+- Ghi nguồn, bản ghi sách, chương và chỉ mục trong một giao dịch IndexedDB cho mỗi sách. Không rời giao dịch khi ghi theo lát. Hủy bỏ sách dở và phần còn lại, giữ sách đã ghi. Hết dung lượng báo riêng. Bài importF1 tiêm lỗi và hủy giữa quá trình ghi, kiểm dữ liệu còn lại và thử nhập lại. Chưa thử làm đầy ổ đĩa vật lý.
+- Trên điện thoại, giữ nút đánh dấu cùng hàng mục lục cho mọi sách chữ. Không đổi chỗ cụm dưới giữa bìa và thân bài. Giữ vùng dành cho tiêu đề và số trang khi công cụ ẩn. Hai lỗi vị trí ở gestureModes và scrollFrontMatter được sửa trong CSS, giữ nguyên kiểm tra.
+- KF8 nhiều phần dùng đầu đề ở khối đầu nếu nhãn tạm hoặc lặp tên sách. Giữ khối và mốc gốc, không tự viết lại kho cũ. Không coi mọi phần là chương truyện. Bộ nhập DOCX báo đúng định dạng khi trình ZIP/XML dùng chung từ chối tệp.
+- Đã thấy tùy chọn biến mất sau tải lại file: trong sequoiaV6 và bookDefaults dù đã đọc lại trước khi tải. Chưa xác định nguyên nhân gốc của trình duyệt. fileReloadPreferences chỉ chụp tối đa 256 lựa chọn hợp lệ trong sessionStorage lúc pagehide, chỉ bù khóa vắng lúc reload, không ghi đè lựa chọn đang có. HTTP giữ nguyên. Không lưu nội dung hoặc vị trí đọc theo đường này. Giữ kiểm tra cố tình làm mất khóa và kiểm tra thiết lập mới không bị ghi đè.
+
+### Phạm vi kiểm tra và việc còn mở
+
+Đã kiểm HTML cục bộ, HTTP, các thao tác chạm trên màn hình mô phỏng và phòng đọc máy tính. Đo ba lượt độc lập cho mỗi EPUB dài, thử đọc tiếp sau tải lại, hủy, lô trộn tệp lỗi và phục hồi bản sao kèm nguồn trong kho trống. Xem báo cáo riêng của chủ dự án về ảnh và số đo. Không đưa mẫu riêng hoặc bằng chứng có nội dung sách vào Git. Các sách dài vẫn có độ trễ. Đo lại trên máy thật trước khi so sánh hiệu năng.
+
+Đã mở MOBI và AZW3 thực. Chỉ kiểm PRC và AZW bằng bản sao MOBI đổi đuôi, chưa có mẫu nguyên bản. TXT, MD, HTML, KVB, JSONL và DOCX cơ bản dùng mẫu tự tạo, DOCX thực có pict hoặc XML vượt giới hạn vẫn bị từ chối. Không nới giới hạn để nhận tệp. Còn các ca EPUB ở E1, cần tách lỗi nguồn và thiếu hỗ trợ.
+
+Tiếp F2 theo review/cloud/KEYV_P5_REPAIR_PLAN.md. Đối chiếu kho cũ và nhập mới, chạy lại các luồng B1, B2, C1, D1 và kiểm video trên bản cuối. Không lấy kết quả F1 thay nghiệm thu tích hợp, không chuyển Liquid Glass, P6 hay P7 trong P5.
+
 ## 28/12/2026 · P5 E2, chuyển động lật giấy
 
 Mốc sản phẩm `ddaec4d` trên `codex/keyv-p5`, sau `611a1fe`. [Quick](https://github.com/gitvcloudd/KeyV/actions/runs/52253947306) và [Full](https://github.com/gitvcloudd/KeyV/actions/runs/52253947066) đã qua trên Chromium Linux. Có 114 kiểm thử đơn vị, 27 ca nhanh mỗi chế độ, 204 ca đầy đủ mỗi chế độ HTML và HTTP cùng 2 ca PWA. Đã xem lại video lật EPUB thực trên một và hai trang, cả bản HTML lẫn HTTP. Điện thoại là mô phỏng. Chưa kiểm Android thật hoặc Windows. Tiếp theo là F1 rồi F2, chưa đóng P5, chưa hợp nhất hoặc triển khai. Các chỉ dẫn bắt đầu E2 bên dưới là lịch sử.
