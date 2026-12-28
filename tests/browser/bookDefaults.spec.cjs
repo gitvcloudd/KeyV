@@ -48,11 +48,19 @@ test('book preferences survive reload and do not leak to another title',async({p
   await expect(page.locator('.home-trial h1')).toHaveText('Kiếm Lai');
   await enter(page);await defaults();
   await tap(page,'Không chuyển động');await tap(page,'Đóng tùy chỉnh');await tap(page,'Thoát phòng đọc');
+  // Check the durable per-title choices on both sides of the reload,
+  // then target the hydrated shelf instead of its initial placeholder.
+  const savedMode = () => page.evaluate(()=>localStorage.getItem('keyv.reader.book.v1.tam-the-1.mode'));
+  await expect(room).toHaveCount(0);
+  expect(await savedMode()).toBe('scroll');
   await page.reload();
+  await expect(page.locator('.home-actions button').first()).toBeEnabled();
+  expect(await savedMode()).toBe('scroll');
   const firstBook=page.locator('.kv-hit[aria-label^="Tam Thể 1"]').first();
   if(await firstBook.getAttribute("aria-pressed") !== "true") await firstBook.tap();
   await expect(page.locator('.home-trial h1')).toContainText('Tam Thể 1');
   await enter(page);
+  await expect(room).toHaveAccessibleName(/Tam Thể 1/);
   await expect(room).toHaveAttribute('data-frame','flat');
   await expect(room).toHaveAttribute('data-mode','scroll');
   await expect(room).toHaveAttribute('data-page-motion','none');

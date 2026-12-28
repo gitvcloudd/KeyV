@@ -75,7 +75,14 @@ export function useReaderGestures(ref: RefObject<HTMLElement>, enabled: boolean,
       if (g.returning) {
         if (!g.drag || g.drag !== api.current || !g.drag.busy() || !available()) return cancel();
         const distance = Math.max(0, dx * Math.sign(g.peak));
-        g.drag.drag(g.peak < 0 ? 1 : -1, distance / g.rect.width, (g.y - g.rect.top) / g.rect.height);
+        const original = g.peak < 0 ? 1 : -1;
+        g.drag.drag(original, distance / g.rect.width, (g.y - g.rect.top) / g.rect.height);
+        // Once back in the starting dead zone, close even if the finger
+        // rests there. This pointer cannot start another turn on lift.
+        if (!completesDrag(distance, 0, g.rect.width, 0, preferences.current, nearEdge(g, original))) {
+          active = undefined;
+          g.drag.release(false);
+        }
         return;
       }
       const direction = dx < 0 ? 1 : -1;
