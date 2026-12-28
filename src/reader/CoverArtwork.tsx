@@ -1,29 +1,41 @@
 import { inferDefaultBinding } from '../utils/bookFormatting';
-import React, { useId, useEffect, useState, type RefObject } from 'react';
+import React, { useId, useLayoutEffect, useState, useRef } from 'react';
 import { SmartBookCover } from '../components/books/SmartBookCover';
 import { BookRecord } from '../types/keyv';
 
-export function useCoverArtwork(book: BookRecord, shell: RefObject<HTMLDivElement>) {
-  const [artHeight, setArtHeight] = useState(420);
-  useEffect(() => {
-    const el = shell.current;
-    if (!el) return;
+export function useCoverArtwork(book: BookRecord, paged: boolean) {
+  const definitionsRef = useRef<SVGSVGElement>(null);
+  const soft = inferDefaultBinding(book) === 'paperback';
+  const [canvas, setCanvas] = useState({ height: 420, clearance: 0, side: 0 });
+  useLayoutEffect(() => {
+    const face = definitionsRef.current?.parentElement?.querySelector<HTMLElement>(!paged ? '.reader-static-cover'
+      : soft ? '.reader-cover-layer' : '.reader-leaf-front');
+    if (!face) return;
+    // Measure the face before perspective/flight transforms. Scroll covers
+    // have their own reserved space and may be narrower than the paper.
+    const compact = matchMedia('(max-width:760px),(max-height:520px)');
     const measure = () => {
-      const rect = el.getBoundingClientRect();
-      const leaf = rect.width / (el.dataset.columns === '2' ? 2 : 1);
-      if (leaf) setArtHeight(300 * rect.height / leaf);
+      if (!face.offsetWidth || !face.offsetHeight) return;
+      const unit = 300 / face.offsetWidth;
+      const height = face.offsetHeight * unit;
+      const vertical = face.offsetHeight >= face.offsetWidth;
+      const clearance = compact.matches && vertical ? Math.min(height * .16, 53 * unit) : 0;
+      const side = compact.matches && !vertical ? Math.min(60, 102 * unit) : 0;
+      setCanvas(old => old.height === height && old.clearance === clearance && old.side === side
+        ? old : { height, clearance, side });
     };
     const resize = new ResizeObserver(measure);
-    const columns = new MutationObserver(measure);
-    resize.observe(el);
-    columns.observe(el, { attributes: true, attributeFilter: ['data-columns'] });
+    resize.observe(face);
+    compact.addEventListener('change', measure);
     measure();
-    return () => { resize.disconnect(); columns.disconnect(); };
-  }, [shell]);
-  const artScale = Math.min(1, artHeight / 420);
+    return () => { resize.disconnect(); compact.removeEventListener('change', measure); };
+  }, [soft, paged]);
+  const artHeight = canvas.height;
+  const rim = Math.min(soft ? 1.5 : 5, artHeight / 12);
+  const side = Math.max(rim, canvas.side);
+  const inset = Math.max(rim, canvas.clearance);
   const id = `reader-art-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
-  const soft = inferDefaultBinding(book)==='paperback';
-  const definitions = <svg className="reader-cover-definitions" aria-hidden="true" width="0" height="0">
+  const definitions = <svg ref={definitionsRef} className="reader-cover-definitions" aria-hidden="true" width="0" height="0">
     <defs>
       {soft && <linearGradient id={id+'-paper'}>
         <stop stopColor="#000" stopOpacity=".28"/>
@@ -35,13 +47,17 @@ export function useCoverArtwork(book: BookRecord, shell: RefObject<HTMLDivElemen
         <stop offset=".024" stopColor="#fff" stopOpacity="0"/>
       </linearGradient>}
       <g id={id}>{book.customCoverUrl
-      ? <image href={book.customCoverUrl} width="300" height="420" preserveAspectRatio="xMidYMid slice" />
+      ? <>
+        <rect width="300" height={artHeight} fill="var(--reader-case)" />
+        <image href={book.customCoverUrl} x={side} y={inset} width={300 - 2 * side}
+          height={artHeight - 2 * inset} preserveAspectRatio="xMidYMid meet" />
+      </>
       : <SmartBookCover book={book} canvasHeight={artHeight} />}
       {soft && <rect width="300" height={artHeight} fill={'url(#'+id+'-paper)'}/>}
       </g></defs>
   </svg>;
   return { definitions, surface: (index = 0, count = 1) => <svg className="reader-cover-art" aria-hidden="true"
     viewBox={`${300 * index / count} 0 ${300 / count} ${artHeight}`} preserveAspectRatio="none">
-    <use href={`#${id}`} transform={book.customCoverUrl ? `translate(${(300 - 300 * artScale) / 2} ${(artHeight - 420 * artScale) / 2}) scale(${artScale})` : undefined} />
+    <use href={`#${id}`} />
   </svg> };
 }

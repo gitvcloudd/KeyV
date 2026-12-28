@@ -13,7 +13,7 @@ export const CoverMotion: React.FC<{
 }> = ({ book, phase, origin, shell, onDone, paged, animate, inside }) => {
   const hard = inferDefaultBinding(book) === 'hardcover';
   const layer = useRef<HTMLDivElement>(null);
-  const { definitions, surface } = useCoverArtwork(book, shell);
+  const { definitions, surface } = useCoverArtwork(book, paged);
 
   // The shelf and the room use different layouts. Map the visible cover,
   // including its offset in a two-page spread, to the selected shelf book.
@@ -26,9 +26,12 @@ export const CoverMotion: React.FC<{
       return;
     }
     const box = stage.getBoundingClientRect();
-    const sx = origin.width / cover.width, sy = origin.height / cover.height;
-    const tx = origin.left - box.left - (cover.left - box.left) * sx;
-    const ty = origin.top - box.top - (cover.top - box.top) * sy;
+    // Preserve the print ratio throughout the flight, even for a wide jacket.
+    const scale = Math.min(origin.width / cover.width, origin.height / cover.height);
+    const sx = book.customCoverUrl ? scale : origin.width / cover.width;
+    const sy = book.customCoverUrl ? scale : origin.height / cover.height;
+    const tx = origin.left + (origin.width - cover.width * sx) / 2 - box.left - (cover.left - box.left) * sx;
+    const ty = origin.top + (origin.height - cover.height * sy) / 2 - box.top - (cover.top - box.top) * sy;
     const room = stage.closest<HTMLElement>('[data-keyv-reader]');
     // Fade only the desk. Fading the whole room would show the old
     // shelf lettering through the moving cover.

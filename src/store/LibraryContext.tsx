@@ -252,7 +252,7 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
     const updated = await readCoverFileAndExtractTheme(file, target);
     if (!updated) return;
     setBooks((prev) => prev.map((b) => (b.id === updated.id ? { ...b,
-      customCoverUrl: updated.customCoverUrl, autoSpineTheme: updated.autoSpineTheme,
+      customCoverUrl: updated.customCoverUrl, coverAspect: updated.coverAspect, autoSpineTheme: updated.autoSpineTheme,
       pinned: updated.pinned, updatedAt: updated.updatedAt } : b)));
     updatePrefs({ deskBookId: updated.id });
     showToast('Đã trích màu gáy 3D & lưu ảnh bìa thật vào IndexedDB');

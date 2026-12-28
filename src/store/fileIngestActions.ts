@@ -1,3 +1,4 @@
+import { coverAspect } from '../utils/coverSize';
 import {packBackup} from './portableBackup';
 export {restoreBackup as parseAndMergeBackupFile} from './portableBackup';
 import { prepareBook, UnsupportedBookError } from '../engine/importBook';
@@ -87,7 +88,10 @@ export async function processPickedFilesToIndexedDB(
       const { id, source, model, chapters } = prepared;
       const path = (f as File & { webkitRelativePath?: string }).webkitRelativePath || '';
       const segments = path.split('/').filter(Boolean);
+      const ratio = await coverAspect(model.cover);
+      if (signal?.aborted) { report('error','Đã hủy'); continue; }
       const book: BookRecord = {
+        ...(ratio ? {coverAspect: ratio} : {}),
         id,title:model.title,author:model.author||'',customCoverUrl:model.cover,genre:'Ấn bản lưu trữ',kind:'prose',format:source.format,
         series:segments.length>=2 ? segments[segments.length-2] : undefined,
         chapters:chapters.length,curCh:0,pct:0,pctKnown:true,status:'unread',pinned:true,
@@ -123,6 +127,7 @@ export async function readCoverFileAndExtractTheme(
   const spineTheme = await extractSpineThemeFromCoverImage(compactUrl);
   const patch = {
     customCoverUrl: compactUrl,
+    coverAspect: await coverAspect(compactUrl),
     autoSpineTheme: spineTheme,
     pinned: true,
     updatedAt: Date.now()

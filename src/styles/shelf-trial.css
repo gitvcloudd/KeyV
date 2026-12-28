@@ -98,8 +98,8 @@
 .kv-hit:focus-visible + .kv-pose .tray-spine-body {outline:3px solid #f4b947;outline-offset:-4px}
 .kv-pose {
   position:absolute;display:block;transform-style:preserve-3d;
-  height:var(--book-height);width:calc(var(--book-height)/1.4);
-  bottom:calc(var(--book-height)*-.5);left:calc(var(--book-height)/-2.8);
+  height:var(--book-height);width:calc(var(--book-height)*var(--cover-aspect));
+  bottom:calc(var(--book-height)*-.5);left:calc(var(--book-height)*var(--cover-aspect)*-.5);
   transform-origin:center;pointer-events:none;
 }
 .kv-contact {

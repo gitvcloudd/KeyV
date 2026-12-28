@@ -113,3 +113,55 @@
     border-bottom-right-radius: calc(65% * var(--cast)) 37%;
   }
 }
+
+/* Binding relief stays on the outer face and cannot displace the paper. */
+.reader-portal[data-keyv-reader][data-paper].binding-hardcover .reader-leaf-front::after {
+  background:linear-gradient(90deg,#04080d66,#fff4 .8%,transparent 1.5%,#05090c4d 3.3%,
+    #05090c5c 3.65%,#fff5 4.1%,transparent 5.8%);
+  box-shadow:inset 0 1px 1px #fff6,inset -2px -2px 1px #0005,inset 0 0 0 1px #0003;
+}
+.reader-portal.binding-hardcover .reader-hard-leaf .reader-board-edge {
+  background:linear-gradient(90deg,#0004,#fff3 30%,#0005),var(--reader-case);
+}
+.reader-portal.binding-paperback .flat-soft-cover {
+  box-shadow:1px 1px 0 #0003,2px 2px 2px #151a2224;
+}
+@media (max-width:760px), (max-height:520px) {
+  html .reader-portal[data-edition][data-phase=cover][data-mode=scroll][data-paper] .reader-page-tools .page-tools-front-back {
+    top:var(--tool-top);
+    left:calc(var(--tool-left) + 46px);
+  }
+  .reader-portal[data-edition][data-phase=cover] .reader-page-tools .page-tools-upper {
+    display:flex;
+    flex-direction:row-reverse;
+    gap:2px;
+  }
+}
+
+/* Recess the leaves behind a stiff board. The soft wrapper sits flush
+   with a thinner cut. Both details paint outside the printed image. */
+.reader-portal[data-frame=physical][data-paging=true][data-phase=cover] .cover-hit::after {
+  content:"";
+  position:absolute;
+  pointer-events:none;
+  inset:2px -3px 2px 100%;
+  background:linear-gradient(90deg,#938878,#f9f4e6 65%,#b4a995);
+  box-shadow:1px 1px 1px #15191f40;
+}
+.reader-portal[data-frame=physical][data-paging=true][data-phase=cover].binding-hardcover .cover-hit::after {
+  inset:3px -6px 3px calc(100% + 2px);
+  background:repeating-linear-gradient(90deg,#bdb3a1 0 .8px,#f0ebdf 1px 2px);
+  box-shadow:1px 0 var(--reader-case),1px 2px 2px #15191f40;
+}
+.cuboid-solid-inner .cub-pages-right {
+  background:linear-gradient(90deg,#2d231938,transparent 32%,#fff4 70%,#20140630),
+    repeating-linear-gradient(90deg,#c6bdac 0 .75px,#f7f3ea 1px 2.3px,#e6dfd1 2.5px 4px);
+}
+.book-3d-object .book-tucked-pageblock {
+  background:linear-gradient(90deg,#3626172b,transparent 11%,#fff3 80%,#351d101c),
+    repeating-linear-gradient(#d5cdbc 0 .8px,#f6f1e7 1px 2.5px,#e9e3d7 3px 4px);
+}
+.book-3d-object.binding-hardcover .book-tucked-pageblock {
+  bottom:1px;
+  box-shadow:0 2px #353638,0 4px 6px #10182a42;
+}

@@ -77,7 +77,7 @@
   border: 1px solid #17110d40;
   background: var(--sp-bg);
 }
-.spine-art :is(img, svg) { display: block; width: 100%; height: 100%; object-fit: cover; }
+.spine-art :is(img, svg) { display: block; width: 100%; height: 100%; object-fit: contain; }
 .spine-imprint {
   font: 600 8px/1 var(--sans);
   text-transform: uppercase;

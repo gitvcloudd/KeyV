@@ -29,8 +29,9 @@ type CoverSubject = Pick<
 const useCoverDrawing = (book: CoverSubject | CloudCatalogItem) => {
   const reactUid = useId().replace(/[^a-zA-Z0-9]/g, '_');
 
-  if ('customCoverUrl' in book && book.customCoverUrl) {
-    return <img src={book.customCoverUrl} alt={book.title} decoding="async" />;
+  const [failed, setFailed] = React.useState<string>();
+  if ('customCoverUrl' in book && book.customCoverUrl && failed !== book.customCoverUrl) {
+    return <img src={book.customCoverUrl} alt={book.title} decoding="async" onError={() => setFailed(book.customCoverUrl)} />;
   }
 
   const p = BOOK_PALETTES[book.pal] || BOOK_PALETTES.fjord;

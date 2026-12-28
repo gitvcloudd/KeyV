@@ -2,6 +2,7 @@ import React, { useLayoutEffect, useRef, useState } from 'react';
 import type { BookRecord } from '../../types/keyv';
 import { BookCuboid3D, bookDepthRatio } from '../books/BookObjects';
 import { traySpineHeightDesktop } from '../../utils/bookFormatting';
+import { carrierRatio } from '../../utils/coverSize';
 import { attachShelf } from './shelfGestures';
 import css from '../../styles/shelf-trial.css?inline';
 
@@ -39,14 +40,20 @@ export function ShelfTrial({compare, books, selected, choose, active, motion, on
   const copy = useRef<HTMLDivElement>(null);
   const controller = useRef<ReturnType<typeof attachShelf>>();
   const current = useRef({choose,onInfo});
-  const keys = JSON.stringify(books.map(b=>[b.id,bookDepthRatio(b)]));
+  // Older libraries have no stored dimensions. Read the existing image
+  // in memory only, and update projection and CSS in the same render.
+  const [legacy, setLegacy] = useState<Record<string,number>>({});
+  const ratio = (b: BookRecord) => carrierRatio({
+    customCoverUrl: b.customCoverUrl, coverAspect: b.coverAspect ?? legacy[b.id]
+  });
+  const keys = JSON.stringify(books.map(b=>[b.id,bookDepthRatio(b),ratio(b)]));
   const index = Math.max(0,books.findIndex(b=>b.id===selected?.id));
 
   useLayoutEffect(()=> {current.current = {choose,onInfo};});
   useLayoutEffect(()=>{
     if (!books.length) return;
     const items = books.map(b=>({
-      thickness:bookDepthRatio(b), height:(traySpineHeightDesktop(b)-254)/28, hover:0
+      ratio:ratio(b), thickness:bookDepthRatio(b), height:(traySpineHeightDesktop(b)-254)/28, hover:0
     }));
     const control = attachShelf(stage.current!, items, index, variant==='B',
       i=>current.current.choose(books[i].id), i=>current.current.onInfo(books[i].id));
@@ -80,7 +87,13 @@ export function ShelfTrial({compare, books, selected, choose, active, motion, on
       <div ref={stage} className="kv-rail" role="group" aria-label="Kệ sách tương tác" aria-description="Kéo ngang, cuộn ngang hoặc giữ Shift khi lăn chuột để chọn sách.">
         {books.map((book,i)=>
           <div className="kv-volume" key={book.id} data-palette={book.pal}
-            data-binding={book.kind}>
+            data-binding={book.kind} style={{'--cover-aspect':ratio(book)} as React.CSSProperties}
+            onLoad={event => {
+              const img = event.target;
+              if (book.coverAspect || !(img instanceof HTMLImageElement) || !img.naturalHeight) return;
+              const value = img.naturalWidth / img.naturalHeight;
+              setLegacy(old => old[book.id] === value ? old : {...old, [book.id]: value});
+            }}>
             <span className="kv-contact" />
             <button className="kv-hit" type="button" data-book-id={book.id} data-slot={i}
               aria-label={book.title} aria-pressed={book.id===selected?.id} tabIndex={i===index?0:-1}

@@ -2,6 +2,7 @@ import React from 'react';
 import { BOOK_PALETTES } from '../../data/catalog';
 import { BookRecord, CloudCatalogItem } from '../../types/keyv';
 import { computeForeEdgeThickness, getShortSpineTitle, inferDefaultBinding } from '../../utils/bookFormatting';
+import { carrierRatio, standardCover } from '../../utils/coverSize';
 import { SmartBookCover } from './SmartBookCover';
 
 /**
@@ -11,10 +12,11 @@ export const BookObject25D: React.FC<{
   book: BookRecord | CloudCatalogItem;
 }> = ({ book }) => {
   const thickness = computeForeEdgeThickness(book);
+  const ratio = 'customCoverUrl' in book ? carrierRatio(book) : standardCover;
   return (
     <div
       className={`book-3d-object binding-${inferDefaultBinding(book)}`}
-      style={{ '--page-rim': `${thickness}px` } as React.CSSProperties}
+      style={{ '--cover-aspect': ratio, '--page-rim': `${thickness}px` } as React.CSSProperties}
     >
       <div className="book-face-front">
         <SmartBookCover book={book} />

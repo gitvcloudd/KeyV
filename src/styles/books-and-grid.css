@@ -217,7 +217,7 @@
 
 .book-face-front {
   width: 100%;
-  aspect-ratio: 300 / 420;
+  aspect-ratio: var(--cover-aspect, 5 / 7);
   border-radius: 2.5px 8px 8px 2.5px;
   overflow: hidden;
   position: relative;
@@ -225,7 +225,12 @@
   background: #182638;
   box-shadow: 0 2px 4px rgba(15, 23, 42, 0.14), var(--book-shadow);
 }
-.book-face-front svg, .book-face-front img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.book-face-front svg, .book-face-front img { width: 100%; height: 100%; display: block; object-fit: contain; }
+.book-3d-object:has(.book-face-front img) {
+  width: min(100%, calc(140% * var(--cover-aspect)));
+  margin-inline: auto;
+}
+.book-face-front:has(img) { border-radius: 1px 3px 3px 1px; }
 
 .book-french-groove {
   display: block;

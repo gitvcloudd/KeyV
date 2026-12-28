@@ -6,16 +6,17 @@ export const radius = 7;
 const radians = Math.PI / 180;
 
 export interface Volume {
+  ratio?: number;
   thickness: number;
   height: number;
   hover: number;
 }
 
-function bounds(angle:number, tilt:number, thickness:number) {
+function bounds(angle:number, tilt:number, thickness:number, ratio:number) {
   const c = Math.cos(angle * radians), s = Math.sin(angle * radians);
   const ct = Math.cos(tilt * radians), st = Math.sin(tilt * radians);
   let left = Infinity, right = -Infinity, bottom = 0;
-  for (const x of [-.5 / 1.4, .5 / 1.4]) {
+  for (const x of [-ratio / 2, ratio / 2]) {
     for (const z of [-thickness / 2, thickness / 2]) {
       const ax = x*c + z*s;
       const projection = radius / (radius + x*s - z*c);
@@ -50,8 +51,11 @@ export function placeVolumes(items: Volume[], pos:number, height:number, width:n
     const angle = spineAngle*(1-focus) + depth*focus*8 - raised*(1-focus)*6;
     const tilt = depth*(offset/reach * 1.15 - focus*1.1) + lean*.26;
     const base = (.917 + book.height*.042) * (1-depth*(.051 + side*side*.16));
-    const size = height * (base + (1-base)*focus + raised*.016);
-    const rect = bounds(angle, tilt, book.thickness);
+    const ratio = book.ratio ?? 5 / 7;
+    const rect = bounds(angle, tilt, book.thickness, ratio);
+    const available = Math.min(height * .85, width * .78);
+    const size = Math.min(height * (base + (1-base)*focus + raised*.016),
+      available / Math.max(ratio, rect.right - rect.left));
     const span = size*(rect.right-rect.left);
     const floor = depth * side*side * height * .079;
     const lift = floor + height * (raised*.059 + focus*depth*.026);

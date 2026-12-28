@@ -173,6 +173,7 @@ export interface BookRecord {
   summary: string;
   size?: string;
   customCoverUrl?: string;
+  coverAspect?: number;
   autoSpineTheme?: AutoSpineTheme | null;
   updatedAt: number;
 }
