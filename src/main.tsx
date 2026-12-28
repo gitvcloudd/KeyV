@@ -1,3 +1,4 @@
+import './fileReloadPreferences';
 import '@fontsource/noto-serif/latin-400.css';
 import '@fontsource/noto-serif/latin-600.css';
 import '@fontsource/noto-serif/latin-700.css';

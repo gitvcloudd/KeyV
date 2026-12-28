@@ -77,3 +77,28 @@ test('F1: non-EPUB phone controls keep both actions in the header',async({page})
   await marks.tap();
   await expect(room.locator('dialog[open]').first()).toBeVisible();
 });
+
+test('F1: reload recovers only missing file preferences, never unrelated keys',async({page})=>{
+  const mode='keyv.reader.book.v1.kiem-lai.mode';
+  const frame='keyv.reader.book.v1.tam-the-1.frame';
+  const wheel='keyv.shelf.wheel';
+  const keys=[mode,frame,wheel,'unrelated'];
+  await durableReady(page);
+  const local=page.url().startsWith('file:');
+  await page.evaluate(([a,b,c,d])=>{
+    localStorage.setItem(a,'scroll');
+    localStorage.setItem(b,'flat');
+    localStorage.setItem(c,'books');
+    localStorage.setItem(d,'private');
+  },keys);
+  await page.addInitScript(([a,b,c,d])=>{
+    localStorage.removeItem(a);
+    localStorage.setItem(b,'physical');
+    localStorage.removeItem(c);
+    localStorage.removeItem(d);
+  },keys);
+  await page.reload();
+  await expect(page.locator('.home-actions button').first()).toBeEnabled();
+  expect(await page.evaluate(keys=>keys.map(k=>localStorage.getItem(k)),keys))
+    .toEqual([local?'scroll':null,'physical',local?'books':null,null]);
+});
