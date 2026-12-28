@@ -1,5 +1,11 @@
 # Bàn giao KeyV cho phiên tiếp theo | 25/12/2026
 
+## 28/12/2026 · P5 E2, chuyển động lật giấy
+
+Mốc sản phẩm `ddaec4d` trên `codex/keyv-p5`, sau `611a1fe`. [Quick](https://github.com/gitvcloudd/KeyV/actions/runs/52253947306) và [Full](https://github.com/gitvcloudd/KeyV/actions/runs/52253947066) đã qua trên Chromium Linux. Có 114 kiểm thử đơn vị, 27 ca nhanh mỗi chế độ, 204 ca đầy đủ mỗi chế độ HTML và HTTP cùng 2 ca PWA. Đã xem lại video lật EPUB thực trên một và hai trang, cả bản HTML lẫn HTTP. Điện thoại là mô phỏng. Chưa kiểm Android thật hoặc Windows. Tiếp theo là F1 rồi F2, chưa đóng P5, chưa hợp nhất hoặc triển khai. Các chỉ dẫn bắt đầu E2 bên dưới là lịch sử.
+
+Xem mục E2 trong KEYV_PROJECT_MEMORY.md về số đo và kiểm tra khi tiếp tục F1.
+
 ## 28/12/2026 · P5 E1, bìa và khung
 
 Mốc sản phẩm trên `codex/keyv-p5` là `7473caa` sau `31581ad` và `3d04121`. Tiếp theo là E2. Chưa đóng P5, chưa hợp nhất vào main hoặc triển khai. Những chỉ dẫn bắt đầu E1 bên dưới là lịch sử.

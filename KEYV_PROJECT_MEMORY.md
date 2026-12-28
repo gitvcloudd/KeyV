@@ -1,5 +1,17 @@
 # KeyV · ghi nhớ hiện hành · 20/12/2026
 
+## 28/12/2026 · P5 E2, chuyển động lật giấy
+
+Mốc sản phẩm `ddaec4d` trên `codex/keyv-p5`, sau `611a1fe`. [Quick](https://github.com/gitvcloudd/KeyV/actions/runs/52253947306) và [Full](https://github.com/gitvcloudd/KeyV/actions/runs/52253947066) đã qua trên Chromium Linux. Có 114 kiểm thử đơn vị, 27 ca nhanh mỗi chế độ, 204 ca đầy đủ mỗi chế độ HTML và HTTP cùng 2 ca PWA. Đã xem lại video lật EPUB thực trên một và hai trang, cả bản HTML lẫn HTTP. Điện thoại là mô phỏng. Chưa kiểm Android thật hoặc Windows. Tiếp theo là F1 rồi F2, chưa đóng P5, chưa hợp nhất hoặc triển khai. Các chỉ dẫn bắt đầu E2 bên dưới là lịch sử.
+
+### Quyết định và giới hạn của E2
+
+- Giữ cùng mặt giấy khi kéo ngược. Một lần kéo ngược có chủ ý hủy quyền ghi mốc của cử chỉ đó. Khi tay trở về gần điểm bắt đầu, trang nội dung tự khép dù chưa thả. Không cho cùng con trỏ kích hoạt trang đối diện. Giữ hủy tức thời khi đổi kích thước, chọn chữ, ngắt tương tác hoặc có nhiều ngón tay.
+- Giảm độ hằn mực ở mặt sau khi xem một trang. Ở hai trang, mặt sau mang số và chữ của đúng lá kế tiếp. Trình duyệt khởi động nhóm hiệu ứng cùng khung hình thay vì gán thời gian bắt đầu từ trước khi dựng xong. Giữ thời lượng danh định 420 ms. Không kết luận nhanh hơn.
+- Đo cục bộ E1 và E2 trên cùng Chromium Linux, HTML 430 × 691, cùng EPUB và cùng đoạn văn, không quay video trong lượt đo. Chạy lần lượt E1, E2, E2, E1, mỗi lần 8 phím qua lại. Trung vị từ keydown đến lần requestAnimationFrame đầu thấy lớp giấy là 14,55 và 14,9 ms. Trung vị số lần thấy lớp giấy là 26 và 26,5. Đến khi lớp biến mất là 445,25 và 479 ms. Đây là lấy mẫu trên luồng chính, không phải tốc độ hiển thị thực tế của màn hình. F1 cần theo dõi chi phí khởi động và khung hình chậm.
+- Đã kiểm lật qua chương, ảnh minh họa, tiêu đề, số trang, đảo hướng trên trang tên sách và thân bài, vuốt nhanh, kéo chậm từ góc trên/dưới, mở từ kệ và Đọc thử. Giảm chuyển động bỏ qua lớp lật. Bài paperReturnE2 kiểm số ở hai mặt và vị trí sau hủy. Giữ bài pageControls4e cũ bao gồm kéo ngược sát điểm xuất phát, pinch, Escape và Back.
+- Có một lần trượt bookDefaults trên HTML ở `611a1fe`. Chưa xác định nguyên nhân. Bài kiểm tra giờ xác nhận chế độ được lưu trước và sau reload, chờ kệ sẵn sàng và xác minh đúng tên sách. Đã qua cả hai chế độ và thử tách tùy chọn trên hai EPUB thực. Không sửa cơ chế lưu. Giữ các vấn đề EPUB đã ghi ở E1 trong danh sách việc mở.
+
 ## 28/12/2026 · P5 E1, bìa và khung
 
 Mốc sản phẩm trên `codex/keyv-p5` là `7473caa` sau `31581ad` và `3d04121`. Tiếp theo là E2. Chưa đóng P5, chưa hợp nhất vào main hoặc triển khai. Những chỉ dẫn bắt đầu E1 bên dưới là lịch sử.
