@@ -230,7 +230,10 @@ export async function projectEpub(pkg: Package, task?: import('./bookModel').Imp
       if(link) pending.set(run,link);
       buffer.push(run);
     }
+    // A single XHTML table of contents can link thousands of sections.
+    let visited=0;
     async function walk(node:Node,style:Omit<KvbTextRun,'text'>={},depth=0,link?:EpubTarget):Promise<void> {
+      if(task && ++visited%64===0) await checkpoint('Đọc nội dung',index);
       if(depth>120) throw new Error('EPUB: XHTML lồng quá sâu.');
       if(node.nodeType===3 || node.nodeType===4) {
         const text=node.nodeValue||'';

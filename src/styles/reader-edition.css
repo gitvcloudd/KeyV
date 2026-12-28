@@ -37,12 +37,19 @@
 .reading-edition-controls small {display:block; font-size:12px; line-height:1.5; padding:6px 4px}
 .reading-edition-controls .reading-segments button {white-space:normal}
 
+/* Keep the lower controls stationary as a compact reader switches from
+   cover to text, including scroll mode. Respect the system safe area. */
+@media (max-width:760px), (max-height:520px) {
+  .reader-portal[data-keyv-reader] .reader-page-tools {
+    --tool-bottom:max(0px,env(safe-area-inset-bottom));
+  }
+}
+
 /* Keep the 44px hit targets. Only their ink occupies the paper margin.
    Moving the bookmark into the header frees the first printed lines. */
 @media (max-width:760px), (max-height:520px) {
   .reader-portal[data-keyv-reader][data-phase=content] .reader-page-tools {
     --tool-top:max(0px,env(safe-area-inset-top));
-    --tool-bottom:max(0px,env(safe-area-inset-bottom));
   }
   .reader-portal[data-keyv-reader][data-phase=content] .page-tools-upper {
     display:flex;
@@ -56,7 +63,7 @@
     border-color:transparent;
     backdrop-filter:none;
   }
-  html .reader-portal[data-keyv-reader][data-phase=content][data-paper]:has(.reader-page-tools[data-visible=true])
+  html .reader-portal[data-keyv-reader][data-phase=content][data-paper]:has(.reader-page-tools)
   .reader-furniture[data-position=head] [data-side=right] {
     padding-inline:56px 106px;
   }
@@ -70,7 +77,7 @@
     border-color:transparent;
     backdrop-filter:none;
   }
-  html .reader-portal[data-keyv-reader][data-phase=content][data-mode=scroll][data-paper]:has(.reader-page-tools[data-visible=true]) .reader-furniture[data-position=head] [data-side=right] {
+  html .reader-portal[data-keyv-reader][data-phase=content][data-mode=scroll][data-paper]:has(.reader-page-tools) .reader-furniture[data-position=head] [data-side=right] {
     padding-inline-start:106px;
   }
 }
