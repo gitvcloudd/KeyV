@@ -1,5 +1,13 @@
 # KeyV · Tiếp tục công việc trên Cloud
 
+## 28/12/2026 · P5 E1, bìa và khung
+
+Mốc sản phẩm trên `codex/keyv-p5` là `7473caa` sau `31581ad` và `3d04121`. Tiếp theo là E2. Chưa đóng P5, chưa hợp nhất vào main hoặc triển khai. Những chỉ dẫn bắt đầu E1 bên dưới là lịch sử.
+
+[Quick](https://github.com/gitvcloudd/KeyV/actions/runs/52218888886) và [Full](https://github.com/gitvcloudd/KeyV/actions/runs/52218888860) trên Chromium Linux. Đã qua 114 kiểm thử đơn vị, 27 ca nhanh mỗi chế độ, 202 ca đầy đủ mỗi chế độ HTML và HTTP, 2 ca PWA. Đã xem trực tiếp cả bản HTML và HTTP với EPUB thực, chụp màn hình và xem lại khung hình từ video. Mobile là mô phỏng. Chưa xác nhận Android thật, Windows hoặc duyệt thẩm mỹ cuối cùng.
+
+Xem mục 28/12 trong KEYV_PROJECT_MEMORY.md về số đo, kiểm thử và các ca cần xử lý tiếp.
+
 ## 27/12/2026 · D1 đã qua kiểm thử trên Chromium Linux
 
 Mốc đã kiểm 1548081 trên codex/keyv-p5. Mã sản phẩm d44410b sau 93a51e0. 1548081 chỉ bổ sung kiểm thử kệ sách. Tiếp theo là E1 về hình học bìa và khung. Chưa đóng P5, chưa merge, chưa deploy. Các ghi chú bên dưới về việc bắt đầu D1 là lịch sử.

@@ -1,5 +1,21 @@
 # KeyV · ghi nhớ hiện hành · 20/12/2026
 
+## 28/12/2026 · P5 E1, bìa và khung
+
+Mốc sản phẩm trên `codex/keyv-p5` là `7473caa` sau `31581ad` và `3d04121`. Tiếp theo là E2. Chưa đóng P5, chưa hợp nhất vào main hoặc triển khai. Những chỉ dẫn bắt đầu E1 bên dưới là lịch sử.
+
+[Quick](https://github.com/gitvcloudd/KeyV/actions/runs/52218888886) và [Full](https://github.com/gitvcloudd/KeyV/actions/runs/52218888860) trên Chromium Linux. Đã qua 114 kiểm thử đơn vị, 27 ca nhanh mỗi chế độ, 202 ca đầy đủ mỗi chế độ HTML và HTTP, 2 ca PWA. Đã xem trực tiếp cả bản HTML và HTTP với EPUB thực, chụp màn hình và xem lại khung hình từ video. Mobile là mô phỏng. Chưa xác nhận Android thật, Windows hoặc duyệt thẩm mỹ cuối cùng.
+
+### Giữ các quyết định này khi làm E2
+
+- `coverAspect` là dữ liệu tùy chọn. Sách cũ không cần nhập lại. Khung vật lý trên kệ giới hạn tỷ lệ rộng/cao 0,44 đến 1,35. Ảnh đặt vừa khung, giữ cả bốn cạnh. Bìa rất hẹp hoặc ngang có thể có dải nền. Hình chiếu và vùng chạm phải dùng chung kích thước.
+- Đo kích thước CSS có phần lẻ của mặt in trước biến đổi. Không lấy kích thước làm tròn của offsetWidth hoặc lấy cả khung giấy làm chuẩn cho ảnh trong chế độ cuộn. Bản in ở trạng thái đóng và đang mở dùng chung định nghĩa SVG. Kiểm tra R3 so tỷ lệ mặt in thật và vẫn giữ bất biến khung qua các pha đọc.
+- Ở 1706 × 936 khi tắt chuyển động, khung giấy 1390,14 × 879,83 px. Bìa cứng rộng hơn tổng cộng 6 px, cao hơn 4 px, viền 2 px. Bìa mềm rộng hơn 2 px, cao bằng giấy, viền 1 px. Vùng chữ 1390,14 × 778,33 px tại (157,92, 95,89) giữ nguyên sau hai nấc lăn. Không bù chênh lệch ván bìa vào vị trí chữ.
+- Với hai trang, góc bo 1 px kết hợp overflow hidden có thể khiến Chromium trả về lớp ngoài thay vì giấy ở lề. Giữ lớp trong vuông khi đọc, giữ góc bo vỏ ngoài. Bài thử 12 điểm ở 1440 × 900 bắt được lỗi cũ. Thử kéo rồi hủy, tiến qua chương và lùi từ cách mép 15 px trên HTML và HTTP.
+- Đồng hồ giả của Playwright không dừng Web Animations. Bài 4G.1 giữ hiệu ứng thực tại 140 ms trước khi kiểm tra mặt chữ, sau đó phát tiếp đến cuối. Không tăng dung sai hoặc bỏ kiểm tra chiều lật.
+- E2 còn cần kiểm tra toàn bộ ma trận mép, góc, chương và chế độ giảm chuyển động, so chữ, đầu trang, số trang, hiệu ứng từ kệ và Đọc thử theo kế hoạch. Đo thời gian khung hình riêng. Video đã xem mới là kiểm tra ban đầu.
+- Ghi nợ Engine Core bằng mẫu tự tạo cho ZIP lỗi, ID trùng, bản đồ SVG, PNG có dữ liệu thừa sau IEND. Kiểm tra thêm NCX có nhãn lệch so với heading tại neo và tiêu đề OPF chung chung. Không nới bộ kiểm tra tệp, không ghi đè nguồn hoặc đưa sách cá nhân vào kho mã.
+
 ## 27/12/2026 · D1 đã qua kiểm thử trên Chromium Linux
 
 Mốc đã kiểm 1548081 trên codex/keyv-p5. Mã sản phẩm d44410b sau 93a51e0. 1548081 chỉ bổ sung kiểm thử kệ sách. Tiếp theo là E1 về hình học bìa và khung. Chưa đóng P5, chưa merge, chưa deploy. Các ghi chú bên dưới về việc bắt đầu D1 là lịch sử.
