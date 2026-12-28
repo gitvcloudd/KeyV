@@ -36,7 +36,7 @@ export async function prepareBook(file: File, task?: ImportTask): Promise<{
   const id = 'local-'+sha256;
   const now = Date.now();
   const chapters: KvbChapterRecord[] = model.chapters.map((c,i)=>({
-    ...c, sourceSection:!!model.publication, key:id+':'+(i+1), bookId:id, preview:false, revision:sha256, updatedAt:now,
+    ...c, sourceSection:!!model.publication || (adapter===mobiAdapter && c.sourceSection===true), key:id+':'+(i+1), bookId:id, preview:false, revision:sha256, updatedAt:now,
   }));
   const source: OriginalBookSource = {name:file.name, format:adapter===kvbAdapter?'KVB':ext!.toUpperCase(),sha256,blob:file,publication:model.publication,readingToc:model.readingToc,supplementalToc:model.supplementalToc,warnings:model.warnings};
   return {id,source,model,chapters};

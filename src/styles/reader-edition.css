@@ -40,29 +40,29 @@
 /* Keep the 44px hit targets. Only their ink occupies the paper margin.
    Moving the bookmark into the header frees the first printed lines. */
 @media (max-width:760px), (max-height:520px) {
-  .reader-portal[data-edition][data-phase=content] .reader-page-tools {
+  .reader-portal[data-keyv-reader][data-phase=content] .reader-page-tools {
     --tool-top:max(0px,env(safe-area-inset-top));
     --tool-bottom:max(0px,env(safe-area-inset-bottom));
   }
-  .reader-portal[data-edition][data-phase=content] .page-tools-upper {
+  .reader-portal[data-keyv-reader][data-phase=content] .page-tools-upper {
     display:flex;
     flex-direction:row-reverse;
     gap:2px;
   }
-  html .reader-portal[data-edition][data-phase=content][data-paper] .reader-page-tools
+  html .reader-portal[data-keyv-reader][data-phase=content][data-paper] .reader-page-tools
   :is(.page-tools-upper button.reader-tool,.page-tools-exit.reader-tool,.page-tools-expand.reader-tool) {
     background:transparent;
     box-shadow:none;
     border-color:transparent;
     backdrop-filter:none;
   }
-  html .reader-portal[data-keyv-reader][data-edition][data-phase=content][data-paper]:has(.reader-page-tools[data-visible=true])
+  html .reader-portal[data-keyv-reader][data-phase=content][data-paper]:has(.reader-page-tools[data-visible=true])
   .reader-furniture[data-position=head] [data-side=right] {
     padding-inline:56px 106px;
   }
 }
 @media (max-width:760px), (max-height:520px) {
-  html .reader-portal[data-edition][data-phase=content][data-mode=scroll][data-paper] .reader-page-tools .page-tools-front-back {
+  html .reader-portal[data-keyv-reader][data-phase=content][data-mode=scroll][data-paper] .reader-page-tools .page-tools-front-back {
     top:var(--tool-top);
     left:calc(var(--tool-left) + 46px);
     background:transparent;
@@ -70,7 +70,7 @@
     border-color:transparent;
     backdrop-filter:none;
   }
-  html .reader-portal[data-keyv-reader][data-edition][data-phase=content][data-mode=scroll][data-paper]:has(.reader-page-tools[data-visible=true]) .reader-furniture[data-position=head] [data-side=right] {
+  html .reader-portal[data-keyv-reader][data-phase=content][data-mode=scroll][data-paper]:has(.reader-page-tools[data-visible=true]) .reader-furniture[data-position=head] [data-side=right] {
     padding-inline-start:106px;
   }
 }

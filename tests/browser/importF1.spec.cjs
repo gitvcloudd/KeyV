@@ -58,3 +58,22 @@ test('F1: DOCX archive errors identify Word, and a bad entry does not suppress t
   await expect(rows.nth(1)).toContainText('Đã nhập nội dung');
   await expect(rows.last()).toContainText('Sách đã có trong tủ');
 });
+
+test('F1: non-EPUB phone controls keep both actions in the header',async({page})=>{
+  const {seed,resume}=require('./reader-fixture.cjs');
+  await page.setViewportSize({width:360,height:760});
+  await seed(page);
+  await resume(page);
+  const room=page.locator('[data-keyv-reader]');
+  expect(await room.getAttribute('data-edition')).toBeNull();
+  if(await room.getAttribute('data-focused')==='true') await page.keyboard.press('F2');
+  const toc=room.getByRole('button',{name:'Mục lục',exact:true});
+  const marks=room.getByRole('button',{name:'Mở dấu trang',exact:true});
+  await expect(marks).toBeVisible();
+  const [a,b]=await Promise.all([toc.boundingBox(),marks.boundingBox()]);
+  expect(Math.abs(a.y-b.y)).toBeLessThan(1);
+  expect(b.x+b.width).toBeLessThanOrEqual(a.x);
+  expect(Math.min(a.width,a.height,b.width,b.height)).toBeGreaterThanOrEqual(44);
+  await marks.tap();
+  await expect(room.locator('dialog[open]').first()).toBeVisible();
+});

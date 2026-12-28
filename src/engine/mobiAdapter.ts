@@ -3,6 +3,7 @@ import type { KvbInternalLink } from '../types/keyv';
 import type { FormatAdapter } from './bookModel';
 import { projectHtml } from './htmlAdapter';
 import { readMobi } from './mobiContainer';
+import { blockText } from '../reader/textAddress';
 import { readerRaster } from '../reader/readerRaster';
 
 export const mobiAdapter:FormatAdapter={
@@ -88,6 +89,18 @@ export const mobiAdapter:FormatAdapter={
     model.title=mobi.title||model.title;
     model.author=mobi.author||model.author;
     if(!mobi.sections)model.chapters[0].title=model.title;
+    else for(const section of model.chapters){
+      // KF8 sections include front matter. Keep the original heading and all
+      // addressable blocks. Never use a later subheading as the section name.
+      section.sourceSection=true;
+      const first=section.blocks[0];
+      const heading=first?.type==='subhead' ? blockText(first).trim() : '';
+      const unknown=/^chưa xác định$/iu.test(section.title.trim());
+      if(unknown || section.title.trim()===model.title.trim()){
+        if(heading && heading.length<=140) section.title=heading;
+        else if(unknown) section.title=model.title;
+      }
+    }
     model.warnings=[...new Set(models.flatMap(m=>m.warnings||[])),
       'Kindle: chỉ liên kết tới mốc văn bản xác định được. Bố cục và CSS gốc không được tái tạo.'];
     if(mobi.tocError)model.warnings.push('Không đọc được chỉ mục NCX. Có thể chọn từng phần sách.');
