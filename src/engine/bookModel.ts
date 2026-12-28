@@ -27,8 +27,13 @@ export interface ReflowBook {
   chapters: Omit<KvbChapterRecord, 'key' | 'bookId' | 'updatedAt' | 'revision' | 'preview'>[];
 }
 
+export type ImportTask = {
+  signal?: AbortSignal;
+  report?: (message: string) => void;
+};
+
 export interface FormatAdapter {
-  parse(bytes: Uint8Array, title: string): ReflowBook | Promise<ReflowBook>;
+  parse(bytes: Uint8Array, title: string, task?: ImportTask): ReflowBook | Promise<ReflowBook>;
 }
 
 export type ImportStatus = 'imported' | 'duplicate' | 'unsupported' | 'error';

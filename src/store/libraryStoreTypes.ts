@@ -46,6 +46,7 @@ export interface LibraryContextValue {
   spotlightQuery: string;
   batchItems: BatchIngestSummaryItem[];
   importing: boolean;
+  importStep: string;
   toastMessage: string | null;
 
   showToast: (msg: string) => void;

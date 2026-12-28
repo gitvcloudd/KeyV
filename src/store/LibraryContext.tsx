@@ -51,6 +51,7 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const abortImport=useRef<AbortController|null>(null);
   const importLock = useRef(false);
   const [importing, setImporting] = useState(false);
+  const [importStep, setImportStep] = useState('');
   const [batchItems, setBatchItems] = useState<BatchIngestSummaryItem[]>([]);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
@@ -262,10 +263,11 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
     if (importLock.current) { showToast('Đang nhập sách. Hãy chọn lại tệp sau khi hoàn tất.'); return; }
     importLock.current = true;
     abortImport.current=new AbortController();
-    setImporting(true); setBatchItems([]);
+    setImportStep(''); setImporting(true); setBatchItems([]);
     try {
     const { createdBooks, summaries } = await processPickedFilesToIndexedDB(fileList, books.length,
-      item => setBatchItems(prev => [...prev, item]),abortImport.current.signal);
+      item => setBatchItems(prev => [...prev, item]),abortImport.current.signal,setImportStep);
+    setImportStep('Cập nhật tủ sách');
     setBatchItems(summaries);
     if (createdBooks.length) {
       setBooks(await storageAdapter.getAllBooks());
@@ -317,7 +319,7 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
       ready, books, prefs, effectiveLighting, diagnostics, page, shelfFilter,
       paletteMenuOpen, optionsMenuOpen, landMenuOpen, anyModalOpen,
       dossierBookId, dossierOriginRect, dossierChapters, seriesModalName, profileModalOpen,
-      importModalOpen, spotlightOpen, spotlightQuery, batchItems, importing, toastMessage, showToast,
+      importModalOpen, spotlightOpen, spotlightQuery, batchItems, importStep, importing, toastMessage, showToast,
       setPage, setLighting, toggleLightingAuto, cycleLighting, setWeather, cycleWeather,
       setLandscapeMode, cycleLandscapeMode, setShelfFilter, setSortBy, setViewMode,
       toggleGroupSeries, setDeskBookId,

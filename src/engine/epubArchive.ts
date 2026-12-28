@@ -77,7 +77,17 @@ export function openEpubArchive(bytes: Uint8Array) {
     let result: Uint8Array<ArrayBuffer>;
     if (e.method === 0) result = packed;
     else {
-      const stream = new Blob([packed]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      // The file is already in memory. Avoid an asynchronous Blob read
+      // for every chapter and bound input chunks even for large entries.
+      let offset = 0;
+      const stream = new ReadableStream<Uint8Array<ArrayBuffer>>({
+        pull(controller) {
+          const end = Math.min(packed.length,offset+16384);
+          if (offset<end) controller.enqueue(packed.subarray(offset,end));
+          offset = end;
+          if (offset===packed.length) controller.close();
+        }
+      }).pipeThrough(new DecompressionStream('deflate-raw'));
       const reader = stream.getReader();
       result = new Uint8Array(e.size);
       let written = 0;

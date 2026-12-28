@@ -216,9 +216,10 @@ class KeyVStorageAdapter {
 
   get durableStorage() { return !!this.db && !this.useMemoryFallback; }
 
-  async storeImportedBook(book: BookRecord, chapters: KvbChapterRecord[], source: OriginalBookSource): Promise<boolean> {
+  async storeImportedBook(book: BookRecord, chapters: KvbChapterRecord[], source: OriginalBookSource, signal?: AbortSignal): Promise<boolean> {
     if (this.initializing) await this.initializing;
-    if (this.db && !this.useMemoryFallback) return commitImportedBook(this.db, book, chapters, source);
+    signal?.throwIfAborted();
+    if (this.db && !this.useMemoryFallback) return commitImportedBook(this.db, book, chapters, source, signal);
     if (!this.useMemoryFallback) throw new Error('Kho sách chưa mở; chưa lưu tệp.');
     if (this.memBooks.has(book.id)) return false;
     this.memBooks.set(book.id, book);

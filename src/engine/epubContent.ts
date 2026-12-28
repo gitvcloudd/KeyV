@@ -43,7 +43,7 @@ function svgRaster(el:Element):{href:string;alt?:string}|undefined {
   return {href:src,alt};
 }
 
-export async function projectEpub(pkg: Package) {
+export async function projectEpub(pkg: Package, task?: import('./bookModel').ImportTask) {
   const {archive,publication}=pkg;
   const warnings=new Set<string>();
   // Most long novels contain one XHTML entry per chapter. Keep only a
@@ -122,7 +122,23 @@ export async function projectEpub(pkg: Package) {
   const allowedLinks=new Map<string,number>();
   const maxLinks=16_384;
   let linkCount=0;
-  outer: for(const path of publication.spine) {
+  // Stored ZIP entries can chain microtasks without yielding to touch events.
+  let yielded=performance.now(), reported=-Infinity;
+  async function checkpoint(label:string, done:number) {
+    task?.signal?.throwIfAborted();
+    const now=performance.now();
+    if(!done || now-reported>=250) {
+      task?.report?.(label+' · '+done+'/'+publication.spine.length+' phần');
+      reported=now;
+    }
+    if(now-yielded>=80) {
+      await new Promise(resolve=>setTimeout(resolve,0));
+      yielded=performance.now();
+      task?.signal?.throwIfAborted();
+    }
+  }
+  outer: for(const [index,path] of publication.spine.entries()) {
+    if(task) await checkpoint('Kiểm tra liên kết',index);
     let sectionLinks=0;
     for(const el of descendants((await docFor(path)).doc,'a')) {
       const href=el.getAttribute('href');
@@ -146,6 +162,7 @@ export async function projectEpub(pkg: Package) {
     warnings.add('Phông nhúng giữ trong EPUB. Có thể chọn tệp phông nội bộ được hỗ trợ trong tùy chỉnh đọc; CSS phông nguồn không tự áp dụng.');
   const chapters=[];
   for(const [index,path] of publication.spine.entries()) {
+    if(task) await checkpoint('Đọc nội dung',index);
     const {doc}=await docFor(path);
     const links=new WeakMap<Element,EpubTarget>();
     let remaining=allowedLinks.get(path)??0;

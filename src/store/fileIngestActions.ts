@@ -63,7 +63,8 @@ export async function processPickedFilesToIndexedDB(
   fileList: FileList | File[],
   existingCount: number,
   onResult?: (item: BatchIngestSummaryItem) => void,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  onProgress?: (message: string) => void
 ): Promise<{
   createdBooks: BookRecord[];
   summaries: BatchIngestSummaryItem[];
@@ -83,7 +84,9 @@ export async function processPickedFilesToIndexedDB(
     if (i >= 16) { report('error','Tối đa 16 tệp mỗi lần; hãy nhập lại tệp này.'); continue; }
     try {
       if(signal?.aborted){report('error','Đã hủy');continue;}
-      const prepared = await prepareBook(f);
+      const update = (step: string) => onProgress?.('Tệp '+(i+1)+'/'+valid.length+' · '+f.name+' · '+step);
+      update('Kiểm tra tệp');
+      const prepared = await prepareBook(f,{signal,report:update});
       if(signal?.aborted){report('error','Đã hủy');continue;}
       const { id, source, model, chapters } = prepared;
       const path = (f as File & { webkitRelativePath?: string }).webkitRelativePath || '';
@@ -98,7 +101,8 @@ export async function processPickedFilesToIndexedDB(
         pal:palKeys[(existingCount+i)%palKeys.length],coverStyle:ARCHETYPES[(existingCount+i)%ARCHETYPES.length],
         hours:'',quote:'',summary:'',size,updatedAt:Date.now(),
       };
-      if (!await storageAdapter.storeImportedBook(book,chapters,source)) {
+      update('Đang lưu');
+      if (!await storageAdapter.storeImportedBook(book,chapters,source,signal)) {
         report('duplicate','Sách đã có trong tủ; giữ nguyên dữ liệu đọc.'); continue;
       }
       createdBooks.push(book);
@@ -106,6 +110,11 @@ export async function processPickedFilesToIndexedDB(
       const message = durable ? 'Đã nhập nội dung' : 'Đã nhập vào bộ nhớ tạm · Sẽ mất khi đóng hoặc tải lại';
       report('imported',message + (model.warnings?.length ? ' · '+model.warnings.join(' ') : ''),chapters.reduce((n,c)=>n+c.blocks.length,0));
     } catch (e) {
+      if (signal?.aborted) { report('error','Đã hủy'); continue; }
+      if (e instanceof DOMException && e.name==='QuotaExceededError') {
+        report('error','Không đủ dung lượng lưu trữ. Hãy giải phóng dung lượng rồi thử lại.');
+        continue;
+      }
       report(e instanceof UnsupportedBookError?'unsupported':'error',e instanceof Error?e.message:'Không thể nhập tệp.');
     }
   }
