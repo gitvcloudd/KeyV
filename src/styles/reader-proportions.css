@@ -43,3 +43,10 @@
     padding-block: clamp(14px, 5dvh, 26px);
   }
 }
+
+/* Chromium can hit the rounded overflow clip instead of the inner paper
+   along the left margin of a wide spread. Keep the outer case rounded. */
+.reader-portal[data-keyv-reader][data-paper][data-phase=content][data-paging=true]
+  .reader-book-shell[data-columns="2"] .reader-right-page {
+  border-radius: 0;
+}

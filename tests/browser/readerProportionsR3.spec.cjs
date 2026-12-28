@@ -50,3 +50,28 @@ for(const [width,height,mobile,mode] of [[390,670,true,'auto'],[390,844,true,'sc
   }finally{await context.close()}
  });
 }
+
+test('E1: both outer margins on a wide spread belong to the live paper',async({page})=>{
+  await page.setViewportSize({width:1440,height:900});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.addInitScript(()=>localStorage.setItem('keyv.animate','no'));
+  await ready(page);
+  await page.locator('.home-actions button').first().click();
+  const room=page.locator('[data-keyv-reader]');
+  for(const phase of ['cover','title','content']){
+    if(phase!=='cover') await page.keyboard.press('ArrowRight');
+    await expect(room).toHaveAttribute('data-phase',phase);
+  }
+  await expect(room.locator('.reader-book-shell')).toHaveAttribute('data-columns','2');
+  const paper=room.locator('.reader-content-page');
+  await expect.poll(()=>paper.evaluate(el=>{
+    const r=el.getBoundingClientRect();
+    const misses=[];
+    for(const dx of [15,39,r.width-39,r.width-15]){
+      for(const y of [.27,.5,.73]){
+        if(!el.contains(document.elementFromPoint(r.x+dx,r.y+y))) misses.push([dx,y]);
+      }
+    }
+    return misses;
+  })).toEqual([]);
+});
