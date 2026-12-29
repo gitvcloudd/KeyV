@@ -1,5 +1,23 @@
 # KeyV · ghi nhớ hiện hành · 20/12/2026
 
+## 30/12/2026 · P5 F2, tương thích tệp và nghiệm thu tích hợp
+
+Mốc sản phẩm `2bf450e` trên `codex/keyv-p5`. [Quick](https://github.com/gitvcloudd/KeyV/actions/runs/52578315551) và [Full](https://github.com/gitvcloudd/KeyV/actions/runs/52578315427) thành công trên Chromium Linux. Đã đọc log đúng SHA, 114 ca đơn vị, 27 ca nhanh mỗi chế độ, 212 ca Full trên HTML và 212 trên HTTP (61 + 46 + 53 + 52), 2 ca PWA. Hoàn tất F2 trong phạm vi này. P5 vẫn mở cho Windows và Android thật, chưa hợp nhất main hoặc triển khai. Các chỉ dẫn bắt đầu F2 dưới đây là lịch sử.
+
+### Các quyết định F2
+
+- EPUB chỉ chấp nhận điểm neo trùng khi có đủ dấu hiệu để phân giải. Giữ từ chối trường hợp mơ hồ. Chỉ dựng bản đồ SVG thuộc tập con được hỗ trợ bằng tài nguyên cục bộ. PNG dư một byte phải có đầy đủ khối và CRC đúng. Không bỏ kiểm tra ZIP, CRC hoặc kích thước để mở gói hỏng.
+- DOCX phức tạp đủ điều kiện có lựa chọn “Nhập bản đọc đơn giản” tại kết quả từng tệp trong Nguồn & Tệp. Chỉ chuyển khi người dùng chọn. Giữ nguyên bản gốc và cờ wordReflow trong sao lưu. Giới hạn XML chính 24 MiB riêng cho nhánh Word này, không nâng hạn mức EPUB. Không thực thi trường Word. Giữ từ chối trường ngoài phạm vi. Dòng bảng chuyển thành văn bản, ảnh nổi chuyển vào luồng, hình vector Word chưa hỗ trợ có nhãn thay thế. Phần kỹ thuật tách theo tiêu đề và số khối không đồng nghĩa chương của tác giả.
+- Đã bổ sung ba ca formatsF2, kiểm tra lựa chọn khi nhập lô, trường Word, hộp chữ, bản đồ, điểm neo, tài nguyên ngoài và PNG. Giữ các kiểm tra cũ.
+
+### Nghiệm thu và giới hạn
+
+Đã thử kho F1 lên F2 và nhập mới. Tổng cộng 28/30 tệp EPUB khác nhau theo SHA-256 được nhận, gồm bốn ca từng bị từ chối ở E1. Hai gói ZIP hỏng vẫn bị loại. Kiểm tra nguồn đã lưu và số phần. PDF báo chưa hỗ trợ. Hai DOCX thực chuyển theo lựa chọn, đối chiếu văn bản chính sau chuẩn hóa, thử bật chú thích, sao lưu nguyên nguồn và phục hồi vào kho trống.
+
+Đã xem ảnh tại 360, 390, 430, 1440 và 2560 px, video lật trang, thử 36 liên kết chương và đường về mục lục, lọc chương ở sách dài, đổi chế độ trình bày và đọc tiếp sau tải lại. Không đưa dữ liệu riêng vào Git. HTML độc lập, báo cáo ảnh và video giao riêng qua thư viện ChatGPT.
+
+Tiếp theo cần kiểm Windows và Android thật, thu mẫu PRC/AZW nguyên bản khi có, kiểm hiệu năng sách dài và rà thêm hình Word không được hỗ trợ. Không lấy mẫu đổi đuôi làm bằng chứng hỗ trợ định dạng. Giữ PDF ở P7 và CBZ ở P6. Thiết kế Liquid Glass tách sau P5.
+
 ## 28/12/2026 · P5 F1, nhập sách dài và phòng đọc cảm ứng
 
 Mốc sản phẩm `fe54657` trên `codex/keyv-p5`, sau `389dcbc`, `43e849d` và `d43ea76`. [Quick](https://github.com/gitvcloudd/KeyV/actions/runs/52265679742) và [Full](https://github.com/gitvcloudd/KeyV/actions/runs/52265679637) trên Chromium Linux. Cả hai lượt đã thành công. Đã đọc log đúng SHA, 114 ca đơn vị, 27 ca nhanh mỗi chế độ, 209 ca Full trên HTML và 209 trên HTTP (58 + 48 + 51 + 52), 2 ca PWA. Bắt đầu F2 từ mã này. Chưa đóng P5, chưa hợp nhất main, chưa triển khai. Chỉ dẫn bắt đầu F1 ở dưới là lịch sử. Chưa kiểm Windows hoặc Android thật.
