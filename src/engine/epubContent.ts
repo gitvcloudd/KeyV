@@ -1,3 +1,4 @@
+import {staticFigure,pngReadingCopy} from './epubFigures';
 import { sectionRole, chooseSectionTitle, supplementaryHeadings } from './epubStructure';
 import type { KvbSemanticBlock, KvbTextRun } from '../types/keyv';
 import { blockText, graphemeStart } from '../reader/textAddress';
@@ -71,7 +72,19 @@ export async function projectEpub(pkg: Package, task?: import('./bookModel').Imp
     for(const el of Array.from(doc.getElementsByTagName('*'))) {
       const id=el.getAttribute('id') || el.getAttributeNS('http://www.w3.org/XML/1998/namespace','id');
       if(id) {
-        if(map.has(id)) throw new Error('EPUB: ID trùng trong '+path);
+        const first=map.get(id);
+        if(first){
+          // Some editors emit a redundant empty bookmark after a named
+          // link, or copy a TOC heading's ID onto following paragraphs.
+          const empty=first.localName==='a' && first.textContent?.trim() &&
+            el.localName==='a'&&!el.children.length&&!el.textContent?.trim()&&!el.hasAttribute('href');
+          const heading=/^h[1-6]$/.test(first.localName)&&el.localName==='p'&&
+            first.parentElement===el.parentElement&&tocEntries.some(t=>t.path===path&&t.fragment===id&&
+              t.label.trim()===first.textContent?.trim());
+          if(!empty&&!heading)throw new Error('EPUB: ID trùng trong '+path);
+          warnings.add('Mốc trùng trong EPUB. Giữ liên kết có chữ hoặc tiêu đề khớp mục lục.');
+          continue;
+        }
         map.set(id,el);
       }
     }
@@ -86,8 +99,19 @@ export async function projectEpub(pkg: Package, task?: import('./bookModel').Imp
   async function raster(path:string) {
     if(images.has(path)) return images.get(path)!;
     const mime=manifest.get(path)?.mediaType;
+    if(mime==='image/svg+xml'){
+      const source=await archive.read(path,2*1024*1024);
+      const result=await staticFigure(source);
+      imageBudget+=Math.ceil(result.length*.75);
+      if(imageBudget>32*1024*1024)throw new Error('EPUB: ảnh vượt giới hạn bản nhập thử.');
+      warnings.add('Hình SVG tĩnh hiển thị dưới dạng ảnh PNG.');
+      images.set(path,result);
+      return result;
+    }
     if(!mime || !/^image\/(png|jpeg|gif|webp|avif)$/.test(mime)) throw new Error('EPUB: hình ảnh chưa được hỗ trợ: '+path);
-    const bytes=await archive.read(path);
+    const rawBytes=await archive.read(path);
+    const bytes=mime==='image/png'?pngReadingCopy(rawBytes):rawBytes;
+    if(bytes!==rawBytes)warnings.add('Bản đọc bỏ byte thừa sau ảnh PNG đã kiểm tra.');
     imageBudget+=bytes.length;
     if(bytes.length>8*1024*1024 || imageBudget>32*1024*1024) throw new Error('EPUB: ảnh vượt giới hạn bản nhập thử.');
     let raw='';
@@ -163,7 +187,7 @@ export async function projectEpub(pkg: Package, task?: import('./bookModel').Imp
   const chapters=[];
   for(const [index,path] of publication.spine.entries()) {
     if(task) await checkpoint('Đọc nội dung',index);
-    const {doc}=await docFor(path);
+    const {doc,ids}=await docFor(path);
     const links=new WeakMap<Element,EpubTarget>();
     let remaining=allowedLinks.get(path)??0;
     for(const el of descendants(doc,'a')){
@@ -193,7 +217,7 @@ export async function projectEpub(pkg: Package, task?: import('./bookModel').Imp
     let marks: {id:string; run:number}[]=[];
     const mark=(el:Element,run:number)=>{
       const id=el.getAttribute('id') || el.getAttributeNS('http://www.w3.org/XML/1998/namespace','id');
-      if(id && requested.has(id)) marks.push({id,run});
+      if(id && requested.has(id) && ids.get(id)===el) marks.push({id,run});
     };
     const add=(block:KvbSemanticBlock, runs:KvbTextRun[] = [])=>{
       const id='b'+(++seq);

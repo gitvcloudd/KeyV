@@ -1,3 +1,4 @@
+import { readWordFlow } from './wordFlow';
 import type { FormatAdapter } from './bookModel';
 import type { KvbSemanticBlock, KvbTextRun } from '../types/keyv';
 import { openEpubArchive } from './epubArchive';
@@ -19,7 +20,7 @@ const fail=(what:string)=>new Error('DOCX: '+what);
 /** Narrow reflow profile. Reject content with unsupported semantics instead
  * of dropping text, tracked edits, drawing anchors, fields or note bodies. */
 export const docxAdapter:FormatAdapter={
-  async parse(bytes,title){
+  async parse(bytes,title,task){
     const archive=openEpubArchive(bytes);
     if(!archive.has('[Content_Types].xml')||!archive.has('_rels/.rels'))throw fail('không phải gói Word hợp lệ.');
     const types=await readEpubXml(archive,'[Content_Types].xml');
@@ -27,6 +28,7 @@ export const docxAdapter:FormatAdapter={
     const rels=await readEpubXml(archive,'_rels/.rels');
     const office=Array.from(rels.documentElement.children).filter(e=>e.namespaceURI===P&&e.getAttribute('Type')?.endsWith('/officeDocument'));
     if(office.length!==1||!['word/document.xml','/word/document.xml'].includes(office[0].getAttribute('Target')||'')||office[0].getAttribute('TargetMode')==='External')throw fail('đường dẫn tài liệu chính chưa hỗ trợ.');
+    if(task?.wordReflow) return readWordFlow(archive,title,task);
     const doc=await readEpubXml(archive,'word/document.xml');
     const body=direct(doc.documentElement,'body');
     if(!word(doc.documentElement,'document')||!body)throw fail('thiếu nội dung Word.');

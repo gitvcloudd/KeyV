@@ -9,6 +9,7 @@ export interface OriginalBookSource {
   format: string;
   sha256: string;
   blob: Blob;
+  wordReflow?: true;
   publication?: EpubPublication;
   readingToc?: EpubReadingToc[];
   supplementalToc?: EpubReadingToc[];
@@ -28,6 +29,7 @@ export interface ReflowBook {
 }
 
 export type ImportTask = {
+  wordReflow?: boolean;
   signal?: AbortSignal;
   report?: (message: string) => void;
 };

@@ -19,6 +19,7 @@ export interface BatchIngestSummaryItem {
   size: string;
   blocksCount: number;
   retry?: File;
+  wordOption?: boolean;
   elapsedMs: number;
   status: ImportStatus;
   message: string;
@@ -64,7 +65,8 @@ export async function processPickedFilesToIndexedDB(
   existingCount: number,
   onResult?: (item: BatchIngestSummaryItem) => void,
   signal?: AbortSignal,
-  onProgress?: (message: string) => void
+  onProgress?: (message: string) => void,
+  wordReflow=false
 ): Promise<{
   createdBooks: BookRecord[];
   summaries: BatchIngestSummaryItem[];
@@ -78,7 +80,7 @@ export async function processPickedFilesToIndexedDB(
     const size = f.size > 1048576 ? `${(f.size / 1048576).toFixed(1).replace('.', ',')} MB`
       : `${Math.max(1, Math.round(f.size / 1024))} KB`;
     const report = (status: ImportStatus, message: string, blocksCount = 0) => {
-      const item = {name:f.name,size,status,message,blocksCount,elapsedMs:Math.round(performance.now()-started),retry:status==="error"?f:undefined};
+      const item = {name:f.name,size,status,message,blocksCount,elapsedMs:Math.round(performance.now()-started),wordOption:!wordReflow && /\.docx$/i.test(f.name) && /^DOCX:.*(chưa hỗ trợ|vượt 8 MiB)/.test(message),retry:status==="error"?f:undefined};
       summaries.push(item); onResult?.(item);
     };
     if (i >= 16) { report('error','Tối đa 16 tệp mỗi lần; hãy nhập lại tệp này.'); continue; }
@@ -86,7 +88,7 @@ export async function processPickedFilesToIndexedDB(
       if(signal?.aborted){report('error','Đã hủy');continue;}
       const update = (step: string) => onProgress?.('Tệp '+(i+1)+'/'+valid.length+' · '+f.name+' · '+step);
       update('Kiểm tra tệp');
-      const prepared = await prepareBook(f,{signal,report:update});
+      const prepared = await prepareBook(f,{signal,report:update,wordReflow});
       if(signal?.aborted){report('error','Đã hủy');continue;}
       const { id, source, model, chapters } = prepared;
       const path = (f as File & { webkitRelativePath?: string }).webkitRelativePath || '';

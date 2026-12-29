@@ -6,7 +6,7 @@ import {matchesLocation} from '../reader/textAddress';
 import type {LibraryBackupPayload,UserPreferencesRecord} from '../types/keyv';
 import {BOOK_PALETTES} from '../data/catalog';
 
-interface SourceCopy {id:string;name:string;data:string}
+interface SourceCopy {wordReflow?:true;id:string;name:string;data:string}
 type Backup=LibraryBackupPayload & {originals?:SourceCopy[]};
 const limit=64*1024*1024;
 const invalid=()=>new Error('Bản sao không hợp lệ hoặc không khớp ấn bản.');
@@ -29,7 +29,7 @@ export async function packBackup(prefs:UserPreferencesRecord,includeSources:bool
         reader.onerror=()=>reject(reader.error);
         reader.readAsDataURL(src.blob);
       });
-      payload.originals.push({id:book.id,name:src.name,data});
+      payload.originals.push({id:book.id,name:src.name,data,wordReflow:src.wordReflow});
     }
   }
   const blob=new Blob([JSON.stringify(payload)],{type:'application/json'});
@@ -94,7 +94,7 @@ export async function restoreBackup(file:File){
     const binary=atob(s.data);
     size+=binary.length;
     if(size>limit)throw invalid();
-    const book=await prepareBook(new File([Uint8Array.from(binary,c=>c.charCodeAt(0))],s.name));
+    const book=await prepareBook(new File([Uint8Array.from(binary,c=>c.charCodeAt(0))],s.name),s.wordReflow===true?{wordReflow:true}:undefined);
     if(book.id!==s.id||book.source.format!==b.format||book.chapters.length!==b.chapters||
       (existing.has(s.id)&&existing.get(s.id)?.format!==b.format))throw invalid();
     prepared.set(book.id,book);

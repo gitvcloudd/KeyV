@@ -109,3 +109,16 @@ html[data-theme=night] .personal-filters,[data-light=night] .personal-filters{co
 .personal-filters option{background:Canvas;color:CanvasText}
 .personal-filters :focus-visible{outline:2px solid var(--signal);outline-offset:2px}
 @media(max-width:720px){.personal-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.personal-filters input{grid-column:1/-1}.personal-filters select{min-height:40px}}
+
+.drop-hub .source-line[data-word-option] {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:6px;
+}
+.drop-hub .source-line[data-word-option] button {
+  margin-top:8px;
+  max-width:100%;
+  min-height:44px;
+  white-space:normal;
+  height:auto;
+}

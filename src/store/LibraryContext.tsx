@@ -259,16 +259,18 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
     showToast('Đã trích màu gáy 3D & lưu ảnh bìa thật vào IndexedDB');
   }, [books, prefs.deskBookId, updatePrefs, showToast]);
 
-  const ingestFiles = useCallback(async (fileList: FileList | File[]) => {
+  const ingestFiles = useCallback(async (fileList: FileList | File[], wordReflow=false) => {
     if (importLock.current) { showToast('Đang nhập sách. Hãy chọn lại tệp sau khi hoàn tất.'); return; }
     importLock.current = true;
     abortImport.current=new AbortController();
-    setImportStep(''); setImporting(true); setBatchItems([]);
+    const pending = wordReflow ? batchItems.filter(item =>
+      item.wordOption && item.retry && item.retry !== fileList[0]) : [];
+    setImportStep(''); setImporting(true); setBatchItems(pending);
     try {
     const { createdBooks, summaries } = await processPickedFilesToIndexedDB(fileList, books.length,
-      item => setBatchItems(prev => [...prev, item]),abortImport.current.signal,setImportStep);
+      item => setBatchItems(prev => [...prev, item]),abortImport.current.signal,setImportStep,wordReflow);
     setImportStep('Cập nhật tủ sách');
-    setBatchItems(summaries);
+    setBatchItems([...pending,...summaries]);
     if (createdBooks.length) {
       setBooks(await storageAdapter.getAllBooks());
       updatePrefs({ persona: 'returning', deskBookId: createdBooks[0].id });
@@ -276,10 +278,10 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
     const failed = summaries.filter(item => item.status === 'error' || item.status === 'unsupported').length;
     const duplicate = summaries.filter(item => item.status === 'duplicate').length;
-    if (createdBooks.length && !failed && !duplicate) setImportModalOpen(false);
-    if (summaries.length) showToast(`Đã nhập ${createdBooks.length} sách · ${duplicate} trùng · ${failed} chưa nhập`);
+    if (createdBooks.length && !failed && !duplicate && !pending.length) setImportModalOpen(false);
+    if (summaries.length && !(summaries.length===1 && summaries[0].wordOption)) showToast(`Đã nhập ${createdBooks.length} sách · ${duplicate} trùng · ${failed} chưa nhập`);
     } finally { importLock.current = false; setImporting(false); }
-  }, [books.length, refreshDiagnostics, showToast, updatePrefs]);
+  }, [books.length, batchItems, refreshDiagnostics, showToast, updatePrefs]);
 
   const removePersonal=async(id:string,erase:boolean)=>{
     const book=books.find(b=>b.id===id);

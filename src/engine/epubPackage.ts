@@ -50,6 +50,10 @@ export function normalizeLegacyXhtml(xml: string) {
 export async function readEpubXml(archive: Archive, path: string, onBytes?: (size:number)=>void) {
   const bytes = await archive.read(path);
   if (bytes.length > 8 * 1024 * 1024) throw error('XML vượt 8 MiB.');
+  return parsePackageXml(bytes,path,onBytes);
+}
+
+export function parsePackageXml(bytes:Uint8Array,path:string,onBytes?:(size:number)=>void) {
   onBytes?.(bytes.length);
   const encoding = bytes[0] === 255 && bytes[1] === 254 ? 'utf-16le'
     : bytes[0] === 254 && bytes[1] === 255 ? 'utf-16be' : 'utf-8';

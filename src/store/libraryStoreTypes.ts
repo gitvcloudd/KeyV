@@ -83,7 +83,7 @@ export interface LibraryContextValue {
   applyRealCoverImage: (file: File, targetBookId?: string) => Promise<void>;
   cancelImport:()=>void;
   removePersonal:(id:string,erase:boolean)=>Promise<void>;
-  ingestFiles: (files: FileList | File[]) => Promise<void>;
+  ingestFiles: (files: FileList | File[], wordReflow?:boolean) => Promise<void>;
   exportBackupFile: (includeSources?:boolean) => Promise<void>;
   importMergeBackupFile: (file: File) => Promise<void>;
   findBookById: (id: string | null) => BookRecord | undefined;

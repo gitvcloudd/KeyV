@@ -74,13 +74,18 @@ export const BatchImportHub: React.FC = () => {
         </label>
       </div>
 
-      <p className="file-hint">Bản nhập thử tối đa 32 MiB/tệp: EPUB văn bản, TXT, MD, KVB/JSONL, HTML và DOCX đơn giản, MOBI/PRC/AZW kiểu cũ không DRM. KF8/AZW3 đơn luồng đang thử nghiệm; không hỗ trợ DRM, gói hybrid, HUFF/CDIC, DOCX phức tạp và EPUB bố cục cố định.</p>
+      <p className="file-hint">Bản nhập thử tối đa 32 MiB/tệp: EPUB văn bản, TXT, MD, KVB/JSONL, HTML và DOCX đơn giản, MOBI/PRC/AZW kiểu cũ không DRM. KF8/AZW3 đơn luồng đang thử nghiệm; không hỗ trợ DRM, gói hybrid, HUFF/CDIC và EPUB bố cục cố định. Với Word phức tạp, có thể thử bản đọc đơn giản.</p>
       {diagnostics.engine.includes('RAM') && <p role="status" className="file-hint">Lưu trữ bền vững không khả dụng. Sách chỉ nằm trong bộ nhớ phiên hiện tại.</p>}
       {importing && <p role="status" className="file-hint"><span style={{display:'block',overflowWrap:'anywhere'}}>{importStep || 'Đang nhập sách'}</span>Đã xử lý {batchItems.length} tệp. <button type="button" className="btn-quiet-pill" onClick={cancelImport}>Hủy phần còn lại</button></p>}
       {!!batchItems.length && <div className="source-list" aria-live="polite" style={{width:"100%",maxHeight:"min(40vh, 24rem)",overflowY:"auto",textAlign:"left"}}>
         <h2>Kết quả nhập</h2>
-        {batchItems.map((item,i)=><div className="source-line" key={i}>
-          <span><span>{item.name}</span><small>{item.message}</small></span><small>{item.size} · {item.elapsedMs} ms</small>{item.retry && !importing && <button className="btn-quiet-pill" onClick={()=>ingestFiles([item.retry!])}>Thử lại</button>}
+        {batchItems.map((item,i)=><div className="source-line" data-word-option={item.wordOption || undefined} key={i}>
+          <span><span>{item.name}</span><small>{item.message}</small>
+            {item.wordOption && item.retry && !importing && <>
+              <small>Giữ nguyên tệp gốc. Bảng và ảnh có thể đổi vị trí. Một số hình vẽ không hiển thị.</small>
+              <button type="button" className="btn-quiet-pill" onClick={()=>ingestFiles([item.retry!],true)}>Nhập bản đọc đơn giản</button>
+            </>}
+          </span><small>{item.size} · {item.elapsedMs} ms</small>{item.retry && !item.wordOption && !importing && <button className="btn-quiet-pill" onClick={()=>ingestFiles([item.retry!])}>Thử lại</button>}
         </div>)}
       </div>}
     </div>
