@@ -1,8 +1,16 @@
 # KeyV · Bàn giao kỹ thuật
 
-Ngày 01/01/2027. [Trạng thái dự án](START_HERE.md) · [Kế hoạch còn mở](review/cloud/KEYV_P5_NEXT.md) · [Quy trình kiểm thử](review/testing/KEYV_TEST_GATES.md).
+Ngày 02/01/2027. [Trạng thái dự án](START_HERE.md) · [Kế hoạch còn mở](review/cloud/KEYV_P5_NEXT.md) · [Quy trình kiểm thử](review/testing/KEYV_TEST_GATES.md).
 
-## Mẫu UI riêng
+## Vòng thử A3 và B3
+
+Tải [HTML độc lập](review/cloud/a3-b3/KeyV_A3_B3.html) và mở cục bộ. Bản Git dùng tám sách tự tạo và phông hệ thống. Bản thử riêng dùng bìa và trích đoạn EPUB, phông nhúng. Cảnh gán sẵn theo từng mẫu. Không có nhập sách thật, dữ liệu mất khi tải lại. Chưa đụng đến F2.
+
+**Kiểm tra kỹ thuật.** Chạy `python review/cloud/a3-b3/verify.py` với Playwright Python và Chromium (biến CHROMIUM tùy chọn). Đã đạt trên Linux ở 1440×900, 430×691, 360×740 với dữ liệu tự tạo, gồm tìm không dấu, đổi cỡ chữ, giữ vị trí, đi vòng kệ và kiểm nội dung qua các trang. Đã thử thêm HTTP ở 390×844. Đã sửa và thử lại thao tác vuốt bắt đầu trên nút mũi tên ở 360 px.
+
+**Trải nghiệm.** Đã xem ảnh và chuỗi khung hình PC và điện thoại mô phỏng. Trong clip riêng 430×691, giây 1 đến 3 chuyển cảnh A3 và giữ cuốn khi sang B3, giây 4 đến 7 thử đèn và giữ gáy, giây 13 đến 18 đặt mốc rồi quay lại đúng đoạn qua Chi tiết. A3 cho thấy nhiều bìa cùng lúc hơn. Trên B3, tên ngang khi giữ gáy giúp đọc chữ xoay nhưng thao tác này khó tự phát hiện. Chưa kết luận độ mượt, chưa thử trên máy thật. Không đưa clip hoặc sách riêng lên kho.
+
+## Mẫu UI trước
 
 [Bàn giao A2 và B2](review/cloud/a2-b2/README.md) gồm cách chạy, bài kiểm tra, kết quả và phần chưa làm. Độc lập với dist và kết quả CI của F2.
 

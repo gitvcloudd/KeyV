@@ -1,10 +1,10 @@
 # KeyV · Bắt đầu từ đây
 
-Cập nhật 01/01/2027 trên `gitvcloudd/KeyV`, nhánh `codex/keyv-p5`. Đọc [quy tắc](AGENTS.md), [bàn giao kỹ thuật](CLOUD_HANDOFF.md) và [quyết định sản phẩm](KEYV_PROJECT_MEMORY.md). Luôn kiểm tra đầu nhánh trước khi sửa. Không khởi động lại từ main, bản R4 hoặc tài liệu ghi ngày cũ.
+Cập nhật 02/01/2027 trên `gitvcloudd/KeyV`, nhánh `codex/keyv-p5`. Đọc [quy tắc](AGENTS.md), [bàn giao kỹ thuật](CLOUD_HANDOFF.md) và [quyết định sản phẩm](KEYV_PROJECT_MEMORY.md). Luôn kiểm tra đầu nhánh trước khi sửa. Không khởi động lại từ main, bản R4 hoặc tài liệu ghi ngày cũ.
 
 Đã [đánh giá trực quan F2](review/cloud/KEYV_P5_UI_RESEARCH.md) trên PC và mobile mô phỏng. Đọc yêu cầu nghiệm thu trải nghiệm bắt buộc trong AGENTS.md trước khi làm UI. Mã sản phẩm giữ nguyên.
 
-**Tiếp nhận ở môi trường mới.** Mở [bàn giao A2 và B2](review/cloud/a2-b2/README.md) sau các tài liệu gốc. Có HTML độc lập và bài kiểm tra bằng dữ liệu tự tạo. C đã loại. Chưa duyệt hay tích hợp mẫu nào.
+**Vòng thử hiện tại.** Mở [A3 và B3](review/cloud/a3-b3/KeyV_A3_B3.html) bằng trình duyệt, dùng nút trên cùng để đổi mẫu trên cùng cuốn. Xem kết quả và giới hạn trong [bàn giao kỹ thuật](CLOUD_HANDOFF.md). [A2 và B2](review/cloud/a2-b2/README.md) giữ để đối chiếu. C đã loại. Hai hướng đang được thử độc lập, chưa duyệt hay tích hợp.
 
 ## Đang ở đâu
 

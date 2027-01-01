@@ -1,6 +1,6 @@
 # KeyV · Quyết định sản phẩm và kỹ thuật
 
-Ngày 01/01/2027. [Trạng thái](START_HERE.md) · [Kết quả kiểm thử](CLOUD_HANDOFF.md) · [Nhật ký đầy đủ đến 30/12/2026](https://github.com/gitvcloudd/KeyV/blob/891174550c795642f692e85d135f5b5bf141ab17/KEYV_PROJECT_MEMORY.md). Khi tài liệu cũ mâu thuẫn, dùng quyết định mới nhất tại đây.
+Ngày 02/01/2027. [Trạng thái](START_HERE.md) · [Kết quả kiểm thử](CLOUD_HANDOFF.md) · [Nhật ký đầy đủ đến 30/12/2026](https://github.com/gitvcloudd/KeyV/blob/891174550c795642f692e85d135f5b5bf141ab17/KEYV_PROJECT_MEMORY.md). Khi tài liệu cũ mâu thuẫn, dùng quyết định mới nhất tại đây.
 
 ## Đã chốt với chủ dự án
 
@@ -10,7 +10,9 @@ Bỏ cả macOS Sequoia và Liquid Glass làm hướng thiết kế. Chưa chọ
 
 Chủ dự án yêu cầu người thực hiện tự dùng luồng thật, tự xem ảnh và video PC cùng mobile, tự phát hiện và đánh giá vấn đề trước khi trình. Kết quả kỹ thuật và trải nghiệm ghi độc lập theo [AGENTS.md](AGENTS.md). Phiên đánh giá F2 chỉ lấy bằng chứng cho UI mới, không vá UI cũ.
 
-Dự án phi thương mại cho nhóm nhỏ. Giữ tên và tác giả ngoài bìa, hỗ trợ bìa gốc và bìa tự chọn. Loại hướng C. Tiếp tục đánh giá riêng A2 và B2, giữ cách trình bày bìa giữa kệ của B làm tham chiếu. Công cụ được che tạm một phần nội dung khi mở, cần dễ đóng và giữ mốc. Xem [bàn giao mẫu](review/cloud/a2-b2/README.md).
+Dự án phi thương mại cho nhóm nhỏ. Giữ tên và tác giả ngoài bìa, hỗ trợ bìa gốc và bìa tự chọn. Loại hướng C. Tiếp tục đánh giá riêng A và B, giữ cách trình bày bìa giữa kệ của B làm tham chiếu. Công cụ được che tạm một phần nội dung khi mở, cần dễ đóng và giữ mốc.
+
+Ngày 02/01, ưu tiên hoàn thiện diện mạo và mô phỏng trải nghiệm riêng trước khi nối với sản phẩm. LaziBook và Khoaverse là tài liệu tham khảo. A3 thử thay cảnh theo sách, B3 thử chọn cuốn qua gáy và điều chỉnh đèn kệ. Chưa chốt phương án. Vòng tới cần xem cả khả năng tìm nhanh một cuốn quen lẫn cảm giác chọn sách khi chưa có mục tiêu. Đặc biệt thử với tên dài, bìa nhiều tỉ lệ và sách chưa có cảnh riêng.
 
 ## Những gì đã quan sát
 
