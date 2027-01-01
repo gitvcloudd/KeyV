@@ -2,6 +2,8 @@
 
 Cập nhật 01/01/2027 trên `gitvcloudd/KeyV`, nhánh `codex/keyv-p5`. Đọc [quy tắc](AGENTS.md), [bàn giao kỹ thuật](CLOUD_HANDOFF.md) và [quyết định sản phẩm](KEYV_PROJECT_MEMORY.md). Luôn kiểm tra đầu nhánh trước khi sửa. Không khởi động lại từ main, bản R4 hoặc tài liệu ghi ngày cũ.
 
+Đã [đánh giá trực quan F2](review/cloud/KEYV_P5_UI_RESEARCH.md) trên PC và mobile mô phỏng. Đọc yêu cầu nghiệm thu trải nghiệm bắt buộc trong AGENTS.md trước khi làm UI. Mã sản phẩm giữ nguyên.
+
 ## Đang ở đâu
 
 P5 còn mở. Mã sản phẩm F2 là [2bf450e](https://github.com/gitvcloudd/KeyV/commit/2bf450eb36261ba3dad1c5f80323059de5b51ad9). Bàn giao F2 là `8911745`. Đợt 01/01 chỉ sắp xếp tài liệu, chưa triển khai G, tài khoản, đồng bộ hay giao diện mới. Chưa hợp nhất nhánh hoặc triển khai dịch vụ.

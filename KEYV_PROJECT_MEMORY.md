@@ -8,6 +8,8 @@ KeyV là thư viện và trình đọc cá nhân tiếng Việt, ưu tiên ngo�
 
 Bỏ cả macOS Sequoia và Liquid Glass làm hướng thiết kế. Chưa chọn phong cách mới. 4H v8 là mốc chuyển sang P5. Giữ các tương tác đã chấp nhận trong khi đánh giá lại cách tổ chức giao diện. Xem [tiêu chí UI](review/cloud/KEYV_P5_UI_RESEARCH.md). Không lấy tên cũ trong CSS, test hoặc mô tả package làm yêu cầu thiết kế.
 
+Chủ dự án yêu cầu người thực hiện tự dùng luồng thật, tự xem ảnh và video PC cùng mobile, tự phát hiện và đánh giá vấn đề trước khi trình. Kết quả kỹ thuật và trải nghiệm ghi độc lập theo [AGENTS.md](AGENTS.md). Phiên đánh giá F2 chỉ lấy bằng chứng cho UI mới, không vá UI cũ.
+
 ## Những gì đã quan sát
 
 Chủ dự án thử LaziBook Android và xác nhận đóng ứng dụng rồi mở lại vẫn dùng được. Sau khi chủ động đăng xuất rồi đăng nhập lại, người dùng phải xác nhận quyền. Màn hình chọn quyền cho phép đọc và tải tệp Drive, cùng quyền quản lý dữ liệu riêng của ứng dụng. Không suy ra cách họ giữ thông tin xác thực từ ảnh chụp.
