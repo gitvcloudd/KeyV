@@ -10,6 +10,8 @@ Bỏ cả macOS Sequoia và Liquid Glass làm hướng thiết kế. Chưa chọ
 
 Chủ dự án yêu cầu người thực hiện tự dùng luồng thật, tự xem ảnh và video PC cùng mobile, tự phát hiện và đánh giá vấn đề trước khi trình. Kết quả kỹ thuật và trải nghiệm ghi độc lập theo [AGENTS.md](AGENTS.md). Phiên đánh giá F2 chỉ lấy bằng chứng cho UI mới, không vá UI cũ.
 
+Dự án phi thương mại cho nhóm nhỏ. Giữ tên và tác giả ngoài bìa, hỗ trợ bìa gốc và bìa tự chọn. Loại hướng C. Tiếp tục đánh giá riêng A2 và B2, giữ cách trình bày bìa giữa kệ của B làm tham chiếu. Công cụ được che tạm một phần nội dung khi mở, cần dễ đóng và giữ mốc. Xem [bàn giao mẫu](review/cloud/a2-b2/README.md).
+
 ## Những gì đã quan sát
 
 Chủ dự án thử LaziBook Android và xác nhận đóng ứng dụng rồi mở lại vẫn dùng được. Sau khi chủ động đăng xuất rồi đăng nhập lại, người dùng phải xác nhận quyền. Màn hình chọn quyền cho phép đọc và tải tệp Drive, cùng quyền quản lý dữ liệu riêng của ứng dụng. Không suy ra cách họ giữ thông tin xác thực từ ảnh chụp.

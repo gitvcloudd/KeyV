@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KeyV · Bàn đọc & Kệ sách</title>
+<style>
+/*fonts*/
+*{box-sizing:border-box}
+body{--paper:#f9f7ef;--ink:#183e36;--gold:#924726;--face:#fffdf7;margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 manrope,Arial,sans-serif}
+body.B{--paper:#101a22;--face:#192733;--ink:#fff1d6;--gold:#efbf7e;color-scheme:dark}
+body{--edge:color-mix(in srgb,var(--ink) 17%,transparent);--dim:color-mix(in srgb,var(--ink) 76%,var(--paper))}
+button,input{font:inherit;color:inherit;background:none;border:none;padding:0}
+button{cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.33;cursor:default}
+button:active:not(:disabled){scale:.98}
+svg{vertical-align:middle;flex-shrink:0}
+h1,h2,h3,p{margin:0}
+h1,h2,.logo{font-family:lora,Georgia,serif;letter-spacing:-.045em;line-height:1.14;text-wrap:balance}
+h1{font-size:clamp(36px,4.5vw,72px)}
+h2{font-size:clamp(23px,2vw,34px)}
+.wrap,header{width:min(88%,1280px);margin:auto}
+header,.row,.spread,nav,.actions,.arrows,.tools{display:flex;align-items:center;gap:14px}
+header,.spread{justify-content:space-between}
+header{height:80px;position:relative;z-index:2}
+.logo{font-size:30px;font-weight:bold;display:flex;gap:9px;align-items:center}
+nav{gap:36px;position:absolute;left:50%;transform:translateX(-50%)}
+nav button{padding:12px 0;color:var(--dim);font-weight:bold;white-space:nowrap}
+nav .active{box-shadow:inset 0 -2px var(--ink);color:var(--ink)}
+.icon,.switch,.primary,.outline{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-width:44px;min-height:44px}
+.switch,.outline,.icon.ring{border:1px solid var(--edge);border-radius:100px}
+.switch{font-size:13px;font-weight:bold;padding:0 14px;gap:6px}
+.primary,.outline{padding:0 22px;height:48px;border-radius:9px;font-weight:bold}
+.primary{background:var(--ink);color:var(--paper)}
+.B .primary{background:var(--gold)}
+.actions{margin-top:24px;gap:12px}
+.label,small{display:block;color:var(--dim);font-size:13px}
+.tag{color:var(--gold);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.18em}
+.hero{position:relative;isolation:isolate;overflow:hidden;background:var(--sky);color:var(--dark)}
+.scene{position:absolute;width:100%;height:100%;bottom:0;left:0;z-index:-1}
+.hero .wrap{display:grid;grid-template-columns:51% 49%;align-items:center;min-height:clamp(435px,51vh,560px);padding:36px 0}
+.hero .tag{display:flex;align-items:center;gap:15px;color:inherit}
+.tag:before{content:"";width:36px;height:1px;background:currentColor}
+.hero h1{margin:17px 0 12px}
+.author{font-size:18px}
+.blurb{font:17px/1.65 lora,Georgia,serif;max-width:445px;margin-top:21px;text-wrap:pretty}
+.hero .primary{background:var(--dark);color:white}
+.hero .outline,.hero .ring{border-color:currentColor}
+.visual{display:flex;align-items:center;justify-content:center;position:relative}
+.visual:before{content:"";position:absolute;bottom:-7%;height:9%;width:60%;background:radial-gradient(ellipse,#101d2480,transparent 70%);transform:rotate(-4deg)}
+.cover{display:block;position:relative;width:fit-content;margin:auto;box-shadow:0 9px 13px -6px #0006,0 2px 4px #0002;border-radius:2px 5px 5px 2px}
+.cover img{display:block;height:100%;width:auto;max-width:100%;border-radius:inherit;object-fit:contain}
+.cover:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0004,transparent 2%,#fff4 3%,#0002 4%,transparent 6%,transparent 99%,#0002);border-radius:inherit}
+.visual .cover,.selected .cover,.detail .cover{box-shadow:3px 1px #fffbef,5px 2px #b8ac91,7px 2px #ede4ca,9px 3px var(--c),13px 15px 24px #0005}
+.visual .cover{height:clamp(285px,37vh,410px);transform:perspective(1000px) rotateY(-13deg) rotateZ(5deg)}
+.arrows{font-weight:bold;font-size:14px;gap:9px;margin-left:14px;font-variant-numeric:tabular-nums}
+.arrows .icon{min-width:40px}
+.under{margin:32px 0 22px}
+.link{font-size:14px;font-weight:700;min-height:44px;display:inline-flex;align-items:center;gap:8px}
+.rail{display:flex;gap:clamp(25px,3vw,54px);align-items:flex-start;overflow:auto;padding:9px 6px 24px;scroll-snap-type:x proximity;scrollbar-width:thin}
+.tile{flex:1 0 130px;min-width:0;text-align:left;scroll-snap-align:start}
+.tile .cover{height:min(13vw,198px);max-width:100%;margin:0 auto 18px}
+.tile b,.tile small{display:block;text-align:center}
+.tile small{margin-top:5px}
+.stage{text-align:center;background:radial-gradient(ellipse at 50% 22%,color-mix(in srgb,var(--c) 34%,#34404a),transparent 63%);padding:32px 0 50px;min-height:calc(100svh - 80px)}
+.stage .spread{width:min(82%,1080px);margin:auto}
+.stack{display:flex;align-items:end;justify-content:center;height:clamp(290px,38vh,435px);gap:6px;margin:20px auto 0;touch-action:pan-y;perspective:1000px;user-select:none}
+.ledge{height:19px;width:min(88%,1170px);margin:auto;border-radius:2px 2px 5px 5px;background:linear-gradient(#e5b984,#794831 20%,#301e1d 25%,#ae734a 37%,#573625 89%,#2c1d1a);box-shadow:0 15px 23px 6px #0009;position:relative}
+.spine{display:flex;flex-flow:column;align-items:center;justify-content:space-between;height:var(--h);width:var(--w);padding:16px 0;border-radius:6px 6px 2px 2px;background:linear-gradient(90deg,#0008,transparent 7%,#fff3 14%,transparent 45%,#0005 94%,#0009),var(--c);color:#ffefc9;box-shadow:inset 0 2px 2px #fff4,0 0 10px #0008;transition:transform .25s ease}
+.spine b{writing-mode:vertical-rl;font:bold 18px lora,serif;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:78%;margin-bottom:8px}
+.spine span{font:15px lora,serif;border-top:4px double #f6d599bb;border-bottom:1px solid #f6d599bb;padding:7px 0;width:62%}
+.selected{height:100%;margin:0 26px;transform-origin:left center}
+.selected .cover{height:100%}
+.stage .headline{margin:35px auto 0;display:grid;grid-template-columns:54px 1fr 54px;align-items:center;width:min(94%,850px)}
+.stage h1{font-size:clamp(30px,3.3vw,52px)}
+.stage .author{margin-top:9px;color:var(--gold)}
+.stage .blurb{margin:15px auto 0;color:var(--dim);max-width:590px}
+.stage .actions{justify-content:center}
+@media(hover:hover){
+.spine:hover{transform:translateY(-17px) rotateX(-4deg)}
+.tile:hover .cover{transform:translateY(-6px)}
+.tile .cover{transition:transform .22s}
+.icon:hover,.link:hover,nav button:hover,.switch:hover,.outline:hover{background-color:var(--edge)}
+.primary:hover{filter:brightness(1.16)}
+}
+.shelf{padding:30px 0}
+.shelf h1{font-size:45px}
+.search{margin:25px 0 12px;display:flex;align-items:center;gap:10px;background:var(--face);border:1px solid var(--edge);padding:0 17px;border-radius:9px}
+.search input{flex:1;min-width:0;height:50px}
+.search input::placeholder{color:var(--dim)}
+.filters{display:flex;gap:20px;border-bottom:1px solid var(--edge);margin-bottom:32px}
+.filters button{font-size:14px;font-weight:bold;height:45px}
+.filters .active{box-shadow:inset 0 -2px;color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);align-items:start;gap:38px 28px}
+.grid .cover{height:min(17vw,265px)}
+.B .grid{grid-template-columns:repeat(2,1fr);gap:0 50px}
+.B .grid .tile{display:grid;grid-template-columns:92px 1fr 22px;align-items:center;gap:22px;border-bottom:1px solid var(--edge);padding:18px 0}
+.B .grid .cover{height:116px;margin:auto}
+.B .grid :is(b,small){text-align:left}
+.B .grid b{font:700 23px lora,serif}
+.detail{padding:22px 0 40px}
+.info{display:grid;grid-template-columns:42% 1fr;align-items:center;gap:6%;padding:40px 0}
+.jacket{background:radial-gradient(ellipse,color-mix(in srgb,var(--c) 38%,var(--paper)),transparent 72%);padding:40px 0}
+.detail .cover{height:min(46vh,31vw,460px)}
+.info h1{font-size:clamp(38px,4vw,62px);margin:14px 0}
+.note{padding-top:20px;margin-top:22px;border-top:1px solid var(--edge);font-size:13px;color:var(--dim)}
+.room{position:relative;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;max-width:960px;width:94%;margin:auto}
+.room .spread{padding:12px 0}
+.room .spread strong{text-align:center;font:700 17px lora,serif}
+.room article{background:var(--face);padding:clamp(24px,5vw,65px);box-shadow:0 3px 16px #0001;border-radius:4px;min-height:0;cursor:pointer;touch-action:pan-y}
+#page{font:var(--size,20px)/1.75 lora,Georgia,serif;white-space:pre-wrap;overflow-wrap:anywhere;height:100%;overflow:hidden}
+.room input{accent-color:var(--gold);flex:1;min-width:40px}
+.tools{position:absolute;top:52px;right:10px;background:var(--face);border:1px solid var(--edge);box-shadow:0 5px 16px #0002;border-radius:10px;padding:5px;z-index:2}
+.room small{min-width:50px;text-align:center}
+dialog{width:min(90%,440px);color:var(--ink);background:var(--face);border:1px solid var(--edge);border-radius:12px;padding:20px}
+dialog::backdrop{background:#08142099}
+dialog p{font-size:14px;line-height:1.7;margin:12px 0}
+[hidden]{display:none!important}
+@media(max-width:1100px){
+.wrap,header{width:92%}
+.stack{height:31vw}
+.spine{max-width:8.5vw}
+.spine b{font-size:16px}
+.selected{margin:0 12px}
+.hero .actions{gap:7px;flex-wrap:wrap}
+.arrows{margin-left:0}
+.grid{grid-template-columns:repeat(4,1fr)}
+.tile .cover{height:170px}
+.grid .cover{height:22vw}
+}
+@media(max-width:760px){
+header{height:64px;gap:4px}
+.logo{font-size:21px;gap:4px}
+.logo svg{width:22px}
+nav{position:static;transform:none;gap:14px}
+nav button{font-size:13px}
+header .row{gap:0}
+.switch{padding:0 9px;min-height:38px}
+.switch svg{width:15px}
+header .icon{min-width:34px}
+.hero .wrap{display:flex;flex-direction:column-reverse;text-align:center;gap:18px;padding:23px 0 22px}
+.visual .cover{height:clamp(172px,29svh,252px)}
+.scene{height:calc(clamp(172px,29svh,252px) + 47px);top:0;mask-image:linear-gradient(black 66%,transparent)}
+.hero .tag{justify-content:center;font-size:10px}
+.hero .tag:before{display:none}
+.hero h1{font-size:clamp(26px,7vw,36px);margin:7px 0}
+.author{font-size:15px}
+.blurb{margin:10px auto 0;font-size:15px;line-height:1.5;max-width:380px}
+.actions{justify-content:center;margin-top:16px;gap:9px}
+.arrows{position:absolute;inset:0 0 auto;top:calc(clamp(172px,29svh,252px)/2 - 2px);justify-content:space-between;width:92%;margin:auto;pointer-events:none}
+.arrows span{display:none}
+.arrows .icon{pointer-events:auto;border-radius:50%;background:#fffc;width:44px}
+.under{margin:17px 0 9px}
+.rail{gap:17px}
+.tile{flex-basis:107px}
+.tile .cover{height:142px;margin-bottom:12px}
+.tile b,.tile small{font-size:13px}
+.stage{min-height:calc(100svh - 64px);padding:15px 0 26px}
+.stage .spread{width:90%}
+.stage .tag{font-size:10px}
+.stack{height:min(59vw,300px);gap:4px;margin-top:12px}
+.far{display:none}
+.selected{margin:0 5px}
+.spine{width:calc(var(--w)*.54);max-width:10vw;padding:10px 0}
+.spine b{font-size:14px}
+.spine span{font-size:12px;padding:4px 0}
+.ledge{height:12px;width:96%}
+.stage .headline{margin-top:29px;grid-template-columns:44px 1fr 44px;gap:6px}
+.stage h1{font-size:clamp(23px,6vw,34px)}
+.stage .blurb{width:87%;min-height:46px}
+.primary,.outline{padding:0 16px;font-size:14px}
+.grid{grid-template-columns:repeat(2,1fr);gap:24px 14px}
+.grid .cover{height:47vw}
+.B .grid{grid-template-columns:1fr}
+.B .grid .tile{grid-template-columns:72px 1fr 20px;gap:15px;padding:14px 0}
+.B .grid b{font-size:19px}
+.B .grid .cover{height:94px}
+.shelf{padding:16px 0}
+.shelf h1{font-size:32px}
+.filters{gap:15px;margin-bottom:16px}
+.filters button{font-size:13px}
+.detail{padding-top:8px}
+.info{display:block;text-align:center;padding:6px 0}
+.jacket{padding:12px 0 26px}
+.detail .cover{height:clamp(160px,31svh,260px)}
+.info h1{font-size:30px;margin:8px 0}
+.note{padding-top:12px;margin-top:16px}
+.room{width:100%}
+.room .spread{padding:6px 9px;gap:7px}
+.room .spread strong{font-size:15px}
+.room article{padding:18px 6%;border-radius:0}
+#page{line-height:1.62}
+.tools{padding:0 0 6px;gap:8px}
+}
+@media(max-width:390px){header .row .icon{display:none}nav{gap:12px}.actions{gap:7px}.primary,.outline{padding:0 13px}.filters{gap:11px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.search:focus-within{outline:2px solid var(--gold)}
+.search input:focus{outline:none}
+.spine b{max-height:none;min-height:0}
+.hero .arrows .icon{border-color:transparent}
+.hero .arrows .icon:hover{border-color:currentColor}
+@media(max-width:760px){.spine b{font-size:clamp(12px,3.25vw,15px)}.spine span{padding:3px 0}.spine{padding:8px 0}.spine b{margin-bottom:4px}}
+@media(min-width:761px) and (max-width:910px){.hero .wrap{grid-template-columns:54% 46%}.visual .cover{height:270px}.actions{gap:6px}.primary,.outline{padding:0 12px}}
+.sources{margin-top:28px}
+.cover{max-width:100%}
+.visual,.selected,.jacket{min-width:0}
+.selected{max-width:46%}
+.visual .cover{max-width:min(36vw,440px)}
+.detail .cover{max-width:95%}
+.cover:has(img.wide){height:auto;width:100%;box-shadow:0 4px 12px #0003}
+.cover img.wide{width:100%;height:auto}
+.selected:has(.wide){width:38%;height:auto;margin-bottom:10px}
+@media(max-width:760px){
+header{height:92px;align-items:start;padding-top:9px}
+header .logo{height:37px}
+header .row{margin-top:-3px}
+header .row .icon{display:inline-flex}
+nav{position:absolute;left:0;bottom:0;width:100%;justify-content:space-between;gap:0}
+nav button{font-size:14px;padding:10px 6px}
+.visual .cover{max-width:59vw}
+.visual .cover:has(.wide){width:58vw}
+.stage{min-height:calc(100svh - 92px)}
+}
+</style>
+<header></header>
+<main></main>
+<dialog></dialog>
+<script>
+const $=s=>document.querySelector(s),main=$('main'),dlg=$('dialog'),paths={search:'M17 17L22 22 M19 10.5A8.5 8.5 0 1 1 2 10.5A8.5 8.5 0 1 1 19 10.5',info:'M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M12 11V17M12 7V7.5',right:'M3 12H21M14 5L21 12L14 19',left:'M21 12H3M10 5L3 12L10 19',mark:'M5 3H19V21L12 16L5 21Z',close:'M5 5L19 19M19 5L5 19'}
+const ico=(s,f=false)=>'<svg width="20" height="20" viewBox="0 0 24 24" fill="'+(f?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[s]+'"/></svg>'
+const logo='<svg width="30" height="30" viewBox="0 0 32 32" fill="currentColor"><path d="M1 4Q9 2 15 8V30Q9 25 1 26ZM18 8Q24 2 31 4V26Q24 25 18 30Z"/><path d="M9 1Q15 1 16 5Q18 1 24 1Q19 3 16 7Q14 3 9 1"/></svg>KeyV'
+const svg=(w,h,x)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}">${x}</svg>`
+const colors=['#486044','#324970','#a1455b','#206769','#775338','#246082','#61534a','#995817']
+function samples(){
+ const story='Qua khung cửa sổ, nắng rơi xuống tấm bản đồ trải rộng trên bàn. Dòng sông chạy từ mép giấy đến một nơi tôi chưa bao giờ đặt chân tới.'
+ return ['Đường về triền cỏ','Bầu trời tháng tư','Mùa mơ chín','Nơi sông gặp biển','Những lá thư gửi từ một thị trấn rất xa','Hải đăng','Một chiều trong phố','Đường tàu mùa hạ'].map((t,i)=>{
+  const c=colors[i],a='Tác giả mẫu '+(i%4+1)
+  const img='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg(250,380,`<rect width="250" height="380" fill="${c}"/><circle fill="#edc38c" cx="140" cy="146" r="65"/><path fill="#17272b" d="M0 250L80 138L150 230L204 172L250 212V380H0Z"/><text x="20" y="50" font-family="Georgia" font-size="22" fill="white">KeyV · 0${i+1}</text>`))
+  return {t,c,a,img,p:Array.from({length:17},(_,j)=>'Đoạn mẫu '+(j+1)+'. '+story).join('\n\n'),d:'Bản minh họa bố cục với bìa dựng bằng hình học và nội dung thử.'}
+ })
+}
+const books=samples()
+let mode='A',i=0,view='home',q='',filter=0,active=0,origin='home',returnY=0,railX=0
+const saved=new Set(),points=new Map(),all=books.map((_,k)=>k)
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase().trim()
+const icon=(name,label,fn,cls='')=>`<button class="icon ${cls}" aria-label="${label}" title="${label}" onclick="${fn}">${ico(name)}</button>`
+document.addEventListener('load',e=>{
+ const img=e.target
+ if(img instanceof HTMLImageElement&&img.naturalWidth/img.naturalHeight>.81)img.classList.add('wide')
+},true)
+const cover=k=>`<span class="cover" style="--c:${books[k].c}"><img draggable="false" src="${books[k].img}" alt="${books[k].t}"></span>`
+const book=k=>`<button class="tile" onclick="detail(${k})">${cover(k)}<span><b>${books[k].t}</b><small>${books[k].a}</small></span>${mode=='B'?ico('right'):''}</button>`
+const fav=k=>`<button class="icon ring fav" aria-label="${saved.has(k)?'Bỏ lưu':'Lưu sách'}" aria-pressed="${saved.has(k)}" onclick="save(${k},this)">${ico('mark',saved.has(k))}</button>`
+function save(k,el){saved.has(k)?saved.delete(k):saved.add(k);el.outerHTML=fav(k);$('.fav').focus({preventScroll:true})}
+const readBtn=k=>`<button class="primary" onclick="read(${k})">${points.has(k)?'Đọc tiếp':'Đọc thử'} ${ico('right')}</button>`
+const count=k=>String(k+1).padStart(2,'0')
+const arrows=dir=>icon(dir<0?'left':'right',dir<0?'Cuốn trước':'Cuốn sau','move('+dir+')','ring')
+const palettes=[['#e7eddb','#183f34','#e9a36a','#49796b'],['#dce3f2','#182e49','#fcfbec','#324a72'],['#f7e3e3','#5c2336','#ef9287','#9f4961'],['#daede6','#104541','#f4be79','#1a776f'],['#f4e5cf','#583521','#efa963','#976749'],['#daebf0','#183348','#ffe1ad','#2d6786'],['#ebe6dd','#453731','#d69560','#635c51'],['#faeace','#593b24','#ffb13f','#9e612c']]
+function scene(){
+ let [,dark,sun,mountain]=palettes[i],mobile=innerWidth<=760,W=mobile?600:1500,H=540
+ let x=mobile?426:1190
+ let out=`<circle cx="${x}" cy="139" r="95" fill="${sun}"/>`
+ for(let n=0;n<6;n++){
+  let line='M0 550'
+  for(let a=0;a<=W;a+=4){
+   let y=278+n*47+44*Math.sin(a/128+i+n*1.8)+19*Math.cos(a/59+n)+7*Math.cos(a/21+i)+Math.sin(a*5)*2
+   if(!mobile)y+=Math.max(0,840-a)*.45
+   line+='L'+a+' '+Math.round(y)
+  }
+  out+=`<path fill="${mountain}" opacity="${.17+n*.123}" d="${line}V550Z"/>`
+  for(let k=1;k<=6;k++)out+=`<path stroke="#fff" fill="none" opacity=".15" d="${line}" transform="translate(0 ${k*5})"/>`
+ }
+ if(i===1){
+  for(let n=0;n<38;n++)out+=`<circle cx="${(n*83+15)%W}" cy="${(n*51+20)%206}" r="${1+n%3}" opacity=".44" fill="white"/>`
+  out+=`<ellipse cx="${x}" cy="135" rx="150" ry="33" fill="none" stroke="#fff" stroke-width="4" transform="rotate(-23 ${x} 135)"/>`
+ }else for(let n=0;n<7;n++)out+=`<path fill="${dark}" transform="translate(${x-410+24*n} ${105+Math.cos(n*1.3+i)*22}) scale(${.55+.25*Math.sin(n)})" d="M-18 -6Q-6 -6 0 0Q6 -10 20 -12Q6 -6 0 5Z"/>`
+ if(i!==1)for(let n=0;n<22;n++){
+  const x=W-n*(mobile?6:10),h=254+n*7+Math.sin(4.3*n+i)*83
+  out+=`<path stroke="${dark}" stroke-width="2" fill="none" d="M${x} 550Q${x+19} 415 ${x-30} ${h}"/><path fill="${dark}" d="M${x-30} ${h}q-17 -12 -20 -50q22 20 20 50"/>`
+ }
+ return svg(W,H,out).replace('<svg ','<svg class="scene" preserveAspectRatio="none" aria-hidden="true" ')
+}
+function homeA(b){
+ const [sky,dark]=palettes[i]
+ return `<section class="hero" style="--sky:${sky};--dark:${dark}">${scene()}<div class="wrap">
+ <div><div class="tag">${points.has(i)?'Đang đọc':'Trên bàn đọc'}　·　${count(i)} / 08</div>
+ <h1>${b.t}</h1><p class="author">${b.a}</p><p class="blurb">${b.d}</p>
+ <div class="actions">${readBtn(i)}<button class="outline" onclick="detail(i)">Chi tiết</button>${fav(i)}
+ <div class="arrows">${arrows(-1)}${arrows(1)}</div></div></div>
+ <button class="visual" onclick="detail(i)">${cover(i)}</button></div></section>
+ <section class="wrap"><div class="spread under"><h2>Cùng trên kệ</h2><button class="link" onclick="go('library')">Kho sách ${ico('right')}</button></div>
+ <div class="rail">${all.filter(k=>k!=i).map(book).join('')}</div></section>`
+}
+function spine(n){
+ let k=(i+n+8)%8,b=books[k]
+ if(!n)return `<button class="selected" onclick="detail(i)">${cover(i)}</button>`
+ return `<button class="spine ${Math.abs(n)>2?'far':''}" style="--c:${b.c};--w:${69+k*13%29}px;--h:${80+k*5%17}%" title="${b.t}" aria-label="${b.t}" onclick="move(${n})"><b>${b.t}</b><span>${count(k)}</span></button>`
+}
+function homeB(b){
+ return `<section class="stage" style="--c:${b.c}"><div class="spread"><div class="tag">Kệ riêng　 ${count(i)} / 08</div><button class="link" onclick="move(1+Math.floor(Math.random()*7))">Rút ngẫu nhiên ${ico('right')}</button></div>
+ <div class="stack">${[-3,-2,-1,0,1,2,3].map(spine).join('')}</div><div class="ledge"></div>
+ <div class="headline">${arrows(-1)}<div><h1>${b.t}</h1><p class="author">${b.a}</p></div>${arrows(1)}</div>
+ <p class="blurb">${b.d}</p><div class="actions">${readBtn(i)}<button class="outline" onclick="detail(i)">Chi tiết</button>${fav(i)}</div></section>`
+}
+function go(next){view=next;draw();scrollTo(0,0)}
+function toggle(){mode=mode=='A'?'B':'A';draw()}
+function fitSpines(){
+ for(const title of document.querySelectorAll('.spine b')){
+  if(title.clientHeight&&title.scrollHeight>title.clientHeight){
+   const scale=title.clientHeight/title.scrollHeight
+   if(scale>.72){
+    title.style.overflow='visible';title.style.textOverflow='clip';title.style.transformOrigin='top';title.style.transform='scaleY('+scale+')'
+   }
+  }
+ }
+}
+function draw(){
+ document.body.className=mode
+ $('header').hidden=view=='room'
+ const alt=mode=='A'?'B2':'A2'
+ $('header').innerHTML=`<button class="logo" onclick="go('home')">${logo}</button>
+ <nav><button class="${view=='home'?'active':''}" onclick="go('home')">Trang chủ</button><button class="${view=='library'?'active':''}" onclick="go('library')">Kho sách</button><button class="${view=='sources'?'active':''}" onclick="go('sources')">Nguồn & tệp</button></nav>
+ <div class="row"><button class="switch" aria-label="Đổi sang ${alt}" onclick="toggle()">${ico('right')}${alt}</button>${icon('info','Giới thiệu','about()')}</div>`
+ if(view=='home')main.innerHTML=mode=='A'?homeA(books[i]):homeB(books[i])
+ if(view=='home'&&mode=='B')fitSpines()
+ if(view=='library')library()
+ if(view=='detail')info()
+ if(view=='sources')sources()
+}
+function sources(){
+ main.innerHTML=`<section class="shelf wrap"><h1>Nguồn & tệp</h1>
+ <p class="note">8 đoạn đọc có sẵn trong bản thử. Chọn một cuốn để thử thay bìa từ thiết bị. Ảnh chỉ giữ trong trang này đến khi tải lại.</p>
+ <div class="grid sources">${all.map(book).join('')}</div></section>`
+}
+const originals=books.map(b=>b.img)
+async function replaceCover(input){
+ const k=active,file=input.files[0]
+ if(!file)return
+ const report=msg=>{if(view=='detail'&&active==k&&$('.notice'))$('.notice').textContent=msg}
+ if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>8*1024*1024)return report('Chọn ảnh PNG, JPEG hoặc WebP tối đa 8 MiB.')
+ const url=URL.createObjectURL(file),img=new Image()
+ img.src=url
+ try{await img.decode()}catch{URL.revokeObjectURL(url);report('Không đọc được ảnh. Bìa cũ được giữ nguyên.');return}
+ if(active!=k||view!='detail'){URL.revokeObjectURL(url);return}
+ setCover(url)
+}
+function setCover(url){
+ const b=books[active]
+ if(b.img.startsWith('blob:'))URL.revokeObjectURL(b.img)
+ b.img=url;info()
+}
+function library(){
+ main.innerHTML=`<section class="shelf wrap"><div class="spread"><h1>Kho sách</h1><span id="total"></span></div>
+ <label class="search">${ico('search')}<input type="search" aria-label="Tìm sách" placeholder="Tên sách, tác giả" oninput="q=this.value;grid()"></label>
+ <div class="filters"></div><div id="list"></div></section>`
+ $('input').value=q;grid()
+}
+function grid(){
+ const groups=[all,[...points.keys()].reverse(),[...saved]]
+ const matches=groups[filter].filter(k=>norm(books[k].t+' '+books[k].a).includes(norm(q)))
+ $('#total').textContent=matches.length+' cuốn'
+ $('.filters').innerHTML=['Tất cả','Đang đọc','Đã lưu'].map((t,k)=>`<button class="${filter==k?'active':''}" onclick="filter=${k};grid()">${t} · ${groups[k].length}</button>`).join('')
+ $('#list').innerHTML=matches.length?`<div class="grid">${matches.map(book).join('')}</div>`:`<p>${q?'Không tìm thấy trong nhóm này.':filter==1?'Chưa mở đoạn đọc nào.':'Chưa lưu sách nào.'}</p><button class="link" onclick="q='';filter=0;library()">Xem toàn bộ kho ${ico('right')}</button>`
+}
+function detail(k){
+ active=k;origin=view;returnY=scrollY;railX=$('.rail')?.scrollLeft||0;go('detail')
+}
+function info(){
+ let b=books[active]
+ main.innerHTML=`<section class="detail wrap"><button class="link" onclick="back()">${ico('left')}${origin=='library'?'Kho sách':origin=='sources'?'Nguồn & tệp':'Trang chủ'}</button>
+ <div class="info"><div class="jacket" style="--c:${b.c}">${cover(active)}</div>
+ <div><div class="tag">Đoạn đọc thử</div><h1>${b.t}</h1><p class="author">${b.a}</p>
+ <p class="blurb">${b.d}</p><div class="actions">${readBtn(active)}${fav(active)}</div>
+ <div class="note">${b.p.length.toLocaleString('vi')} ký tự · ${points.has(active)?'Đã lưu vị trí trong phiên':'Chưa đọc'}</div>
+ ${origin=='sources'?`<div class="actions"><input type="file" hidden accept="image/jpeg,image/png,image/webp" onchange="replaceCover(this)"><button class="outline" onclick="$('input').click()">Chọn bìa</button>${b.img!=originals[active]?'<button class="link" onclick="setCover(originals[active])">Dùng bìa gốc</button>':''}</div><small class="notice" role="status"></small>`:''}</div></div></section>`
+}
+function about(){
+ dlg.innerHTML=`<div class="spread"><h2>KeyV · ${mode}2</h2>${icon('close','Đóng','dlg.close()')}</div>
+ <p>Chuyển mẫu bằng nút mũi tên trên cùng. Vuốt ngang hoặc dùng phím trái, phải để đổi sách. Chọn bìa để xem chi tiết.</p>
+ <p>Đọc thử bằng cách chạm hai bên trang hoặc vuốt. Dùng Aa để đổi cỡ chữ. Dữ liệu chỉ giữ đến khi tải lại trang. Không kết nối kho KeyV.</p>`
+ dlg.showModal()
+}
+let from,oldY,oldX,size=innerWidth>760?21:18,starts=[],at=0,anchor=0
+function read(k){
+ from=view;oldY=scrollY;oldX=$('.rail')?.scrollLeft||0;active=k
+ anchor=points.get(k)||0;points.delete(k);points.set(k,anchor)
+ go('room')
+ main.innerHTML=`<section class="room"><div class="spread">${icon('left','Quay lại','back()')}<strong>${books[k].t}</strong><button class="icon" onclick="resizeText(0)">Aa</button></div>
+ <article onclick="pageHit(event)"><div id="page"></div></article>
+ <div><div class="tools" hidden><button class="icon" onclick="resizeText(-1)">A−</button><span></span><button class="icon" onclick="resizeText(1)">A+</button></div>
+ <div class="spread">${icon('left','Trang trước','turn(-1)')}<input aria-label="Vị trí" type="range" min="0" value="0" oninput="jump(+this.value)"><small></small>${icon('right','Trang sau','turn(1)')}</div></div></section>`
+ paginate()
+}
+function resizeText(n){
+ if(!n){$('.tools').hidden=!$('.tools').hidden;return}
+ size=Math.min(32,Math.max(15,size+n));paginate()
+}
+function paginate(){
+ if(view!='room')return
+ let el=$('#page'),s=books[active].p
+ $('.tools span').textContent=size+' px';el.style.setProperty('--size',size+'px')
+ starts=[]
+ let a=0
+ while(a<s.length){
+  starts.push(a)
+  let lo=a,hi=s.length+1
+  while(hi-lo>1){
+   let mid=(lo+hi)>>1
+   el.textContent=s.slice(a,mid)
+   if(el.scrollHeight<=el.clientHeight)lo=mid;else hi=mid
+  }
+  if(lo<s.length){
+   let cut=Math.max(s.lastIndexOf(' ',lo),s.lastIndexOf('\n',lo))
+   if(cut>a)lo=cut
+  }
+  a=Math.max(a+1,lo)
+  while(a<s.length&&/\s/.test(s[a]))a++
+ }
+ jump(starts.findLastIndex(v=>v<=anchor),false)
+}
+function jump(n,remember=true){
+ at=Math.max(0,Math.min(starts.length-1,n))
+ if(remember){anchor=starts[at];points.set(active,anchor)}
+ $('#page').textContent=books[active].p.slice(starts[at],starts[at+1]).trimEnd()
+ $('.room small').textContent=(at+1)+' / '+starts.length
+ $('input').max=starts.length-1;$('input').value=at
+ $('[aria-label="Trang trước"]').disabled=at===0
+ $('[aria-label="Trang sau"]').disabled=at===starts.length-1
+}
+function turn(dir){
+ $('.tools').hidden=true
+ if(at+dir<0||at+dir>=starts.length)return
+ jump(at+dir);animate($('#page'),[{transform:'translateX('+dir*18+'px)',opacity:.45},{transform:'none',opacity:1}],180)
+}
+function pageHit(e){turn(e.clientX<innerWidth/2?-1:1)}
+function back(){
+ if(view=='room'){
+  
+  i=active;go(from);scrollTo(0,oldY);if($('.rail'))$('.rail').scrollLeft=oldX
+ }else if(view=='detail'){
+  go(origin);scrollTo(0,returnY);if($('.rail'))$('.rail').scrollLeft=railX
+ }else if(view=='library')go('home')
+}
+function animate(el,frames,duration){
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)el.animate(frames,{duration,easing:'ease-out'})
+}
+let busy=false
+async function move(n){
+ if(busy||view!='home')return
+ const before=new Map([...document.querySelectorAll('.spine')].map(el=>[el.title,el.getBoundingClientRect().left]))
+ const direction=Math.sign(n),sel=$('.selected,.visual'),m=mode
+ busy=true
+ const old=animate(sel,[{transform:'none'},{transform:'translateZ(-36px) rotateY('+(-direction*73)+'deg) scale(.92)',opacity:.3}],120)
+ if(old)await old.finished.catch(()=>{})
+ busy=false
+ if(view!='home'||mode!=m)return
+ i=(i+n+8)%8;draw()
+ animate($('.selected,.visual'),[{transform:'rotateY('+direction*68+'deg) translateX('+direction*30+'px)',opacity:.4},{transform:'none',opacity:1}],295)
+ document.querySelectorAll('.spine').forEach(s=>{
+  const delta=before.has(s.title)?before.get(s.title)-s.getBoundingClientRect().left:direction*s.offsetWidth
+  const dx=Math.abs(delta)<s.offsetWidth*3?delta:direction*s.offsetWidth
+  animate(s,[{transform:'translateX('+dx+'px)',opacity:.55},{transform:'none',opacity:1}],290)
+ })
+}
+let start=null,suppress=0
+main.addEventListener('touchstart',e=>{
+ start=e.touches.length==1&&e.target.closest('.stack,.hero,article')?e.touches[0]:null
+},{passive:true})
+main.addEventListener('touchcancel',()=>start=null)
+main.addEventListener('touchend',e=>{
+ if(!start)return
+ const t=e.changedTouches[0],x=start.clientX-t.clientX,y=start.clientY-t.clientY;start=null
+ if(Math.abs(x)>42&&Math.abs(x)>Math.abs(y)*1.35){
+  suppress=performance.now()+260
+  if(view=='room')turn(Math.sign(x));else move(Math.sign(x))
+ }
+},{passive:true})
+main.addEventListener('click',e=>{if(performance.now()<suppress&&e.detail){e.preventDefault();e.stopPropagation()}},true)
+let wheelTime=0
+main.addEventListener('wheel',e=>{
+ if(!e.target.closest('.stack')||e.ctrlKey)return
+ const delta=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY
+ if(!delta)return
+ e.preventDefault()
+ if(performance.now()-wheelTime>400)move(Math.sign(delta))
+ wheelTime=performance.now()
+},{passive:false})
+document.addEventListener('keydown',e=>{
+ if(dlg.open)return
+ if(e.key=='Escape'){if(view=='room'&&!$('.tools').hidden){$('.tools').hidden=true;return}if(e.target.tagName=='INPUT'&&e.target.type=='search'&&q)return;back();return}
+ if(e.target.tagName=='INPUT'||e.altKey||e.ctrlKey||e.metaKey)return
+ const n={ArrowLeft:-1,ArrowRight:1}[e.key]
+ if(n){if(view=='home')move(n);if(view=='room')turn(n)}
+})
+let timer
+addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(()=>{if(view=='room')paginate();else if(view=='home')draw()},160)})
+draw()
+document.fonts.ready.then(()=>{paginate();fitSpines()})
+</script>
+</html>

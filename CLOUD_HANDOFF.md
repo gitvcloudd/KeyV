@@ -2,6 +2,10 @@
 
 Ngày 01/01/2027. [Trạng thái dự án](START_HERE.md) · [Kế hoạch còn mở](review/cloud/KEYV_P5_NEXT.md) · [Quy trình kiểm thử](review/testing/KEYV_TEST_GATES.md).
 
+## Mẫu UI riêng
+
+[Bàn giao A2 và B2](review/cloud/a2-b2/README.md) gồm cách chạy, bài kiểm tra, kết quả và phần chưa làm. Độc lập với dist và kết quả CI của F2.
+
 ## Mốc đã kiểm
 
 Mốc sản phẩm `2bf450e` trên `codex/keyv-p5`. [Quick](https://github.com/gitvcloudd/KeyV/actions/runs/52578315551) và [Full](https://github.com/gitvcloudd/KeyV/actions/runs/52578315427) thành công trên Chromium Linux. Đã đọc log đúng SHA, 114 ca đơn vị, 27 ca nhanh mỗi chế độ, 212 ca Full trên HTML và 212 trên HTTP (61 + 46 + 53 + 52), 2 ca PWA.

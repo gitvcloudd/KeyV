@@ -4,11 +4,15 @@ Ngày 01/01/2027. **Chưa chọn ngôn ngữ thiết kế mới.** Chủ dự á
 
 [Khảo sát ngày 25/12](https://github.com/gitvcloudd/KeyV/blob/891174550c795642f692e85d135f5b5bf141ab17/review/cloud/KEYV_P5_UI_RESEARCH.md) và các bản 4H chỉ để tra cứu. Kế hoạch UI-0 đến UI-8 dựa trên Liquid Glass không còn là chỉ dẫn triển khai. Không thay toàn bộ UI trong khi dọn tài liệu.
 
+## Sau vòng chọn hướng
+
+[Bàn giao A2 và B2](a2-b2/README.md) ghi quyết định mới, luồng thử, mã độc lập, kết quả và việc còn mở. A cần liên kết cảnh với sách, B cần phát triển kệ từ bìa giữa, C đã loại. Tên dưới bìa vẫn cần thiết. Các nhận xét F2 bên dưới là quan sát lịch sử.
+
 ## Cần giải quyết
 
 - Trang chủ có lúc chìm tiêu đề trên nền sáng. Nút, nhóm thao tác, trạng thái chọn, khoảng cách và lớp nổi chưa nhất quán. Rà thứ bậc chữ, khả năng nhận ra vùng chạm và đường quay lại trước khi chọn màu, độ bo hay hiệu ứng.
 - Giữ ba điểm đến Trang chủ, Kho sách, Nguồn & tệp. Kiểm kệ cuộn ngang liên tục, đưa sách về giữa, nhô, nghiêng, tách sách bên cạnh, tiêu đề một dòng, thao tác chuột và cảm ứng. Giữ công tắc nền, ánh sáng theo giờ và điều chỉnh tay. Không áp trần sản phẩm 10 cuốn. Phân biệt kích thước cửa sổ kết xuất với số sách người dùng duyệt được.
-- Bìa dọc, ngang, vuông, hẹp và thiếu ảnh cần đủ cạnh. Đối chiếu gáy, bản lề, mặt cắt bìa cứng/mềm, khung và vùng chạm. Bảo toàn phần giấy đọc và mốc chữ. Không để công cụ che nội dung.
+- Bìa dọc, ngang, vuông, hẹp và thiếu ảnh cần đủ cạnh. Đối chiếu gáy, bản lề, mặt cắt bìa cứng/mềm, khung và vùng chạm. Bảo toàn phần giấy đọc và mốc chữ. Khi đóng công cụ cần trở lại đúng vị trí. Có thể che tạm chữ khi mở.
 - Ảnh Android của LaziBook gợi ý tách nơi duyệt nguồn khỏi tài khoản, đồng bộ và bộ nhớ. Học cách hiển thị lần đồng bộ gần nhất, kết quả phục hồi và chuyển cấp cài đặt. Kiểm nguy cơ bộ lọc chiếm màn hình, thanh dưới che hàng cuối và khoảng trắng dư. Không lấy giao diện Apple hay LaziBook làm mẫu bắt buộc.
 
 ## Cách đánh giá hướng mới
