@@ -12,10 +12,10 @@ Bìa, giới thiệu và nội dung dùng chung công cụ. Điện thoại phâ
 
 Đã thu rãnh gáy và đưa nhãn bộ ra ngoài bìa. Khi vuốt từ giới thiệu vào chương đầu, khung cắt đứng yên để không hiện hai lần trang giới thiệu. Mục lục, tìm kiếm và dấu trang dùng chung kiểu kính với Aa.
 
-[So sánh trước và sau khi giữ ngón ở 60% quãng kéo](review/cloud/images/title-slide-comparison.jpg) · [Kệ sách và mục lục](review/cloud/images/shelf-index.jpg) · [Chuyển động cụm nút](review/cloud/images/reader-launcher.jpg)
+[So sánh trước và sau khi giữ ngón ở 60% quãng kéo](../../review/cloud/images/title-slide-comparison.jpg) · [Kệ sách và mục lục](../../review/cloud/images/shelf-index.jpg) · [Chuyển động cụm nút](../../review/cloud/images/reader-launcher.jpg)
 
 ## Kiểm chứng và việc còn mở
 
 Vòng kiểm tra bản dựng trên Linux đạt 50 ca đơn vị, 23 ca HTML, 7 ca HTTP và 2 ca PWA, gồm ca dấu trang chạy riêng sau khi cập nhật thao tác kiểm thử. Đã kiểm tra vuốt trên Chromium ở 360 × 740, 980 × 1668 và 1366 × 768. Đây là kết quả tại mốc mã nguồn, không phải kết quả CI sau khi cập nhật main.
 
-Còn kiểm chứng trên Android thật ở chế độ trang web cho máy tính, gồm vuốt hai chiều, xoay màn hình, bàn phím ngang và lưu thiết lập khi mở lại tệp. Chưa ghi nhận duyệt UI cuối cùng hoặc triển khai. Xem [hướng dẫn tiếp tục](START_HERE.md) và [ghi nhớ dự án](KEYV_PROJECT_MEMORY.md).
+Còn kiểm chứng trên Android thật ở chế độ trang web cho máy tính, gồm vuốt hai chiều, xoay màn hình, bàn phím ngang và lưu thiết lập khi mở lại tệp. Chưa ghi nhận duyệt UI cuối cùng hoặc triển khai. Xem [hướng dẫn tiếp tục](../../START_HERE.md) và [ghi nhớ dự án](../../KEYV_PROJECT_MEMORY.md).

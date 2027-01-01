@@ -1,13 +1,7 @@
-# KeyV · R4 Cloud handoff
+# KeyV
 
-Đọc [START_HERE.md](START_HERE.md) trước. [Bàn giao](CLOUD_HANDOFF.md) là hướng dẫn hiện hành; tài liệu review/history chỉ để tra lịch sử.
+Thư viện cá nhân và phòng đọc tiếng Việt, ưu tiên sử dụng ngoại tuyến. Mục tiêu là sử dụng miễn phí, kể cả khi không có tài khoản. Dự án đang phát triển trên `codex/keyv-p5`.
 
-React 18 / TypeScript / Vite, local-first IndexedDB v2, phòng đọc cuộn và phân trang, PWA. Chưa triển khai, UI chờ duyệt.
+**[Bắt đầu tại đây](START_HERE.md)** · [Lộ trình P5 đến P9](review/cloud/KEYV_ROADMAP_P5_PLUS.md) · [Dựng và kiểm thử](CLOUD_HANDOFF.md)
 
-- Chạy ngay: KeyV-Phien-4-R4.html. index.html là entry của Vite, phải chạy qua dev/build server.
-- Chạy mã nguồn: npm ci, npm run dev.
-- Build: npm run build; dist/KeyV-preview.html là HTML ngoại tuyến, dist/index.html là bản HTTP/Vercel.
-- Cloud setup: bash scripts/setup-codex-cloud.sh.
-- Kiểm chứng: npm test; npm run test:browser; npm run test:browser:http; npm run test:pwa.
-
-Ảnh: review/cloud/COMPARE.html. Mốc phòng đọc: references/KeyV-legacy-3.html. KVB mẫu: references/sample_blocks.kvb.jsonl.
+Chạy `npm ci` rồi `npm run dev`. Dùng `npm run build` để sinh bản ngoại tuyến `dist/KeyV-preview.html` và bản HTTP `dist/index.html`. Các bản HTML 4H trở về trước chỉ dùng đối chiếu. Không dùng tệp R4 để thử mã P5.

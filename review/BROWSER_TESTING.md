@@ -1,3 +1,5 @@
+> Quy trình hiện hành ở [kiểm thử theo tầng](testing/KEYV_TEST_GATES.md). Xem [bàn giao kỹ thuật](../CLOUD_HANDOFF.md) cho mốc F2. Những kết quả dưới đây gắn với phiên ghi trong từng mục.
+
 ## 20/12/2026 · P5.1 hồi quy Chromium thật; P5.2 nền ZIP EPUB
 
 > **Cập nhật 20/12/2026:** Quy trình CI hiện hành dùng [ba tuyến kiểm thử](testing/KEYV_TEST_GATES.md). Push phase chạy Quick CI, full ở mốc `[full-ci]`, PR/main hoặc chạy tay. Các ghi chú workflow cũ bên dưới là lịch sử khi còn full mỗi push; không dùng để ngăn tiến độ phần độc lập.
@@ -117,4 +119,4 @@ Mốc trước khi hợp nhất thuộc PR #1. Workflow 49024149977 đạt 12 un
 
 Sau build, chạy `npm run test:pwa` riêng với Chromium. Hai ca dùng loopback trên cổng tạm và hồ sơ thử riêng: cập nhật lỗi/cập nhật hợp lệ/khởi động lạnh, và mở chương OLED ngoại tuyến khi hệ điều hành đang sáng. Chạy rồi báo riêng HTML trực tiếp, HTTP và PWA. Nếu nhóm dài hết giới hạn chung khi Cloud chịu tải, chia nhóm và kiểm kê từng ca còn thiếu; để nguyên điều kiện của từng ca. Không diễn giải một lần hết giờ chung thành lỗi sản phẩm hay thay phép đo bìa bằng ngưỡng mềm hơn.
 
-Workflow hiện chạy PWA nếu build thành công và kích hoạt cả khi đổi tệp trong `public/`. Quyền vẫn là `contents: read`; không deploy từ workflow. Thời lượng GitHub Actions của 4G chưa được kiểm bởi Dot. Xem [biên bản 4G](PHIEN_4G_VERIFICATION.md) cho độ bao phủ và các ca trên thiết bị thật còn thiếu.
+Workflow hiện chạy PWA nếu build thành công và kích hoạt cả khi đổi tệp trong `public/`. Quyền vẫn là `contents: read`; không deploy từ workflow. Thời lượng GitHub Actions của 4G chưa được kiểm bởi Dot. Biên bản PHIEN_4G_VERIFICATION.md không có trong cây hiện tại.

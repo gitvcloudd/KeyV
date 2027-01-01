@@ -1,5 +1,7 @@
 # KeyV P5 · Bản tích hợp ngày 22/12/2026
 
+> Lịch sử. Dùng [điểm bắt đầu hiện hành](../../START_HERE.md) cho trạng thái và quyết định mới nhất.
+
 Nhánh `codex/keyv-p5` của `gitvcloudd/KeyV`. Tài liệu này cập nhật phần công việc sau khi thiết lập Google Drive. Các mục cũ trong nhật ký dùng để tra lịch sử. Chưa hợp nhất main hoặc triển khai.
 
 ## Những thay đổi có thể tự kiểm tra

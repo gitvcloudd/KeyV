@@ -1,5 +1,7 @@
 # KeyV · Kế hoạch thử trang chủ
 
+> Lịch sử. Dùng [điểm bắt đầu hiện hành](../../START_HERE.md) cho trạng thái và quyết định mới nhất.
+
 > **Kế hoạch cũ, lưu để đối chiếu.** Sau phản hồi của chủ dự án, ngừng so ba cấu trúc trang. Không làm phương án 2 đưa thư viện lên thay kệ. Giữ Khám phá và tủ phía dưới. Xem [nghiên cứu chuyển động của một hàng sách](KEYV_SHELF_STUDY.md) cho hướng hiện hành.
 
 16/12/2026 · [Số đo, ảnh và tài liệu đối chiếu](KEYV_HOME_RESEARCH.md)

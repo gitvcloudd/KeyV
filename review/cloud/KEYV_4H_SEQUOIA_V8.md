@@ -1,5 +1,7 @@
 # KeyV 4H Sequoia v8 | 19/12/2026
 
+> Tài liệu lịch sử 4H. Từ 01/01/2027 đã dừng Sequoia và Liquid Glass. Xem [tiêu chí mới](KEYV_P5_UI_RESEARCH.md).
+
 Mã [91e3372](https://github.com/gitvcloudd/KeyV/commit/91e337276b283ef0e2a0a4390c09197105d8a253) trên `codex/keyv-4h-sequoia`. Nền v7 là `0565f3c`. Ngày 19/12/2026 chủ dự án chấp nhận v8 để kết thúc 4H và chuyển P5, ưu tiên đánh giá lại sau khi ghép đủ chức năng. Đã hợp nhất vào main theo lệnh chủ dự án (mốc bàn giao `402e2e7`); chưa deploy. Xem [bàn giao P5](KEYV_P5_HANDOFF.md). Các kết quả dưới đây giữ nguyên từ lần dựng v8.
 
 ## Quyết định và cách kiểm tra

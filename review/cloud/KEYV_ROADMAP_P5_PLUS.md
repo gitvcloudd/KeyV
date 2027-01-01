@@ -1,6 +1,10 @@
-# KeyV | Lộ trình P5 đến P9, Engine đa định dạng và hệ sinh thái xuất bản
+# KeyV · Lộ trình tổng P5 đến P9
 
-**20/12/2026 · Định hướng được chủ dự án chấp thuận.** 4H Sequoia v8 đã được chấp nhận để chuyển phiên và đã hợp nhất main. Tiếp tục trên `codex/keyv-p5`. KVB được dùng làm chuẩn tối ưu nội bộ; các định dạng gốc đều được hỗ trợ theo lộ trình, không bắt buộc người dùng đổi đuôi hay chuyển sách thành KVB. Tài liệu này thay kế hoạch P5–P9 trước đó; giữ lịch sử và bằng chứng 4H. Chưa triển khai mã P5, chưa có lệnh merge/deploy mới.
+Rà soát ngày 01/01/2027 trên `codex/keyv-p5`. Lộ trình gốc ngày 20/12/2026 tiếp tục áp dụng theo phạm vi dưới đây. [Bắt đầu](../../START_HERE.md) · [Bàn giao F2](../../CLOUD_HANDOFF.md) · [Quyết định sản phẩm](../../KEYV_PROJECT_MEMORY.md).
+
+**P5 còn mở sau F2.** [G1 đến G6](KEYV_P5_NEXT.md) là đề xuất hoàn thiện P5.1 đến P5.5. G1 và G4 kiểm các bộ nhập và trình bày. G2 và G5 kiểm tải và khả năng phục hồi. G3 kiểm cả tủ sách lẫn sao lưu. G6 nghiệm thu tích hợp. Chưa chuyển các định dạng còn thiếu sang mốc sau.
+
+**Giao diện là luồng riêng sau P5.** Đã dừng cả macOS Sequoia và Liquid Glass. [Tiêu chí đánh giá mới](KEYV_P5_UI_RESEARCH.md) thay định hướng cũ. Chưa chọn phong cách, lịch triển khai hay phiên bản UI mới.
 
 ## 1. Kiến trúc và tiêu chí sản phẩm
 
@@ -55,9 +59,9 @@ P8 được chia hai mốc để Editor chuẩn bị các đầu sách trước 
 
 **P5.3. Adapter ebook khác và nhập nhiều.** MOBI, PRC, AZW/AZW3 không DRM, HTML, DOCX: thử parser bằng mẫu hợp pháp, tôn trọng nội dung gốc, ghi giới hạn biến thể; chỉ đánh dấu hỗ trợ sau khi qua tiêu chí. Tệp không hỗ trợ/nén lỗi/khóa báo rõ, không tạo sách thành công giả. Tất cả nguồn vào dùng cùng hàng đợi (file, thả, thư mục nếu hỗ trợ). Ghi vùng tạm, xác nhận đủ nguồn và kết quả rồi commit; hủy, thử lại riêng, quét dữ liệu dang dở, loại trùng theo hash/ấn bản, không gộp chỉ vì cùng tên. Hiển thị tiến trình thật và đo thời gian chọn đến mở bìa/đọc được; LaziBook trên video EPUB 736 KB khoảng 1–2 giây là tham chiếu quan sát, không là SLA phần cứng chung. Từng adapter phải có ca nhập và đọc thật, không chỉ kiểm đếm.
 
-**P5.4. Tủ sách cá nhân.** Tìm tên/tác giả có hoặc không dấu; lọc loại/trạng thái/offline; giữ từ khóa, bộ lọc, thứ tự, cuốn chọn và vị trí giữa ba trang. Kệ B tối đa 10 cuốn ưu tiên lựa chọn cá nhân/đọc gần đây. Tủ trống có lối nhập; gỡ nội dung và xóa hồ sơ là hai thao tác riêng. Hiển thị đúng bìa, định dạng gốc, metadata và trạng thái, không báo đã đọc nếu chưa đọc. Lần đầu từ bìa, đọc tiếp vào mốc hợp lệ dù 0%, preview không đổi mốc thật.
+**P5.4. Tủ sách cá nhân.** Tìm tên/tác giả có hoặc không dấu; lọc loại/trạng thái/offline; giữ từ khóa, bộ lọc, thứ tự, cuốn chọn và vị trí giữa ba trang. Kệ B cuộn liên tục, không áp trần 10 cuốn cho danh sách có thể duyệt. Ưu tiên lựa chọn cá nhân hoặc sách đang đọc theo thời gian đọc, có gợi ý khi chưa có lịch sử. Tủ trống có lối nhập; gỡ nội dung và xóa hồ sơ là hai thao tác riêng. Hiển thị đúng bìa, định dạng gốc, metadata và trạng thái, không báo đã đọc nếu chưa đọc. Lần đầu từ bìa, đọc tiếp vào mốc hợp lệ dù 0%, preview không đổi mốc thật.
 
-**P5.5. Sao lưu, khôi phục, nghiệm thu tích hợp.** Backup hiện tại keyv-backup-v2 thiếu thân chương; ghi rõ phạm vi, hỗ trợ backup hồ sơ và cân nhắc lựa chọn kèm nguồn nội dung. Cho xem trước xung đột, mục thiếu, trùng; nối lại đúng ấn bản/hash, chỉ di trú mốc nếu có căn cứ; giữ mốc cũ nếu không khớp. Không lưu thông tin đăng nhập. Mốc chữ là ID khối/offset/phiên bản, không phải số trang. Dùng bộ KVB/TXT, tối thiểu 3 EPUB có quyền dùng (EPUB2, EPUB3 dài, phức tạp), mẫu tiếng Việt, EPUB thiếu nav, chú thích chéo chương, trang mục lục nhúng, hình/bảng/thơ, file hỏng, adapter khác theo phạm vi. So nguồn với đầu ra bằng kiểm đếm và kiểm thủ công, đổi font, xoay, lật/cuộn, mở lại offline, trùng và phục hồi trên hồ sơ sạch. Đo thời gian, bộ nhớ, dung lượng lưu; không thay hiệu ứng 4H vô cớ. Từng định dạng chưa đạt có danh sách lỗi/cách khắc phục; không tuyên bố hoàn thành P5 toàn bộ nếu định dạng mục tiêu chưa được nghiệm thu hoặc chưa được chủ dự án đồng ý chuyển mốc.
+**P5.5. Sao lưu, khôi phục, nghiệm thu tích hợp.** F2 có sao lưu hồ sơ và tùy chọn kèm nguồn. Kiểm khả năng phục hồi từng loại, tương thích bản cũ và giới hạn dung lượng. Cho xem trước xung đột, mục thiếu, trùng; nối lại đúng ấn bản/hash, chỉ di trú mốc nếu có căn cứ; giữ mốc cũ nếu không khớp. Không lưu thông tin đăng nhập. Mốc chữ là ID khối/offset/phiên bản, không phải số trang. Dùng bộ KVB/TXT, tối thiểu 3 EPUB có quyền dùng (EPUB2, EPUB3 dài, phức tạp), mẫu tiếng Việt, EPUB thiếu nav, chú thích chéo chương, trang mục lục nhúng, hình/bảng/thơ, file hỏng, adapter khác theo phạm vi. So nguồn với đầu ra bằng kiểm đếm và kiểm thủ công, đổi font, xoay, lật/cuộn, mở lại offline, trùng và phục hồi trên hồ sơ sạch. Đo thời gian, bộ nhớ, dung lượng lưu; không thay hiệu ứng 4H vô cớ. Từng định dạng chưa đạt có danh sách lỗi/cách khắc phục; không tuyên bố hoàn thành P5 toàn bộ nếu định dạng mục tiêu chưa được nghiệm thu hoặc chưa được chủ dự án đồng ý chuyển mốc.
 
 ## 5. P6 | Truyện tranh đa định dạng
 
@@ -75,7 +79,7 @@ P8 được chia hai mốc để Editor chuẩn bị các đầu sách trước 
 
 **P7.3. Nghiệm thu bản ngoại tuyến.** Mở liên tiếp EPUB, CBZ và PDF từ cùng tủ, đổi thiết bị mô phỏng, thử đóng đột ngột rồi khôi phục từng cuốn riêng. Với PDF kiểm tra điểm trong trang sau khi đổi độ rộng và xoay máy, tìm chữ có dấu, nhảy mục lục và quay về. Với tất cả định dạng đã công bố hỗ trợ, xác nhận mở lại sau khi ngắt mạng trong cùng môi trường lưu trữ. Không mặc định HTML mở trực tiếp và PWA dùng chung dữ liệu. Bản cục bộ phải hoạt động khi chưa có tài khoản và chưa cấu hình kho.
  
-**P7.4. Cổng tương thích.** Hoàn thiện EPUB fixed-layout và các adapter mở rộng theo bảng định dạng mục 2. Với KFX/KDX và biến thể chưa xác định, tìm mẫu có quyền dùng, xác minh header/đặc tả, thử parser và quyết định giới hạn công khai; không suy diễn KDX là KFX. Kiểm tra mỗi adapter với mẫu đủ/hỏng, xoay, điều hướng, dấu trang và offline. Đánh giá thực tế standalone so HTTP/PWA về thời gian, RAM, khả năng lưu và worker; đề xuất runtime riêng nếu cần, không tự đổi nền tảng. Nghiệm thu UI tổng thể Sequoia cùng chủ dự án sau khi đủ luồng đọc.
+**P7.4. Cổng tương thích.** Hoàn thiện EPUB fixed-layout và các adapter mở rộng theo bảng định dạng mục 2. Với KFX/KDX và biến thể chưa xác định, tìm mẫu có quyền dùng, xác minh header/đặc tả, thử parser và quyết định giới hạn công khai; không suy diễn KDX là KFX. Kiểm tra mỗi adapter với mẫu đủ/hỏng, xoay, điều hướng, dấu trang và offline. Đánh giá thực tế standalone so HTTP/PWA về thời gian, RAM, khả năng lưu và worker; đề xuất runtime riêng nếu cần, không tự đổi nền tảng. Nghiệm thu UI tổng thể theo hướng được duyệt sau P5 cùng chủ dự án sau khi đủ luồng đọc.
 
 ## 7. P8A | KeyV Editor và chuẩn ấn bản
 
@@ -98,6 +102,8 @@ Editor là workspace riêng trong hệ sinh thái KeyV, không phải bước b�
  
 ## 9. P9 | Nguồn và đồng bộ tùy chọn
 
+**Tài khoản và dữ liệu.** Đăng nhập KeyV là lựa chọn miễn phí để định danh và nối kho cá nhân. P5 chỉ chuẩn bị dữ liệu cục bộ và xuất nhập. Thử đồng bộ bằng hai kho độc lập trước. Ưu tiên Drive sau khi xác minh quyền, chi phí, khả năng duyệt thư mục con và duy trì phiên. Tách nhập sách, sao lưu, đồng bộ và quản lý tài khoản. Chưa quyết định nhà cung cấp backend hoặc bật dịch vụ. Xem [ghi nhớ](../../KEYV_PROJECT_MEMORY.md).
+
 **P9.1. Kiểm chứng trước khi kết nối.** Dùng hai kho dữ liệu độc lập và bản sao P5.5 để thử trao đổi thay đổi. Đồng bộ tiến độ, dấu trang và tùy chọn phù hợp. Giữ riêng kích thước trang, trạng thái thiết bị, tệp sách và thông tin xác thực. Thiết bị thiếu nội dung nhận hồ sơ và mốc để nối lại khi có đúng ấn bản. Không gắn mốc vào tệp chỉ vì trùng tên.
 
 **P9.2. Drive tùy chọn.** Trước khi tích hợp thật, kiểm tra tài liệu hiện hành về quyền, hạn mức, chi phí và điều kiện phát hành. Chỉ kết nối sau thao tác rõ ràng. Tách vùng dữ liệu ứng dụng khỏi quyền chọn tệp cá nhân. Ghi cục bộ trước, gộp thay đổi theo đợt, thử lại khi mở ứng dụng và có mạng. Hiện lần thành công gần nhất, số thay đổi đang chờ và cách kết nối lại. Không hứa đồng bộ sau khi đóng ứng dụng. Đổi tài khoản phải cô lập hàng đợi cũ.
@@ -114,7 +120,7 @@ Editor là workspace riêng trong hệ sinh thái KeyV, không phải bước b�
 
 **Bàn giao.** Ghi commit, cách tái hiện, kết quả mong đợi và thực tế, ảnh hoặc video, dữ liệu thử được phép lưu, phần chưa kiểm tra và bước tiếp. Cập nhật [điểm bắt đầu](../../START_HERE.md), [bàn giao](../../CLOUD_HANDOFF.md) và [ghi nhớ](../../KEYV_PROJECT_MEMORY.md). Giữ ZIP gốc, tệp riêng và dữ liệu người dùng ngoài bản phát hành. Notebook, audio/TTS, thương mại chưa vào lịch. OPDS/nhập liên kết xem sau khi hợp đồng nhập ổn định, không tự kết nối. Spedit độc lập. Ghi quyết định mới vào START_HERE.md, CLOUD_HANDOFF.md và KEYV_PROJECT_MEMORY.md.
 
-Mỗi phiên có bản tích hợp và chứng cứ test/build, desktop/mobile và thiết bị thực nếu có. Thực hiện theo từng mốc, không dựng lại từ đầu. Mất dữ liệu, thiếu nội dung không báo, làm hỏng cấu trúc gốc hoặc mốc đọc đều là lỗi chặn. Không đánh đồng kết quả mô phỏng với máy thật. Xem [bàn giao P5](KEYV_P5_HANDOFF.md) để bắt đầu triển khai; lập kế hoạch kỹ thuật chi tiết theo từng adapter sau kiểm kê P5.1 trước khi viết code tương ứng.
+Mỗi phiên có bản tích hợp và chứng cứ test/build, desktop/mobile và thiết bị thực nếu có. Thực hiện theo từng mốc, không dựng lại từ đầu. Mất dữ liệu, thiếu nội dung không báo, làm hỏng cấu trúc gốc hoặc mốc đọc đều là lỗi chặn. Không đánh đồng kết quả mô phỏng với máy thật. Xem [việc P5 còn mở](KEYV_P5_NEXT.md) trước khi triển khai.
 
 ### Tham chiếu yêu cầu
 
@@ -122,19 +128,4 @@ Mỗi phiên có bản tích hợp và chứng cứ test/build, desktop/mobile v
 - 22389.mp4: EPUB Tam Thể vẫn có mục lục nhúng, mục lục Reader 37 mục, định dạng và ảnh; tùy chọn bìa cứng/mềm. Không coi 37 là kết quả kỳ vọng cho mọi bản Tam Thể.
 - 22370.mp4: thư viện/nguồn, LaziBook Editor, ví dụ định dạng nội dung sách; không suy đoán pipeline PDF từ video.
 - image(10).webp: chú thích EPUB mở popup cạnh tham chiếu trên desktop. LaziBook Editor có bản Windows theo [Microsoft Store](https://apps.microsoft.com/detail/9plqjjh6hcww?hl=vi-VN&gl=VN), chức năng chưa kiểm chứng trực tiếp.
-- [LaziBook Library](https://book.lazidi.vn/library), [chỉ mục tham chiếu](KEYV_LAZIBOOK_REFERENCE.md), [bàn giao 4H v8](KEYV_4H_SEQUOIA_V8.md), [định hướng Sequoia](KEYV_SEQUOIA.md).
-
-## Phụ lục: phần hồi quy 4H đã ghi từ lộ trình trước
-
-**Cập nhật 19/12/2026.** Mã chốt là `91e3372`, tài liệu tại `0332212` trên nhánh Sequoia. Xem [v8](KEYV_4H_SEQUOIA_V8.md) và [bàn giao P5](KEYV_P5_HANDOFF.md). Các bước đối chiếu v3 bên dưới là lịch sử và tham chiếu hồi quy. Không yêu cầu lặp lại vòng 4H trước khi bắt đầu P5. Những điều chưa xác minh trên máy thật vẫn mở.
-
-Đối chiếu ngày 18/12 tại main 8827d2d, nhánh codex/keyv-4h-sequoia ở 21a9870, bản thử v2 ở 4084a4d. Khi triển khai phải kiểm tra lại đầu nhánh, ghi mốc được duyệt và nguồn tích hợp. Không lấy riêng main làm điểm bắt đầu nếu như vậy sẽ mất các sửa đổi Sequoia đã được chọn. Không nhập nhánh video vào sản phẩm.
-
-1. **Đo trước khi sửa.** Ghi lại cùng đường lia chuột trên nền trống, qua mười gáy sách, cuộn kệ và rút/cất một cuốn. Chạy ba lượt mỗi trường hợp trên cùng máy, ghi trung vị, p95 thời gian khung hình, số khung trên 50 ms và thời gian tác vụ dài. Tách lần lượt nền, hiệu ứng rê và bố cục để tìm nguyên nhân. Đo lại khi bật đầy đủ. Nếu chưa tái hiện được, ghi rõ môi trường và giữ mục này mở.
-2. **Chốt phần dùng chung.** Sequoia 15 là hướng duy nhất. Giữ kệ B, thanh giờ tự động và tùy chỉnh, chữ rõ, logo độc lập, công cụ sáng/tối cân đối. Trên điện thoại giữ điều hướng dưới ở cả ba trang. Thử chạm giữa và mép nút Hiển thị và lọc khi vào Kệ sách, kiểm tra chính phần tử nhận chạm. Thử thanh Chrome ẩn/hiện, bàn phím, xoay ngang, dải sách sát nhau vừa đủ, không nghiêng theo chuột trên cảm ứng.
-3. **Chốt phòng đọc.** Đặt Aa và mục lục thấp giữa trên desktop, bảng dưới trên điện thoại. Tách thiết lập chữ, giấy, cách đọc và mô phỏng sách. Giữ tên chương và số trang trên phải, đường từ cuộn dọc về giới thiệu và bìa rồi trở lại đúng đoạn. So cùng cặp trang khi kéo hai chiều, nhả, hủy và lật nhanh. Bìa cứng xoay nguyên tấm, bìa mềm cong, giấy đục, bóng gáy và mép dịu. Kiểm tra cả phím, chuột, cảm ứng, Esc, trả tiêu điểm và giảm chuyển động.
-4. **Chốt hồ sơ và cách duyệt.** Bìa rời cho lưới dày, thẻ khi có thông tin giúp chọn sách, dải ngang cho nhóm duyệt nhanh có đủ sách. Hồ sơ trình bày rõ ấn bản và hành động chính. Kiểm tra nắp bảng, nút đóng và đường quay lại. Không ngụ ý hồ sơ mẫu đã có chương. Tránh tạo thêm một trang Thư viện trùng Tủ sách.
-
-Bàn giao v3 gồm HTML độc lập, ảnh cùng góc v2/v3, video lật hai chiều, bảng đo và lỗi còn mở. Dùng [chỉ mục bốn video](KEYV_LAZIBOOK_REFERENCE.md) để đối chiếu 16-07-18 ở 55 và 64 đến 94 giây, 21-35-55 ở 40 đến 63 giây, 21-37-17 ở 17 đến 32 giây, 21-38-41 ở 3 đến 39 giây. Tỷ lệ bảng trong video là tham khảo. Chuyển phiên sau khi chủ dự án duyệt phần trải nghiệm và giao triển khai P5.
-
-**Bước tiếp:** P5.1 trên `codex/keyv-p5`. Chỉ cập nhật kế hoạch trong mốc 20/12/2026, chưa sửa mã chức năng, chưa chạy test/merge/deploy.
+- [LaziBook Library](https://book.lazidi.vn/library), [chỉ mục tham chiếu](KEYV_LAZIBOOK_REFERENCE.md), [bàn giao 4H v8](KEYV_4H_SEQUOIA_V8.md), [lịch sử 4H và phụ lục cũ](https://github.com/gitvcloudd/KeyV/blob/891174550c795642f692e85d135f5b5bf141ab17/review/cloud/KEYV_ROADMAP_P5_PLUS.md).

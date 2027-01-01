@@ -1,5 +1,7 @@
 # KeyV P5.1 | Nền nhập sách thật, mốc đầu (20/12/2026)
 
+> Lịch sử. Dùng [điểm bắt đầu hiện hành](../../START_HERE.md) cho trạng thái và quyết định mới nhất.
+
 Nền mã 4H v8, tài liệu lộ trình `0c69430` trên `codex/keyv-p5`. Snapshot local final8: đối chiếu SHA blob GitHub của 12 tệp nguồn/kiểm thử liên quan trước khi sửa, trùng khớp. Môi trường local không có checkout GitHub đầy đủ, dùng bản sao cô lập và bàn giao các tệp thay đổi qua GitHub connector. Không đổi main.
 
 ## Kiểm kê và sửa

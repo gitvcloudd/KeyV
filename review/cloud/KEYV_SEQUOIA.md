@@ -1,5 +1,7 @@
 # KeyV · Định hướng thiết kế theo macOS Sequoia 15
 
+> Tài liệu lịch sử 4H. Từ 01/01/2027 đã dừng Sequoia và Liquid Glass. Xem [tiêu chí mới](KEYV_P5_UI_RESEARCH.md).
+
 ## 19/12/2026 · 4H Sequoia v7 đang chờ nghiệm thu
 
 Tiếp tục từ đầu nhánh `codex/keyv-4h-sequoia` trong `gitvcloudd/KeyV`. Mã v5 đến v7 đã tích hợp trên nhánh này. Đọc [bàn giao v7](KEYV_4H_SEQUOIA_V7.md) và [gói bàn giao gốc](KeyV_4H_v7_Ban_giao.zip) nếu cần phục hồi từ v4. Ưu tiên tài liệu trong nhánh hiện tại. Không chép đè gói ZIP lên nhánh.

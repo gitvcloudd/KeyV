@@ -1,5 +1,7 @@
 # KeyV · Bàn giao Phiên 5 · cập nhật 20/12/2026
 
+> Lịch sử. Dùng [điểm bắt đầu hiện hành](../../START_HERE.md) cho trạng thái và quyết định mới nhất.
+
 ## 22/12/2026 · Kết quả hồi quy P5 trên codex/keyv-p5
 
 Mã sản phẩm `4eccbee`, kiểm thử `a1fda34`, công cụ đối chiếu và chẩn đoán `35a4fe1`. [Báo cáo từng ca và bằng chứng Drive](../testing/P5_REGRESSION_20261222.md). [Full](https://github.com/gitvcloudd/KeyV/actions/runs/50875499581) đạt 312/384, gồm 156/192 HTML và 156/192 HTTP, còn 63 lượt lỗi có trong lịch sử và 9 ngoài danh sách. So với 2b2a5aa có 49 lượt đạt lại và 12 lượt mới lỗi. Không bỏ ca, không thay baseline.
@@ -16,7 +18,7 @@ Mã sản phẩm `4eccbeea707c86add99bcd4b3cad3d1097dd94e2`. [Quick 50870578926]
 
 Chủ dự án đã triển khai Apps Script và thiết lập hai GitHub Secrets `KEYV_DRIVE_URL`, `KEYV_DRIVE_TOKEN` (không lưu secret/endpoint vào tài liệu). Mã hạ tầng `c4ad145`: [Quick 50836303511](https://github.com/gitvcloudd/KeyV/actions/runs/50836303511) xác nhận probe chặn token không hợp lệ, upload tệp [85 byte](https://drive.google.com/file/d/1puj03wGM2HZqsYHDJFs4lnDsFj9bxbti/view?usp=drivesdk). Drive connector readback: SHA-256 `8ea31cd45a3a4862eb4de3c1cd37598d315499a37ef5611b69bd7e2ddad2681c` khớp byte gốc, shared=false, chỉ owner. Unit local và CI 88/88, build đạt, HTML 10/10, HTTP 10/10, PWA pass; corpus/full không chạy trong mốc hạ tầng. Lượt Quick kết luận success; Drive evidence success, GitHub Artifact fallback skipped. [Manifest](https://drive.google.com/file/d/1p42n2u-vNUJzRLvSRNP8CHShrbiw5mGk/view) và [gói 1075606 byte](https://drive.google.com/file/d/1BuY7PB1n0qnixdMOxJF2bo8MNEaosdPA/view) được đọc lại qua Drive connector, SHA-256 `f7ca2b1bcebd29d09c7691adffd551476108fed73d6239cfbbcb45a3171a8d35` khớp manifest; tar có 17 entries, đủ reports file/HTTP và pwa.tap. Cả hai file shared=false, owner-only. Chưa xác minh full shard hoặc fallback thật khi Drive hỏng; giới hạn 24 MiB/job vẫn áp dụng.
 
-Quy trình mới: chỉ nhánh P5 tin cậy; probe trước khi gửi; gom báo cáo test thành tar.gz, phần tối đa 3 MiB, tối đa 24 MiB/job; manifest chứa hash và link. Khi Drive lỗi, GitHub Artifact giữ 1 ngày; cả hai lỗi vẫn có Job Summary/log và cảnh báo rõ, không thay trạng thái các bước kiểm thử. Không xóa dữ liệu cũ, không public, không tăng phí. Xem [hướng dẫn lưu bằng chứng](review/testing/KEYV_DRIVE_EVIDENCE.md). Không thay mã sản phẩm, không đóng P5.3B, không merge/deploy. Tiếp tục P5.3C từ các blocker định dạng và ledger đã ghi phía dưới.
+Quy trình mới: chỉ nhánh P5 tin cậy; probe trước khi gửi; gom báo cáo test thành tar.gz, phần tối đa 3 MiB, tối đa 24 MiB/job; manifest chứa hash và link. Khi Drive lỗi, GitHub Artifact giữ 1 ngày; cả hai lỗi vẫn có Job Summary/log và cảnh báo rõ, không thay trạng thái các bước kiểm thử. Không xóa dữ liệu cũ, không public, không tăng phí. Xem [hướng dẫn lưu bằng chứng](../testing/KEYV_DRIVE_EVIDENCE.md). Không thay mã sản phẩm, không đóng P5.3B, không merge/deploy. Tiếp tục P5.3C từ các blocker định dạng và ledger đã ghi phía dưới.
 
 
 ## 21/12/2026 · Kết quả thực chạy P5.3 B và điểm tiếp tục
@@ -32,7 +34,7 @@ Checkpoint P5.3 B, **chưa đóng toàn bộ P5.3**: bước C ưu tiên phân t
 
 Mốc B: DOCX nhận một ảnh PNG/JPEG/GIF nội tuyến thông qua relationship nội bộ, giữ chữ trước/sau ảnh, alt; từ chối ảnh ngoài, vị trí nổi, cắt xén và bảng có ảnh. Giữ nguồn byte và không tái tạo bố cục Word. KF8 độc lập version 8 có dựng INDX/TAGX/IDXT skeleton/fragment giới hạn 512 phần, 8192 entries, 16 MiB nội dung, 64 MiB work ghép, kiểm tra offset/varint, FDST flow đầu, bao phủ fragment; không fallback hybrid, DRM, fixed-layout, HUFF/CDIC. Không đem runtime/renderer Foliate vào; tham khảo cấu trúc MIT (blob 20c77a83db677cc01a0549bc8dad073ab7e9f030), lưu license. Tạo fixture KF8 đầy đủ container để check unit/browser, thêm mẫu Gutenberg #46 KF8 từ URL chính thức. Chưa chứng minh tương thích thực tế KF8, không công bố hỗ trợ hoàn chỉnh. HTML/Kindle chỉ chiếu subset nội dung và ảnh raster, chưa giữ NCX/filepos/kindle:pos/CSS flow; cần bổ sung trong P5.3. Unit 85/85 và build local đạt trước bản sửa marker (sẽ chạy lại). Smoke giữ 10 ca/transport và corpus 5 ca; chưa rõ kết quả SHA B. Không merge/deploy.
 
-Full 50728285311 trước P5.3 kết thúc HTML 131/190, HTTP 124/190, 255/380 tổng, 125 fail trong đó 100 historical + 25 new observation; quota cả 4 shard. Xem [ledger](review/testing/P53_REGRESSION_LEDGER.md) (đường dẫn từ gốc repo). Không suy ra 25 lỗi đều do P5.3 (run trước P5.3). Ưu tiên dữ liệu/mốc và lật trang theo bằng chứng, không chặn phát triển adapter độc lập.
+Full 50728285311 trước P5.3 kết thúc HTML 131/190, HTTP 124/190, 255/380 tổng, 125 fail trong đó 100 historical + 25 new observation; quota cả 4 shard. Xem [ledger](../testing/P53_REGRESSION_LEDGER.md) (đường dẫn từ gốc repo). Không suy ra 25 lỗi đều do P5.3 (run trước P5.3). Ưu tiên dữ liệu/mốc và lật trang theo bằng chứng, không chặn phát triển adapter độc lập.
 
 
 ## 21/12/2026 · P5.3 mốc A: mở rộng adapter và gate nhập nhiều
@@ -172,5 +174,4 @@ Giữ phong cách Sequoia 15, kệ B và ba khu vực Trang chủ, Kho sách, Ng
 
 Đưa các vấn đề về độ mượt trên thiết bị thật, độ rõ header sáng/tối, cảm giác lật giấy, popup và tương tác cảm ứng vào hồi quy khi tích hợp chức năng mới. Chỉ sửa sớm nếu gây cản trở chức năng, mất dữ liệu hoặc lỗi rõ. Đánh giá thẩm mỹ toàn cảnh cùng chủ dự án trên bản tích hợp. Không làm lại giao diện từ đầu.
 
-Sau mỗi phần cập nhật START_HERE.md và KEYV_PROJECT_MEMORY.md, ghi kết quả thực tế, môi trường và việc còn lại. Không tự merge main hay deploy. 
-
+Sau mỗi phần cập nhật START_HERE.md và KEYV_PROJECT_MEMORY.md, ghi kết quả thực tế, môi trường và việc còn lại. Không tự merge main hay deploy.

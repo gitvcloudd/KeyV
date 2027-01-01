@@ -1,5 +1,7 @@
 # KeyV 4H · Demo Sequoia 15 · 18/12/2026
 
+> Tài liệu lịch sử 4H. Từ 01/01/2027 đã dừng Sequoia và Liquid Glass. Xem [tiêu chí mới](KEYV_P5_UI_RESEARCH.md).
+
 ## 18/12/2026 · Sequoia v3 đã có bản thử, chờ nghiệm thu 4H
 
 Đọc [bản thử, số đo và kiểm chứng v3](KEYV_4H_SEQUOIA_V3.md). Trên codex/keyv-4h-sequoia đã sửa lịch vẽ nền, giao diện, hồ sơ, Aa, mục lục, độ cong bìa mềm và bóng giấy. Kiểm tra lại cuộn kệ, cảm giác lật và A57 thật. Chưa duyệt UI, chưa mở P5, main không đổi. Mốc trước phía dưới giữ làm lịch sử.

@@ -1,8 +1,10 @@
 # KeyV R4 · Bàn giao đối chiếu LaziBook
 
+> Lịch sử. Dùng [điểm bắt đầu hiện hành](../../START_HERE.md) cho trạng thái và quyết định mới nhất.
+
 ## Trạng thái để tiếp tục
 
-Nguồn chính thức là `gitvcloudd/KeyV`, nhánh `main`. Mã chạy trong vòng đối chiếu là `edbdb80`, đã lên main tại `63fcc43`. Build HTML ngoại tuyến `b225e6626b22fb1645638fc8`. Bản bàn giao này chỉ ghi phát hiện. Chưa có sửa mã từ vòng đối chiếu, chưa duyệt UI cuối và chưa deploy. Xem [kết quả kiểm thử tại mốc chạy](../../KEYV_R4_MAIN.md).
+Nguồn chính thức là `gitvcloudd/KeyV`, nhánh `main`. Mã chạy trong vòng đối chiếu là `edbdb80`, đã lên main tại `63fcc43`. Build HTML ngoại tuyến `b225e6626b22fb1645638fc8`. Bản bàn giao này chỉ ghi phát hiện. Chưa có sửa mã từ vòng đối chiếu, chưa duyệt UI cuối và chưa deploy. Xem [kết quả kiểm thử tại mốc chạy](../history/KEYV_R4_MAIN.md).
 
 Đã mở LaziBook web trực tiếp và kiểm tra KeyV tại 1366 × 768 desktop và 390 × 760 giả lập cảm ứng. Có thêm quan sát KeyV tại 844 × 390 và 980 × 1668, cùng phép thử bàn phím tại 1363 × 936. Kiếm Lai dùng so luồng mở sách và hộp thoại. Tam Thể dùng kiểm tra phím và cuộn trên một chương dài. [Báo cáo 29 điểm và ảnh đối chiếu](https://chatgpt.com/library?file_id=libfile_d5d615262d3081918eb925f53a141d33&account_id=5352a96d-9cfa-4981-9440-9dc2e969193c).
 

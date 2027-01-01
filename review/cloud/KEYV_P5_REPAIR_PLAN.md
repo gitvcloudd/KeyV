@@ -1,71 +1,6 @@
-# KeyV P5 | Kế hoạch sửa và kiểm thử trực tiếp
+# KeyV · Kịch bản kiểm tra lại A1 đến F2
 
-## 30/12/2026 · P5 F2, tương thích tệp và nghiệm thu tích hợp
-
-Mốc sản phẩm `2bf450e` trên `codex/keyv-p5`. [Quick](https://github.com/gitvcloudd/KeyV/actions/runs/52578315551) và [Full](https://github.com/gitvcloudd/KeyV/actions/runs/52578315427) thành công trên Chromium Linux. Đã đọc log đúng SHA, 114 ca đơn vị, 27 ca nhanh mỗi chế độ, 212 ca Full trên HTML và 212 trên HTTP (61 + 46 + 53 + 52), 2 ca PWA. Hoàn tất F2 trong phạm vi này. P5 vẫn mở cho Windows và Android thật, chưa hợp nhất main hoặc triển khai. Các chỉ dẫn bắt đầu F2 dưới đây là lịch sử.
-
-Xem mục F2 trong KEYV_PROJECT_MEMORY.md.
-
-## 28/12/2026 · P5 F1, nhập sách dài và phòng đọc cảm ứng
-
-Mốc sản phẩm `fe54657` trên `codex/keyv-p5`, sau `389dcbc`, `43e849d` và `d43ea76`. [Quick](https://github.com/gitvcloudd/KeyV/actions/runs/52265679742) và [Full](https://github.com/gitvcloudd/KeyV/actions/runs/52265679637) trên Chromium Linux. Cả hai lượt đã thành công. Đã đọc log đúng SHA, 114 ca đơn vị, 27 ca nhanh mỗi chế độ, 209 ca Full trên HTML và 209 trên HTTP (58 + 48 + 51 + 52), 2 ca PWA. Bắt đầu F2 từ mã này. Chưa đóng P5, chưa hợp nhất main, chưa triển khai. Chỉ dẫn bắt đầu F1 ở dưới là lịch sử. Chưa kiểm Windows hoặc Android thật.
-
-Xem quyết định và giới hạn của F1 ở đầu KEYV_PROJECT_MEMORY.md.
-
-## 28/12/2026 · P5 E2, chuyển động lật giấy
-
-Mốc sản phẩm `ddaec4d` trên `codex/keyv-p5`, sau `611a1fe`. [Quick](https://github.com/gitvcloudd/KeyV/actions/runs/52253947306) và [Full](https://github.com/gitvcloudd/KeyV/actions/runs/52253947066) đã qua trên Chromium Linux. Có 114 kiểm thử đơn vị, 27 ca nhanh mỗi chế độ, 204 ca đầy đủ mỗi chế độ HTML và HTTP cùng 2 ca PWA. Đã xem lại video lật EPUB thực trên một và hai trang, cả bản HTML lẫn HTTP. Điện thoại là mô phỏng. Chưa kiểm Android thật hoặc Windows. Tiếp theo là F1 rồi F2, chưa đóng P5, chưa hợp nhất hoặc triển khai. Các chỉ dẫn bắt đầu E2 bên dưới là lịch sử.
-
-Xem mục E2 trong KEYV_PROJECT_MEMORY.md về số đo và kiểm tra khi tiếp tục F1.
-
-## 28/12/2026 · P5 E1, bìa và khung
-
-Mốc sản phẩm trên `codex/keyv-p5` là `7473caa` sau `31581ad` và `3d04121`. Tiếp theo là E2. Chưa đóng P5, chưa hợp nhất vào main hoặc triển khai. Những chỉ dẫn bắt đầu E1 bên dưới là lịch sử.
-
-[Quick](https://github.com/gitvcloudd/KeyV/actions/runs/52218888886) và [Full](https://github.com/gitvcloudd/KeyV/actions/runs/52218888860) trên Chromium Linux. Đã qua 114 kiểm thử đơn vị, 27 ca nhanh mỗi chế độ, 202 ca đầy đủ mỗi chế độ HTML và HTTP, 2 ca PWA. Đã xem trực tiếp cả bản HTML và HTTP với EPUB thực, chụp màn hình và xem lại khung hình từ video. Mobile là mô phỏng. Chưa xác nhận Android thật, Windows hoặc duyệt thẩm mỹ cuối cùng.
-
-Xem mục 28/12 trong KEYV_PROJECT_MEMORY.md về số đo, kiểm thử và các ca cần xử lý tiếp.
-
-## 27/12/2026 · D1 đã qua kiểm thử trên Chromium Linux
-
-Mốc đã kiểm 1548081 trên codex/keyv-p5. Mã sản phẩm d44410b sau 93a51e0. 1548081 chỉ bổ sung kiểm thử kệ sách. Tiếp theo là E1 về hình học bìa và khung. Chưa đóng P5, chưa merge, chưa deploy. Các ghi chú bên dưới về việc bắt đầu D1 là lịch sử.
-
-Giữ thao tác chọn chữ và kích hoạt bàn phím. Kéo ra rồi trả về phải hủy nhấn. Trong phiên xem tạm, quay lại từng bước, tối đa tám mốc kể cả điểm gốc. Giữ điểm gốc khi vượt giới hạn. Kiểm lại nguồn trước khi quay về. Chỉ “Đọc từ đây” chuyển phiên xem tạm thành mốc đọc thật. Chọn chương trực tiếp ngoài phiên xem tạm vẫn là điều hướng thường. Bảng EPUB giữ bộ lọc, nhánh, vị trí và lựa chọn Các phần theo phiên. Trên điện thoại chừa chỗ cho thanh điều khiển khi xem tạm để không che đầu và cuối trang.
-
-[Quick](https://github.com/gitvcloudd/KeyV/actions/runs/52128859016) đạt 114 unit, 27 smoke trên mỗi giao thức và 2 PWA. [Full](https://github.com/gitvcloudd/KeyV/actions/runs/52128858998) đạt 55 + 46 + 48 + 49 = 198 ca trên từng giao thức HTML và HTTP. Hai job tùy chọn history và isolation không chạy. Không suy diễn kết quả này sang Windows hoặc Galaxy A57 thật.
-
-Đã đồng bộ hai selector của navigator4g với nhãn mới. Ca lăn kệ trên HTML từng không đổi sách sau reload. Kiểm thử nay kiểm công tắc, localStorage và chờ nút đọc đầu tiên khả dụng trước khi lăn. Không đổi hành vi kệ và chưa chứng minh nguyên nhân lần trượt. Theo dõi thêm bookDefaults trên HTML vì một lượt phát triển cục bộ mở lại sai khung. Không bật retry. Giữ sách và bằng chứng riêng ngoài Git.
-
-HTML độc lập 6.299.250 byte, SHA-256 6a9d769c9eddfc825bf294ccc0f789392527d6bdbe5d51d146b3a0a4f5d07cf6. Đã giao trong thư viện riêng, chưa tải bản HTML lên Drive.
-
-## 27/12/2026 · P5 sau A1, B1, B2 và triển khai C1, C2
-
-Mã hiện hành d4f0632 trên codex/keyv-p5, sau 76d1b0f, 23b5498 và 893e576. Tiếp tục từ bản này. Các mục bên dưới là nhật ký lịch sử. Chưa đóng toàn bộ P5, chưa gộp hoặc triển khai.
-
-### Hai ca hồi quy và kết quả kỹ thuật
-
-Ở 76d1b0f, [Quick](https://github.com/gitvcloudd/KeyV/actions/runs/52090298415) và [Full](https://github.com/gitvcloudd/KeyV/actions/runs/52090298417) đã qua, gồm 112 unit, 27 smoke và 198 browser trên từng giao thức. bookDefaults xác minh đúng sách, đợi hoạt ảnh hộp mở, đưa từng nút vào vùng chạm và kiểm ngay trạng thái trước khi đổi sách. Vẫn giữ kiểm tra sau tải lại. coverMotion đợi lớp reader-departure rời DOM vì đồng hồ mô phỏng không dừng hoạt ảnh compositor. Vẫn so khớp từng byte của cặp ảnh và đo viền thật sau khi ẩn tấm bìa. Không thêm retry hoặc nới mốc.
-
-### Quyết định cần giữ
-
-- A1 giữ IndexedDB v2. Không ghi lại kho cũ để đổi kiểu trình bày. Đối chiếu byte gốc, thứ tự, ID, dấu trang và vị trí trước khi sửa bất kỳ phần phụ thuộc nào. Chỉ ghi mốc mới khi người đọc thực sự di chuyển.
-- B1 và B2 tách nhãn hiển thị khỏi khóa phần và số thứ tự spine. Hồ sơ dùng nhãn trung tính khi nhiều tệp trùng tên tác phẩm. Tìm kiếm EPUB dùng tên phần, không gắn số chương giả. Chỉ nhận § và Chương tương đương nếu cùng số và đầy đủ tên. Không gộp đích khác block hoặc offset. Giữ cây nav và NCX gốc.
-- C1 mặc định KeyV. Giao diện → Sách này → Nguyên bản EPUB lưu riêng từng sách. Chỉ nhận kiểu đã giới hạn từ CSSOM tách rời. Không nhúng CSS nguồn, không thực thi mã, không tự tải phông hoặc tài nguyên ngoài. Đây là trình bày reflow có chọn lọc, không cam kết đồng nhất mọi CSS. Với kho cũ, xác minh SHA-256 và đối chiếu kiểu khối, số đoạn chữ nhỏ và nội dung từng đoạn trước khi bổ sung kiểu trong bộ nhớ cho phần đang đọc. Thiếu nguồn hay không khớp thì dùng nội dung cũ. Không thay liên kết hoặc tọa độ văn bản.
-- C2 dùng cùng giá trị trình bày trong trang đo, trang đang đọc và mặt giấy khi lật. Không nhân đôi chữ đầu hoặc mang nó sang đoạn tiếp trang. Tùy chỉnh phông và đổi chế độ phải kích hoạt đo lại. Gom nút góc lên một hàng ở EPUB trên màn hình hẹp hoặc thấp, giữ vùng chạm 44 px. Khi kiểm cuộn dọc, thử chuyển từ bảng dài rồi về trang tên sách. Không chèn khoảng trống giả vào vùng chữ.
-
-### Bàn giao kiểm thử
-
-Dùng HTML độc lập và HTTP, kiểm riêng PWA. Trên máy thử Linux đã xem trang đứng, khung hình giữa lượt lật, một và hai cột, thay phông/cỡ/giãn dòng, đổi hướng và tìm rồi quay lại. Kiểm màn hình 360 × 740, 390 × 780, 430 × 691, 800 × 390, 1440 × 900, 2560 × 1600 theo ca. Chỉ đưa mẫu tự tạo vào CI. Không đưa hồ sơ, sách, nội dung riêng hoặc ảnh trang thật lên Git. Không suy ra độ mượt, Galaxy A57 thật hoặc Windows từ kết quả Linux.
-
-Bản d4f0632 đã qua [Quick](https://github.com/gitvcloudd/KeyV/actions/runs/52092851762) và [Full](https://github.com/gitvcloudd/KeyV/actions/runs/52092851774). Đã đối chiếu log 114 unit, smoke 27/27 mỗi giao thức, Full 55 + 46 + 48 + 49 = 198/198 cho cả HTML độc lập và HTTP, PWA 2/2. Máy thử qua 15/15 ca bookDefaults, coverMotion và epubP5 trên mỗi giao thức. Bản HTML thử nghiệm d4f0632 dài 6.297.127 byte, SHA-256 `38615ef7f155314ce5fefa9bdaabac45abf7b2389eba1ec970eb49329913168e`.
-
-## 27/12/2026 · P5 đợt đầu A1/B1/B2 tại f7d2d27, chưa nghiệm thu
-
-Nhãn chương và mục lục được dẫn xuất khi hiển thị. Giữ nguyên cấu trúc IndexedDB, khóa, mốc, nội dung nguồn. Không suy số chương bằng cách trừ hằng số. Giữ đích con khác nhau và nhãn trung tính khi chưa rõ chương. Kiểm tra khung theo kích thước từng loại bìa trong CSS.
-
-GitHub qua 112 ca đơn vị. [Quick](https://github.com/gitvcloudd/KeyV/actions/runs/52087877678) HTTP 27/27, HTML 26/27. bookDefaults nhận khung sách sau tải lại. Kiểm tên sách và trạng thái sau từng thao tác. [Full](https://github.com/gitvcloudd/KeyV/actions/runs/52087877626) mỗi bên 197/198. bookDefaults qua nhưng coverMotion dừng ở lift trước phép đo viền kép. Cặp ảnh từ results.json của CI đổi sáng toàn dải 768 × 22. Phân lập chuyển cảnh và đồng hồ hoạt ảnh, giữ nguyên tiêu chí kiểm tra. Kiểm tiếp nhãn thiếu tên và phân cấp trước C1. Chưa chuyển sang Liquid Glass. Ghi chú cũ bên dưới theo thời điểm lập kế hoạch.
-
-Ngày 27/12/2026 · Nhánh `codex/keyv-p5` · Bàn giao `5dcb930` · HTML đã thử `788516a`. P5 còn mở. Tài liệu này lập kế hoạch, chưa sửa sản phẩm. A1 đến F2 là phiên làm việc trong P5, giữ nguyên cách đánh phiên bản hiện có.
+Tài liệu đối chiếu sau F2. [Kết quả thực tế](../../CLOUD_HANDOFF.md) · [Kế hoạch tiếp theo](KEYV_P5_NEXT.md) · [Nhật ký cũ](https://github.com/gitvcloudd/KeyV/blob/891174550c795642f692e85d135f5b5bf141ab17/review/cloud/KEYV_P5_REPAIR_PLAN.md). Các lỗi xuất phát và câu hướng dẫn dưới đây mô tả tiêu chí lúc lập kế hoạch. Không bắt đầu lại từ A1.
 
 Đọc cùng [bàn giao](KEYV_P5_NEXT.md), [kiểm kê EPUB](KEYV_P5_EPUB_PRESENTATION.md), [tiêu chí Engine](KEYV_P5_CORE_AUDIT.md), [kiểm thử theo tầng](../testing/KEYV_TEST_GATES.md) và [nghiên cứu giao diện sau P5](KEYV_P5_UI_RESEARCH.md). Nếu đầu nhánh đổi, xác định lại bản chạy và tái hiện trước khi sửa.
 
@@ -81,7 +16,7 @@ Lượt thử trước dùng Chromium 143 Linux, HTML độc lập và HTTP cụ
 
 ## Từng phiên và điều kiện hoàn tất
 
-Xem trạng thái ở đầu trang. Trình tự mặc định là từ trên xuống. Nếu vướng mẫu hay thiết bị, ghi ca chưa kiểm và tiếp tục phần độc lập. Không đưa thay đổi phụ thuộc vào một bước đang làm sai dữ liệu.
+Xem kết quả ở liên kết bàn giao đầu trang. Trình tự mặc định là từ trên xuống. Nếu vướng mẫu hay thiết bị, ghi ca chưa kiểm và tiếp tục phần độc lập. Không đưa thay đổi phụ thuộc vào một bước đang làm sai dữ liệu.
 
 ### A1 · Bảo toàn dữ liệu và tạo mốc đối chiếu
 
@@ -147,10 +82,4 @@ Người thực hiện trực tiếp nhập và đọc qua giao diện, xem ản
 
 Sau sửa mã chạy unit, build và ca liên quan trên HTML/HTTP. Quick theo push và Full theo mốc trên hoặc sớm hơn nếu cần. Không retry để che lỗi hay nới kiểm tra mốc. Tiếp tục việc độc lập khi chờ. Nếu lỗi hồi quy do phiên hiện tại, sửa hoặc tách hoàn tác thay đổi gây lỗi rồi chạy lại. Không đụng kho cá nhân.
 
-Chỉ dùng mẫu tự tạo hoặc công khai hợp lệ trong CI. Giữ EPUB, đường dẫn riêng, ảnh trang, video và tiến độ cá nhân ngoài Git và artifact CI. Ghi kết quả đã lược bỏ nội dung riêng vào hồ sơ bàn giao. Sau từng mốc cập nhật START_HERE và quyết định mới trong KEYV_PROJECT_MEMORY. Không tự chuyển P6, merge hoặc deploy. Liquid Glass tổng thể dành cho nhánh riêng sau P5.
-
-| Phiên và SHA | Tệp/ấn bản, môi trường | Thao tác và lỗi trước sửa | Kết quả sau sửa và bằng chứng đã xem | Hồi quy, phần chưa kiểm, bước kế |
-|---|---|---|---|---|
-| Chuẩn bị · 788516a | Chromium Linux, 11 EPUB và 1 PDF | Xem bằng chứng xuất phát | Chưa sửa | Bắt đầu A1 |
-| A1, B1, B2 · d4f0632 | Kho thử cũ và mới, Chromium Linux | Kiểm nguồn, mốc, nhãn, tiêu đề và các đích cùng tệp | Đã nghiệm thu trong phạm vi kiểm thử. Giữ bằng chứng riêng ngoài Git. | Quick và Full qua |
-| C1, C2 · d4f0632 | EPUB trên HTML và HTTP | Đổi kiểu theo sách, đo và lật trang, tìm và quay lại, xoay màn hình, xem bảng, thơ, chỉ số và ảnh | Đã triển khai, kiểm trực quan các ca mẫu. Chỉ hỗ trợ tập kiểu an toàn. | Tiếp D1. Chưa kết luận trên thiết bị thật |
+Chỉ dùng mẫu tự tạo hoặc công khai hợp lệ trong CI. Giữ EPUB, đường dẫn riêng, ảnh trang, video và tiến độ cá nhân ngoài Git và artifact CI. Ghi kết quả đã lược bỏ nội dung riêng vào hồ sơ bàn giao. Sau từng mốc cập nhật START_HERE và quyết định mới trong KEYV_PROJECT_MEMORY. Không tự chuyển P6, merge hoặc deploy.
