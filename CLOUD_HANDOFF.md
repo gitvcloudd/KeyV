@@ -2,6 +2,14 @@
 
 Ngày 02/01/2027. [Trạng thái dự án](START_HERE.md) · [Kế hoạch còn mở](review/cloud/KEYV_P5_NEXT.md) · [Quy trình kiểm thử](review/testing/KEYV_TEST_GATES.md).
 
+## Vòng thử A4 và B4 ngày 02/01/2027
+
+Mở [mẫu](review/cloud/a4-b4/KeyV_A4_B4.html) và so cùng cuốn ở Trang chủ, Kho sách, Chi tiết, phòng đọc và Nguồn & tệp. Sáu sách ban đầu cùng hai tệp thêm từ nguồn mô phỏng. Không truy cập Drive hay lưu bền. Kho Git chỉ có dữ liệu tự tạo, bản riêng dùng trích đoạn và bìa thật. F2 giữ nguyên.
+
+Chạy `python review/cloud/a4-b4/verify.py` với Python Playwright và Chromium, nhận URL tùy chọn. Đã thử bản Git qua HTTP và bản riêng cục bộ trên Linux Chromium 360×740, 430×691 và 1440×900. Cả hai hướng đi vòng sáu sách, mở sách, đánh dấu, duyệt thư mục mẫu, thêm và về mốc đã lưu. Sửa lỗi tranh tràn che chữ trên điện thoại và kiểm lại ở hai chiều rộng.
+
+Đã xem ảnh năm màn hình và chuỗi khung hình PC, mobile mô phỏng. A4 duyệt bìa nhanh, B4 có lối tắt và bảng chi tiết bên phải trên PC nhưng trên điện thoại phần kệ vẫn chiếm nhiều chiều cao. Phòng đọc chung bố cục. Chưa xác nhận trên thiết bị thật, độ mượt, kho lớn hoặc nghiệm thu thiết kế.
+
 ## Vòng thử A3 và B3
 
 Tải [HTML độc lập](review/cloud/a3-b3/KeyV_A3_B3.html) và mở cục bộ. Bản Git dùng tám sách tự tạo và phông hệ thống. Bản thử riêng dùng bìa và trích đoạn EPUB, phông nhúng. Cảnh gán sẵn theo từng mẫu. Không có nhập sách thật, dữ liệu mất khi tải lại. Chưa đụng đến F2.

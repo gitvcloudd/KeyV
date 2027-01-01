@@ -4,7 +4,7 @@ Cập nhật 02/01/2027 trên `gitvcloudd/KeyV`, nhánh `codex/keyv-p5`. Đọc 
 
 Đã [đánh giá trực quan F2](review/cloud/KEYV_P5_UI_RESEARCH.md) trên PC và mobile mô phỏng. Đọc yêu cầu nghiệm thu trải nghiệm bắt buộc trong AGENTS.md trước khi làm UI. Mã sản phẩm giữ nguyên.
 
-**Vòng thử hiện tại.** Mở [A3 và B3](review/cloud/a3-b3/KeyV_A3_B3.html) bằng trình duyệt, dùng nút trên cùng để đổi mẫu trên cùng cuốn. Xem kết quả và giới hạn trong [bàn giao kỹ thuật](CLOUD_HANDOFF.md). [A2 và B2](review/cloud/a2-b2/README.md) giữ để đối chiếu. C đã loại. Hai hướng đang được thử độc lập, chưa duyệt hay tích hợp.
+**Vòng thử hiện tại.** Mở [A4 và B4](review/cloud/a4-b4/KeyV_A4_B4.html) bằng trình duyệt, dùng nút trên cùng để đổi mẫu trên cùng cuốn. Xem kết quả và giới hạn trong [bàn giao kỹ thuật](CLOUD_HANDOFF.md). [A2 và B2](review/cloud/a2-b2/README.md) giữ để đối chiếu. C đã loại. Hai hướng đang được thử độc lập, chưa duyệt hay tích hợp.
 
 ## Đang ở đâu
 
@@ -16,7 +16,7 @@ P5 còn mở. Mã sản phẩm F2 là [2bf450e](https://github.com/gitvcloudd/Ke
 
 - [Lộ trình tổng](review/cloud/KEYV_ROADMAP_P5_PLUS.md) xác định phạm vi P5, P6, P7, P8A, P8B và P9.
 - [Việc còn mở của P5](review/cloud/KEYV_P5_NEXT.md) là nơi duy nhất xếp thứ tự G1 đến G6. Khi tiếp tục Engine, bắt đầu bằng G1. [Kế hoạch A1 đến F2](review/cloud/KEYV_P5_REPAIR_PLAN.md) dùng để tái hiện và kiểm hồi quy.
-- [Nghiên cứu giao diện](review/cloud/KEYV_P5_UI_RESEARCH.md) ghi vấn đề, ràng buộc và cách so sánh hướng mới. Tiếp theo là đánh giá hai mẫu trên cùng tác vụ.
+- [Nghiên cứu giao diện](review/cloud/KEYV_P5_UI_RESEARCH.md) ghi vấn đề, ràng buộc và cách so sánh hướng mới. Cần đánh giá mức thống nhất của cả năm màn hình và thử với kho lớn hơn.
 - [Ghi nhớ](KEYV_PROJECT_MEMORY.md) tách quyết định đã chốt, quan sát LaziBook và phương án cần thử. Tài liệu lịch sử không cấp quyền triển khai.
 
 Kết thúc mỗi mốc, cập nhật trạng thái ở đây, kết quả kỹ thuật trong bàn giao và quyết định mới trong ghi nhớ. Tránh chép nguyên cùng nhật ký vào nhiều tệp.

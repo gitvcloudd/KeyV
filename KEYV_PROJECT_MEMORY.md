@@ -12,7 +12,7 @@ Chủ dự án yêu cầu người thực hiện tự dùng luồng thật, tự
 
 Dự án phi thương mại cho nhóm nhỏ. Giữ tên và tác giả ngoài bìa, hỗ trợ bìa gốc và bìa tự chọn. Loại hướng C. Tiếp tục đánh giá riêng A và B, giữ cách trình bày bìa giữa kệ của B làm tham chiếu. Công cụ được che tạm một phần nội dung khi mở, cần dễ đóng và giữ mốc.
 
-Ngày 02/01, ưu tiên hoàn thiện diện mạo và mô phỏng trải nghiệm riêng trước khi nối với sản phẩm. LaziBook và Khoaverse là tài liệu tham khảo. A3 thử thay cảnh theo sách, B3 thử chọn cuốn qua gáy và điều chỉnh đèn kệ. Chưa chốt phương án. Vòng tới cần xem cả khả năng tìm nhanh một cuốn quen lẫn cảm giác chọn sách khi chưa có mục tiêu. Đặc biệt thử với tên dài, bìa nhiều tỉ lệ và sách chưa có cảnh riêng.
+Ngày 02/01, ưu tiên hoàn thiện diện mạo và mô phỏng trải nghiệm riêng trước khi nối với sản phẩm. LaziBook và Khoaverse là tài liệu tham khảo. A3 thử thay cảnh theo sách, B3 thử chọn cuốn qua gáy và điều chỉnh đèn kệ. Chưa chốt phương án. Phản hồi tiếp theo cho thấy chữ A3 khó đọc khi đổi màu theo bìa, gáy B3 đẹp nhưng thiếu tự nhiên. Ưu tiên hình dung toàn bộ ứng dụng qua cùng một hành trình trước khi tinh chỉnh hiệu ứng. A4 thử chữ cố định trên nền riêng, B4 thử bỏ gáy giả và dùng bìa hướng ra trước. Cả hai là thử nghiệm. Vòng tới cần xem cả khả năng tìm nhanh một cuốn quen lẫn cảm giác chọn sách khi chưa có mục tiêu. Đặc biệt thử với tên dài, bìa nhiều tỉ lệ và sách chưa có cảnh riêng.
 
 ## Những gì đã quan sát
 
